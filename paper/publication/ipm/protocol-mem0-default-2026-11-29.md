@@ -259,3 +259,17 @@ agree again (single-list top results: R6 1, R7 3), LongMemEval rises above N-cor
 query therefore disables the lexical leg, but is not the whole N-prod − N-core gap. Third round:
 R8 = OR + expansion off (one FTS batch against one semantic batch, as in N-core); R9 = R8 + boosts
 off + dedupe off + depth 30/30.
+
+**Third round result (exploratory, 17:57 BRT), and the decomposition.** R8 (OR query, expansion off)
+0.5020 (LoCoMo 0.4874, LongMemEval 0.5599); R9 (R8 with boosts, dedupe and depth also as in N-core)
+0.5044 (0.4906, 0.5591). R8 − R0 = +0.0465 [0.0304, 0.0607], the whole N-core − N-prod gap; R8 − R7
+= +0.0766 on LoCoMo [0.0658, 0.0864]; N-core − R9 overall −0.003 [−0.010, 0.004], no difference
+shown (LoCoMo +0.005, n.s.; LongMemEval −0.034 [−0.053, −0.015], R9 higher). Reading: N-prod's loss
+comes from two package behaviours that interact. (1) The FTS leg's implicit AND leaves it with
+chunks that rarely match the semantic leg, so fusion is in effect semantic-only. (2) Query expansion
+adds up to two more FTS batches, each fused with the same weight as the single semantic batch; while
+(1) holds this is nearly inert (R1), but once the lexical leg returns relevant chunks it outweighs
+the semantic leg three to one and costs LoCoMo (R7). Turning both off recovers N-core's score.
+These configurations were found by looking at the evaluation queries, so their scores are not an
+independent estimate of a fixed release; they are reported as diagnosis. The same AND query is in
+the production mirror's `search.ts` (2026-11-28), with no OR fallback at all.
