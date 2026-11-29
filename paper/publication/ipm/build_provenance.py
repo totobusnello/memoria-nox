@@ -2,9 +2,10 @@
 """Build PROVENANCE.json for the IP&M manuscript: every number must be a number of the published report.
 
 The IP&M article is a condensation of the technical report (paper/paper-tecnico-nox-mem.md, the text
-deposited as v1.0.6). It reports no new measurement. So the claim this gate can make, and the only
-one, is: every decimal number or percentage printed in manuscript.md occurs verbatim in the report as
-it stands on the base branch. For each number the locator is the report line fragment around its first
+deposited as v1.0.6), plus one re-analysis of existing outputs added in the revision (EXTRA below). It
+reports no new run. So the claim this gate can make, and the only one, is: every decimal number or
+percentage printed in manuscript.md occurs verbatim in the report, or else in a revision artifact, as
+each stands on the base branch. For each number the locator is the report line fragment around its first
 occurrence, so `tools/provenance.py --check` re-verifies it against the artifact at that commit.
 
 What this does NOT prove: that a number is used in the same sense as in the report (a value can occur
@@ -26,6 +27,14 @@ sys.path.insert(0, str(ROOT / "tools"))
 from provenance import numbers  # noqa: E402  same tokenizer as the gate
 
 SOURCE = "paper/paper-tecnico-nox-mem.md"
+# Numbers the revision added (IP&M desk check, 2026-11-29) are not in the report: they come from a
+# re-analysis of existing outputs, versioned as its own artifact. A number is looked up in the report
+# first and only then here, so a number the report already carries keeps its report claim.
+EXTRA = [
+    ("paper/publication/ipm/data/revision-reanalysis-2026-11-29.json",
+     "re-analysis of existing per-query outputs added in the IP&M revision (no new run)",
+     "2026-11-29"),
+]
 BASE = "origin/main"
 TEXT = "manuscript.md"
 
@@ -43,6 +52,12 @@ def main():
     text = (HERE / TEXT).read_text()
     # arXiv identifiers in citations are identifiers, not measurements: ignored, each one named
     ignore = sorted(set(re.findall(r"arXiv:(\d{4}\.\d{4,5})", text)))
+    extra = []
+    for path, population, date in EXTRA:
+        c = git("log", "-1", "--format=%H", BASE, "--", path).strip()
+        if not c:
+            sys.exit(f"no commit on {BASE} carries {path}: merge the artifact before citing it")
+        extra.append((path, population, date, c, git("show", f"{c}:{path}")))
     claims, missing = [], []
     for n in sorted(numbers(text) - set(ignore)):
         i = src.find(n)
@@ -50,7 +65,24 @@ def main():
             # the report writes minus as U+2212 in places; the tokenizer strips the sign either way
             i = src_nums_text.find(n)
         if i < 0:
-            missing.append(n)
+            hit = next((e for e in extra if n in e[4]), None)
+            if hit is None:
+                missing.append(n)
+                continue
+            path, population, date, c, body = hit
+            j = body.find(n)
+            line_lo = body.rfind("\n", 0, j) + 1
+            line_hi = body.find("\n", j)
+            claims.append({
+                "id": "n-" + n.replace("%", "pct").replace(",", "_"),
+                "value": n,
+                "population": population,
+                "date": date,
+                "artifact": path,
+                "locator": body[line_lo:line_hi if line_hi >= 0 else len(body)].strip(),
+                "commit": c[:12],
+                "superseded_by": None,
+            })
             continue
         a, b = max(0, i - 24), min(len(src), i + len(n) + 24)
         frag = src[a:b]
@@ -77,7 +109,7 @@ def main():
         old = path.read_text() if path.exists() else ""
         if old != new or missing:
             sys.exit("PROVENANCE.json is stale or a number is unsourced; run build_provenance.py")
-        print(f"ok: {len(claims)} numbers, all in {SOURCE}@{commit[:12]}")
+        print(f"ok: {len(claims)} numbers sourced ({SOURCE}@{commit[:12]} and the revision artifacts)")
         return
     path.write_text(new)
     print(f"wrote {len(claims)} claims; {len(missing)} unsourced")

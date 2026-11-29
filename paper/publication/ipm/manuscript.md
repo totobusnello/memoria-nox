@@ -8,11 +8,11 @@ Persistent memory for large language model (LLM) agents is usually a service bui
 
 ## Highlights
 
-- A single-file SQLite memory for LLM agents, with BM25 and dense retrieval fused
-- Pre-specified retrieval comparison against five memory systems on one corpus
-- The nox-mem and Mem0 ordering flips between native and matched-embedder runs
-- EverOS, which needs a cross-encoder re-ranker, leads on full-set nDCG@10
-- The severity signal in the salience score shows no significant isolated effect
+- A single-file memory ranked second of four systems on 2,482 queries (0.5013 nDCG@10), behind only EverOS, which cannot search without a 4B-parameter re-ranker.
+- A pre-specified comparison of six memory systems for LLM agents on one corpus of 6,830 documents, reporting every unfavourable result and every deployment failure.
+- Rankings depend on configuration: nox-mem and Mem0 split the two datasets under default embedders, and nox-mem led both in a later matched-embedder run (0.5013 vs 0.4331).
+- nox-mem keeps each agent's memory in one SQLite file and one process; its knowledge-graph path answers in 2.5 ms median with no model call.
+- The severity signal the design was built around shows no significant effect (+0.0065 nDCG@10, 95% CI crossing zero); section-aware ranking carries nearly all of the ranking gain.
 
 **Keywords:** LLM agents; agent memory; hybrid retrieval; reciprocal rank fusion; retrieval evaluation; reproducibility
 
@@ -20,7 +20,7 @@ Persistent memory for large language model (LLM) agents is usually a service bui
 
 ## 1. Introduction
 
-An LLM agent that runs for weeks loses what it learned whenever its context window is reset or compacted: decisions, incidents, who owns what. Memory systems for agents address this by writing what the agent should keep into an external store and retrieving from it on later turns. Several such systems are now available as libraries or services, among them Mem0 (Chhikara et al., 2025), Zep (Rasmussen et al., 2025), Letta, formerly MemGPT (Packer et al., 2023), and EverOS (Hu et al., 2026a). They differ in what they store (raw text, extracted facts, graphs), in how they rank, and in what they need to run: several deployments combine a relational database, a vector database and one or more paid model APIs (Table 8).
+An LLM agent that runs for weeks loses what it learned whenever its context window is reset or compacted: decisions, incidents, who owns what. Memory systems for agents address this by writing what the agent should keep into an external store and retrieving from it on later turns. Several such systems are now available as libraries or services, among them Mem0 (Chhikara et al., 2025), Zep (Rasmussen et al., 2025), Letta, formerly MemGPT (Packer et al., 2023), and EverOS (Hu et al., 2026a). They differ in what they store (raw text, extracted facts, graphs), in how they rank, and in what they need to run: several deployments combine a relational database, a vector database and one or more paid model APIs (Table 9).
 
 Two questions matter to someone choosing among them, and the published record answers neither well. The first is how the systems compare on retrieval quality when given the same corpus and the same queries. Vendor reports use different benchmarks, different metrics (often an LLM-judged answer accuracy, not a retrieval metric) and different backbones, and the benchmark a vendor reports on is sometimes authored by the vendor (Hu et al., 2026b). The second is what a memory system costs to operate: how many services, which keys, how much memory, how long each query takes.
 
@@ -36,7 +36,17 @@ Our contributions are:
 
 Three results run against the system's own framing, and we report them in the abstract for that reason. The severity signal has no significant isolated effect on retrieval. Section-aware ranking, a simpler mechanism, carries the gain of the boost stack in the ablation. And on the multi-hop track of EverMemBench, nox-mem trails the best published memory system on the same backbone. We do not claim state-of-the-art results: EverOS outperforms nox-mem on both datasets of the comparison, and on EverMemBench with Gemini-3-flash the full-context baseline outperforms both memory systems we compare.
 
-The rest of the paper is organized as follows. Section 2 places the design and the comparison in the literature. Section 3 describes the system. Section 4 reports the cross-system comparison. Section 5 reports the ablation, the EverMemBench and LongMemEval evaluations and the operational profile. Section 6 discusses what the results support and their limits, and Section 7 concludes.
+### 1.1 Research objectives
+
+This study has three objectives.
+
+**RO1.** To measure how memory systems for LLM agents compare on retrieval quality when they receive the same corpus, the same queries and the same metric, and whether their ordering holds when the configuration changes (Section 4).
+
+**RO2.** To assess what a single-file memory design, with conventional hybrid retrieval and no trained ranking component, achieves against systems that run on several services, and what each system needs in order to run (Sections 3, 4.8 and 5.4).
+
+**RO3.** To identify which components of the ranking stack produce the measured gains, including the severity signal the design was built around (Section 5.1), and how the design behaves on benchmarks outside the comparison (Sections 5.2 and 5.3).
+
+The rest of the paper is organized as follows. Section 2 places the design and the comparison in the literature. Section 3 describes the system. Section 4 describes the data and samples (Section 4.3) and reports the cross-system comparison. Section 5 reports the ablation, the EverMemBench and LongMemEval evaluations and the operational profile. Section 6 discusses what the results support and their limits, and Section 7 concludes.
 
 ## 2. Related work
 
@@ -140,9 +150,33 @@ The five competitors were chosen by GitHub stars, recent commit activity and ove
 | agentmemory | daemon (REST) | as of 2026-06-15 | union store with namespace filter |
 | EverOS | `pip install everos` | `1.3.1` | `gemini-embedding-001` 3072-d + `Qwen3-Reranker-4B` (mandatory) |
 
-### 4.3 Corpus, queries and metric
+### 4.3 Data, samples and metric
 
-The corpus is the union of the LoCoMo and LongMemEval evidence passages, 6,830 documents carrying 6,822 distinct identifiers (eight pairs of different texts share an identifier; Section 4.5 explains how each system handled them). The query set holds 2,482 questions, 1,982 from LoCoMo and 500 from LongMemEval, each with gold evidence identifiers. Every gold chunk exists in the corpus. Retrieval is scored by nDCG@10 with binary relevance, with recall@10 and MRR alongside; a retrieved identifier counts once, at the rank of its first occurrence. Latency is wall-clock time around the adapter call.
+**Corpus.** The corpus is the union of the evidence passages of two public benchmarks. LoCoMo (Maharana et al., 2024) contributes 5,882 dialogue turns from its ten long conversations, one document per turn. LongMemEval (Wu et al., 2025) contributes 948 chat sessions from its oracle variant, one document per session. The oracle variant holds only the sessions that contain each question's evidence, without the distractor sessions of the benchmark's larger variants, so this half of the corpus is easier to search than the full benchmark (Section 6.3). The union holds 6,830 documents with 6,822 distinct identifiers. The eight shared identifiers are LongMemEval sessions that appear under more than one question with different text; Section 4.5 explains how each system handled them.
+
+**Queries and gold labels.** LoCoMo has 1,986 questions. We keep 1,982: the evidence field of the other four does not resolve to any turn in the corpus. All 500 LongMemEval questions are kept, for 2,482 queries in total. The gold labels are the benchmarks' own: the evidence turns for LoCoMo and the answer sessions for LongMemEval. Every gold document exists in the corpus. Section 4.7 maps the native question types to six categories.
+
+**Metric.** Retrieval is scored by nDCG@10 with binary relevance, with recall@10 (R@10) and mean reciprocal rank (MRR) alongside. A retrieved identifier counts once, at the rank of its first occurrence. Latency is wall-clock time around the adapter call.
+
+**Samples.** Table 4 lists every query sample used in this paper, with its size, how it was drawn and the section that uses it.
+
+**Table 4.** Query samples used in this paper.
+
+| Sample | Drawn from | Size | How it was drawn | Section |
+|---|---|---|---|---|
+| Comparison, canonical run | the comparison query set | 100 queries per dataset | first 100 lines of each query file built for the run; not retained (see below) | 4.4 |
+| Comparison, full set | the comparison query set | 2,482 queries | all queries | 4.5–4.7 |
+| Ablation set | entity-oriented queries over the system's own store | 100 queries | selection not documented | 5.1 |
+| Severity ablation | internal queries whose answer is an incident or an operational lesson | 31 queries | six chosen by hand, the rest by keyword and category match | 5.1 |
+| Severity follow-up | internal golden set | 60 queries | the whole set; lexical layer only | 5.1 |
+| EverMemBench | the five released batches | 3,121 queries | all queries | 5.2 |
+| LongMemEval task accuracy | LongMemEval, oracle variant | 300 questions | stratified: 30 per cell over six question types, with and without abstention (seed 42) | 5.3 |
+
+The internal sets in Section 5.1 were written by the author of the system, with no second annotator; their scores measure retrieval on this system's own operational questions and are not comparable with benchmark scores.
+
+**The canonical-run sample.** The canonical run scored the first 100 queries of each dataset's query file. The files were built for that run, and its build notes specify that LoCoMo questions were interleaved across the ten conversations; no order is recorded for LongMemEval. The files and the per-query outputs were not retained. The exact 200 queries therefore cannot be reconstructed, and the canonical figures cannot be rescored.
+
+To check whether a 100-query sample could by itself produce the reversal reported in Section 4.5, we resampled the embedding-matched run, which kept per-query outputs for all 2,482 queries. Over 10,000 random subsets of 100 queries per dataset, Mem0 scored above nox-mem in 3.4% of LoCoMo subsets and in none of the LongMemEval subsets. Sample size alone is therefore an unlikely explanation. This check does not separate the effect of the sample from the effect of the configuration in the canonical run, because the canonical sample itself is lost.
 
 Four runs produced the numbers reported here:
 
@@ -152,9 +186,9 @@ Four runs produced the numbers reported here:
 
 ### 4.4 Native embedders: a split result
 
-In the canonical run, two of the five competitors produced quality numbers (Table 4). The three others were documented non-runs of that environment. Zep needs a Docker daemon, which could not start on the unprivileged pod (the kernel denied the network and namespace operations Docker requires); it ran later on a different host (Section 4.6). Letta installed and ran, but it routes retrieval through a full agent turn at about 16 minutes per query (an indicative figure: no archived artifact holds the timing), so 100 queries per dataset would have taken days. EverOS then ran only as an HTTP service requiring two third-party credentials the run did not have; a later release removed that requirement (Section 4.6).
+In the canonical run, two of the five competitors produced quality numbers (Table 5). The three others were documented non-runs of that environment. Zep needs a Docker daemon, which could not start on the unprivileged pod (the kernel denied the network and namespace operations Docker requires); it ran later on a different host (Section 4.6). Letta installed and ran, but it routes retrieval through a full agent turn at about 16 minutes per query (an indicative figure: no archived artifact holds the timing), so 100 queries per dataset would have taken days. EverOS then ran only as an HTTP service requiring two third-party credentials the run did not have; a later release removed that requirement (Section 4.6).
 
-**Table 4.** Canonical run, native embedders, 100 queries per dataset, k = 10.
+**Table 5.** Canonical run, native embedders, 100 queries per dataset, k = 10.
 
 | Dataset | System | nDCG@10 | R@10 | MRR |
 |---|---|---:|---:|---:|
@@ -169,20 +203,20 @@ n/c: not captured in this run.
 
 Each of the two leading systems wins one dataset: nox-mem LongMemEval (+0.047 nDCG@10) and Mem0 LoCoMo (+0.042). agentmemory is a distant third on both. Because nox-mem and agentmemory were queried from a union store holding both datasets, an early reading was inflated by cross-dataset distractors (14.6% of nox-mem's raw top-10 were off-dataset chunks). The canonical numbers therefore re-query at k = 30 and keep the top 10 within the active dataset. This raised nox-mem's LoCoMo score from 0.4173 to 0.4263, and Mem0 still wins LoCoMo.
 
-Three differences in composition are declared rather than corrected. The embedders differ (Gemini 3072-d, OpenAI 1536-d), which is the point of the native-default stance. Mem0 used single-namespace stores while the other two used the filtered union store. And Mem0's LoCoMo store lost about 5% of its vectors at ingest, to a thread leak in its default telemetry (Section 4.8). The per-query outputs of this run were not retained when the pod was terminated, so its figures are carried from the run's report and cannot be rescored.
+Three differences in composition are declared rather than corrected. The embedders differ (Gemini 3072-d, OpenAI 1536-d), which is the point of the native-default stance. Mem0 used single-namespace stores while the other two used the filtered union store. And Mem0's LoCoMo store lost about 5% of its vectors at ingest, to a thread leak in its default telemetry (Section 4.8). The per-query outputs of this run were not retained, so its figures are carried from the run's report; Section 4.3 describes what is known about its sample.
 
 ### 4.5 Matched embedder: the ordering reverses
 
-The most obvious confound in Table 4 is the embedder. In the embedding-matched run Mem0 was re-pointed to `gemini-embedding-001` at 3072 dimensions, the model nox-mem uses, and both systems answered all 2,482 queries over the full corpus (Table 5).
+The most obvious confound in Table 5 is the embedder. In the embedding-matched run Mem0 was re-pointed to `gemini-embedding-001` at 3072 dimensions, the model nox-mem uses, and both systems answered all 2,482 queries over the full corpus (Table 6).
 
-**Table 5.** Embedding-matched run (both systems on `gemini-embedding-001`, 3072-d). nDCG@10, mean ± 1.96 standard errors.
+**Table 6.** Embedding-matched run (both systems on `gemini-embedding-001`, 3072-d). nDCG@10, mean ± 1.96 standard errors.
 
 | System | LongMemEval (n = 500) | LoCoMo (n = 1,982) | Overall (n = 2,482) |
 |---|---:|---:|---:|
 | **nox-mem** | **0.5255 ± 0.033** | **0.4952 ± 0.017** | **0.5013 ± 0.015** |
 | Mem0 | 0.4030 ± 0.035 | 0.4407 ± 0.017 | 0.4331 ± 0.016 |
 
-nox-mem leads on both datasets (LongMemEval +0.123, LoCoMo +0.055) and in all five represented categories (Section 4.7), and the intervals are disjoint on both datasets and overall. These intervals treat queries as independent draws, so they rule out query-sampling noise on this fixed query set; LoCoMo's queries come from ten conversations, and intervals that account for that clustering were not computed, so the result does not generalize to other conversations by this argument. The LoCoMo ordering of Table 4 reverses.
+nox-mem leads on both datasets (LongMemEval +0.123, LoCoMo +0.055) and in all five represented categories (Section 4.7), and the intervals are disjoint on both datasets and overall. These intervals treat queries as independent draws, so they rule out query-sampling noise on this fixed query set; LoCoMo's queries come from ten conversations, and intervals that account for that clustering were not computed, so the result does not generalize to other conversations by this argument. The LoCoMo ordering of Table 5 reverses.
 
 The reversal does not attribute Mem0's canonical win to its embedder, nor the matched-run lead to nox-mem's architecture. Four other things changed with the embedder, and we declare them as (a)–(d):
 
@@ -190,7 +224,7 @@ The reversal does not attribute Mem0's canonical win to its embedder, nor the ma
 
 (b) **Vector backend.** The canonical Mem0 used faiss; the matched run used a fresh Chroma collection, needed to avoid a dimension clash with the 1536-d store.
 
-(c) **Sample.** 100 queries per dataset against all 2,482: a larger and differently distributed set, not a re-score of the same queries.
+(c) **Sample.** 100 queries per dataset against all 2,482: a larger and differently distributed set, not a re-score of the same queries. Resampling the matched run (Section 4.3) makes sample size alone an unlikely cause of the reversal, but it cannot rule out the particular composition of the lost canonical sample.
 
 (d) **Corpus retention.** nox-mem's loader inserts with `INSERT OR IGNORE` and kept the first document of each of the eight colliding pairs (6,822 rows). Mem0's collection held 6,826 rows at query time, keeping both documents of each pair, less four chunks lost to transient errors and back-filled after the run. Ten of the 2,482 queries (0.40%) have a gold identifier in a colliding pair. An earlier scorer counted a repeated identifier at every occurrence, which overstated Mem0 by at most 0.004 on nine printed values; the values here use the corrected scorer, and no order or sign changed. EverOS, given the same corpus in its own run, also ended with 6,822 documents, though it did not handle the eight pairs uniformly (S1, Section 6.3.2).
 
@@ -200,9 +234,9 @@ The matched run is therefore best read as: same embedding model and dimensionali
 
 ### 4.6 EverOS and Zep: the lead goes to a re-ranked pipeline
 
-By September, both remaining Docker- and credential-bound gaps had closed. `pip install everos` resolved to a local library (v1.3.1) with no mandatory OpenRouter credential, and Zep's open-source stack ran on a host with a real Docker daemon and a paid OpenAI key. Both answered all 2,482 queries with zero errors, scored by the same aggregator (Table 6).
+By September, both remaining Docker- and credential-bound gaps had closed. `pip install everos` resolved to a local library (v1.3.1) with no mandatory OpenRouter credential, and Zep's open-source stack ran on a host with a real Docker daemon and a paid OpenAI key. Both answered all 2,482 queries with zero errors, scored by the same aggregator (Table 7).
 
-**Table 6.** All systems with full-set numbers, 2,482 queries. Latency is the p50 of this harness; the nox-mem and Mem0 latencies come from the matched run and are not normalized for transport.
+**Table 7.** All systems with full-set numbers, 2,482 queries. Latency is the p50 of this harness; the nox-mem and Mem0 latencies come from the matched run and are not normalized for transport.
 
 | System | Overall nDCG@10 | LoCoMo | LongMemEval | R@10 | MRR | p50 latency |
 |---|---:|---:|---:|---:|---:|---:|
@@ -219,15 +253,15 @@ EverOS also caps its candidate set: it re-ranks a `rerank_n` of 50 while exposin
 
 **Zep's latency is a property of the surface we measured.** Under a one-conversation-per-session mapping, a query fans out to 510 sessions and the client merges the results; we ran the fan-out in parallel at the highest worker count the server sustained. Zep also exposes a corpus-wide document search, which we did not populate or measure. A single-session deployment would not pay this cost. We disabled Zep's summarizer, entity and intent extractors, which require LLM completions, and declare that as a departure from its enrichment pipeline. Of 1,265,820 session sweeps, 47 failed (0.0037%), none a retrieval failure and none crossing the per-query error threshold.
 
-**Vendor numbers.** EverMind-AI reports EverMemOS at 93.05% on LoCoMo and 83.00% on LongMemEval (Hu et al., 2026a). Those are LLM-judged answer accuracies; ours is retrieval nDCG@10 over a fixed corpus, so 0.6455 neither confirms nor contradicts them. The vendor also authored EverMemBench, on which we report nox-mem in Section 5.2; a reader should hold those numbers of ours to the same standard. As far as we can establish, Table 6 is an independent third-party run of EverOS, and it places EverOS first.
+**Vendor numbers.** EverMind-AI reports EverMemOS at 93.05% on LoCoMo and 83.00% on LongMemEval (Hu et al., 2026a). Those are LLM-judged answer accuracies; ours is retrieval nDCG@10 over a fixed corpus, so 0.6455 neither confirms nor contradicts them. The vendor also authored EverMemBench, on which we report nox-mem in Section 5.2; a reader should hold those numbers of ours to the same standard. As far as we can establish, Table 7 is an independent third-party run of EverOS, and it places EverOS first.
 
 Over the full set, nox-mem ranks second of four on nDCG@10, R@10 and MRR.
 
 ### 4.7 Query categories
 
-The matched run carries per-category gold labels (the datasets' native question types mapped to six buckets). Only nox-mem and Mem0 have a breakdown: agentmemory's server-side embedder could not be re-pointed, and the EverOS and Zep runs were not broken down by category (Table 7).
+The matched run carries per-category gold labels (the datasets' native question types mapped to six buckets). Only nox-mem and Mem0 have a breakdown: agentmemory's server-side embedder could not be re-pointed, and the EverOS and Zep runs were not broken down by category (Table 8).
 
-**Table 7.** nDCG@10 by query category, embedding-matched run.
+**Table 8.** nDCG@10 by query category, embedding-matched run.
 
 | Category | n | nox-mem | Mem0 | Δ |
 |---|---:|---:|---:|---:|
@@ -238,13 +272,13 @@ The matched run carries per-category gold labels (the datasets' native question 
 | open-domain | 92 | **0.2592** | 0.2351 | +0.024 |
 | numeric | – | not scored (fewer than 10 queries) | | |
 
-The largest margins are on adversarial (+0.144) and temporal (+0.094) queries, where one would expect a lexical channel to help a dense-only retriever; no per-channel ablation here measures that. The adversarial bucket combines LoCoMo's 446 adversarial queries with 78 LongMemEval knowledge-update queries, a mapping the labeling audit flags as ambiguous, so the cell should be read as "adversarial plus knowledge-update". With a generic embedding, nox-mem still leads in all five categories, the last by a near-tie (open-domain 0.2365 vs 0.2351). A published earlier version of this table permuted four LoCoMo categories; Table 7 is recomputed from the run outputs with the corrected mapping.
+The largest margins are on adversarial (+0.144) and temporal (+0.094) queries, where one would expect a lexical channel to help a dense-only retriever; no per-channel ablation here measures that. The adversarial bucket combines LoCoMo's 446 adversarial queries with 78 LongMemEval knowledge-update queries, a mapping the labeling audit flags as ambiguous, so the cell should be read as "adversarial plus knowledge-update". With a generic embedding, nox-mem still leads in all five categories, the last by a near-tie (open-domain 0.2365 vs 0.2351). A published earlier version of this table permuted four LoCoMo categories; Table 8 is recomputed from the run outputs with the corrected mapping.
 
 ### 4.8 What each system needed to run
 
-Retrieval quality is one axis; operation is another. Table 8 lists, from each project's source or documentation, the services and mandatory third-party keys of its default self-hosted configuration. Only the nox-mem row is measured.
+Retrieval quality is one axis; operation is another. Table 9 lists, from each project's source or documentation, the services and mandatory third-party keys of its default self-hosted configuration. Only the nox-mem row is measured.
 
-**Table 8.** Services and mandatory third-party keys in each system's default self-hosted configuration.
+**Table 9.** Services and mandatory third-party keys in each system's default self-hosted configuration.
 
 | System | Services | Mandatory third-party keys |
 |---|---|---|
@@ -287,9 +321,9 @@ With oracle session retrieval, GPT-4.1-mini as generator and Gemini-2.5-flash as
 
 ### 5.4 Operational profile
 
-The measurements below were taken on the production host of 2026-05-29, a 4-vCPU, 16 GB virtual server serving six agents, with the main store at 69,135 chunks (Table 9).
+The measurements below were taken on the production host of 2026-05-29, a 4-vCPU, 16 GB virtual server serving six agents, with the main store at 69,135 chunks (Table 10).
 
-**Table 9.** Retrieval latency in production.
+**Table 10.** Retrieval latency in production.
 
 | Path | p50 | p95 | p99 | n |
 |---|---:|---:|---:|---:|
@@ -306,7 +340,7 @@ The API process idles at a 399 MB resident set and peaks at 423 MB under ten con
 
 The result that matters most for a reader choosing a memory system is that the answer to "which is better" changed with the configuration, on the same corpus and query pool. Under native defaults, nox-mem and Mem0 split the two datasets. Matching the embedder reversed the LoCoMo result and gave nox-mem the lead on both, but the matched run also changed Mem0's version, its vector backend, the sample and the corpus retention, and nothing here separates their effects. A third system, which cannot search without a cross-encoder re-ranker (4 B parameters in our runs), led both, and we cannot say how much of its lead the re-ranker explains. A comparison that reported only one of these settings would have supported a different headline. The pre-specified anti-cherry-pick rules required every run, favourable or not, to be reported.
 
-We draw three practical conclusions. First, retrieval comparisons of memory systems should be reported under matched embedders as well as native defaults: here a change of configuration that included the embedder reordered two systems, and a report of one setting alone would have hidden that. A paired run that changes only the embedder, on the same query identifiers with version, backend and corpus frozen, is what would isolate its effect, and we did not run one. Second, vendor-reported answer accuracies on vendor-authored benchmarks are not a substitute for a shared retrieval protocol: the system that leads our comparison reports 93.05% on LoCoMo, and our retrieval measurement neither confirms nor contradicts that number. Third, the operational requirements the systems document differ widely, from one process to five services and up to three keys (Table 8), and a deployer can weigh them only if they are reported. Table 8 describes documented deployments, not the measured runs: its EverOS row is the server configuration of 2026-06-15, not the library we scored, and nox-mem's scored runs used a provider key for embeddings. We did not vary services or keys, so the comparison does not measure what they buy in quality.
+We draw three practical conclusions. First, retrieval comparisons of memory systems should be reported under matched embedders as well as native defaults: here a change of configuration that included the embedder reordered two systems, and a report of one setting alone would have hidden that. A paired run that changes only the embedder, on the same query identifiers with version, backend and corpus frozen, is what would isolate its effect, and we did not run one. Second, vendor-reported answer accuracies on vendor-authored benchmarks are not a substitute for a shared retrieval protocol: the system that leads our comparison reports 93.05% on LoCoMo, and our retrieval measurement neither confirms nor contradicts that number. Third, the operational requirements the systems document differ widely, from one process to five services and up to three keys (Table 9), and a deployer can weigh them only if they are reported. Table 9 describes documented deployments, not the measured runs: its EverOS row is the server configuration of 2026-06-15, not the library we scored, and nox-mem's scored runs used a provider key for embeddings. We did not vary services or keys, so the comparison does not measure what they buy in quality.
 
 ### 6.2 What the design result supports
 
@@ -320,13 +354,13 @@ The ablation contradicts the framing the system started with. The severity signa
 
 **Run dates and versions.** The runs span June to September 2026, and the results describe the versions in Table 3. The compared systems are under active development, and later versions may rank differently; the harness, adapters and per-query outputs needed for a re-run are public.
 
-**Corpus.** One corpus of English conversational data from two benchmarks. The production corpus of the system is mostly Portuguese, and the lexical layer applies no Portuguese stemming; we report no multilingual evaluation.
+**Corpus.** One corpus of English conversational data from two benchmarks. Its LongMemEval half comes from the oracle variant, which contains only evidence sessions; the benchmark's larger variants add distractor sessions, a harder setting this study does not measure. The production corpus of the system is mostly Portuguese, and the lexical layer applies no Portuguese stemming; we report no multilingual evaluation.
 
 **Benchmark authorship.** EverMemBench is authored by the developers of EverOS, and we compare against its published MemOS figures without re-running MemOS.
 
 **Missing system.** Letta produced no number in this environment. That is a deployability observation and not a quality claim about Letta.
 
-**Canonical outputs.** The per-query outputs of the 2026-06-15 run were lost with its pod; the full-set runs retain theirs, and an evidence dataset with a verifier checks 132 values and statements of the corresponding section of the technical report against them; the figures it cannot recompute are listed there with the reason.
+**Canonical outputs.** The query files and per-query outputs of the 2026-06-15 run were lost with its pod, so its exact sample is unknown (Section 4.3); the full-set runs retain theirs, and an evidence dataset with a verifier checks 132 values and statements of the corresponding section of the technical report against them; the figures it cannot recompute are listed there with the reason.
 
 ### 6.4 Limitations of the system
 

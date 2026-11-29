@@ -1,5 +1,5 @@
-A single-file SQLite memory for LLM agents, with BM25 and dense retrieval fused
-Pre-specified retrieval comparison against five memory systems on one corpus
-The nox-mem and Mem0 ordering flips between native and matched-embedder runs
-EverOS, which needs a cross-encoder re-ranker, leads on full-set nDCG@10
-The severity signal in the salience score shows no significant isolated effect
+A single-file memory ranked second of four systems on 2,482 queries (0.5013 nDCG@10), behind only EverOS, which cannot search without a 4B-parameter re-ranker.
+A pre-specified comparison of six memory systems for LLM agents on one corpus of 6,830 documents, reporting every unfavourable result and every deployment failure.
+Rankings depend on configuration: nox-mem and Mem0 split the two datasets under default embedders, and nox-mem led both in a later matched-embedder run (0.5013 vs 0.4331).
+nox-mem keeps each agent's memory in one SQLite file and one process; its knowledge-graph path answers in 2.5 ms median with no model call.
+The severity signal the design was built around shows no significant effect (+0.0065 nDCG@10, 95% CI crossing zero); section-aware ranking carries nearly all of the ranking gain.

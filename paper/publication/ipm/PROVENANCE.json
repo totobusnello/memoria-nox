@@ -1054,6 +1054,16 @@
    "superseded_by": null
   },
   {
+   "id": "n-1_986",
+   "value": "1,986",
+   "population": "carried verbatim from the technical report v1.0.6 (condensation; no new measurement)",
+   "date": "2026-11-27",
+   "artifact": "paper/paper-tecnico-nox-mem.md",
+   "locator": "and 369–689 turns each; 1,986 question-answer pairs).",
+   "commit": "e1a1a67ee007",
+   "superseded_by": null
+  },
+  {
    "id": "n-1.0",
    "value": "1.0",
    "population": "carried verbatim from the technical report v1.0.6 (condensation; no new measurement)",
@@ -1151,6 +1161,16 @@
    "artifact": "paper/paper-tecnico-nox-mem.md",
    "locator": "ean per-query nDCG@10 ± 1.96·SEM (standard error of ",
    "commit": "e1a1a67ee007",
+   "superseded_by": null
+  },
+  {
+   "id": "n-10_000",
+   "value": "10,000",
+   "population": "re-analysis of existing per-query outputs added in the IP&M revision (no new run)",
+   "date": "2026-11-29",
+   "artifact": "paper/publication/ipm/data/revision-reanalysis-2026-11-29.json",
+   "locator": "\"subsets\": \"10,000\"",
+   "commit": "0eef2ff8fdab",
    "superseded_by": null
   },
   {
@@ -1444,6 +1464,16 @@
    "superseded_by": null
   },
   {
+   "id": "n-3.4pct",
+   "value": "3.4%",
+   "population": "re-analysis of existing per-query outputs added in the IP&M revision (no new run)",
+   "date": "2026-11-29",
+   "artifact": "paper/publication/ipm/data/revision-reanalysis-2026-11-29.json",
+   "locator": "\"subsets_mem0_ahead_pct\": \"3.4%\"",
+   "commit": "0eef2ff8fdab",
+   "superseded_by": null
+  },
+  {
    "id": "n-3.5",
    "value": "3.5",
    "population": "carried verbatim from the technical report v1.0.6 (condensation; no new measurement)",
@@ -1630,6 +1660,16 @@
    "date": "2026-11-27",
    "artifact": "paper/paper-tecnico-nox-mem.md",
    "locator": ".6):** Overall 51.68% (95% CI [49.87, 53.48]) agai",
+   "commit": "e1a1a67ee007",
+   "superseded_by": null
+  },
+  {
+   "id": "n-5_882",
+   "value": "5,882",
+   "population": "carried verbatim from the technical report v1.0.6 (condensation; no new measurement)",
+   "date": "2026-11-27",
+   "artifact": "paper/paper-tecnico-nox-mem.md",
+   "locator": "er an eval-isolated DB (5,882 LoCoMo + 940 LongMemEva",
    "commit": "e1a1a67ee007",
    "superseded_by": null
   },
