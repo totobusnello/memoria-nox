@@ -1,0 +1,78 @@
+{
+ "corpus": {
+  "locomo": {
+   "distinct_ids": 5882,
+   "rows": 5882,
+   "sha256": "0a78b479a2b07ec31797d06688ee4e2d7e61cdbb2dbff6e3bf0ff0ec9d72cb08"
+  },
+  "longmemeval": {
+   "distinct_ids": 940,
+   "rows": 948,
+   "sha256": "490a6ae0bec462cab145c440bc5265ec2629001985d59f38109207e1d8926e8d"
+  }
+ },
+ "inputs_sha256": {
+  "eval/q4-comparison/output/rc4/mem0.json": "20fbe5ebe0d6d29aee2f3295d40887d9a719cbdcdb37bd54efa290a1c2af9182",
+  "eval/q4-comparison/output/rc4/nox_mem.json": "760a8f0cf0de05c7570f1a4f0b4f5256ce77f4d82127db9b9cc248a2be17f98f"
+ },
+ "k": 10,
+ "matched_run_subsampling": {
+  "locomo": {
+   "diff_nox_minus_mem0_median": "0.0551",
+   "diff_nox_minus_mem0_p2_5": "-0.0036",
+   "diff_nox_minus_mem0_p97_5": "0.1161",
+   "full_set_ndcg10": {
+    "mem0": "0.4407",
+    "nox_mem": "0.4952"
+   },
+   "n_scored_both": 1982,
+   "subsets_mem0_ahead": 337,
+   "subsets_mem0_ahead_pct": "3.4%"
+  },
+  "longmemeval": {
+   "diff_nox_minus_mem0_median": "0.1221",
+   "diff_nox_minus_mem0_p2_5": "0.0658",
+   "diff_nox_minus_mem0_p97_5": "0.1813",
+   "full_set_ndcg10": {
+    "mem0": "0.4030",
+    "nox_mem": "0.5255"
+   },
+   "n_scored_both": 500,
+   "subsets_mem0_ahead": 0,
+   "subsets_mem0_ahead_pct": "0.0%"
+  }
+ },
+ "not_shown": "the canonical run's own 100-query samples are not retained; this does not separate sample from configuration in that run",
+ "queries": {
+  "locomo": {
+   "conversations": 10,
+   "n": 1982,
+   "native_categories": {
+    "1": 282,
+    "2": 321,
+    "3": 92,
+    "4": 841,
+    "5": 446
+   },
+   "raw_qa": 1986
+  },
+  "longmemeval": {
+   "n": 500,
+   "native_categories": {
+    "knowledge-update": 78,
+    "multi-session": 133,
+    "single-session-assistant": 56,
+    "single-session-preference": 30,
+    "single-session-user": 70,
+    "temporal-reasoning": 133
+   },
+   "raw_questions": 500,
+   "split": "longmemeval_oracle"
+  }
+ },
+ "script": "eval/q4-comparison/scripts/revision_reanalysis.py",
+ "seed": 42,
+ "subset_n": 100,
+ "subsets": 10000,
+ "what": "IP&M revision re-analysis of existing outputs; no new run"
+}
