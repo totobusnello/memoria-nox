@@ -104,7 +104,8 @@ stops:
 
 The analysis script is committed to `main` before the first scored call, and its commit is added
 here by a follow-up change that touches nothing else; it is the only code that produces reported
-numbers.
+numbers. **Analysis script: `eval/q4-comparison/rc5/analyze.py` at commit `242ee88`** (merged
+2026-11-29 as #779, before any scored call; the full ingest started from that commit at 14:14 UTC).
 
 - **Primary**: nDCG@10 as scored today by `aggregate.py` (native top 10, a repeated id counted once,
   no re-fill), per dataset and overall; the overall weights LoCoMo about 80% (1,982 vs 500
