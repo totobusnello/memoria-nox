@@ -138,6 +138,16 @@ running the full query set.
 
 ## 6. Critical Warning: Natural Order + --limit 100
 
+> ⚠️ **Errata 2026-11-29.** The first sentence below is wrong about the canonical run. The
+> categorized JSONL files were generated on 2026-06-28, two weeks *after* the canonical run of
+> 2026-06-15, so that run cannot have read them. It read `cache/queries-{locomo,longmemeval}.jsonl`
+> built on the run's pod by `/workspace/build_queries.py` (LoCoMo interleaved across conversations,
+> per the build notes); those files and the per-query outputs were lost with the pod, so the
+> canonical 100-query samples cannot be reconstructed. The distributions below describe the
+> **first 100 lines of the categorized files**, which is what a `--limit 100` run over *those*
+> files would score; they do not describe the canonical run. A re-analysis that does not depend on
+> the lost samples is in `eval/q4-comparison/scripts/revision_reanalysis.py`.
+
 The canonical 2026-06-15 run used `--limit 100` per dataset. The categorized JSONL files
 are ordered by conversation/question source order, NOT stratified. Running with `--limit 100`
 gives the following distribution:
