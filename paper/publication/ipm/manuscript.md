@@ -12,7 +12,7 @@ Persistent memory for large language model (LLM) agents is usually a service bui
 - A pre-specified comparison of six memory systems for LLM agents on one corpus of 6,830 documents, reporting every unfavourable result and every deployment failure.
 - Rankings depend on configuration: nox-mem and Mem0 split the two datasets under default embedders, and nox-mem led both in a later matched-embedder run (0.5013 vs 0.4331).
 - nox-mem keeps each agent's memory in one SQLite file and one process; its knowledge-graph path answers in 2.5 ms median with no model call.
-- The severity signal the design was built around shows no significant effect (+0.0065 nDCG@10, 95% CI crossing zero); section-aware ranking carries nearly all of the ranking gain.
+- The severity signal the design was built around shows no significant effect (+0.0065 nDCG@10, 95% CI crossing zero); section-aware ranking carries nearly all of the boost stack's gain.
 
 **Keywords:** LLM agents; agent memory; hybrid retrieval; reciprocal rank fusion; retrieval evaluation; reproducibility
 
@@ -152,9 +152,9 @@ The five competitors were chosen by GitHub stars, recent commit activity and ove
 
 ### 4.3 Data, samples and metric
 
-**Corpus.** The corpus is the union of the evidence passages of two public benchmarks. LoCoMo (Maharana et al., 2024) contributes 5,882 dialogue turns from its ten long conversations, one document per turn. LongMemEval (Wu et al., 2025) contributes 948 chat sessions from its oracle variant, one document per session. The oracle variant holds only the sessions that contain each question's evidence, without the distractor sessions of the benchmark's larger variants, so this half of the corpus is easier to search than the full benchmark (Section 6.3). The union holds 6,830 documents with 6,822 distinct identifiers. The eight shared identifiers are LongMemEval sessions that appear under more than one question with different text; Section 4.5 explains how each system handled them.
+**Corpus.** The corpus is the union of the evidence passages of two public benchmarks. LoCoMo (Maharana et al., 2024) contributes 5,882 dialogue turns from its ten long conversations, one document per turn. LongMemEval (Wu et al., 2025) contributes 948 chat sessions from its oracle variant, one document per session. The oracle variant holds only the sessions that contain each question's evidence, without the distractor sessions of the benchmark's larger variants (Section 6.3). The union holds 6,830 documents with 6,822 distinct identifiers. The eight shared identifiers are LongMemEval sessions that appear under more than one question with different text; Section 4.5 explains how each system handled them.
 
-**Queries and gold labels.** LoCoMo has 1,986 questions. We keep 1,982: the evidence field of the other four does not resolve to any turn in the corpus. All 500 LongMemEval questions are kept, for 2,482 queries in total. The gold labels are the benchmarks' own: the evidence turns for LoCoMo and the answer sessions for LongMemEval. Every gold document exists in the corpus. Section 4.7 maps the native question types to six categories.
+**Queries and gold labels.** LoCoMo has 1,986 questions. We keep 1,982: the other four list no evidence turn, so they have no gold label. All 500 LongMemEval questions are kept, for 2,482 queries in total. The gold labels are the benchmarks' own: the evidence turns for LoCoMo and the answer sessions for LongMemEval. Every gold document exists in the corpus. Section 4.7 maps the native question types to six categories.
 
 **Metric.** Retrieval is scored by nDCG@10 with binary relevance, with recall@10 (R@10) and mean reciprocal rank (MRR) alongside. A retrieved identifier counts once, at the rank of its first occurrence. Latency is wall-clock time around the adapter call.
 
@@ -166,15 +166,15 @@ The five competitors were chosen by GitHub stars, recent commit activity and ove
 |---|---|---|---|---|
 | Comparison, canonical run | the comparison query set | 100 queries per dataset | first 100 lines of each query file built for the run; not retained (see below) | 4.4 |
 | Comparison, full set | the comparison query set | 2,482 queries | all queries | 4.5–4.7 |
-| Ablation set | entity-oriented queries over the system's own store | 100 queries | selection not documented | 5.1 |
+| Ablation set | entity-oriented internal queries | 100 queries | selection not documented | 5.1 |
 | Severity ablation | internal queries whose answer is an incident or an operational lesson | 31 queries | six chosen by hand, the rest by keyword and category match | 5.1 |
 | Severity follow-up | internal golden set | 60 queries | the whole set; lexical layer only | 5.1 |
 | EverMemBench | the five released batches | 3,121 queries | all queries | 5.2 |
-| LongMemEval task accuracy | LongMemEval, oracle variant | 300 questions | stratified: 30 per cell over six question types, with and without abstention (seed 42) | 5.3 |
+| LongMemEval task accuracy | LongMemEval, oracle variant | 300 questions | stratified: 30 per cell over ten cells, formed by the six question types and whether the question tests abstention (seed 42) | 5.3 |
 
-The internal sets in Section 5.1 were written by the author of the system, with no second annotator; their scores measure retrieval on this system's own operational questions and are not comparable with benchmark scores.
+The internal query sets of Section 5.1 come from the system's own development, and no record shows a second annotator; their scores describe retrieval on this system's operational questions and are not comparable with benchmark scores.
 
-**The canonical-run sample.** The canonical run scored the first 100 queries of each dataset's query file. The files were built for that run, and its build notes specify that LoCoMo questions were interleaved across the ten conversations; no order is recorded for LongMemEval. The files and the per-query outputs were not retained. The exact 200 queries therefore cannot be reconstructed, and the canonical figures cannot be rescored.
+**The canonical-run sample.** The canonical run scored the first 100 queries of each dataset's query file. The files were built for that run, and notes kept at the time specify that LoCoMo questions were interleaved across the ten conversations; no order is recorded for LongMemEval. The files and the per-query outputs were not retained. The exact 200 queries therefore cannot be reconstructed, and the canonical figures cannot be rescored.
 
 To check whether a 100-query sample could by itself produce the reversal reported in Section 4.5, we resampled the embedding-matched run, which kept per-query outputs for all 2,482 queries. Over 10,000 random subsets of 100 queries per dataset, Mem0 scored above nox-mem in 3.4% of LoCoMo subsets and in none of the LongMemEval subsets. Sample size alone is therefore an unlikely explanation. This check does not separate the effect of the sample from the effect of the configuration in the canonical run, because the canonical sample itself is lost.
 
