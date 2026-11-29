@@ -152,3 +152,54 @@ Run on the research host inside tmux, keys from the owner's environment, never i
 They do not measure answer quality, only evidence retrieval. They condition on one ingestion order
 and one realization of the extraction; the order is not varied. They do not test Mem0's graph
 memory.
+
+## 10. Amendments (dated; all before the first scored call)
+
+**A1 (2026-11-29, found while preparing the smoke).** In mem0 2.0.10, Qdrant's BM25 needs the
+`fastembed` package, which ships in the `[extras]` extra, not in a plain install nor in `[nlp]`;
+without it mem0 logs one warning and searches by semantic similarity only. mem0's own README tells
+users to install `mem0ai[nlp]` "for enhanced hybrid search with BM25", which does not bring
+`fastembed`. To give M0, M1 and M-default the hybrid search this protocol names, `fastembed` is
+installed in every Mem0 environment; M-default also gets `[nlp]` and `en_core_web_sm`, as the README
+says. Gate 2 must show a non-zero `bm25_score` in `search(..., explain=True)`.
+
+**A2 (2026-11-29, owner's approval 10:17 BRT: "aprovo").** mem0's default LLM is `gpt-5-mini`, but
+mem0 2.0.10 (and the latest release, 2.2.1, checked) does not list that name among reasoning models,
+sends `temperature=0.1`, receives HTTP 400 ("Only the default (1) value is supported") and returns
+`[]` without raising: with `infer=True` and the default LLM, **no memory is stored**. Measured in
+the smoke on three documents (0 records, three 400 errors). M1, M1s and M-default therefore set the
+documented config option `llm.config.is_reasoning_model = True` (model unchanged, `gpt-5-mini`), the
+minimum that makes mem0's default LLM work; the manuscript reports both the failure of the literal
+default and this setting. With it, the same three documents gave one fact each, every fact carrying
+its `chunk_id`, model `gpt-5-mini-2025-08-07`.
+
+**Observation, not an amendment.** LoCoMo turn documents carry no session date, so mem0's extractor
+dates facts with the clock of the run (e.g. "November 28, 2026" for a 2023 conversation). The corpus
+is unchanged for every system; the effect is reported in the M1 diagnostics by question category.
+
+**Smoke result (2026-11-29, not scored).** Gates 1 to 5 passed. Gate 1: Qdrant, 3072-d Gemini
+embedder, `gpt-5-mini` with A2, `fastembed` present. Gate 2: 393 results with a positive
+`bm25_score` in M0, none in M0-off. Gate 3: the store's ids were unchanged by every search
+process. Gate 4: of 150 M1 documents, 135 gave at least one fact, 15 gave an empty extraction, with
+no LLM or add error, and 396 records logged equal the 396 points stored. Gate 5: every point
+carries a corpus `chunk_id`, and no search failed. Gate 6 failed as expected: the projection was
+US$ 95.21 with the 30% margin (M1 35.72, M-default 34.98, M1s 22.38, the rest 2.14). The smoke cost
+US$ 0.59 in LLM calls. Measured time per M1 document: 12.9 s (LoCoMo) and 41.4 s (LongMemEval).
+
+**A3 (2026-11-29, owner's decision 11:10 BRT: "A vamos").** All arms run (option A of the
+cost note). The cap of §5 item 6 becomes **US$ 100** for the extraction arms together, enforced by
+a running spend cap shared by the arms that run in parallel (`RC5_SPEND_DIR`,
+`RC5_SPEND_CAP_USD` in `eval/q4-comparison/rc5/mem0_arm.py`): before each document the arms'
+logged spend at list prices is summed, and an arm stops before the document that would start
+above the cap. A stopped arm is reported as stopped, with the documents it reached. Ingestion is
+sequential within an arm (the write context depends on order), so M1 takes about 32 hours; a
+process that dies is resumed with `--resume`, which skips the documents already logged and does
+not re-add a document whose records were written before the crash.
+
+**Code of these runs** (all in `eval/q4-comparison/rc5/`): `mem0_arm.py` (Mem0 arms),
+`noxprod_arm.mjs` (N-prod), `smoke.py` (§5 gates), `analyze.py` (§6, the only code that produces
+reported numbers; it also holds the fixed rule for the 60-record fact-to-source sample,
+`audit_sample`), and the pinned environments `requirements-rc5.txt` (M0, M1, M1s) and
+`requirements-rc5-default.txt` (M-default). `analyze.py` was checked against the rc4 outputs: it
+reproduces 0.5013 and 0.4331 overall and both per-dataset means. The conversation filter of the
+scoped sensitivity for the search-only arms is added in a later commit, before any scored search.
