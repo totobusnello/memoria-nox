@@ -204,3 +204,15 @@ reported numbers; it also holds the fixed rule for the 60-record fact-to-source 
 `requirements-rc5-default.txt` (M-default). `analyze.py` was checked against the rc4 outputs: it
 reproduces 0.5013 and 0.4331 overall and both per-dataset means. The conversation filter of the
 scoped sensitivity for the search-only arms is added in a later commit, before any scored search.
+
+**Scoped sensitivity, as implemented (2026-11-29, before any scored search).** M0 and M0-off: the
+search adds `source = <conversation>` to mem0's filters; Qdrant applies the payload filter to both
+the dense and the BM25 leg before ranking (checked: with the filter every result of conv-30/conv-41
+queries is from the query's conversation; without it, 1 or 2 of 10 were not). N-core: `rc5/ncore_arm.py`
+restricts the FTS5 leg with `conv_id = ?` and replaces the dense KNN by the exhaustive L2 distance over
+the conversation's vectors (L2 is vec0's metric: on five queries the exhaustive top 30 equalled the
+KNN top 30); the union run of the same script reproduced the rc4 top 10 on 20 of 20 queries. N-prod
+has no filter of its own, so each LoCoMo conversation gets its own isolated store
+(`noxprod_arm.mjs --conv`) and the production search runs unchanged on it. M1s is scoped at write
+time, as stated in §3. The ingest launcher of the Mem0 arms (`rc5/run-ingest.sh`) is versioned here as
+the file that started the run at 14:14 UTC; N-prod is ingested by `rc5/run-nprod-ingest.sh`.

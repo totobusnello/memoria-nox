@@ -3,6 +3,9 @@
 //
 //   node rc5/noxprod_arm.mjs ingest --pkg <nox-mem package dir> --store DIR --docs smoke|full [--limit N]
 //   node rc5/noxprod_arm.mjs search --pkg <dir> --store DIR --queries FILE --out FILE [--fetch 50] [--limit N]
+//   --conv <conv-id> (both commands): scoped sensitivity. Ingest only that LoCoMo conversation's documents
+//   into DIR (one isolated store per conversation) and search only that conversation's queries, so the
+//   production search runs unchanged on exactly the conversation's documents (it has no filter of its own).
 //
 // Ingest writes each corpus document to DIR/ws/corpus/<n>.md and calls the package's own
 // ingestFile() (which chunks and embeds as the CLI does). Search calls searchHybrid(), the function
@@ -28,6 +31,7 @@ const cmd = process.argv[2];
 const pkg = path.resolve(arg("pkg"));
 const store = path.resolve(arg("store"));
 const limit = parseInt(arg("limit", "0"), 10);
+const conv = arg("conv");
 
 fs.mkdirSync(path.join(store, "ws", "corpus"), { recursive: true });
 process.env.NOX_DB_PATH = path.join(store, "nox.db");
@@ -42,6 +46,8 @@ const gitSha = () => {
   return s + (d ? "+dirty" : "");
 };
 const pkgVersion = JSON.parse(fs.readFileSync(path.join(pkg, "package.json"))).version;
+const pkgFiles = Object.fromEntries(["search.js", "search-expansion.js", "ingest.js", "embed.js", "db.js"]
+  .map((f) => [f, sha256(path.join(pkg, "dist", f))]));
 const imp = (rel) => import(pathToFileURL(path.join(pkg, "dist", rel)).href);
 
 function loadCorpus() {
@@ -63,6 +69,8 @@ async function ingest() {
   if (fs.existsSync(logPath) && fs.statSync(logPath).size) throw new Error("ingest.jsonl exists: refusing to ingest twice");
   let docs = loadCorpus();
   if (arg("docs") === "smoke") { const ids = smokeIds(); docs = docs.filter((d) => ids.has(d.id)); }
+  if (conv) docs = docs.filter((d) => d.dataset === "locomo" && d.conversation_id === conv);
+  if (!docs.length) throw new Error("no documents selected");
   if (limit) docs = docs.slice(0, limit);
   const { ingestFile } = await imp("ingest.js");
   const { getDb } = await imp("db.js");
@@ -71,7 +79,7 @@ async function ingest() {
   if (!path.resolve(dbFile).startsWith(store)) throw new Error(`DB ${dbFile} is outside the store`);
   const map = {};
   const out = fs.createWriteStream(logPath);
-  out.write(JSON.stringify({ meta: { arm: "N-prod", pkg_version: pkgVersion, commit: gitSha(), docs: arg("docs"), n_docs: docs.length,
+  out.write(JSON.stringify({ meta: { arm: "N-prod", pkg_version: pkgVersion, pkg_files_sha256: pkgFiles, commit: gitSha(), docs: arg("docs"), conv: conv ?? null, n_docs: docs.length,
     db: dbFile, started_at: new Date().toISOString(),
     corpus_sha256: Object.fromEntries(["locomo.jsonl", "longmemeval.jsonl"].map((n) => [n, sha256(path.join(DATA, n))])) } }) + "\n");
   for (let i = 0; i < docs.length; i++) {
@@ -109,6 +117,7 @@ async function search() {
   const db = getDb();
   const before = db.prepare("SELECT count(*) AS n, total(id) AS s FROM chunks").get();
   let qs = fs.readFileSync(arg("queries"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
+  if (conv) qs = qs.filter((q) => q.dataset === "locomo" && q.question_id.split("::")[0] === conv);
   if (limit) qs = qs.slice(0, limit);
   const fetch = parseInt(arg("fetch", "50"), 10);
   const toId = (r) => {
@@ -134,7 +143,7 @@ async function search() {
   }
   const after = db.prepare("SELECT count(*) AS n, total(id) AS s FROM chunks").get();
   if (before.n !== after.n || before.s !== after.s) throw new Error("search changed the chunks table");
-  const meta = { system: "nox-mem", arm: "N-prod", pkg_version: pkgVersion, commit: gitSha(), n_queries: out.length,
+  const meta = { system: "nox-mem", arm: conv ? "N-prod-s" : "N-prod", conv: conv ?? null, pkg_version: pkgVersion, pkg_files_sha256: pkgFiles, commit: gitSha(), n_queries: out.length,
     n_errors: out.filter((r) => r.error).length, queries_sha256: sha256(arg("queries")), track_access: false,
     chunks_unchanged: true, started_at: new Date().toISOString() };
   fs.writeFileSync(arg("out"), JSON.stringify({ meta, queries: out }));

@@ -403,7 +403,9 @@ def cmd_search(a):
         sys.exit("store is empty: search refuses to run (and never ingests)")
     threshold = 0.1 if arm == "Mdefault" else 0.0
     queries = [json.loads(l) for l in open(a.queries) if l.strip()]
-    if INGEST_ARM[arm] == "M1s":
+    if a.scope == "conversation" and arm not in ("M0", "M0-off"):
+        sys.exit("--scope conversation is defined for the search-only arms M0 and M0-off (M1s is scoped at write time)")
+    if INGEST_ARM[arm] == "M1s" or a.scope == "conversation":
         queries = [q for q in queries if q["dataset"] == "locomo"]
     if a.limit:
         queries = queries[: a.limit]
@@ -415,6 +417,8 @@ def cmd_search(a):
     for q in queries:
         conv = q["question_id"].split("::")[0] if q["dataset"] == "locomo" else q["question_id"]
         user = user_for(arm, conv)
+        # scoped sensitivity: Qdrant applies the payload filter to the dense and the BM25 leg before ranking
+        flt = {"user_id": user, "source": conv} if a.scope == "conversation" else {"user_id": user}
         t = time.time()
         rec = {"dataset": q["dataset"], "category": q.get("category_name"), "question_id": q["question_id"],
                "query": q["question"], "gold_chunk_ids": q["gold_chunk_ids"], "k": a.k, "error": None}
@@ -422,11 +426,15 @@ def cmd_search(a):
             # primary: the arm's native top_k (Mdefault keeps mem0's default 20, cut to k at scoring);
             # mem0's top_k changes its internal candidate pool, so the k-list is never a cut of a deeper call
             primary_top_k = 20 if arm == "Mdefault" else a.k
-            raw = client.search(q["question"], top_k=primary_top_k, filters={"user_id": user},
+            raw = client.search(q["question"], top_k=primary_top_k, filters=flt,
                                 threshold=threshold, explain=a.explain)
             rec["results"] = _map(raw, a.explain)[: a.k]
+            if a.scope == "conversation":
+                bad = [r["id"] for r in rec["results"] if not r["id"].startswith(conv + "::")]
+                if bad:
+                    raise RuntimeError(f"result outside the conversation: {bad[:3]}")
             if a.fetch > primary_top_k:  # document-view sensitivity: a separate, deeper call
-                raw_deep = client.search(q["question"], top_k=a.fetch, filters={"user_id": user},
+                raw_deep = client.search(q["question"], top_k=a.fetch, filters=flt,
                                          threshold=threshold)
                 rec["results_fetch"] = _map(raw_deep, False)
         except Exception as e:
@@ -438,6 +446,7 @@ def cmd_search(a):
         sys.exit(f"search process changed the store: add() x{len(add_calls)}, ids {ids_before} -> {ids_after}")
     cfg["store_ids"] = {"count": ids_before[0], "sha256": ids_before[1], "unchanged": True}
     cfg["threshold"] = threshold
+    cfg["scope"] = a.scope
     meta = {"system": "mem0", "arm": arm, "n_queries": len(out_q), "k": a.k, "fetch": a.fetch, "commit": git_sha(),
             "started_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "effective_config": cfg,
             "queries_file": str(a.queries), "queries_sha256": sha256(Path(a.queries)), "pip_freeze": pip_freeze(),
@@ -467,6 +476,7 @@ def main():
     s.add_argument("--fetch", type=int, default=50)
     s.add_argument("--explain", action="store_true")
     s.add_argument("--limit", type=int, default=0)
+    s.add_argument("--scope", choices=["union", "conversation"], default="union")
     a = p.parse_args()
     {"ingest": cmd_ingest, "search": cmd_search}[a.cmd](a)
 
