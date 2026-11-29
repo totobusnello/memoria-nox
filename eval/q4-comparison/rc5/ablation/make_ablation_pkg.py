@@ -21,6 +21,10 @@ src, dst = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 if dst.exists():
     sys.exit(f"{dst} exists")
 shutil.copytree(src, dst, symlinks=True)
+# npm may hoist the package's dependencies to the node_modules that contains it; the copy lives
+# elsewhere, so it gets a link to that directory (resolution then finds the same dependency files)
+if not (dst / "node_modules").exists() and src.parent.name == "node_modules":
+    (dst / "node_modules").symlink_to(src.parent)
 f = dst / "dist" / "search.js"
 s = f.read_text()
 before = hashlib.sha256(s.encode()).hexdigest()
