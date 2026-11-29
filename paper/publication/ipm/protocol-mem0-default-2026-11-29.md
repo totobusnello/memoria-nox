@@ -1,0 +1,154 @@
+# Protocol v2: Mem0 with its write and search paths on, and nox-mem through its production path
+
+Status: **v2, approved by the owner on 2026-11-29 at 10:06 BRT ("aprovo as sugestoes"), with the
+three decisions of §8. Nothing has been run.** Frozen on `main` before the first scored call. v1 (2026-11-29, same file in git history) was challenged by two voices, Codex
+and Kimi (opinions kept outside the repository, with receipts); every change below answers one of
+their points or an entry of `revision-divergences.md`. Both said the same of v1: rc4 cannot serve
+as a causal control, "near default" is the wrong name, and the smoke and the scoring would let
+silent failures through.
+
+## 1. Questions
+
+Q1. On the comparison corpus and queries, how does Mem0 2.0.10 rank evidence when its own hybrid
+search and its LLM fact extraction are on, with the embedder matched to nox-mem?
+Q2. Within that configuration, what does each of the two paths contribute: hybrid BM25 scoring at
+search time, and fact extraction at write time?
+Q3. How does nox-mem score when run through its production code path (the system of §3), against
+the harness's hybrid core that produced the published numbers (D9)?
+
+rc4 (2026-06-29) is **not** a control for any of these: its Mem0 search code was never committed
+(D13) and its store differs. It is kept as the historical result it is.
+
+## 2. Fixed in every arm
+
+- Corpus: `eval/q4-comparison/cache/{locomo,longmemeval}.jsonl`, 6,830 documents (sha256 in
+  `paper/publication/ipm/data/revision-reanalysis-2026-11-29.json`), in file order.
+- Queries and gold: `cache/queries-rc4-all.jsonl`, 2,482 queries, k = 10.
+- Embedder: `gemini-embedding-001`, 3072-d, for both systems.
+- Every script, adapter and patch used is committed to `main` before the first scored call; each
+  output's meta records the resolved commit sha, `pip freeze` / `npm ls`, the effective
+  configuration read back from the running objects (credentials removed), and the remote model
+  identifier returned by the provider on each call (not only the alias requested).
+
+## 3. Arms
+
+| arm | system and path | write | search | answers |
+|---|---|---|---|---|
+| **M0-off** | Mem0 2.0.10, Qdrant local | raw passages (`infer=False`) | dense only: Qdrant `keyword_search` disabled by a patch that returns `None`, which is mem0's own fallback | Q2 (reference) |
+| **M0** | same store as M0-off, no re-ingest | raw passages | hybrid: BM25 on (mem0 default with Qdrant) | Q2: M0 − M0-off = BM25 effect on raw passages |
+| **M1** | Mem0 2.0.10, Qdrant local, new store | LLM fact extraction (`infer=True`), LLM = mem0's default (`openai`, `gpt-5-mini`; `OPENROUTER_API_KEY` must be unset) | hybrid | Q1; M1 − M0 = total effect of turning extraction on (not the "quality of extracted text" alone) |
+| **N-core** | nox-mem harness `hybrid` adapter, the code that produced Table 6 (`cache/rc4-nox-hybrid.db`) | as rc4 | as rc4 | reference for Q3 |
+| **N-prod** | nox-mem through its production search (`prod` mode: an isolated instance of the released package, its own database, never the production one) | the package's own ingest | the package's default search (query expansion, boosts, diversity filter as shipped); KG path off, as in N-core, declared | Q3: N-prod − N-core |
+
+**Names.** M1 is reported as "Mem0 2.0.10 with LLM extraction and hybrid search, matched embedder",
+never as "Mem0 default". Its remaining departures from Mem0's documented default are listed in the
+text: Gemini embedder (default OpenAI), `threshold=0.0` (default 0.1), no `[nlp]` extra (query-entity
+boost inactive), `top_k=10` (default 20), and one namespace for the whole corpus.
+
+**Namespace.** All arms use one namespace for the whole corpus, as every published run did, and
+every system searches the same universe (no dataset filter). This mixes conversations and datasets
+in Mem0's write context (the "10 earlier messages" of the scope become the 10 previous corpus
+documents). Conclusions are limited to this union-corpus task. A scoped sensitivity (one Mem0
+`user_id` per LoCoMo conversation and per LongMemEval question, with the matching search filter
+applied to **every** system) is pre-specified on a subset if the owner approves its cost (§8).
+
+**M-default** (decision 1, §8): Mem0 2.0.10 exactly as documented: OpenAI `text-embedding-3-small`,
+threshold 0.1, the `[nlp]` extra installed, `infer=True`, Qdrant, default `top_k` cut to the scored
+k = 10 only at scoring time. Only this arm may be called "Mem0 default"; it is not paired with
+nox-mem's embedder, and it is the first arm dropped if the projected cost exceeds the cap.
+
+**Scoped sensitivity, LoCoMo only** (decision 2, §8): each LoCoMo conversation becomes its own scope
+and every system searches only the documents of the query's conversation. Search-only arms (M0-off,
+M0, N-core, N-prod) apply the conversation filter at search time on their existing stores; M1 is
+re-ingested with one `user_id` per conversation (its write context changes), as **M1-s**. The
+contrasts of §6 are repeated on this subset and reported beside the union-corpus ones.
+
+## 4. How mem0 2.0.10 writes with `infer=True` (from the source)
+
+`memory/main.py:830-1030`: one LLM call per `add()`, given up to 10 stored memories similar to the
+input and up to 10 earlier messages of the same scope; each extracted fact becomes a new record
+with a deep copy of the call's metadata, so `chunk_id` names **the `add()` that created it**, not a
+verified source of the fact; no UPDATE or DELETE on this path; a fact whose text hash matches one
+of the **10 retrieved memories** or another fact of the same call is skipped (not a global dedup);
+if extraction returns nothing, or the LLM call fails, the method returns `[]` without raising and
+the document leaves nothing searchable.
+
+## 5. Gates before the full run (smoke; not scored)
+
+The smoke ingests a **pre-chosen, stratified** set: 30 LoCoMo documents from two conversations
+(contiguous, so the write context is realistic) and 20 LongMemEval sessions including the five
+longest, after a prefix of 100 documents so that the store is not empty. It runs M0/M0-off and M1
+into fresh, separate collections **and** separate message histories. It must show, or the run
+stops:
+
+1. **Effective configuration**, read back from the live objects in each process: Qdrant (not
+   Chroma: `lib/all_gemini_config.py` currently forces Chroma and must be changed), dimension
+   3072, embedder, `infer`, and for M1 the model actually called.
+2. **BM25 in the scoring path**: on a diagnostic query with a known rare term, M0's `search()`
+   gives a positive lexical contribution to a dense candidate, and M0-off gives none; a hit from
+   `keyword_search()` alone does not count.
+3. **No re-ingest on reopen**: the search process reopens the store, performs no `add()`, and
+   finds the same record ids (the adapter's current reingest heuristic compares memory and
+   document counts, which never match under `infer=True`; it is replaced by an explicit flag).
+4. **End-to-end accounting**: documents attempted = documents with ≥1 record + documents with an
+   empty extraction + LLM or parse errors + embedding failures, each counted from logs and the
+   store, not from the adapter's `ingested` counter (which counts `[]` as success).
+5. **Provenance**: every M1 record carries a corpus `chunk_id`; every search result maps to a
+   corpus id, with no fallback to a mem0 UUID.
+6. **Cost**: input, output (including reasoning) and embedding tokens per document, by dataset and
+   by length decile, projected to the full corpus with a 30% margin. If the projection for all
+   arms exceeds **US$ 30**, stop and ask the owner. A running spend cap aborts the full run at the
+   same ceiling.
+
+## 6. Outcomes and analysis (frozen before the first scored call)
+
+The analysis script is committed to `main` before the first scored call, and its commit is added
+here by a follow-up change that touches nothing else; it is the only code that produces reported
+numbers.
+
+- **Primary**: nDCG@10 as scored today by `aggregate.py` (native top 10, a repeated id counted once,
+  no re-fill), per dataset and overall; the overall weights LoCoMo about 80% (1,982 vs 500
+  queries), so both datasets are always shown beside it.
+- **Denominator**: every eligible query in every arm. A technical failure (error, timeout, no
+  result) counts as zero; the count of failures per arm is reported. A sensitivity excludes them.
+- **Sensitivity, document view**: fetch the top 50, collapse to the first occurrence of each corpus
+  id, re-fill to 10, rescore; applied identically to every arm. Also reported: distinct ids per
+  top 10 and repeats.
+- **Paired contrasts**, by query id with identical gold: M0 − M0-off, M1 − M0, M1 − N-core,
+  N-prod − N-core, M1 − N-prod, and M-default − N-prod (each system at its own documented
+  default, embedders not matched; reported as such). Intervals by **cluster bootstrap** (resampling LoCoMo
+  conversations and LongMemEval questions within dataset, 10,000 resamples, seed 42), plus
+  leave-one-conversation-out for LoCoMo. A difference whose 95% interval includes zero is
+  reported as "no difference shown", in both directions.
+- **M1 diagnostics**: share of each query's gold documents with at least one record (a coverage
+  ceiling on recall), documents with zero facts, facts per document by length, hash-dedup skips
+  with the id that won, LLM errors and truncations.
+- **Fact-to-source audit**: before the run, a sample of 60 M1 records is fixed by rule (seeded,
+  stratified by dataset, including documents at conversation and dataset boundaries); after the
+  run, each is checked by reading whether its credited `chunk_id` states the fact. Reported as a
+  rate with its interval.
+
+## 7. Reporting and preservation
+
+Reported whatever the outcome: a win, a loss, no difference shown, or a run stopped by the cost
+cap. Each sentence in the manuscript names the arm it rests on. Preserved outside git, in two
+copies, with sha256 in `MANIFESTO-LASTRO.json`: per-query outputs of every arm, the M1
+fact-to-chunk table, ingest logs, the effective configuration, and the stores themselves (so that
+the rankings can be recomputed, not only verified).
+
+Run on the research host inside tmux, keys from the owner's environment, never in a file.
+
+## 8. Decisions taken by the owner (2026-11-29, 10:06 BRT)
+
+1. **M-default included** (§3), first to drop under the cost cap.
+2. **Scoped sensitivity on LoCoMo only**, per conversation (§3); not on LongMemEval, where one
+   scope per question would re-extract the long sessions.
+3. **N-prod runs nox-mem 3.11.2** (the current npm release, which anyone can install; the build of
+   the 2026 runs cannot be recovered with certainty), **with its KG path off**, as in N-core and
+   declared. §3 of the manuscript will describe 3.11.2 and list what changed since June 2026.
+
+## 9. What these runs cannot show
+
+They do not measure answer quality, only evidence retrieval. They condition on one ingestion order
+and one realization of the extraction; the order is not varied. They do not test Mem0's graph
+memory.
