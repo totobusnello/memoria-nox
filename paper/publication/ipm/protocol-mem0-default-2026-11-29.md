@@ -216,3 +216,26 @@ has no filter of its own, so each LoCoMo conversation gets its own isolated stor
 (`noxprod_arm.mjs --conv`) and the production search runs unchanged on it. M1s is scoped at write
 time, as stated in §3. The ingest launcher of the Mem0 arms (`rc5/run-ingest.sh`) is versioned here as
 the file that started the run at 14:14 UTC; N-prod is ingested by `rc5/run-nprod-ingest.sh`.
+
+## 11. Exploratory: where N-prod loses against N-core (not pre-specified)
+
+Added 2026-11-29 after the N-prod result was seen (N-prod 0.4546 against N-core 0.5013; contrast
+−0.047, 95% interval [−0.060, −0.030]), at the owner's request (16:42 BRT: "quero saber da onde vem
+a queda"). Everything in this section is **exploratory** and is reported as such, never as a
+pre-specified result. Six searches over copies of the N-prod union store, top 10, all 2,482 queries,
+scored by `analyze.py`:
+
+| run | change from N-prod |
+|---|---|
+| R0 | none (re-run; measures run-to-run noise, since query expansion calls an LLM) |
+| R1 | query expansion off, by the product's own setting `meta.expansion_enabled = false` |
+| R2 | FTS boosts off by the package's own variables (type, source type, section, recency; salience `off`) |
+| R3 | diversity filter (`search-dedup`) off |
+| R4 | candidate depth 30 per FTS batch and 30 for the semantic batch, as in N-core |
+| R5 | R1 + R2 + R3 + R4 |
+
+R3 and R4 need two switches that the package does not have; `rc5/ablation/make_ablation_pkg.py`
+adds them to a copy of the installed package, env-gated, with the defaults unchanged (checked: with
+no switch set, the copy returned the same ids and scores as the original on 15 of 15 queries). What
+R5 leaves against N-core is attributed to the remaining differences (chunking of long sessions, FTS
+query sanitisation, fusion keys), which these runs do not separate.
