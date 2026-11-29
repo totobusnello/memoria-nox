@@ -251,3 +251,11 @@ chunk) and falls back to OR only when that returns nothing **and** no embedding 
 Second round: R6 = `NOX_FTS_OR_FALLBACK=on` (product setting: OR only when AND is empty), R7 = OR
 query always (`NOX_ABL_FTS_OR=1`, a switch added to the ablation copy; with no switch set the copy
 again returned the original ids and scores on 15 of 15 queries).
+
+**Second round result (exploratory, 17:40 BRT).** R6 0.4458 (LoCoMo 0.4157, LongMemEval 0.5650),
+R7 0.4404 (0.4108, 0.5576), against R0 0.4555 (0.4504, 0.4757). With the OR query the two legs
+agree again (single-list top results: R6 1, R7 3), LongMemEval rises above N-core (R7 − R0 +0.082
+[0.060, 0.105]) and LoCoMo falls (−0.040 [−0.061, −0.019]); overall no difference is shown. The AND
+query therefore disables the lexical leg, but is not the whole N-prod − N-core gap. Third round:
+R8 = OR + expansion off (one FTS batch against one semantic batch, as in N-core); R9 = R8 + boosts
+off + dedupe off + depth 30/30.
