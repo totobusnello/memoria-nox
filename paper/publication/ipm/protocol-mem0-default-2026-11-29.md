@@ -239,3 +239,15 @@ adds them to a copy of the installed package, env-gated, with the defaults uncha
 no switch set, the copy returned the same ids and scores as the original on 15 of 15 queries). What
 R5 leaves against N-core is attributed to the remaining differences (chunking of long sessions, FTS
 query sanitisation, fusion keys), which these runs do not separate.
+
+**First round result (exploratory, 2026-11-29 17:10 BRT).** R0 0.4555, R1 0.4540, R2 0.4544, R3
+0.4538, R4 0.4548, R5 0.4548 (N-prod 0.4546, N-core 0.5013): none of the four components moves the
+score by more than 0.002, and N-core − R5 = 0.0465 [0.0295, 0.0596]. In R0, 2,423 of 2,482 queries
+have a top result whose fused score is that of a single list (N-core: 172), so N-prod's two legs
+almost never agree on a chunk. Cause found in the package source: N-prod's FTS leg passes the
+sanitized question to FTS5 as is (implicit AND: every word, stopwords included, must occur in the
+chunk) and falls back to OR only when that returns nothing **and** no embedding key is configured
+(`NOX_FTS_OR_FALLBACK=auto`), so with a key it never does; N-core's FTS leg joins the tokens with OR.
+Second round: R6 = `NOX_FTS_OR_FALLBACK=on` (product setting: OR only when AND is empty), R7 = OR
+query always (`NOX_ABL_FTS_OR=1`, a switch added to the ablation copy; with no switch set the copy
+again returned the original ids and scores on 15 of 15 queries).
