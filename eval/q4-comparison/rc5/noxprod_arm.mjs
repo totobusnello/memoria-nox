@@ -145,7 +145,10 @@ async function search() {
   if (before.n !== after.n || before.s !== after.s) throw new Error("search changed the chunks table");
   const meta = { system: "nox-mem", arm: conv ? "N-prod-s" : "N-prod", conv: conv ?? null, pkg_version: pkgVersion, pkg_files_sha256: pkgFiles, commit: gitSha(), n_queries: out.length,
     n_errors: out.filter((r) => r.error).length, queries_sha256: sha256(arg("queries")), track_access: false,
-    chunks_unchanged: true, started_at: new Date().toISOString() };
+    chunks_unchanged: true, started_at: new Date().toISOString(),
+    env_switches: Object.fromEntries(Object.entries(process.env).filter(([k]) => /^NOX_(ABL_|DISABLE_|SALIENCE_MODE|ENABLE_)/.test(k))),
+    expansion_enabled_meta: (() => { try { return db.prepare("SELECT value FROM meta WHERE key = 'expansion_enabled'").get()?.value ?? null; } catch { return null; } })(),
+    ablation_manifest: fs.existsSync(path.join(pkg, "ABLATION.json")) ? JSON.parse(fs.readFileSync(path.join(pkg, "ABLATION.json"), "utf8")) : null };
   fs.writeFileSync(arg("out"), JSON.stringify({ meta, queries: out }));
   console.log(JSON.stringify({ arm: "N-prod", n_queries: meta.n_queries, n_errors: meta.n_errors }));
 }
