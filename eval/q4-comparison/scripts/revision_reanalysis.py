@@ -155,7 +155,19 @@ def main():
     queries["longmemeval"]["raw_questions"] = len(raw_lme)
     queries["longmemeval"]["split"] = "longmemeval_oracle"
 
+    # the manuscript prints counts with a thousands separator, and the provenance gate matches the
+    # printed form verbatim, so the artifact carries that form next to the raw integers
+    display = {
+        "locomo_corpus_rows": f"{corpus['locomo']['rows']:,}",
+        "longmemeval_corpus_rows": f"{corpus['longmemeval']['rows']:,}",
+        "longmemeval_distinct_ids": f"{corpus['longmemeval']['distinct_ids']:,}",
+        "locomo_raw_qa": f"{queries['locomo']['raw_qa']:,}",
+        "locomo_queries": f"{queries['locomo']['n']:,}",
+        "subsets": f"{SUBSETS:,}",
+    }
+
     out = {
+        "display": display,
         "what": "IP&M revision re-analysis of existing outputs; no new run",
         "script": "eval/q4-comparison/scripts/revision_reanalysis.py",
         "seed": SEED, "subsets": SUBSETS, "subset_n": SUBSET_N, "k": K,
