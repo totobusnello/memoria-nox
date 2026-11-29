@@ -8,6 +8,9 @@ setting, the boosts by the package's own NOX_DISABLE_* variables.
   NOX_ABL_NO_DEDUPE=1     final list = top `limit` of the fused list, without search-dedup's filter
   NOX_ABL_FTS_DEPTH=<n>   candidates per FTS batch (default limit*2)
   NOX_ABL_SEM_DEPTH=<n>   candidates of the semantic batch (default limit*4)
+  NOX_ABL_FTS_OR=1        the FTS leg always queries the package's own OR expression (buildFtsOrQuery:
+                          stopwords removed, terms joined by OR) instead of the sanitized string, whose
+                          implicit AND requires every word of the question in the chunk
 
   python3 make_ablation_pkg.py <installed nox-mem dir> <destination dir>
 """
@@ -33,6 +36,8 @@ EDITS = [
      "    const perVariantLimit = process.env.NOX_ABL_FTS_DEPTH ? Number(process.env.NOX_ABL_FTS_DEPTH) : limit * 2;\n"),
     ("    const semPromise = searchSemantic(query.trim(), perVariantLimit * 2, trackAccess, filter);\n",
      "    const semPromise = searchSemantic(query.trim(), process.env.NOX_ABL_SEM_DEPTH ? Number(process.env.NOX_ABL_SEM_DEPTH) : limit * 4, trackAccess, filter);\n"),
+    ("        rows = runFts(sanitized);\n",
+     "        rows = process.env.NOX_ABL_FTS_OR === \"1\" ? runFts(buildFtsOrQuery(sanitized) || sanitized) : runFts(sanitized);\n"),
     ("    const final = dedupe(preDedup, limit);\n",
      "    const final = process.env.NOX_ABL_NO_DEDUPE === \"1\" ? preDedup.slice(0, limit) : dedupe(preDedup, limit);\n"),
 ]
