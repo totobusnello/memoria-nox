@@ -148,6 +148,42 @@ on how far back the benchmark evidence reaches (adding Z. He makes the Memory ta
 al."); §6.4 — Uddin et al. (2026), Zhao et al. (2026), Ji et al. (2026). To confirm before
 submission: AMA-Bench and MemoryArena proceedings entries, author-name order in Chain-of-Memory.
 
+## Text repairs of §3–§5 and point fixes in §6–§7 and end matter (2026-11-30)
+
+Applied from the verified items above and ledger rows D3–D6, D9–D14, D29, D31, D49, D50, D69, D70:
+§3 opens by dating the system it describes (May–September 2026) and pointing to §4.1 for what each
+comparison scored; watcher (15 s leading-edge, .md/.json, until 2026-10-14); ingest redaction and
+encoding repair; full retention list, the override comment, and that retention deletes nothing;
+the weekly compaction; FTS5 conjunction in the lexical layer; LLM query expansion on by default;
+fusion key vs the 4-layer diversity filter; the "7 days" counted from source date; the source-type
+delta and its entity condition; the vault-facts block; recency as a half-life; pain without an
+interface until 2026-08-19; the shadow practice and its May 2026 bypass; the temporal filter only in
+npm from 3.4.0; chunk ids in CLI/MCP from 2026-11-07. §4.1: repository private until about
+2026-06-30, five departures from the plan stated up front. §4.2: the scored nox-mem is the harness's
+retrieval core (no version recorded). Table 3 rebuilt (documented default and as run). §4.3: five
+runs, hardware per run. §4.4: Letta's only search path; the k = 30 step rests on the report alone.
+§4.5: +0.054; (a) the 2.x adapter committed after the run; (b) Chroma, no BM25, no entity boost,
+raw passages, telemetry off; (e) store composition; closing sentence. §4.6: EverOS keys, LLM
+extraction at ingest, re-ranker required only on the scored knowledge surface, 50 topics collapsed to
+10 documents by code committed after the run, overlap with the Zep run; Zep at 96 workers, 47
+failures described as measured, default embedder replaced. Table 8 numeric row. Table 9 rebuilt
+from shipped configurations; §4.8 anecdotes attributed to working notes. §5.1: synthetic set built
+for the boosts, no 0.6237 / +78.8% headline, used as a mechanism test only; production-store
+shares. §5.2: 62.1% multiple choice, judge named, MemOS judge unknown, headline per-question files
+not retained, section bypass ran with the cross-encoder (−1.24 / +4.02 / −6.55 pp), test-split
+comparators, interval wording. Table 10 counts timings. §5.4: query lengths, cost at the recorded
+$0.13. §6–§7 and end matter: point fixes only (anti-cherry-pick rules, Table 9 reading, harness
+core, dates, verifier scope, shadow bypass, AI declaration incl. Fable and the Codex/Grok challenge,
+S1/S3/S4 descriptions).
+
+Still open, for the rewrite after the new runs: abstract, highlights and §1 (still say "cannot
+search without a cross-encoder", "one process", "no third-party key"); §6 and §7 in full; Figure 1
+(no query expansion, no diversity filter); per-category breakdown of EverOS and Zep with the
+corrected map (D30, to compute); whether the 2026-05-29 latency run had query expansion on;
+competing-interest declaration (U1: a planned commercial offering is recorded in project documents;
+owner to decide the wording); supplement errata (S2 "additive" → "sub-additive"; S1/report items as
+in the ledger) and the Zenodo technical report v1.0.6.
+
 Errors introduced by the revision itself and caught before merge (part 1, #777): LongMemEval
 300 = 10 cells × 30, not 12; highlight 5 "ranking gain" → "boost stack's gain"; "oracle is
 easier to search" was unmeasured; "build notes" are not public; "written by the author" for the
