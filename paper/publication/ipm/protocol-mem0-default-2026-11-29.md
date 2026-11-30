@@ -217,6 +217,20 @@ has no filter of its own, so each LoCoMo conversation gets its own isolated stor
 time, as stated in §3. The ingest launcher of the Mem0 arms (`rc5/run-ingest.sh`) is versioned here as
 the file that started the run at 14:14 UTC; N-prod is ingested by `rc5/run-nprod-ingest.sh`.
 
+**Operational incident, not an amendment (2026-11-30).** The OpenAI account ran out of credit during
+the full ingest (about US$ 28.70 spent across arms, well under the A3 cap). From then on every LLM or
+embedding call returned HTTP 429 ("no credits remaining"); mem0 2.0.10 logs that and returns `[]`
+without raising, so `mem0_arm.py` recorded each document with `records: 0` and an `llm_errors` entry
+and went on. Affected: M1 documents 2,900–4,687, M1s 2,874–4,659, M-default 2,627–4,893; every
+document from the first failure on failed, and no document before it carried an error. Nothing was
+stored for the failed documents. The ingest was stopped at 03:19 UTC, each `ingest.jsonl` was cut at
+its first failed document (originals kept as `ingest.jsonl.pre-429-cut-*`), credit was added, and
+the run resumed at 03:28 UTC from the same commit (`242ee88`, as `--resume` requires) and the same
+document order, so the failed documents are ingested again in their original position. A guard
+outside the repository now stops the ingest at the first document whose log entry carries an LLM or
+embedding error. The facts of the resumed documents are dated by mem0 with the clock of the resumed
+run (see the observation under A2).
+
 ## 11. Exploratory: where N-prod loses against N-core (not pre-specified)
 
 Added 2026-11-29 after the N-prod result was seen (N-prod 0.4546 against N-core 0.5013; contrast
