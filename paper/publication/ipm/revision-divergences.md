@@ -45,17 +45,83 @@ repository, with sha256, in `~/Backups/paper1-ipm-revision-2026-11-29/`.
 | D12 | §4.5 ("Four other things changed") | four changes | A fifth: in the matched run both systems searched one union store (Mem0 `user_id=q4-eval`, no dataset filter), while the canonical run filtered to the active dataset. Audit measured off-dataset top-10 results: nox-mem 20.52%, Mem0 9.00% (to recompute) | `run_rc4_full.sh:3-5`; `rc4-run.log:271` | open |
 | D13 | §4.5(a) ("the run used the 2.x signature with the intended parameters") | | The adapter at the run commit calls `search(query, user_id=, limit=k)`, the 0.1.x signature 2.0.10 rejects: the code that produced `output/rc4/mem0.json` is not in the repository | `git show a6e7e4d4:eval/q4-comparison/adapters/mem0.py` L333 | open |
 | D14 | §4.5 / Table 3 (Mem0) | | spaCy absent in the matched run, so Mem0's query-entity boost was off too; with Chroma (D4), Mem0 ranked by dense similarity alone | `rc4-run.log:267-268`; mem0 2.0.10 `memory/main.py:1581-1611` | open |
-| D15–D28 | §4.1–4.5 | | Reported by the audit, **not yet verified**: Zep 0.27.2 default is a local 384-d embedder with extractors on (not OpenAI 1536-d); plan pre-specified "LoCoMo full" and LongMemEval n=100 shuffled (seed 42); plan required worst-case latency; "hardware declared per run" not in plan nor met (matched run on the author's Mac); "four runs" are five (generic re-run); LoCoMo lead +0.054 not +0.055; EverOS Gemini embedder is an override; the canonical k = 30 re-query has no code; agentmemory version unrecorded; Letta's agent-turn retrieval is the harness's choice; Mem0 telemetry disabled; (b)'s rationale; scorer's no re-pad detail | `scratchpad/audit-sec4a.md` | to verify |
+| D15–D28 | §4.1–4.5 | | Reported by the audit, verified 2026-11-30 (see "Verification of the audit-only items"): Zep 0.27.2 default is a local 384-d embedder with extractors on (not OpenAI 1536-d); plan pre-specified "LoCoMo full" and LongMemEval n=100 shuffled (seed 42); plan required worst-case latency; "hardware declared per run" not in plan nor met (matched run on the author's Mac); "four runs" are five (generic re-run); LoCoMo lead +0.054 not +0.055; EverOS Gemini embedder is an override; the canonical k = 30 re-query has no code; agentmemory version unrecorded; Letta's agent-turn retrieval is the harness's choice; Mem0 telemetry disabled; (b)'s rationale; scorer's no re-pad detail | `scratchpad/audit-sec4a.md` | verified, see below |
 | D29 | §4.6 ("its fusion is RRF plus a one-hop knowledge-graph term") | KG term in the scored nox-mem | The matched run had **no KG**: `NOX_RETRIEVAL_KG` defaults to 0 and is not set in `run_rc4_full.sh`; `rc4-nox-hybrid.db` has no KG table; `rc4-run.log` has no KG line. When on, the KG path multiplies by 1.5, it is not an added term | `git show a6e7e4d4:eval/q4-comparison/adapters/nox_mem.py` L100, L557-558; sqlite `immutable=1` query | open |
 | D30 | §4.7 (EverOS and Zep "not broken down by category") | no per-category breakdown | Their outputs carry per-query categories and `output-2026-09-10/_aggregate.md` prints a per-category table (with the old category map); audit: with the corrected map EverOS beats nox-mem in all 5 categories, Zep is below nox-mem in all 5 (to recompute) | `output-2026-09-10/_aggregate.md:31-33` | open |
 | D31 | abstract, highlight 1, §1, §4.2, §4.6, §6.1, §7 ("EverOS cannot search without a cross-encoder re-ranker") | EverOS needs a re-ranker to search | True only of the **knowledge** surface we scored; EverOS's memory search runs keyword search with no embedding, re-ranker or LLM client | `.venv/.../everos/service/search.py:1-20` (KEYWORD works without the three clients) | open |
-| D32–D48 | §4.6–4.8, Tables 8–9 | | Reported by the audit, **not yet verified**: EverOS "exactly 50 hits" are 50 topics requested then collapsed; EverOS still needed three third-party credentials and a hosted re-ranker API (DeepInfra); EverOS and Zep runs overlapped on one host (latency window); Table 9 Zep services 3 not 2, Zep starts with a dummy key; §4.8 "not Docker" vs §4.3; Table 9 Mem0, Letta, EverOS and LightRAG rows not matching documented defaults; Table 9 "optional re-ranker" vs abstract; Table 9 nox-mem "one Node process" vs the scored Python path (see D9); Table 8 "numeric" has zero queries; Zep "none a retrieval failure" and "highest worker count" unverifiable; committed EverOS adapter is not the code that produced the output; §4.8 anecdotes thinly sourced | `scratchpad/audit-sec4b.md` §4-§20 | to verify |
+| D32–D48 | §4.6–4.8, Tables 8–9 | | Reported by the audit, verified 2026-11-30 (see "Verification of the audit-only items"): EverOS "exactly 50 hits" are 50 topics requested then collapsed; EverOS still needed three third-party credentials and a hosted re-ranker API (DeepInfra); EverOS and Zep runs overlapped on one host (latency window); Table 9 Zep services 3 not 2, Zep starts with a dummy key; §4.8 "not Docker" vs §4.3; Table 9 Mem0, Letta, EverOS and LightRAG rows not matching documented defaults; Table 9 "optional re-ranker" vs abstract; Table 9 nox-mem "one Node process" vs the scored Python path (see D9); Table 8 "numeric" has zero queries; Zep "none a retrieval failure" and "highest worker count" unverifiable; committed EverOS adapter is not the code that produced the output; §4.8 anecdotes thinly sourced | `scratchpad/audit-sec4b.md` §4-§20 | verified, see below |
 | D49 | §5.1 ("no record documents how the queries were selected"), Table 4 row "Ablation set" (written in this revision) | selection undocumented | The set is **synthetic**: `paper/publication/baselines/entity_flavored_eval_set.py` (seed 42, `bc2591d5`, 2026-05-19) generates 500 chunks and 100 queries and picks gold "so a correctly-tuned hybrid pipeline (section_boost + …) would rank them higher"; "this eval REWARDS the boost stack". The section-boost finding is partly by construction | script docstring L10-60 | open |
 | D50 | §5.1 (0.6237, +78.8%, 0.3488) | headline of the ablation | The internal investigation rejected 0.6237 as a baseline (measured on `g5.db`, a production clone) and set 0.5845 on `entity-eval.db` (500 chunks) as the canonical baseline; no versioned result file holds 0.6237 | `docs/research/2026-05-20-g6-regression-investigation.md:11,128,131` | open |
-| D51–D68 | §5–7, end matter | | Reported by the audit, **not yet verified**: §5.2 add-ons (MAP, KG+MAP, triple) ran with the cross-encoder on, and the GPT-4.1-mini cross-encoder result (multi-hop +4.02 pp, Overall −1.24 pp, Memory Awareness −6.55 pp) is not reported; "in this corpus" pain/recency shares come from the production store; EverMemBench is 62% multiple-choice by exact match, not only LLM-judged; judge model undisclosed (Gemini-2.5-flash); "every combination sub-additive" contradicts S2; HotPotQA comparator also on test split; Table 10 n = 100 is 25 queries cycled four times (n = 120 cycled KG pairs); §6.1 misdescribes the anti-cherry-pick rules and one was not followed; generative-AI declaration omits reviews by Anthropic models; "long queries" unsupported; embedding price not recorded; interval wording; §6.2 "two systems on separate databases" not true of scored Mem0; run dates; session-brief account is in S3 not S1; S4 verifier checks the report's §6; S4 plan is the 2026-11-08 revision; EverMemBench headline not recomputable from released files | `scratchpad/audit-sec5-7.md` | to verify |
+| D51–D68 | §5–7, end matter | | Reported by the audit, verified 2026-11-30 (see "Verification of the audit-only items"): §5.2 add-ons (MAP, KG+MAP, triple) ran with the cross-encoder on, and the GPT-4.1-mini cross-encoder result (multi-hop +4.02 pp, Overall −1.24 pp, Memory Awareness −6.55 pp) is not reported; "in this corpus" pain/recency shares come from the production store; EverMemBench is 62% multiple-choice by exact match, not only LLM-judged; judge model undisclosed (Gemini-2.5-flash); "every combination sub-additive" contradicts S2; HotPotQA comparator also on test split; Table 10 n = 100 is 25 queries cycled four times (n = 120 cycled KG pairs); §6.1 misdescribes the anti-cherry-pick rules and one was not followed; generative-AI declaration omits reviews by Anthropic models; "long queries" unsupported; embedding price not recorded; interval wording; §6.2 "two systems on separate databases" not true of scored Mem0; run dates; session-brief account is in S3 not S1; S4 verifier checks the report's §6; S4 plan is the 2026-11-08 revision; EverMemBench headline not recomputable from released files | `scratchpad/audit-sec5-7.md` | verified, see below |
 | D69 | §2.3 ("its construction steps … add to the store without replacing the source passages"), §3.2 | nox-mem never replaces source passages | `nox-mem compact` ran every Sunday from April to October 2026 and replaced 10,204 chunks with 210 LLM summaries, deleting the originals; paused 2026-10-14 | `docs/DECISIONS.md:80` and D-2026-10-14 (L1980-1996) | open |
 | D70 | §3.3 (retrieval) | lexical + dense, RRF, near-duplicate removal by first 50 characters | Production search also ran an LLM query expansion on by default (`expansion_enabled` default true, up to two variants, so up to four fused lists), a `source_type` boost, and a 4-layer diversity filter (at most 2 results per file, 3 for entity files) | `nox-workspace/tools/nox-mem/src/search-expansion.ts:54-60,155-156`; `src/search-dedup.ts:2,34-36` | open |
-| D71–D86 | §1-3, §7, abstract | | Reported by the audit, **not yet verified**: watcher is inotifywait with a 15 s rising-edge debounce on .md/.json (text: "2 seconds after its last write"); additive salience merged 2026-05-19 and `active` in production 2026-05-21, boosts on by default 19-21/05 without a shadow phase (contradicts "every change to the ranking runs first in a shadow mode"); `--as-of`/`--changed-since` exist only in the npm package from 2026-09-28, not in the production mirror; CLI and MCP showed no chunk id in the period; other items in the report | `scratchpad/audit-sec1-3.md` | to verify |
+| D71–D86 | §1-3, §7, abstract | | Reported by the audit, verified 2026-11-30 (see "Verification of the audit-only items"): watcher is inotifywait with a 15 s rising-edge debounce on .md/.json (text: "2 seconds after its last write"); additive salience merged 2026-05-19 and `active` in production 2026-05-21, boosts on by default 19-21/05 without a shadow phase (contradicts "every change to the ranking runs first in a shadow mode"); `--as-of`/`--changed-since` exist only in the npm package from 2026-09-28, not in the production mirror; CLI and MCP showed no chunk id in the period; other items in the report | `scratchpad/audit-sec1-3.md` | verified, see below |
+
+## Verification of the audit-only items (2026-11-30)
+
+Step 3 of the order of work. Four read-only checks, one per audit report, each item traced to the
+manuscript sentence and to a primary source (code at the run commit, git history, logs, per-query
+outputs, the pinned third-party package). The audit was treated as a set of hypotheses. Reports kept
+outside the repository, like the audit, in `~/Backups/paper1-ipm-revision-2026-11-29/auditoria/verificacao-2026-11-30/`
+(sha256 prefix: `verify-sec1-3.md` 0757f67085d06d15, `verify-sec4a.md` 9a31a873896f8ae6,
+`verify-sec4b.md` d65f4a65cec1b973, `verify-sec5-7.md` 890e69e5c9453057). Item numbers below are the
+audit report's own; where the ledger already had a D-number it is given.
+
+| report | items | confirmed | partly | refuted | unverifiable |
+|---|---|---|---|---|---|
+| §1–3 (`audit-sec1-3.md`) | 19 (2 = D69, D70, skipped) | 14 | 4 | 0 | canonical run only |
+| §4.1–4.5 (`audit-sec4a.md`) | 20 | 15 | 5 | 0 | 0 |
+| §4.6–4.8 (`audit-sec4b.md`) | 17 | 12 | 5 | 0 | 2 sub-claims |
+| §5–7 (`audit-sec5-7.md`) | 19 + 2 | 13 | 6 | 0 | U1, U2 |
+
+**Findings that change what the manuscript can claim** (all CONFIRMED unless marked):
+
+- *The scored nox-mem* (1-3 D1, 4a D1, 4b D43; ledger D9): the §4 figures (0.5013) come from the
+  harness's Python adapter (FTS5 with OR between tokens, unweighted BM25, dense leg, RRF; no salience,
+  boosts, dedup filter or expansion), not from the npm package or production; no version recorded.
+  Table 3 labels it "npm", Table 9 describes the npm product. Protocol v2 now also scores N-prod.
+- *Watcher* (1-3 D4): inotifywait on `.md`/`.json`, 15 s leading-edge debounce, 2026-03-31 to
+  2026-10-14; never "2 seconds after its last write".
+- *Shadow gate* (1-3 D5, PARTLY): the additive salience and the boost stack went live default-on on
+  2026-05-19, the mutex and per-file cap on 05-20/21, none through shadow; `NOX_SALIENCE_MODE=active`
+  already ran on 05-19 (the ledger's 05-21 was late). "Every change to the ranking runs first in a
+  shadow mode" is false for that period.
+- *Undisclosed ranking parts* (1-3 D6, D7, D17): source-type boost, entity mutex, the 4-layer
+  diversity filter (not only 50-character dedup), "last 7 days" applied to undated typed files.
+- *Time filters and chunk ids* (1-3 D8, D9): `--as-of`/`--changed-since` exist only in npm from
+  2026-09-28 (v3.4.0); CLI and MCP search showed no chunk id until 2026-11-07.
+- *agentmemory* (4a D3): scored through BM25-only `/agentmemory/search`, not `/smart-search`; its
+  ingest marks near-duplicates superseded (Jaccard > 0.7) and rewrites observation types to "fact".
+- *Third-party defaults* (4a D5, D14): Zep 0.27.2 defaults to a local 384-d embedder with extractors
+  on (harness: OpenAI 1536-d, extractors off, only the latter disclosed); EverOS 1.3.1 defaults to
+  `Qwen3-Embedding-4B` (Gemini was an env override).
+- *Plan vs runs* (4a D2, D9, D10, D12): plan public ~2026-06-30 (from commit messages), not before the
+  runs; plan samples (LoCoMo full; LongMemEval n = 100, seed 42) and worst-case latency not met;
+  "four runs" are five. LoCoMo lead recomputes to +0.0545 (+0.054, not +0.055) (4a D13).
+- *EverOS execution* (4b D32, D33, D34, D47): 50 topics requested and collapsed to 10 documents, not
+  "50 hits"; a Gemini key plus a DeepInfra key for a hosted re-ranker, neither named; EverOS and Zep
+  ran overlapped on one host; the over-fetch/collapse code was first committed 26 minutes after the
+  run ended, so the executed adapter is not recoverable from git.
+- *Table 9* (4b D35–D43, mixed): Zep has 3 services and boots with any dummy key ("paid ... does not
+  start without it" unsupported); Mem0, Letta (PARTLY), EverOS (PARTLY) and LightRAG (PARTLY) rows do
+  not match documented defaults; Table 8 "numeric" has zero queries.
+- *§5.2 add-ons* (5-7 D3): MAP, KG+MAP and triple ran with the cross-encoder on; MAP on GPT-4.1-mini
+  (Overall −1.24 pp, multi-hop +4.02 pp, Memory Awareness −6.55 pp) is in S1/S2, not in §5.2.
+- *EverMemBench scoring* (5-7 D4, D5, D19): 1,937 of 3,121 questions (62.1%) are multiple choice
+  scored by letter match; the judge (gemini-2.5-flash) is not named; per-question files for the
+  51.68% and 63.28% runs exist nowhere, so those figures cannot be recomputed. Comparability with the
+  published MemOS row is UNVERIFIABLE (judge unknown).
+- *Repetitions presented as samples* (5-7 D8): Table 10's n = 100 is 25 queries run four times; its
+  KG row is 8 pairs run 15 times.
+- *§6.1* (5-7 D9): the plan's rules are not "report every run"; worst-case latency and per-system
+  per-category results are unmet.
+
+**Where the audit was wrong or overreached:** "sub-additive" (§5.2) is right and S2's "additive" is
+the error (5-7 D6); the rc4 `_aggregate.md` is stale and the manuscript's 0.4331 is right (1-3 D18);
+the Mem0 2.x-signature adapter is in the repository, committed about 1 h 50 min after the run (4a D6,
+PARTLY); Letta 0.6.6 has no archival-search endpoint, so the agent turn was the only path (4a D17);
+Mem0 telemetry is already disclosed (4a D18); "separate databases" holds for Zep (5-7 D14); §6.3
+already says the verifier checks the report's section (5-7 D17).
 
 Errors introduced by the revision itself and caught before merge (part 1, #777): LongMemEval
 300 = 10 cells × 30, not 12; highlight 5 "ranking gain" → "boost stack's gain"; "oracle is
