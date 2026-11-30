@@ -180,8 +180,8 @@ Still open, for the rewrite after the new runs: abstract, highlights and §1 (st
 search without a cross-encoder", "one process", "no third-party key"); §6 and §7 in full; Figure 1
 (no query expansion, no diversity filter); per-category breakdown of EverOS and Zep with the
 corrected map (D30, to compute); whether the 2026-05-29 latency run had query expansion on;
-competing-interest declaration (U1: a planned commercial offering is recorded in project documents;
-owner to decide the wording); supplement errata (S2 "additive" → "sub-additive"; S1/report items as
+competing-interest declaration (U1: decided by the owner on 2026-11-30, 00:27 BRT: no mention of a
+commercial plan, since the product was not built; the declaration stays as it is); supplement errata (S2 "additive" → "sub-additive"; S1/report items as
 in the ledger) and the Zenodo technical report v1.0.6.
 
 Errors introduced by the revision itself and caught before merge (part 1, #777): LongMemEval
