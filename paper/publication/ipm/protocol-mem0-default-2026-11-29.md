@@ -1,7 +1,7 @@
 # Protocol v2: Mem0 with its write and search paths on, and nox-mem through its production path
 
-Status: **v2 draft for the owner's approval; nothing has been run.** Committed to `main` before the
-first scored call. v1 (2026-11-29, same file in git history) was challenged by two voices, Codex
+Status: **v2, approved by the owner on 2026-11-29 at 10:06 BRT ("aprovo as sugestoes"), with the
+three decisions of §8. Nothing has been run.** Frozen on `main` before the first scored call. v1 (2026-11-29, same file in git history) was challenged by two voices, Codex
 and Kimi (opinions kept outside the repository, with receipts); every change below answers one of
 their points or an entry of `revision-divergences.md`. Both said the same of v1: rc4 cannot serve
 as a causal control, "near default" is the wrong name, and the smoke and the scoring would let
@@ -52,9 +52,16 @@ documents). Conclusions are limited to this union-corpus task. A scoped sensitiv
 `user_id` per LoCoMo conversation and per LongMemEval question, with the matching search filter
 applied to **every** system) is pre-specified on a subset if the owner approves its cost (§8).
 
-**Optional reference, owner's decision (§8):** M-default, Mem0 exactly as documented (OpenAI
-`text-embedding-3-small`, threshold 0.1, `[nlp]`, `infer=True`, Qdrant). Only this arm may be
-called "Mem0 default"; it is not paired with nox-mem's embedder.
+**M-default** (decision 1, §8): Mem0 2.0.10 exactly as documented: OpenAI `text-embedding-3-small`,
+threshold 0.1, the `[nlp]` extra installed, `infer=True`, Qdrant, default `top_k` cut to the scored
+k = 10 only at scoring time. Only this arm may be called "Mem0 default"; it is not paired with
+nox-mem's embedder, and it is the first arm dropped if the projected cost exceeds the cap.
+
+**Scoped sensitivity, LoCoMo only** (decision 2, §8): each LoCoMo conversation becomes its own scope
+and every system searches only the documents of the query's conversation. Search-only arms (M0-off,
+M0, N-core, N-prod) apply the conversation filter at search time on their existing stores; M1 is
+re-ingested with one `user_id` per conversation (its write context changes), as **M1-s**. The
+contrasts of §6 are repeated on this subset and reported beside the union-corpus ones.
 
 ## 4. How mem0 2.0.10 writes with `infer=True` (from the source)
 
@@ -95,8 +102,10 @@ stops:
 
 ## 6. Outcomes and analysis (frozen before the first scored call)
 
-The analysis script is committed with this protocol; it is the only code that produces reported
-numbers.
+The analysis script is committed to `main` before the first scored call, and its commit is added
+here by a follow-up change that touches nothing else; it is the only code that produces reported
+numbers. **Analysis script: `eval/q4-comparison/rc5/analyze.py` at commit `242ee88`** (merged
+2026-11-29 as #779, before any scored call; the full ingest started from that commit at 14:14 UTC).
 
 - **Primary**: nDCG@10 as scored today by `aggregate.py` (native top 10, a repeated id counted once,
   no re-fill), per dataset and overall; the overall weights LoCoMo about 80% (1,982 vs 500
@@ -107,7 +116,8 @@ numbers.
   id, re-fill to 10, rescore; applied identically to every arm. Also reported: distinct ids per
   top 10 and repeats.
 - **Paired contrasts**, by query id with identical gold: M0 − M0-off, M1 − M0, M1 − N-core,
-  N-prod − N-core, M1 − N-prod. Intervals by **cluster bootstrap** (resampling LoCoMo
+  N-prod − N-core, M1 − N-prod, and M-default − N-prod (each system at its own documented
+  default, embedders not matched; reported as such). Intervals by **cluster bootstrap** (resampling LoCoMo
   conversations and LongMemEval questions within dataset, 10,000 resamples, seed 42), plus
   leave-one-conversation-out for LoCoMo. A difference whose 95% interval includes zero is
   reported as "no difference shown", in both directions.
@@ -129,16 +139,137 @@ the rankings can be recomputed, not only verified).
 
 Run on the research host inside tmux, keys from the owner's environment, never in a file.
 
-## 8. Decisions left to the owner before freezing
+## 8. Decisions taken by the owner (2026-11-29, 10:06 BRT)
 
-1. Include **M-default** (Mem0 exactly as documented, not paired)? Without it, the paper never
-   says "Mem0 default".
-2. Include the **scoped-namespace sensitivity**, and on what subset?
-3. **N-prod**: which nox-mem release (the current 3.11.2, or the version of the 2026 runs), and
-   whether its KG path stays off (as in N-core) or is a further arm.
+1. **M-default included** (§3), first to drop under the cost cap.
+2. **Scoped sensitivity on LoCoMo only**, per conversation (§3); not on LongMemEval, where one
+   scope per question would re-extract the long sessions.
+3. **N-prod runs nox-mem 3.11.2** (the current npm release, which anyone can install; the build of
+   the 2026 runs cannot be recovered with certainty), **with its KG path off**, as in N-core and
+   declared. §3 of the manuscript will describe 3.11.2 and list what changed since June 2026.
 
 ## 9. What these runs cannot show
 
 They do not measure answer quality, only evidence retrieval. They condition on one ingestion order
 and one realization of the extraction; the order is not varied. They do not test Mem0's graph
 memory.
+
+## 10. Amendments (dated; all before the first scored call)
+
+**A1 (2026-11-29, found while preparing the smoke).** In mem0 2.0.10, Qdrant's BM25 needs the
+`fastembed` package, which ships in the `[extras]` extra, not in a plain install nor in `[nlp]`;
+without it mem0 logs one warning and searches by semantic similarity only. mem0's own README tells
+users to install `mem0ai[nlp]` "for enhanced hybrid search with BM25", which does not bring
+`fastembed`. To give M0, M1 and M-default the hybrid search this protocol names, `fastembed` is
+installed in every Mem0 environment; M-default also gets `[nlp]` and `en_core_web_sm`, as the README
+says. Gate 2 must show a non-zero `bm25_score` in `search(..., explain=True)`.
+
+**A2 (2026-11-29, owner's approval 10:17 BRT: "aprovo").** mem0's default LLM is `gpt-5-mini`, but
+mem0 2.0.10 (and the latest release, 2.2.1, checked) does not list that name among reasoning models,
+sends `temperature=0.1`, receives HTTP 400 ("Only the default (1) value is supported") and returns
+`[]` without raising: with `infer=True` and the default LLM, **no memory is stored**. Measured in
+the smoke on three documents (0 records, three 400 errors). M1, M1s and M-default therefore set the
+documented config option `llm.config.is_reasoning_model = True` (model unchanged, `gpt-5-mini`), the
+minimum that makes mem0's default LLM work; the manuscript reports both the failure of the literal
+default and this setting. With it, the same three documents gave one fact each, every fact carrying
+its `chunk_id`, model `gpt-5-mini-2025-08-07`.
+
+**Observation, not an amendment.** LoCoMo turn documents carry no session date, so mem0's extractor
+dates facts with the clock of the run (e.g. "November 28, 2026" for a 2023 conversation). The corpus
+is unchanged for every system; the effect is reported in the M1 diagnostics by question category.
+
+**Smoke result (2026-11-29, not scored).** Gates 1 to 5 passed. Gate 1: Qdrant, 3072-d Gemini
+embedder, `gpt-5-mini` with A2, `fastembed` present. Gate 2: 393 results with a positive
+`bm25_score` in M0, none in M0-off. Gate 3: the store's ids were unchanged by every search
+process. Gate 4: of 150 M1 documents, 135 gave at least one fact, 15 gave an empty extraction, with
+no LLM or add error, and 396 records logged equal the 396 points stored. Gate 5: every point
+carries a corpus `chunk_id`, and no search failed. Gate 6 failed as expected: the projection was
+US$ 95.21 with the 30% margin (M1 35.72, M-default 34.98, M1s 22.38, the rest 2.14). The smoke cost
+US$ 0.59 in LLM calls. Measured time per M1 document: 12.9 s (LoCoMo) and 41.4 s (LongMemEval).
+
+**A3 (2026-11-29, owner's decision 11:10 BRT: "A vamos").** All arms run (option A of the
+cost note). The cap of §5 item 6 becomes **US$ 100** for the extraction arms together, enforced by
+a running spend cap shared by the arms that run in parallel (`RC5_SPEND_DIR`,
+`RC5_SPEND_CAP_USD` in `eval/q4-comparison/rc5/mem0_arm.py`): before each document the arms'
+logged spend at list prices is summed, and an arm stops before the document that would start
+above the cap. A stopped arm is reported as stopped, with the documents it reached. Ingestion is
+sequential within an arm (the write context depends on order), so M1 takes about 32 hours; a
+process that dies is resumed with `--resume`, which skips the documents already logged and does
+not re-add a document whose records were written before the crash.
+
+**Code of these runs** (all in `eval/q4-comparison/rc5/`): `mem0_arm.py` (Mem0 arms),
+`noxprod_arm.mjs` (N-prod), `smoke.py` (§5 gates), `analyze.py` (§6, the only code that produces
+reported numbers; it also holds the fixed rule for the 60-record fact-to-source sample,
+`audit_sample`), and the pinned environments `requirements-rc5.txt` (M0, M1, M1s) and
+`requirements-rc5-default.txt` (M-default). `analyze.py` was checked against the rc4 outputs: it
+reproduces 0.5013 and 0.4331 overall and both per-dataset means. The conversation filter of the
+scoped sensitivity for the search-only arms is added in a later commit, before any scored search.
+
+**Scoped sensitivity, as implemented (2026-11-29, before any scored search).** M0 and M0-off: the
+search adds `source = <conversation>` to mem0's filters; Qdrant applies the payload filter to both
+the dense and the BM25 leg before ranking (checked: with the filter every result of conv-30/conv-41
+queries is from the query's conversation; without it, 1 or 2 of 10 were not). N-core: `rc5/ncore_arm.py`
+restricts the FTS5 leg with `conv_id = ?` and replaces the dense KNN by the exhaustive L2 distance over
+the conversation's vectors (L2 is vec0's metric: on five queries the exhaustive top 30 equalled the
+KNN top 30); the union run of the same script reproduced the rc4 top 10 on 20 of 20 queries. N-prod
+has no filter of its own, so each LoCoMo conversation gets its own isolated store
+(`noxprod_arm.mjs --conv`) and the production search runs unchanged on it. M1s is scoped at write
+time, as stated in §3. The ingest launcher of the Mem0 arms (`rc5/run-ingest.sh`) is versioned here as
+the file that started the run at 14:14 UTC; N-prod is ingested by `rc5/run-nprod-ingest.sh`.
+
+## 11. Exploratory: where N-prod loses against N-core (not pre-specified)
+
+Added 2026-11-29 after the N-prod result was seen (N-prod 0.4546 against N-core 0.5013; contrast
+−0.047, 95% interval [−0.060, −0.030]), at the owner's request (16:42 BRT: "quero saber da onde vem
+a queda"). Everything in this section is **exploratory** and is reported as such, never as a
+pre-specified result. Six searches over copies of the N-prod union store, top 10, all 2,482 queries,
+scored by `analyze.py`:
+
+| run | change from N-prod |
+|---|---|
+| R0 | none (re-run; measures run-to-run noise, since query expansion calls an LLM) |
+| R1 | query expansion off, by the product's own setting `meta.expansion_enabled = false` |
+| R2 | FTS boosts off by the package's own variables (type, source type, section, recency; salience `off`) |
+| R3 | diversity filter (`search-dedup`) off |
+| R4 | candidate depth 30 per FTS batch and 30 for the semantic batch, as in N-core |
+| R5 | R1 + R2 + R3 + R4 |
+
+R3 and R4 need two switches that the package does not have; `rc5/ablation/make_ablation_pkg.py`
+adds them to a copy of the installed package, env-gated, with the defaults unchanged (checked: with
+no switch set, the copy returned the same ids and scores as the original on 15 of 15 queries). What
+R5 leaves against N-core is attributed to the remaining differences (chunking of long sessions, FTS
+query sanitisation, fusion keys), which these runs do not separate.
+
+**First round result (exploratory, 2026-11-29 17:10 BRT).** R0 0.4555, R1 0.4540, R2 0.4544, R3
+0.4538, R4 0.4548, R5 0.4548 (N-prod 0.4546, N-core 0.5013): none of the four components moves the
+score by more than 0.002, and N-core − R5 = 0.0465 [0.0295, 0.0596]. In R0, 2,423 of 2,482 queries
+have a top result whose fused score is that of a single list (N-core: 172), so N-prod's two legs
+almost never agree on a chunk. Cause found in the package source: N-prod's FTS leg passes the
+sanitized question to FTS5 as is (implicit AND: every word, stopwords included, must occur in the
+chunk) and falls back to OR only when that returns nothing **and** no embedding key is configured
+(`NOX_FTS_OR_FALLBACK=auto`), so with a key it never does; N-core's FTS leg joins the tokens with OR.
+Second round: R6 = `NOX_FTS_OR_FALLBACK=on` (product setting: OR only when AND is empty), R7 = OR
+query always (`NOX_ABL_FTS_OR=1`, a switch added to the ablation copy; with no switch set the copy
+again returned the original ids and scores on 15 of 15 queries).
+
+**Second round result (exploratory, 17:40 BRT).** R6 0.4458 (LoCoMo 0.4157, LongMemEval 0.5650),
+R7 0.4404 (0.4108, 0.5576), against R0 0.4555 (0.4504, 0.4757). With the OR query the two legs
+agree again (single-list top results: R6 1, R7 3), LongMemEval rises above N-core (R7 − R0 +0.082
+[0.060, 0.105]) and LoCoMo falls (−0.040 [−0.061, −0.019]); overall no difference is shown. The AND
+query therefore disables the lexical leg, but is not the whole N-prod − N-core gap. Third round:
+R8 = OR + expansion off (one FTS batch against one semantic batch, as in N-core); R9 = R8 + boosts
+off + dedupe off + depth 30/30.
+
+**Third round result (exploratory, 17:57 BRT), and the decomposition.** R8 (OR query, expansion off)
+0.5020 (LoCoMo 0.4874, LongMemEval 0.5599); R9 (R8 with boosts, dedupe and depth also as in N-core)
+0.5044 (0.4906, 0.5591). R8 − R0 = +0.0465 [0.0304, 0.0607], the whole N-core − N-prod gap; R8 − R7
+= +0.0766 on LoCoMo [0.0658, 0.0864]; N-core − R9 overall −0.003 [−0.010, 0.004], no difference
+shown (LoCoMo +0.005, n.s.; LongMemEval −0.034 [−0.053, −0.015], R9 higher). Reading: N-prod's loss
+comes from two package behaviours that interact. (1) The FTS leg's implicit AND leaves it with
+chunks that rarely match the semantic leg, so fusion is in effect semantic-only. (2) Query expansion
+adds up to two more FTS batches, each fused with the same weight as the single semantic batch; while
+(1) holds this is nearly inert (R1), but once the lexical leg returns relevant chunks it outweighs
+the semantic leg three to one and costs LoCoMo (R7). Turning both off recovers N-core's score.
+These configurations were found by looking at the evaluation queries, so their scores are not an
+independent estimate of a fixed release; they are reported as diagnosis. The same AND query is in
+the production mirror's `search.ts` (2026-11-28), with no OR fallback at all.
