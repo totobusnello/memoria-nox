@@ -3488,3 +3488,34 @@ de 6 h). É o sinal verdadeiro que estava escondido, não regressão.
 
 ⚠️ `withOpAudit` recusa `opName` fora de `/^[a-z0-9-]{1,32}$/` **antes** do snapshot, então nada é escrito —
 a primeira tentativa abortou assim, sem efeito.
+
+---
+
+### 2026-11-30 — D78: a perna FTS da busca híbrida consulta OR, e a expansão de query sai (supera D39)
+
+- **Decisão:** em produção e no pacote npm, `searchHybrid` consulta o FTS5 com o OR dos termos de
+  conteúdo (sem stopwords PT/EN) e a expansão de query fica desligada por padrão. Pacote: nox-mem
+  3.11.3 (nox-mem#74, #75). Produção: nox-workspace#86 (`10523a23`), deploy 2026-11-30 02:24 UTC
+  com ok do Toto («comparacao e deploy na vps»). Rollback sem redeploy: `NOX_HYBRID_FTS_QUERY=and` e
+  `NOX_QUERY_EXPANSION=on` no `.env`, restart do `nox-mem-api`. A busca não híbrida (CLI `search`,
+  fallback sem embedding) continua AND.
+- **Supera a D39** (2026-05-17, «FTS5 silencioso aceito»), que mandava não tentar de novo sem
+  evidência nova. A evidência nova, em três medições:
+  1. Revisão IP&M, protocolo v2 §11 (exploratório): no benchmark do paper, 2.423 de 2.482 top-1 da
+     fusão vinham de uma lista só; OR sem expansão devolveu N-prod ao nível de N-core (+0,047).
+  2. Corpus sintético PT-BR, regra fixada antes (#786): 0,5968 → 0,7025, +0,106 [0,027; 0,181].
+  3. **Corpus de produção**, régua PT-BR v3, gate fixado e enviado antes da corrida
+     (nox-workspace `tools/nox-mem/docs/2026-11-30-hybrid-fts-or-gate.md`), build antigo idêntico ao
+     dist servido: nDCG@10 0,2475 → **0,4700**, +0,22 [0,15; 0,29], 35 melhores / 7 piores, 0 erros,
+     latência mediana 728 → 742 ms. Quase todo o ganho é o OR (AND sem expansão: +0,013, n.s.); tirar
+     a expansão soma +0,05 [0,007; 0,099] dado o OR.
+- **Por que maio deu o contrário — não estabelecido.** As corridas 80–84 tinham expansão ligada (até 3
+  lotes FTS contra 1 semântico no RRF), mas aqui OR com expansão ainda dá +0,17. O gabarito de maio era
+  por id de chunk, e hoje 84 dos 136 ids não existem; a régua v3 é por âncora e seu pool foi BM25-OR
+  top-40 ∪ KNN top-40, então não pune o OR por construção.
+- **Artefatos:** `~/Backups/paper1-ipm-revision-2026-11-29/prod-gate-2026-11-30/` (out por braço,
+  logs, gold resolvido); snapshot medido (`daily-main` de 2026-11-29 03:00 UTC) em
+  `/var/tmp/nwcmp/snap.db.gz` na VPS de pesquisa.
+- **NÃO FAZEMOS:** religar a expansão sem medir na régua v3 com ela; reportar os números de produção
+  como estimativa do paper (o paper mantém 3.11.2 como braço pré-especificado; o conserto foi escolhido
+  olhando as consultas do paper e entra como exploratório e versão posterior).
