@@ -123,6 +123,31 @@ PARTLY); Letta 0.6.6 has no archival-search endpoint, so the agent turn was the 
 Mem0 telemetry is already disclosed (4a D18); "separate databases" holds for Zep (5-7 D14); §6.3
 already says the verifier checks the report's section (5-7 D17).
 
+## Literature from IR/IS venues (2026-11-30)
+
+Editor's comments 8 and 10. Candidates: the 25 of the owner's revision plan plus IP&M articles found
+through Crossref (ISSN 0306-4573, 2025–2026). Each was read (full text for conference papers,
+abstract for IP&M articles) before a citation was proposed; proposals and APA entries kept outside
+the repository in `~/Backups/paper1-ipm-revision-2026-11-29/literatura-2026-11-30/`. 18 to cite, 4 of
+them IP&M; 13 skipped with reasons (several candidates did not say what the plan expected).
+
+Applied now, to §2 (text that does not depend on the new runs): Zerhoudi et al. (2026, SIGIR),
+Xiong et al. (2026, ACL), Pan et al. (2025, ICLR; venue confirmed on OpenReview), Xu et al. (2026,
+ACL), Mo et al. (2026, IP&M), Tan et al. (2025, Findings of ACL). Two §2 sentences contradicted by
+the verification were repaired in the same edit: the shadow phase (§2.2; 1-3 D5) and "without
+replacing the source passages" (§2.3; ledger D69), with "verbatim" changed to "as they were
+ingested" (1-3 D16).
+
+Pending, to place when the sections are rewritten (sentences ready in `lit-proposal.md`):
+§3.3 or §6.2 — Wu & Wang (2026, IP&M) and Venktesh et al. (2026, SIGIR) on LLM query expansion,
+beside the 3.11.2 diagnosis; §4.6 — Xiong et al. (2025, IP&M, AFR-Rank), Oosterhuis et al. (2025,
+SIGIR), Rathee et al. (2025, SIGIR) on re-ranking cascades (EverOS confound); §5.2 — Z. Zhang et al.
+(2026, KDD) on multi-hop over personal information; §6.2 — Arjona-Giner et al. (2027, IP&M) on the
+cost of LLM-based retrieval; §6.3 — Uddin et al. (2026), Z. He et al. (2026), Chen et al. (2026, WWW)
+on how far back the benchmark evidence reaches (adding Z. He makes the Memory tax key "X. He et
+al."); §6.4 — Uddin et al. (2026), Zhao et al. (2026), Ji et al. (2026). To confirm before
+submission: AMA-Bench and MemoryArena proceedings entries, author-name order in Chain-of-Memory.
+
 Errors introduced by the revision itself and caught before merge (part 1, #777): LongMemEval
 300 = 10 cells × 30, not 12; highlight 5 "ranking gain" → "boost stack's gain"; "oracle is
 easier to search" was unmeasured; "build notes" are not public; "written by the author" for the
