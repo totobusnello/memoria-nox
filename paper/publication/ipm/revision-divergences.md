@@ -188,3 +188,14 @@ Errors introduced by the revision itself and caught before merge (part 1, #777):
 300 = 10 cells × 30, not 12; highlight 5 "ranking gain" → "boost stack's gain"; "oracle is
 easier to search" was unmeasured; "build notes" are not public; "written by the author" for the
 internal sets had no record.
+
+## Latency run of 2026-05-29: expansion was on (2026-12-01)
+
+The open question "whether the 2026-05-29 latency run had query expansion on" is closed from the
+production search log (`search_telemetry`, read-only). `benchmark/latency-cost/latency.py` called
+the production `/api/search`; its results file is dated 2026-05-29 (BRT), and the log holds one burst
+of 645 searches between 2026-05-30 02:17 and 02:47 UTC, against two background searches per hour on
+either side. In that burst 259 searches were expanded (16 into two variants, 243 into three), 383
+were skipped as shorter than three words, 3 fell back after `gemini_failed`. Mean latency 621 ms
+expanded, 649 ms skipped (expansion runs beside the original searches). §5.4 now says the hybrid
+path was timed with expansion on, with these counts. Table 10's numbers are unchanged.
