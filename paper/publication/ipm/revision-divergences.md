@@ -140,9 +140,7 @@ ingested" (1-3 D16).
 
 Pending, to place when the sections are rewritten (sentences ready in `lit-proposal.md`):
 §3.3 or §6.2 — Wu & Wang (2026, IP&M) and Venktesh et al. (2026, SIGIR) on LLM query expansion,
-beside the 3.11.2 diagnosis; §4.6 — Xiong et al. (2025, IP&M, AFR-Rank), Oosterhuis et al. (2025,
-SIGIR), Rathee et al. (2025, SIGIR) on re-ranking cascades (EverOS confound); §5.2 — Z. Zhang et al.
-(2026, KDD) on multi-hop over personal information; §6.2 — Arjona-Giner et al. (2027, IP&M) on the
+beside the 3.11.2 diagnosis; §6.2 — Arjona-Giner et al. (2027, IP&M) on the
 cost of LLM-based retrieval; §6.3 — Uddin et al. (2026), Z. He et al. (2026), Chen et al. (2026, WWW)
 on how far back the benchmark evidence reaches (adding Z. He makes the Memory tax key "X. He et
 al."); §6.4 — Uddin et al. (2026), Zhao et al. (2026), Ji et al. (2026). To confirm before
@@ -199,3 +197,9 @@ either side. In that burst 259 searches were expanded (16 into two variants, 243
 were skipped as shorter than three words, 3 fell back after `gemini_failed`. Mean latency 621 ms
 expanded, 649 ms skipped (expansion runs beside the original searches). §5.4 now says the hybrid
 path was timed with expansion on, with these counts. Table 10's numbers are unchanged.
+
+**Placed 2026-12-01:** §4.6 — Oosterhuis et al. (2025, SIGIR) and Xiong et al. (2025, IP&M,
+AFR-Rank) in the pipeline-confound paragraph, Rathee et al. (2025, SIGIR) after the cap of 50;
+§5.2 — Z. Zhang et al. (2026, KDD), keyed with the initial because Y. Zhang et al. (2026) is already
+cited. Four reference entries added in alphabetical position. Eight citations remain, all in
+sections that wait for the new runs (§3.3/§6.2, §6.3, §6.4).
