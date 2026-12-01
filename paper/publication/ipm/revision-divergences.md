@@ -203,3 +203,8 @@ AFR-Rank) in the pipeline-confound paragraph, Rathee et al. (2025, SIGIR) after 
 §5.2 — Z. Zhang et al. (2026, KDD), keyed with the initial because Y. Zhang et al. (2026) is already
 cited. Four reference entries added in alphabetical position. Eight citations remain, all in
 sections that wait for the new runs (§3.3/§6.2, §6.3, §6.4).
+
+**S2 erratum, 2026-12-01.** S2 is a verbatim copy, so it gets an erratum box like its earlier ones
+instead of in-place edits: (R1) KG+MAP is sub-additive (+2.81 and +4.02 pp standalone, +4.04 pp
+composed), not additive; (R2) the Wave C "+7.25 pp" ceiling is an F_MH level of about 7.25%, a lift
+of about +4.04 pp from 3.21%. (R2) is new, found while placing (R1).

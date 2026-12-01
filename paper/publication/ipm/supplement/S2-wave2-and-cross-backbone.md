@@ -52,6 +52,14 @@
 > measurement of 2026-05-29 (headline ~10×, was ~12× on 341 MB). (12) Table 1's MeMo cells and the §1.4
 > deployment sentence follow the main paper.
 
+> **Erratum (IP&M revision, 2026-12-01).** Two statements of §S5.1.9 below are wrong as written and are
+> left in place, like the earlier errata. (R1) KG and MAP do not "compose additively": their standalone lifts
+> on F_MH are +2.81 pp and +4.02 pp, whose sum is +6.83 pp, and KG+MAP measured +4.04 pp, so the composition
+> is **sub-additive**, as §5.2 of the main paper says. The heading, the table label "(additive on F_MH)",
+> point 2 of the triangulation summary and the stub of §5.1.9 should all read "sub-additive". (R2) "+7.25 pp"
+> wherever it names the Wave C "ceiling" is a level, not a lift: KG+MAP and the triple reach an F_MH of about
+> 7.25% from a 3.21% baseline, a lift of about +4.04 pp.
+
 > **Erratum (paper v1.0.3, part F — final review and classical-QA/LoCoMo audit, 2026-10-04).** In-place
 > corrections, mirroring `paper/CHANGELOG.md` (v1.0.3, part F). (13) S5.3.3: no run measured a route to >=55%
 > token-F1 on LoCoMo; the Wave C analysis it cited is an EverMemBench result. (14) §5.4 copy: "LoCoMo dev" →
