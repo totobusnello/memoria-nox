@@ -111,7 +111,7 @@ Before fusion, each layer adjusts its scores with boosts that are summed, never 
 
 A separate **knowledge-graph path** answers entity queries by walking `kg_relations` with SQL and regular expressions. It makes no model call at query time. From 2026-05-17 to 2026-10-22, search responses could also carry a block of knowledge-graph triples beside the ranked results; the ranked results themselves were unchanged.
 
-**Figure 1.** Architecture of nox-mem: watcher and ingestion into a single SQLite file holding the chunk table, the FTS5 index, the sqlite-vec index and the knowledge graph; three retrieval layers (BM25, dense, RRF) with summed boosts and the salience delta; the knowledge-graph path; and the read-only session brief. *(figure file: `figures/figure1.pdf`)*
+**Figure 1.** Architecture of nox-mem: watcher and ingestion into a single SQLite file holding the chunk table, the FTS5 index, the sqlite-vec index and the knowledge graph; query expansion into the lexical layer (on by default in the period described), the lexical layer requiring every query word, the dense layer, RRF over up to four lists and the diversity filter, with summed boosts and the salience delta; the knowledge-graph path; and the read-only session brief. *(figure file: `figures/figure1.pdf`)*
 
 ### 3.4 Salience and the shadow gate
 

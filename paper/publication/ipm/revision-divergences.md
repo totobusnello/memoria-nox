@@ -208,3 +208,7 @@ sections that wait for the new runs (§3.3/§6.2, §6.3, §6.4).
 instead of in-place edits: (R1) KG+MAP is sub-additive (+2.81 and +4.02 pp standalone, +4.04 pp
 composed), not additive; (R2) the Wave C "+7.25 pp" ceiling is an F_MH level of about 7.25%, a lift
 of about +4.04 pp from 3.21%. (R2) is new, found while placing (R1).
+
+**Figure 1 redrawn, 2026-12-01.** It now shows what §3.3 describes: query expansion feeding the
+lexical layer (on by default, May–September 2026), the lexical layer requiring every query word,
+RRF over up to four lists, and the diversity filter after fusion. Caption updated to match.
