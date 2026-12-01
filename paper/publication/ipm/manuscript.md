@@ -268,20 +268,20 @@ Over the full set, nox-mem's retrieval core ranks second of four on nDCG@10, R@1
 
 ### 4.7 Query categories
 
-The matched run carries per-category gold labels (the datasets' native question types mapped to six buckets). Only nox-mem and Mem0 have a breakdown: agentmemory's server-side embedder could not be re-pointed, and the EverOS and Zep runs were not broken down by category (Table 8).
+The runs carry per-category gold labels (the datasets' native question types mapped to six buckets). Table 8 breaks down the four systems with full-set numbers: nox-mem and Mem0 from the embedding-matched run, EverOS and Zep from their 2026-09-10 runs, each on its own embedder (Sections 4.2 and 4.6), so only the first two columns are an embedding-matched comparison. agentmemory has no breakdown: its server-side embedder could not be re-pointed.
 
-**Table 8.** nDCG@10 by query category, embedding-matched run.
+**Table 8.** nDCG@10 by query category. nox-mem and Mem0: embedding-matched run (2026-06-29). EverOS and Zep: 2026-09-10 runs, own embedders. All cells are recomputed from the run outputs with the corrected LoCoMo mapping (`paper/measurement/recompute-sep-categories.py`, which also reproduces Table 7's overall values).
 
-| Category | n | nox-mem | Mem0 | Δ |
-|---|---:|---:|---:|---:|
-| single-hop | 997 | **0.5922** | 0.5607 | +0.031 |
-| multi-hop | 415 | **0.3641** | 0.3218 | +0.042 |
-| temporal | 454 | **0.5502** | 0.4565 | +0.094 |
-| adversarial | 524 | **0.4370** | 0.2930 | +0.144 |
-| open-domain | 92 | **0.2592** | 0.2351 | +0.024 |
-| numeric | 0 | no query maps to this category | | |
+| Category | n | nox-mem | Mem0 | Δ (nox-mem − Mem0) | EverOS | Zep |
+|---|---:|---:|---:|---:|---:|---:|
+| single-hop | 997 | 0.5922 | 0.5607 | +0.031 | **0.7397** | 0.5594 |
+| multi-hop | 415 | 0.3641 | 0.3218 | +0.042 | **0.5190** | 0.3329 |
+| temporal | 454 | 0.5502 | 0.4565 | +0.094 | **0.6837** | 0.4857 |
+| adversarial | 524 | 0.4370 | 0.2930 | +0.144 | **0.5746** | 0.3595 |
+| open-domain | 92 | 0.2592 | 0.2351 | +0.024 | **0.4116** | 0.2578 |
+| numeric | 0 | no query maps to this category | | | | |
 
-The largest margins are on adversarial (+0.144) and temporal (+0.094) queries, where one would expect a lexical channel to help a dense-only retriever; no per-channel ablation here measures that. The adversarial bucket combines LoCoMo's 446 adversarial queries with 78 LongMemEval knowledge-update queries, a mapping the labeling audit flags as ambiguous, so the cell should be read as "adversarial plus knowledge-update". With a generic embedding, nox-mem still leads in all five categories, the last by a near-tie (open-domain 0.2365 vs 0.2351). A published earlier version of this table permuted four LoCoMo categories; Table 8 is recomputed from the run outputs with the corrected mapping.
+The largest margins are on adversarial (+0.144) and temporal (+0.094) queries, where one would expect a lexical channel to help a dense-only retriever; no per-channel ablation here measures that. The adversarial bucket combines LoCoMo's 446 adversarial queries with 78 LongMemEval knowledge-update queries, a mapping the labeling audit flags as ambiguous, so the cell should be read as "adversarial plus knowledge-update". With a generic embedding, nox-mem still leads in all five categories, the last by a near-tie (open-domain 0.2365 vs 0.2351). EverOS leads in all five categories, by 0.133 to 0.155 over nox-mem, a margin that is roughly uniform across categories rather than concentrated where a lexical channel would matter. Zep is below nox-mem in all five, by less than 0.002 on open-domain (92 queries) and by 0.03 to 0.08 elsewhere. A published earlier version of this table permuted four LoCoMo categories, and the per-category table printed beside the September outputs still uses the old mapping; Table 8 is recomputed from the run outputs with the corrected one.
 
 ### 4.8 What each system needed to run
 
