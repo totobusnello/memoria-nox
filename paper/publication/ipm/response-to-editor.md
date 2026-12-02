@@ -9,8 +9,7 @@ Thank you for the desk assessment. We address each comment below, quoting it and
 and where, so that the changes can be checked without reading the manuscript. Section and table
 references are to the revised manuscript.
 
-Before the comments, one change of substance must be stated, because it changes the paper's main
-result.
+Before the comments, we report a change to the paper's main result.
 
 ## A change of result, found while revising
 
@@ -96,10 +95,11 @@ Section 6 is now "Discussion and implications", with two named subsections:
   ran; report per dataset with the gold granularity stated; audit provenance when a system rewrites
   what it stores; report cost beside quality with each arm named).
 - **6.2 Theoretical implications: what an extraction step buys.** A single-file store with conventional
-  hybrid retrieval reaches the overall retrieval of a memory that extracts facts with an LLM, at a small
-  fraction of the indexing spend, with every result traceable to the stored text; Mem0 configured
-  without extraction reaches the same quality, so the result concerns the extraction step, not our
-  system's design.
+  hybrid retrieval showed no overall retrieval difference from a memory that extracts facts with an LLM
+  (an interval that includes zero, not a claim of equivalence), at a small fraction of the indexing
+  spend, with every result traceable to the stored text. Mem0 configured without extraction scores
+  higher than the released package at the same spend, so the result concerns the extraction step, not
+  our system's design.
 
 How the work differs from existing work is stated in Section 1 (contributions 1 to 4) and Section 2.4.
 Studies that put several memory systems under one protocol are recent and score answer accuracy;
@@ -131,7 +131,7 @@ the tables from 7 to 11:
   work in IP&M and other IR venues on query expansion, re-ranking and the cost of LLM-based retrieval.
 - **Methods.** Section 4.1 describes the design of both stages; Section 4.5.2 gives the second
   protocol's arms, the cluster bootstrap (10,000 resamples, seed 42) and the decision rule; Sections
-  4.5.1 and 6.3 list every departure from the plan and every threat to validity.
+  4.5.1 and 6.3 list the departures from the plan and the threats to validity.
 - **Data.** Section 4.3, "Data, samples and metric", describes the corpus (sources, sizes, identifier
   collisions), the query sets, the gold labels and their granularity, the canonical 100-query sample
   and a resampling check of it.
@@ -147,7 +147,7 @@ the tables from 7 to 11:
 - Corrections found by the source check, among them a permuted LoCoMo category map in the per-category
   table and a re-ranker statement that held for one EverOS search surface only.
 
-We hope the revision addresses the comments, and we thank you for the guidance.
+Thank you for the guidance.
 
 Sincerely,
 The authors
