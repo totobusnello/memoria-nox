@@ -1,0 +1,145 @@
+{
+  "k": 10,
+  "declared_locomo_map": {
+    "1": "multi-hop",
+    "2": "temporal",
+    "3": "open-domain",
+    "4": "single-hop",
+    "5": "adversarial"
+  },
+  "inputs": {
+    "nox-mem (rc4)": {
+      "path": "eval/q4-comparison/output/rc4/nox_mem.json",
+      "sha256": "760a8f0cf0de05c7570f1a4f0b4f5256ce77f4d82127db9b9cc248a2be17f98f",
+      "n_queries": 2482
+    },
+    "Mem0 (rc4)": {
+      "path": "eval/q4-comparison/output/rc4/mem0.json",
+      "sha256": "20fbe5ebe0d6d29aee2f3295d40887d9a719cbdcdb37bd54efa290a1c2af9182",
+      "n_queries": 2482
+    },
+    "EverOS (2026-09-10)": {
+      "path": "eval/q4-comparison/output-2026-09-10/evermind.json",
+      "sha256": "4ccceaf3b3bddaeee9f6cb0f4ede5b98dba2951bce9d8838b8c9f11a18367c1d",
+      "n_queries": 2482
+    },
+    "Zep (2026-09-10)": {
+      "path": "eval/q4-comparison/output-2026-09-10/zep.json",
+      "sha256": "3ef8d1bc51bb959129b4d0fc51bcd11383a2e8b393353fa98bd37ddeec3e23a6",
+      "n_queries": 2482
+    }
+  },
+  "cells": {
+    "nox-mem (rc4)": {
+      "adversarial": {
+        "n": 524,
+        "ndcg10": 0.437039
+      },
+      "multi-hop": {
+        "n": 415,
+        "ndcg10": 0.364107
+      },
+      "open-domain": {
+        "n": 92,
+        "ndcg10": 0.259214
+      },
+      "single-hop": {
+        "n": 997,
+        "ndcg10": 0.592203
+      },
+      "temporal": {
+        "n": 454,
+        "ndcg10": 0.55018
+      }
+    },
+    "Mem0 (rc4)": {
+      "adversarial": {
+        "n": 524,
+        "ndcg10": 0.292985
+      },
+      "multi-hop": {
+        "n": 415,
+        "ndcg10": 0.321827
+      },
+      "open-domain": {
+        "n": 92,
+        "ndcg10": 0.23505
+      },
+      "single-hop": {
+        "n": 997,
+        "ndcg10": 0.560704
+      },
+      "temporal": {
+        "n": 454,
+        "ndcg10": 0.456456
+      }
+    },
+    "EverOS (2026-09-10)": {
+      "adversarial": {
+        "n": 524,
+        "ndcg10": 0.574593
+      },
+      "multi-hop": {
+        "n": 415,
+        "ndcg10": 0.518959
+      },
+      "open-domain": {
+        "n": 92,
+        "ndcg10": 0.411594
+      },
+      "single-hop": {
+        "n": 997,
+        "ndcg10": 0.739721
+      },
+      "temporal": {
+        "n": 454,
+        "ndcg10": 0.683698
+      }
+    },
+    "Zep (2026-09-10)": {
+      "adversarial": {
+        "n": 524,
+        "ndcg10": 0.359465
+      },
+      "multi-hop": {
+        "n": 415,
+        "ndcg10": 0.332884
+      },
+      "open-domain": {
+        "n": 92,
+        "ndcg10": 0.257784
+      },
+      "single-hop": {
+        "n": 997,
+        "ndcg10": 0.559363
+      },
+      "temporal": {
+        "n": 454,
+        "ndcg10": 0.485667
+      }
+    }
+  },
+  "overall": {
+    "nox-mem (rc4)": {
+      "n": 2482,
+      "errors": 0,
+      "ndcg10": 0.501276
+    },
+    "Mem0 (rc4)": {
+      "n": 2482,
+      "errors": 0,
+      "ndcg10": 0.433102
+    },
+    "EverOS (2026-09-10)": {
+      "n": 2482,
+      "errors": 0,
+      "ndcg10": 0.645537
+    },
+    "Zep (2026-09-10)": {
+      "n": 2482,
+      "errors": 0,
+      "ndcg10": 0.454633
+    }
+  },
+  "legs_hold": true
+}

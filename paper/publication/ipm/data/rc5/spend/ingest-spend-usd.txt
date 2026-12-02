@@ -1,0 +1,4 @@
+M0.total 0.530264
+M1.total 31.484448
+M1s.total 21.317580
+Mdefault.total 32.427711
