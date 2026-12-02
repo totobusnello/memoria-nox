@@ -1,6 +1,7 @@
 # Paper 1 — publicado no Zenodo em 2026-09-07
 
-> **Versão atual: v1.0.2**, DOI [`10.5281/zenodo.23041503`](https://doi.org/10.5281/zenodo.23041503),
+> **Versão atual: v1.0.7 (errata, 2026-12-02)**, DOI [`10.5281/zenodo.24753587`](https://doi.org/10.5281/zenodo.24753587);
+> ver a seção v1.0.7 no fim. Nota de 2026-09-29, mantida: **v1.0.2**, DOI [`10.5281/zenodo.23041503`](https://doi.org/10.5281/zenodo.23041503),
 > publicada em 2026-09-29 (registro <https://zenodo.org/records/23041503>). Conferido pela API
 > logo após o publish: `is_published` true, `is_latest` true, versão 1.0.2, PDF
 > `md5:0d4059bf07363980f0de71dde830f149` (332.314 B, igual ao `paper/build/` em `ca83841`),
@@ -88,8 +89,22 @@ paper próprio para a TMLR.
 - Arquivo único `paper-tecnico-nox-mem.pdf`, 73 páginas, `md5:7c1c29f8acf75fcde45dacdf07dc90ca`, conferido pela API pública depois do publish; `doi.org` responde 200.
 - Só a primeira página: ORCID, endereço de contato, DOIs e link do repositório; a nota do host de medição foi para o início do §5.7. Rascunho por `deposit-v105.py`; Publish do Toto.
 
-## v1.0.6 — rascunho 2026-10-04 (aguarda Publish)
+## v1.0.6 — publicada 2026-10-04
 
-- Registro **23147633**, DOI reservado **`10.5281/zenodo.23147633`**, PDF de 74 páginas `md5:6bf378c01d8e35b672f5b66e899c6f86`. Rascunho por `deposit-v106.py`.
+- Registro **23147633**, DOI **`10.5281/zenodo.23147633`**, PDF de 74 páginas `md5:6bf378c01d8e35b672f5b66e899c6f86`. Rascunho por `deposit-v106.py`.
 - Correção do scorer do §6 (id recuperado repetido passa a contar uma vez): nove valores do Mem0 mudam no máximo 0,004, nenhuma ordem ou sinal muda. Redação do §6.3.2 corrigida (efeito líquido da colisão e da ablação de tipo de tarefa não isolado). Ver `paper/CHANGELOG.md`.
 - Evidência por query do §6: dataset `10.5281/zenodo.23146656` (rascunho, aguarda Publish).
+
+## v1.0.7 (errata) — publicada 2026-12-02
+
+- Registro **24753587**, DOI **`10.5281/zenodo.24753587`**; o conceito `10.5281/zenodo.22649268` resolve para ela.
+- Versão de errata: o PDF do relatório é o da v1.0.6 sem mudança (`md5:6bf378c01d8e35b672f5b66e899c6f86`,
+  316.672 B), mais `erratum-v1.0.7.pdf` (8 p., `md5:abcfe280cd1cb374320d4acb84ed0157`) e `erratum-v1.0.7.md`
+  (`md5:2a8ab7c93c3dd04ec93e550ba1ff2281`) com 29 itens. O aviso de 350 palavras abre a descrição.
+- Conferido pela API pública depois do publish: versão 1.0.7, `versions/latest` do conceito = 24753587, os três
+  arquivos baixados da URL pública com o md5 acima, `doi.org` responde 302 para o Zenodo.
+- Origem: auditoria das afirmações do relatório e corridas do protocolo v2 (rc5). Revisada
+  por Codex e Kimi antes do publish; dois itens do rascunho saíram por serem falsos ou não serem erro (visibilidade
+  do repositório; flags de filtro temporal, presentes no npm 3.4.0 antes da v1.0.6).
+- Rascunho por `deposit-v107.py` (nova versão a partir da v1.0.6, importa o PDF, sobe a errata, readback de todos os
+  campos, recusa publicar); Publish do Toto.
