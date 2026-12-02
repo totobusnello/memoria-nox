@@ -1,0 +1,1045 @@
+{
+ "judge": "gpt-6-luna",
+ "api": "https://api.openai.com/v1/decisions",
+ "seed": 42,
+ "primary_cut": 0.5,
+ "rule": "The SOURCE TEXT states the core claim of the MEMORY RECORD. A paraphrase counts. Details of the record that could only come from the surrounding conversation, such as who is speaking to whom or the date of the session, are tolerated: judge whether the central fact itself is stated in the SOURCE TEXT. It does NOT count when the central fact is absent from the SOURCE TEXT, appears there only as a topic without the claimed content, or is stated about a different person.",
+ "seconds": 3.0,
+ "input_tokens": 89952,
+ "cuts": {
+  "0.3": {
+   "all": {
+    "n": 60,
+    "second_supported": 44,
+    "second_rate": 0.733,
+    "second_wilson95": [
+     0.61,
+     0.829
+    ],
+    "first_supported": 44,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "first_yes_second_no": 0,
+    "first_no_second_yes": 0
+   },
+   "locomo": {
+    "n": 40,
+    "second_supported": 24,
+    "second_rate": 0.6,
+    "second_wilson95": [
+     0.446,
+     0.737
+    ],
+    "first_supported": 24,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "first_yes_second_no": 0,
+    "first_no_second_yes": 0
+   },
+   "longmemeval": {
+    "n": 20,
+    "second_supported": 20,
+    "second_rate": 1.0,
+    "second_wilson95": [
+     0.839,
+     1.0
+    ],
+    "first_supported": 20,
+    "agreement": 1.0,
+    "kappa": null,
+    "first_yes_second_no": 0,
+    "first_no_second_yes": 0
+   }
+  },
+  "0.5": {
+   "all": {
+    "n": 60,
+    "second_supported": 44,
+    "second_rate": 0.733,
+    "second_wilson95": [
+     0.61,
+     0.829
+    ],
+    "first_supported": 44,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "first_yes_second_no": 0,
+    "first_no_second_yes": 0
+   },
+   "locomo": {
+    "n": 40,
+    "second_supported": 24,
+    "second_rate": 0.6,
+    "second_wilson95": [
+     0.446,
+     0.737
+    ],
+    "first_supported": 24,
+    "agreement": 1.0,
+    "kappa": 1.0,
+    "first_yes_second_no": 0,
+    "first_no_second_yes": 0
+   },
+   "longmemeval": {
+    "n": 20,
+    "second_supported": 20,
+    "second_rate": 1.0,
+    "second_wilson95": [
+     0.839,
+     1.0
+    ],
+    "first_supported": 20,
+    "agreement": 1.0,
+    "kappa": null,
+    "first_yes_second_no": 0,
+    "first_no_second_yes": 0
+   }
+  },
+  "0.7": {
+   "all": {
+    "n": 60,
+    "second_supported": 43,
+    "second_rate": 0.717,
+    "second_wilson95": [
+     0.592,
+     0.815
+    ],
+    "first_supported": 44,
+    "agreement": 0.983,
+    "kappa": 0.958,
+    "first_yes_second_no": 1,
+    "first_no_second_yes": 0
+   },
+   "locomo": {
+    "n": 40,
+    "second_supported": 23,
+    "second_rate": 0.575,
+    "second_wilson95": [
+     0.422,
+     0.715
+    ],
+    "first_supported": 24,
+    "agreement": 0.975,
+    "kappa": 0.948,
+    "first_yes_second_no": 1,
+    "first_no_second_yes": 0
+   },
+   "longmemeval": {
+    "n": 20,
+    "second_supported": 20,
+    "second_rate": 1.0,
+    "second_wilson95": [
+     0.839,
+     1.0
+    ],
+    "first_supported": 20,
+    "agreement": 1.0,
+    "kappa": null,
+    "first_yes_second_no": 0,
+    "first_no_second_yes": 0
+   }
+  }
+ },
+ "items": [
+  {
+   "n": 1,
+   "id": "aab0c7cb-09a3-4657-8e34-4adff981d542",
+   "dataset": "locomo",
+   "chunk_id": "conv-50::D1:2",
+   "first_supported": true,
+   "p_supported": 0.99,
+   "level": 0.98,
+   "level_probs": {
+    "not_stated": 0.08,
+    "partly_stated": 0.86,
+    "stated": 0.06
+   },
+   "input_tokens": 563
+  },
+  {
+   "n": 2,
+   "id": "1faa2aa3-1186-44c2-acea-abee3ebfea33",
+   "dataset": "locomo",
+   "chunk_id": "conv-30::D1:2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.65,
+   "level_probs": {
+    "not_stated": 0.03,
+    "partly_stated": 0.29,
+    "stated": 0.68
+   },
+   "input_tokens": 482
+  },
+  {
+   "n": 3,
+   "id": "065b26b2-2a0b-4038-8e7e-a23f86d8bd66",
+   "dataset": "locomo",
+   "chunk_id": "conv-47::D31:24",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 476
+  },
+  {
+   "n": 4,
+   "id": "e2b9e31c-3816-4c6a-8317-a083f8c2fb04",
+   "dataset": "locomo",
+   "chunk_id": "conv-41::D1:1",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.08,
+   "level_probs": {
+    "not_stated": 0.02,
+    "partly_stated": 0.88,
+    "stated": 0.1
+   },
+   "input_tokens": 478
+  },
+  {
+   "n": 5,
+   "id": "5822caf3-0665-452a-a701-dba63426cf51",
+   "dataset": "locomo",
+   "chunk_id": "conv-50::D1:1",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 491
+  },
+  {
+   "n": 6,
+   "id": "563daed2-e4fb-4d82-9848-775ee03af47e",
+   "dataset": "locomo",
+   "chunk_id": "conv-49::D1:2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.94,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.06,
+    "stated": 0.94
+   },
+   "input_tokens": 480
+  },
+  {
+   "n": 7,
+   "id": "4ea0d5ee-133b-4080-b0ad-3ce83cf0312d",
+   "dataset": "locomo",
+   "chunk_id": "conv-48::D1:2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.72,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.28,
+    "stated": 0.72
+   },
+   "input_tokens": 515
+  },
+  {
+   "n": 8,
+   "id": "25a395e8-d7b2-40dd-a93f-b58d71a1da32",
+   "dataset": "locomo",
+   "chunk_id": "conv-47::D1:1",
+   "first_supported": true,
+   "p_supported": 0.99,
+   "level": 1.73,
+   "level_probs": {
+    "not_stated": 0.01,
+    "partly_stated": 0.25,
+    "stated": 0.74
+   },
+   "input_tokens": 484
+  },
+  {
+   "n": 9,
+   "id": "1744d832-927c-4108-80e8-44a9ceb37c02",
+   "dataset": "locomo",
+   "chunk_id": "conv-49::D1:1",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 476
+  },
+  {
+   "n": 10,
+   "id": "c07f0de3-1626-435c-a922-c8a9bb96c456",
+   "dataset": "locomo",
+   "chunk_id": "conv-50::D1:1",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 484
+  },
+  {
+   "n": 11,
+   "id": "2937fb4b-e3e0-4c01-92cd-e2b4170365f8",
+   "dataset": "locomo",
+   "chunk_id": "conv-26::D15:3",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.99,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.01,
+    "stated": 0.99
+   },
+   "input_tokens": 546
+  },
+  {
+   "n": 12,
+   "id": "c8ea749d-5cd4-42e5-a528-899a9841edc7",
+   "dataset": "locomo",
+   "chunk_id": "conv-44::D8:10",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.72,
+   "level_probs": {
+    "not_stated": 0.06,
+    "partly_stated": 0.16,
+    "stated": 0.78
+   },
+   "input_tokens": 480
+  },
+  {
+   "n": 13,
+   "id": "0e61f51e-19e0-4b99-a9bc-2c0d435d8946",
+   "dataset": "locomo",
+   "chunk_id": "conv-26::D9:14",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 473
+  },
+  {
+   "n": 14,
+   "id": "0d5891ad-98af-412c-afad-1861ca69c9da",
+   "dataset": "locomo",
+   "chunk_id": "conv-30::D3:5",
+   "first_supported": true,
+   "p_supported": 0.95,
+   "level": 1.93,
+   "level_probs": {
+    "not_stated": 0.01,
+    "partly_stated": 0.05,
+    "stated": 0.94
+   },
+   "input_tokens": 496
+  },
+  {
+   "n": 15,
+   "id": "2c7f99fe-4485-4f96-9db0-e9d1ad70b850",
+   "dataset": "locomo",
+   "chunk_id": "conv-42::D7:4",
+   "first_supported": true,
+   "p_supported": 0.95,
+   "level": 1.97,
+   "level_probs": {
+    "not_stated": 0.01,
+    "partly_stated": 0.01,
+    "stated": 0.98
+   },
+   "input_tokens": 493
+  },
+  {
+   "n": 16,
+   "id": "6748d72a-7f9c-4f7e-b75a-0d39e45c5e2f",
+   "dataset": "locomo",
+   "chunk_id": "conv-44::D12:9",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 486
+  },
+  {
+   "n": 17,
+   "id": "6da81505-767b-437a-b1c8-9b398ed29c25",
+   "dataset": "locomo",
+   "chunk_id": "conv-48::D29:25",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 444
+  },
+  {
+   "n": 18,
+   "id": "ef958148-6405-4c4e-8ebd-0e26c63c1a28",
+   "dataset": "locomo",
+   "chunk_id": "conv-44::D3:2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.81,
+   "level_probs": {
+    "not_stated": 0.03,
+    "partly_stated": 0.13,
+    "stated": 0.84
+   },
+   "input_tokens": 506
+  },
+  {
+   "n": 19,
+   "id": "0bc6fb60-9675-44fa-bae3-1117163342ca",
+   "dataset": "locomo",
+   "chunk_id": "conv-50::D11:9",
+   "first_supported": true,
+   "p_supported": 0.97,
+   "level": 1.43,
+   "level_probs": {
+    "not_stated": 0.06,
+    "partly_stated": 0.45,
+    "stated": 0.49
+   },
+   "input_tokens": 488
+  },
+  {
+   "n": 20,
+   "id": "5ea82614-b0ec-4f5e-b8ac-bbb5e1c603cd",
+   "dataset": "locomo",
+   "chunk_id": "conv-42::D4:3",
+   "first_supported": true,
+   "p_supported": 0.94,
+   "level": 1.06,
+   "level_probs": {
+    "not_stated": 0.01,
+    "partly_stated": 0.92,
+    "stated": 0.07
+   },
+   "input_tokens": 466
+  },
+  {
+   "n": 21,
+   "id": "c795aa8c-61b2-431d-85c6-a7c3e7b55560",
+   "dataset": "locomo",
+   "chunk_id": "conv-44::D16:11",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 468
+  },
+  {
+   "n": 22,
+   "id": "6851a602-1c8d-43d8-9be0-c36017cbe32d",
+   "dataset": "locomo",
+   "chunk_id": "conv-26::D11:9",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 476
+  },
+  {
+   "n": 23,
+   "id": "d5a09a5e-65e7-42ca-b2bf-51d701f178f8",
+   "dataset": "locomo",
+   "chunk_id": "conv-47::D21:11",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 461
+  },
+  {
+   "n": 24,
+   "id": "84ea235e-675d-4116-a839-63cc3cd41cff",
+   "dataset": "locomo",
+   "chunk_id": "conv-47::D11:10",
+   "first_supported": true,
+   "p_supported": 0.62,
+   "level": 0.85,
+   "level_probs": {
+    "not_stated": 0.23,
+    "partly_stated": 0.69,
+    "stated": 0.08
+   },
+   "input_tokens": 489
+  },
+  {
+   "n": 25,
+   "id": "02d297ca-200d-4d67-9a06-3531adfc8f07",
+   "dataset": "locomo",
+   "chunk_id": "conv-48::D19:10",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.85,
+   "level_probs": {
+    "not_stated": 0.01,
+    "partly_stated": 0.13,
+    "stated": 0.86
+   },
+   "input_tokens": 523
+  },
+  {
+   "n": 26,
+   "id": "4ba4357c-e99c-47b6-abcd-52d1aec5746f",
+   "dataset": "locomo",
+   "chunk_id": "conv-48::D16:4",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.98,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.02,
+    "stated": 0.98
+   },
+   "input_tokens": 500
+  },
+  {
+   "n": 27,
+   "id": "c93a0691-6ed2-45b0-861e-a59cebd623c7",
+   "dataset": "locomo",
+   "chunk_id": "conv-49::D10:4",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.94,
+   "level_probs": {
+    "not_stated": 0.01,
+    "partly_stated": 0.04,
+    "stated": 0.95
+   },
+   "input_tokens": 509
+  },
+  {
+   "n": 28,
+   "id": "a26b9ffa-6ec1-469f-9eba-d57a18b357bc",
+   "dataset": "locomo",
+   "chunk_id": "conv-48::D7:8",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.01,
+   "level_probs": {
+    "not_stated": 0.99,
+    "partly_stated": 0.01,
+    "stated": 0.0
+   },
+   "input_tokens": 488
+  },
+  {
+   "n": 29,
+   "id": "84d2f07f-d047-4e79-b0d2-914485ab57a6",
+   "dataset": "locomo",
+   "chunk_id": "conv-47::D28:29",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 471
+  },
+  {
+   "n": 30,
+   "id": "49c4ce23-1b57-4f37-84e2-892bbbf06fe0",
+   "dataset": "locomo",
+   "chunk_id": "conv-47::D24:3",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.98,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.02,
+    "stated": 0.98
+   },
+   "input_tokens": 513
+  },
+  {
+   "n": 31,
+   "id": "6602f430-efee-4952-8cb3-cf526f7db47a",
+   "dataset": "locomo",
+   "chunk_id": "conv-49::D5:18",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 467
+  },
+  {
+   "n": 32,
+   "id": "a09a7ee0-2e97-4821-8b66-619170df0c21",
+   "dataset": "locomo",
+   "chunk_id": "conv-47::D5:6",
+   "first_supported": true,
+   "p_supported": 0.95,
+   "level": 1.47,
+   "level_probs": {
+    "not_stated": 0.04,
+    "partly_stated": 0.45,
+    "stated": 0.51
+   },
+   "input_tokens": 509
+  },
+  {
+   "n": 33,
+   "id": "301f75ce-0a9b-412b-9be5-d9de5229b5df",
+   "dataset": "locomo",
+   "chunk_id": "conv-43::D26:1",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.1,
+   "level_probs": {
+    "not_stated": 0.01,
+    "partly_stated": 0.88,
+    "stated": 0.11
+   },
+   "input_tokens": 490
+  },
+  {
+   "n": 34,
+   "id": "2c064343-cb5e-4cbc-8a0a-d9b467d5f574",
+   "dataset": "locomo",
+   "chunk_id": "conv-47::D9:13",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.01,
+   "level_probs": {
+    "not_stated": 0.99,
+    "partly_stated": 0.01,
+    "stated": 0.0
+   },
+   "input_tokens": 485
+  },
+  {
+   "n": 35,
+   "id": "b5a9e2f8-ed98-4eba-af39-bc05a1db67ea",
+   "dataset": "locomo",
+   "chunk_id": "conv-42::D5:8",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.84,
+   "level_probs": {
+    "not_stated": 0.01,
+    "partly_stated": 0.14,
+    "stated": 0.85
+   },
+   "input_tokens": 504
+  },
+  {
+   "n": 36,
+   "id": "2da01d5d-e49d-45aa-aaae-5d3bb4e91180",
+   "dataset": "locomo",
+   "chunk_id": "conv-49::D2:13",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.98,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.02,
+    "stated": 0.98
+   },
+   "input_tokens": 489
+  },
+  {
+   "n": 37,
+   "id": "ab8fd277-06e6-4917-a64b-df0fb351dfb3",
+   "dataset": "locomo",
+   "chunk_id": "conv-30::D11:11",
+   "first_supported": true,
+   "p_supported": 0.95,
+   "level": 1.43,
+   "level_probs": {
+    "not_stated": 0.02,
+    "partly_stated": 0.53,
+    "stated": 0.45
+   },
+   "input_tokens": 495
+  },
+  {
+   "n": 38,
+   "id": "a42d7acc-7417-4e1b-b385-dc08e4b00124",
+   "dataset": "locomo",
+   "chunk_id": "conv-49::D1:5",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 465
+  },
+  {
+   "n": 39,
+   "id": "7dd436c6-caa7-4182-aa7c-b83eecaeae79",
+   "dataset": "locomo",
+   "chunk_id": "conv-47::D28:24",
+   "first_supported": false,
+   "p_supported": 0.0,
+   "level": 0.0,
+   "level_probs": {
+    "not_stated": 1.0,
+    "partly_stated": 0.0,
+    "stated": 0.0
+   },
+   "input_tokens": 488
+  },
+  {
+   "n": 40,
+   "id": "14394604-16bf-4d84-96a0-cf2e6e20da51",
+   "dataset": "locomo",
+   "chunk_id": "conv-42::D5:3",
+   "first_supported": true,
+   "p_supported": 0.89,
+   "level": 1.89,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.11,
+    "stated": 0.89
+   },
+   "input_tokens": 507
+  },
+  {
+   "n": 41,
+   "id": "c080ce5d-1e19-4ea2-833e-ff9f31d46a1e",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_f964cea3_1",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 4151
+  },
+  {
+   "n": 42,
+   "id": "e090d3b5-eb8a-40fc-9657-b48712019c5c",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_sharegpt_qTi81nS_0",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 1687
+  },
+  {
+   "n": 43,
+   "id": "33e08713-2a96-48b2-bc0c-c1f86b0d642b",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_c9f5693c_1",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 2291
+  },
+  {
+   "n": 44,
+   "id": "9d1330ae-63a1-40a9-99be-446281321200",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_e9ad5914_5",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 4378
+  },
+  {
+   "n": 45,
+   "id": "216abea0-ca22-4bd3-9a1a-136004d0c53f",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_5126c02d_2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 2855
+  },
+  {
+   "n": 46,
+   "id": "e7109ee3-3844-46ec-9f05-f41de0711650",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_477ae455_2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.98,
+   "level_probs": {
+    "not_stated": 0.01,
+    "partly_stated": 0.0,
+    "stated": 0.99
+   },
+   "input_tokens": 4440
+  },
+  {
+   "n": 47,
+   "id": "7922b43e-2f2c-4d3b-831d-71af8d881749",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_2504635e_1",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 4398
+  },
+  {
+   "n": 48,
+   "id": "95e3c769-d640-4e66-9739-47718d69bcea",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_f999b05c_3",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 3894
+  },
+  {
+   "n": 49,
+   "id": "f0c276b5-2be7-4dda-a9c5-d50972a4ea86",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_e9ad5914_2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 4601
+  },
+  {
+   "n": 50,
+   "id": "5018cf9f-c344-4b0b-8718-527161562700",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_2c637141_2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 2908
+  },
+  {
+   "n": 51,
+   "id": "1df59028-e972-479e-b712-ceec93f4b0df",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_254d8b09_2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 3712
+  },
+  {
+   "n": 52,
+   "id": "13d3c866-eae8-41a6-8270-86f3ab3d4ec6",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_d61669c7",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.71,
+   "level_probs": {
+    "not_stated": 0.01,
+    "partly_stated": 0.27,
+    "stated": 0.72
+   },
+   "input_tokens": 2777
+  },
+  {
+   "n": 53,
+   "id": "5ed49cd5-5973-470f-a82f-3908d5620b8d",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_9af4e346_1",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 3736
+  },
+  {
+   "n": 54,
+   "id": "7782a737-5559-48a1-a8a6-b72f63118f28",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_8f6b938d_4",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 4477
+  },
+  {
+   "n": 55,
+   "id": "21e6a124-652b-4f1f-9dec-22b709f992f3",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_52382508_abs_1",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.99,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.01,
+    "stated": 0.99
+   },
+   "input_tokens": 3501
+  },
+  {
+   "n": 56,
+   "id": "60e918af-6960-4b7b-ac62-aa9674923f37",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_25df025b_2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 1.98,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.02,
+    "stated": 0.98
+   },
+   "input_tokens": 3075
+  },
+  {
+   "n": 57,
+   "id": "2a95931a-0a99-49bc-aba7-c8ecf536456d",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_f1fbb330",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 2907
+  },
+  {
+   "n": 58,
+   "id": "9db18d77-33c1-4346-8ec4-4c9bf4f97393",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_e0585cb5_2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 4362
+  },
+  {
+   "n": 59,
+   "id": "72d49010-170f-498a-b654-4959307e36e0",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_e9bb9500_2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 2581
+  },
+  {
+   "n": 60,
+   "id": "bdbf9d1a-8267-4976-9338-19cc1424d2d8",
+   "dataset": "longmemeval",
+   "chunk_id": "answer_d7de9a6a_2",
+   "first_supported": true,
+   "p_supported": 1.0,
+   "level": 2.0,
+   "level_probs": {
+    "not_stated": 0.0,
+    "partly_stated": 0.0,
+    "stated": 1.0
+   },
+   "input_tokens": 3617
+  }
+ ]
+}
