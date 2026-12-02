@@ -204,6 +204,16 @@ AFR-Rank) in the pipeline-confound paragraph, Rathee et al. (2025, SIGIR) after 
 cited. Four reference entries added in alphabetical position. Eight citations remain, all in
 sections that wait for the new runs (§3.3/§6.2, §6.3, §6.4).
 
+**Placed 2026-12-02 (the remaining eight):** §4.5.2 — Wu & Wang (2026, IP&M) and Venktesh et al. (2026,
+SIGIR) beside the N-prod diagnosis, stated as reported in web search and with the measured effect
+(+0.0766 on LoCoMo with the OR query); §6.2 — Arjona-Giner et al. (2027, IP&M), reframed for the tie;
+§6.3 — Uddin et al. (2026), Z. He et al. (2026) and Chen et al. (2026, WWW) in one passage, with the
+caution that Uddin's shares count the original benchmarks; §6.4 — Uddin et al. (2026), Zhao et al.
+(2026) and Ji et al. (2026). The Memory-tax key is now "X. He et al. (2026)". MemoryArena, AMA-Bench
+and Ji et al. are cited as arXiv: Crossref holds no proceedings record for them (queried 2026-12-02;
+PMLR registers no DOIs). The literature numbers (2.7%, 94%, 85%, 23%) are sourced with their quotes in
+`data/revision-number-sources-2026-12-02.json`.
+
 **S2 erratum, 2026-12-01.** S2 is a verbatim copy, so it gets an erratum box like its earlier ones
 instead of in-place edits: (R1) KG+MAP is sub-additive (+2.81 and +4.02 pp standalone, +4.04 pp
 composed), not additive; (R2) the Wave C "+7.25 pp" ceiling is an F_MH level of about 7.25%, a lift
