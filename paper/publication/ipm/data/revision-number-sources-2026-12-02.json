@@ -92,6 +92,12 @@
    "derivation": "2235 of 24820 = 9.00%"
   },
   {
+   "printed": "0.054",
+   "meaning": "nox-mem − Mem0 on LoCoMo in the matched run (Section 4.5.1)",
+   "source": "eval/q4-comparison/output/rc4/{nox_mem,mem0}.json (not versioned; sha256 in inputs)",
+   "derivation": "0.495158 − 0.440695 = 0.054463"
+  },
+  {
    "printed": "79%",
    "meaning": "share of the ablation set's gold chunks that are compiled entity sections (Section 5.1)",
    "source": "paper/publication/data/entity-eval-2026-05-19/{corpus,queries}.jsonl (origin/main)",

@@ -84,6 +84,27 @@ for name, f, pr in (("nox-mem", "nox_mem.json", "20.5%"), ("Mem0", "mem0.json", 
         f"eval/q4-comparison/output/rc4/{f} (not versioned; sha256 in inputs)",
         f"{off} of {tot} = {100 * off / tot:.2f}%", f"{100 * off / tot:.1f}%" == pr)
 
+# -- Section 4.5.1: the June LoCoMo lead (Table 6), binary nDCG@10, first occurrence of an id counts -
+def ndcg10(q):
+    gold = set(ast.literal_eval(q["gold_chunk_ids"]) if isinstance(q["gold_chunk_ids"], str) else q["gold_chunk_ids"])
+    seen, dcg = set(), 0.0
+    for rank, r in enumerate([r for r in q["results"] if not (r["id"] in seen or seen.add(r["id"]))][:10], 1):
+        dcg += (r["id"] in gold) / __import__("math").log2(rank + 1)
+    ideal = sum(1 / __import__("math").log2(i + 1) for i in range(1, min(len(gold), 10) + 1))
+    return dcg / ideal if ideal else 0.0
+
+
+june = {}
+for name, f, table6 in (("nox-mem", "nox_mem.json", "0.4952"), ("Mem0", "mem0.json", "0.4407")):
+    qs = json.loads(local(f"eval/q4-comparison/output/rc4/{f}").read_text())["queries"]
+    june[name] = statistics.mean(ndcg10(q) for q in qs if q["dataset"] == "locomo")
+    if f"{june[name]:.4f}" != table6:
+        failures.append(f"Table 6 LoCoMo {name}: recomputed {june[name]:.6f}, printed {table6}")
+lead = june["nox-mem"] - june["Mem0"]
+add("0.054", "nox-mem − Mem0 on LoCoMo in the matched run (Section 4.5.1)",
+    "eval/q4-comparison/output/rc4/{nox_mem,mem0}.json (not versioned; sha256 in inputs)",
+    f"{june['nox-mem']:.6f} − {june['Mem0']:.6f} = {lead:.6f}", f"{lead:.3f}" == "0.054")
+
 # -- Section 5.1: share of compiled gold chunks in the synthetic ablation set -------------------------
 corpus = {json.loads(l)["id"]: json.loads(l) for l in main_file(
     "paper/publication/data/entity-eval-2026-05-19/corpus.jsonl").splitlines() if l.strip()}
