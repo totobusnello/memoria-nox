@@ -1,5 +1,5 @@
-A single-file memory ranked second of four systems on 2,482 queries (0.5013 nDCG@10), behind only EverOS, which cannot search without a 4B-parameter re-ranker.
-A pre-specified comparison of six memory systems for LLM agents on one corpus of 6,830 documents, reporting every unfavourable result and every deployment failure.
-Rankings depend on configuration: nox-mem and Mem0 split the two datasets under default embedders, and nox-mem led both in a later matched-embedder run (0.5013 vs 0.4331).
-nox-mem keeps each agent's memory in one SQLite file and one process; its knowledge-graph path answers in 2.5 ms median with no model call.
-The severity signal the design was built around shows no significant effect (+0.0065 nDCG@10, 95% CI crossing zero); section-aware ranking carries nearly all of the ranking gain.
+Against Mem0 with LLM fact extraction, the released nox-mem package showed no overall retrieval difference on 2,482 LoCoMo and LongMemEval queries, under a pre-published protocol.
+Extraction drove the cost: it raised indexing provider spend about 60-fold, and the extracting Mem0 configurations took 1.78 to 4.23 times as long per query.
+Without extraction, Mem0 on its own hybrid store outperformed the released package by 0.0516 nDCG@10, at the same indexing spend; nox-mem's retrieval core showed no difference from it.
+Enabling Mem0's BM25 leg added 0.056 nDCG@10, and the system order reversed between turn-labelled and session-labelled gold, so comparisons must name every retrieval leg.
+Extraction misattributed sources: 16 of 40 audited LoCoMo facts cited a turn that does not state them, against none of 20 on LongMemEval.
