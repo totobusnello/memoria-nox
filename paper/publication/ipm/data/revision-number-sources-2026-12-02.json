@@ -80,6 +80,12 @@
    "derivation": "max of the five margins = 0.154852"
   },
   {
+   "printed": "0.068",
+   "meaning": "gap between nox-mem and Mem0 overall in the matched run (Table 6), Section 4.5.2",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "overall nox-mem (rc4) − Mem0 (rc4) = 0.068174"
+  },
+  {
    "printed": "20.5%",
    "meaning": "share of nox-mem's top-10 results from the other dataset, matched run (Section 4.5.1)",
    "source": "eval/q4-comparison/output/rc4/nox_mem.json (not versioned; sha256 in inputs)",

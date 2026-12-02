@@ -69,6 +69,11 @@ add("0.155", "largest EverOS − nox-mem margin over the five categories (Sectio
     "paper/measurement/out/recompute-sep-categories.json", f"max of the five margins = {max(gaps):.6f}",
     f"{max(gaps):.3f}" == "0.155")
 
+g = sep["overall"]["nox-mem (rc4)"]["ndcg10"] - sep["overall"]["Mem0 (rc4)"]["ndcg10"]
+add("0.068", "gap between nox-mem and Mem0 overall in the matched run (Table 6), Section 4.5.2",
+    "paper/measurement/out/recompute-sep-categories.json",
+    f"overall nox-mem (rc4) − Mem0 (rc4) = {g:.6f}", f"{g:.3f}" == "0.068")
+
 # -- Section 4.5.1 (e): off-dataset share of the top 10 in the matched run ----------------------------
 loc_ids = {json.loads(l)["id"] for l in local("eval/q4-comparison/cache/locomo.jsonl").open() if l.strip()}
 lme_ids = {json.loads(l)["id"] for l in local("eval/q4-comparison/cache/longmemeval.jsonl").open() if l.strip()}
