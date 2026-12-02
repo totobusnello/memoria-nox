@@ -1,3 +1,29 @@
+## ▶ Quarta 02/12, 10h35 BRT — Paper 1 IP&M: manuscrito reescrito na tese B, gate verde; falta errata v1.0.7 e o reenvio
+
+**Feito hoje (branch `paper1-ipm-manuscript`, PR #777 rascunho, não mergear):**
+- Testes de ontem: 2º leitor cego da auditoria (gpt-6-luna, kappa 1,00) e latência no mesmo host (Tabela 13:
+  M1 1,78×, M-default 4,23×, M0 1,10× o tempo do N-prod 3.11.2).
+- Vozes Codex e Kimi (pedidas pelo Toto 09h52) rejeitaram a tese «empatamos e somos mais eficientes». Pareceres
+  em `~/Backups/paper1-ipm-revision-2026-11-29/voices-2026-12-02/`.
+- **Tese B (decisão do Toto 10h17, «segue!»):** contra o Mem0 COM extração, nenhuma diferença geral mostrada
+  (M1 − N-prod +0,021 [−0,009; 0,052]); a extração é o custo (~60× na indexação, 1,78–4,23× na busca); SEM
+  extração o Mem0 supera o pacote 3.11.2 (M0 − N-prod +0,0516 [0,0326; 0,0685], exploratório) e empata com o
+  núcleo. Custo do nox-mem medido pela regra do ledger: US$ 0,53 (= M0). Pós-hoc no protocolo §12.3
+  (`paper/measurement/rc5-posthoc.py`).
+- Reescritos abstract (249 palavras), highlights (23–28 palavras), §1, §4.5.2 (Tabelas 7–8 com document view,
+  escopados e exploratórios), §6 («Discussion and implications»: 6.1 práticas, 6.2 teóricas), §7; RO2 e
+  declaração de IA atualizados. LaTeX refeito (440 números md = pdf). `response-to-editor.md` + `.pdf` escritos.
+- Artefatos na main pelos PRs #787 e #788; `PROVENANCE.json` regenerado: gate `proveniencia` verde no #777.
+
+**Falta (ordem):**
+1. Errata Zenodo v1.0.7 (formato b do Toto: aviso na descrição + errata itemizada anexa; relatório não muda):
+   agente `errata-pass2` escrevendo `~/Backups/paper1-ipm-revision-2026-11-29/errata/erratum-v1.0.7-draft.md`
+   (aviso anonimizado, sem «tie», T1–T11 resolvidos). **Publicar só com OK do Toto.**
+2. Toto lê `response-to-editor.pdf` e o `latex/manuscript.pdf`; decide se os highlights seguem a regra do editor
+   (15–30 palavras, seguida) ou a do Guide for Authors (85 caracteres).
+3. Reenvio no Editorial Manager pelo Toto (pasta «Submissions Sent Back to Author»). Nunca submeter por ele.
+4. Produto, depois do reenvio: validar a 3.11.3 fora da amostra (#786) e pré-registrar o estudo 3.11.3/3.12 × M0.
+
 ## ▶ Terça 01/12, 22h35 BRT — Paper 1 IP&M (devolvido 29/11): protocolo v2 COMPLETO; amanhã reescrever o manuscrito
 
 **Estado:** todos os braços do protocolo v2 rodaram com 0 falhas. Leitura completa em
