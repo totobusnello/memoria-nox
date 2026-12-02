@@ -1,0 +1,63 @@
+{
+ "collection": "rc5-m1",
+ "collections": [
+  "rc5-m1"
+ ],
+ "n_points": 18983,
+ "docs_logged": 6822,
+ "docs_zero_records_in_store": 1137,
+ "docs_zero_by_dataset": {
+  "locomo": 1137
+ },
+ "docs_total_by_dataset": {
+  "locomo": 5882,
+  "longmemeval": 940
+ },
+ "facts_per_doc_by_length": {
+  "0-200": {
+   "n_docs": 4997,
+   "mean_facts": 1.45,
+   "zero_share": 0.22
+  },
+  "200-500": {
+   "n_docs": 885,
+   "mean_facts": 1.88,
+   "zero_share": 0.044
+  },
+  "500-1000": {
+   "n_docs": 1,
+   "mean_facts": 2,
+   "zero_share": 0.0
+  },
+  "1000-3000": {
+   "n_docs": 10,
+   "mean_facts": 5.5,
+   "zero_share": 0.0
+  },
+  "3000-inf": {
+   "n_docs": 929,
+   "mean_facts": 10.76,
+   "zero_share": 0.0
+  }
+ },
+ "hash_values_shared_by_2plus_points": 13,
+ "points_without_chunk_id": 0,
+ "llm_finish_reasons": {
+  "stop": 6830
+ },
+ "docs_with_llm_errors": 0,
+ "docs_with_error": 0,
+ "docs_with_truncation": 0,
+ "gold_coverage_mean": {
+  "locomo": 0.9687,
+  "longmemeval": 1.0
+ },
+ "queries_with_no_gold_covered": {
+  "locomo": 46,
+  "longmemeval": 0
+ },
+ "queries_fully_covered": {
+  "locomo": 1885,
+  "longmemeval": 500
+ }
+}

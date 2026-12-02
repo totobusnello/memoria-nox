@@ -219,3 +219,15 @@ says the query-serving process has the 399 MB resident set (Table 9 already list
 scheduled jobs beside it). "Needs no third-party key when embeddings are switched off" became:
 without a provider key it searches lexically only, and in the period described the lexical layer
 required every query word. The numbers of the abstract, highlights and §1 still wait for the new runs.
+
+## Protocol v2 results (2026-12-01)
+
+All runs of protocol v2 finished with zero failures; the full read is in
+`rc5-results-2026-12-01.md`, data in `data/rc5/`. With Mem0 on its default Qdrant store with BM25,
+nox-mem and Mem0 tie overall (M1 − N-prod and M-default − N-prod: no difference shown); nox-mem is
+ahead on LoCoMo, Mem0 with extraction on LongMemEval. The earlier matched lead (0.5013 vs 0.4331)
+came mostly from the missing BM25 leg (M0 − M0-off = +0.056 [0.041; 0.070]). N-prod scores below
+N-core (−0.047). Fact-to-source audit of M1: 44/60 supported (LoCoMo 24/40, LongMemEval 20/20);
+the misattributions are ADDs stamped with the current document while the fact came from the last-10
+message window (Mem0 2.0.10), single unblinded reader. **Next:** rewrite abstract, highlights, §1,
+§4.5, §6, §7 from these numbers and place the eight remaining citations.
