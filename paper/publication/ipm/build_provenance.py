@@ -16,6 +16,7 @@ was mistyped, rounded differently or invented during the condensation.
   python3 paper/publication/ipm/build_provenance.py --check  # exit 1 if it would change, or a number is unsourced
 """
 import json
+import os
 import pathlib
 import re
 import subprocess
@@ -34,8 +35,20 @@ EXTRA = [
     ("paper/publication/ipm/data/revision-reanalysis-2026-11-29.json",
      "re-analysis of existing per-query outputs added in the IP&M revision (no new run)",
      "2026-11-29"),
+    ("paper/publication/ipm/rc5-results-2026-12-01.md",
+     "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, "
+     "the fact-to-source audit and the one-host latency run",
+     "2026-12-02"),
+    ("paper/publication/ipm/protocol-mem0-default-2026-11-29.md",
+     "protocol v2, including its exploratory section 11 (N-prod ablation) and post-hoc section 12",
+     "2026-12-02"),
+    ("paper/publication/ipm/data/revision-number-sources-2026-12-02.json",
+     "revision numbers recomputed from, or checked against, their primary source by "
+     "paper/measurement/revision-number-sources.py",
+     "2026-12-02"),
 ]
-BASE = "origin/main"
+# PROVENANCE_BASE exists only to dry-run the gate before the artifacts reach main; CI uses the default.
+BASE = os.environ.get("PROVENANCE_BASE", "origin/main")
 TEXT = "manuscript.md"
 
 
@@ -51,7 +64,13 @@ def main():
     src_nums_text = src.replace("−", "-")
     text = (HERE / TEXT).read_text()
     # arXiv identifiers in citations are identifiers, not measurements: ignored, each one named
-    ignore = sorted(set(re.findall(r"arXiv:(\d{4}\.\d{4,5})", text)))
+    ignore = set(re.findall(r"arXiv:(\d{4}\.\d{4,5})", text))
+    # DOIs in the reference list are identifiers too: every number-like token inside one is ignored
+    for doi in re.findall(r"\b10\.\d{4,9}/[^\s)\]>]+", text):
+        ignore |= numbers(doi)
+    # three-level section numbers of this manuscript's own headings (4.5.1) are labels, not values
+    ignore |= set(re.findall(r"^#{2,4} (\d+\.\d+\.\d+)\b", text, re.M))
+    ignore = sorted(ignore)
     extra = []
     for path, population, date in EXTRA:
         c = git("log", "-1", "--format=%H", BASE, "--", path).strip()

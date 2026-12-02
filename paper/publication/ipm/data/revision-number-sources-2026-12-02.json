@@ -1,0 +1,227 @@
+{
+ "what": "Sources of the IP&M revision numbers that no revision artifact prints verbatim (2026-12-02).",
+ "inputs_sha256": {
+  "eval/q4-comparison/cache/locomo.jsonl": "0a78b479a2b07ec31797d06688ee4e2d7e61cdbb2dbff6e3bf0ff0ec9d72cb08",
+  "eval/q4-comparison/cache/longmemeval.jsonl": "490a6ae0bec462cab145c440bc5265ec2629001985d59f38109207e1d8926e8d",
+  "eval/q4-comparison/output/rc4/nox_mem.json": "760a8f0cf0de05c7570f1a4f0b4f5256ce77f4d82127db9b9cc248a2be17f98f",
+  "eval/q4-comparison/output/rc4/mem0.json": "20fbe5ebe0d6d29aee2f3295d40887d9a719cbdcdb37bd54efa290a1c2af9182"
+ },
+ "entries": [
+  {
+   "printed": "0.7397",
+   "meaning": "Table 10, EverOS, single-hop, nDCG@10",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "cells/EverOS (2026-09-10)/single-hop/ndcg10 = 0.739721 rounded to 4 decimals"
+  },
+  {
+   "printed": "0.5190",
+   "meaning": "Table 10, EverOS, multi-hop, nDCG@10",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "cells/EverOS (2026-09-10)/multi-hop/ndcg10 = 0.518959 rounded to 4 decimals"
+  },
+  {
+   "printed": "0.6837",
+   "meaning": "Table 10, EverOS, temporal, nDCG@10",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "cells/EverOS (2026-09-10)/temporal/ndcg10 = 0.683698 rounded to 4 decimals"
+  },
+  {
+   "printed": "0.5746",
+   "meaning": "Table 10, EverOS, adversarial, nDCG@10",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "cells/EverOS (2026-09-10)/adversarial/ndcg10 = 0.574593 rounded to 4 decimals"
+  },
+  {
+   "printed": "0.4116",
+   "meaning": "Table 10, EverOS, open-domain, nDCG@10",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "cells/EverOS (2026-09-10)/open-domain/ndcg10 = 0.411594 rounded to 4 decimals"
+  },
+  {
+   "printed": "0.5594",
+   "meaning": "Table 10, Zep, single-hop, nDCG@10",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "cells/Zep (2026-09-10)/single-hop/ndcg10 = 0.559363 rounded to 4 decimals"
+  },
+  {
+   "printed": "0.3329",
+   "meaning": "Table 10, Zep, multi-hop, nDCG@10",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "cells/Zep (2026-09-10)/multi-hop/ndcg10 = 0.332884 rounded to 4 decimals"
+  },
+  {
+   "printed": "0.4857",
+   "meaning": "Table 10, Zep, temporal, nDCG@10",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "cells/Zep (2026-09-10)/temporal/ndcg10 = 0.485667 rounded to 4 decimals"
+  },
+  {
+   "printed": "0.3595",
+   "meaning": "Table 10, Zep, adversarial, nDCG@10",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "cells/Zep (2026-09-10)/adversarial/ndcg10 = 0.359465 rounded to 4 decimals"
+  },
+  {
+   "printed": "0.2578",
+   "meaning": "Table 10, Zep, open-domain, nDCG@10",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "cells/Zep (2026-09-10)/open-domain/ndcg10 = 0.257784 rounded to 4 decimals"
+  },
+  {
+   "printed": "0.134",
+   "meaning": "smallest EverOS − nox-mem margin over the five categories (Section 4.7)",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "min of the five margins = 0.133518"
+  },
+  {
+   "printed": "0.155",
+   "meaning": "largest EverOS − nox-mem margin over the five categories (Section 4.7)",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "max of the five margins = 0.154852"
+  },
+  {
+   "printed": "20.5%",
+   "meaning": "share of nox-mem's top-10 results from the other dataset, matched run (Section 4.5.1)",
+   "source": "eval/q4-comparison/output/rc4/nox_mem.json (not versioned; sha256 in inputs)",
+   "derivation": "5093 of 24820 = 20.52%"
+  },
+  {
+   "printed": "9.0%",
+   "meaning": "share of Mem0's top-10 results from the other dataset, matched run (Section 4.5.1)",
+   "source": "eval/q4-comparison/output/rc4/mem0.json (not versioned; sha256 in inputs)",
+   "derivation": "2235 of 24820 = 9.00%"
+  },
+  {
+   "printed": "79%",
+   "meaning": "share of the ablation set's gold chunks that are compiled entity sections (Section 5.1)",
+   "source": "paper/publication/data/entity-eval-2026-05-19/{corpus,queries}.jsonl (origin/main)",
+   "derivation": "123 of 155 gold chunks = 79.35%"
+  },
+  {
+   "printed": "4.99",
+   "meaning": "mean words per query of the 2026-05-18 latency run (Section 5.4)",
+   "source": "paper/publication/data/latency-queries-100.jsonl (origin/main)",
+   "derivation": "mean over 100 queries = 4.9900"
+  },
+  {
+   "printed": "3.92",
+   "meaning": "mean words per query of the 2026-05-29 latency mix (Section 5.4)",
+   "source": "benchmark/latency-cost/latency.py, QUERIES_SHORT + QUERIES_MEDIUM (origin/main)",
+   "derivation": "mean over 25 queries = 3.9200"
+  },
+  {
+   "printed": "1,937",
+   "meaning": "multiple-choice questions in the five released batches (Section 5.2)",
+   "source": "eval/evermembench/RESULTS-PHASEH-v2-5BATCH.md (origin/main)",
+   "derivation": "row \"| multiple_choice | 1937 |\""
+  },
+  {
+   "printed": "1,184",
+   "meaning": "open-ended questions in the five released batches (Section 5.2)",
+   "source": "eval/evermembench/RESULTS-PHASEH-v2-5BATCH.md (origin/main)",
+   "derivation": "row \"| open_ended | 1184 |\""
+  },
+  {
+   "printed": "62.1%",
+   "meaning": "multiple-choice share of the 3,121 questions (Section 5.2)",
+   "source": "same file",
+   "derivation": "1937 / (1937 + 1184) = 62.06%"
+  },
+  {
+   "printed": "68,995",
+   "meaning": "chunks in the production store at the time of the ablation (Section 5.1)",
+   "source": "docs/audits/2026-05-19-salience-distribution-audit.md (origin/main)",
+   "derivation": "file holds \"68,995\""
+  },
+  {
+   "printed": "0.5845",
+   "meaning": "full stack on the 500-chunk store, later internal check (Section 5.1)",
+   "source": "docs/research/2026-05-20-g6-regression-investigation.md (origin/main)",
+   "derivation": "file holds \"0.5845\""
+  },
+  {
+   "printed": "1.30",
+   "meaning": "embedding cost per million queries, US dollars (Section 5.4)",
+   "source": "benchmark/latency-cost/RESULTS-PRODUCTION-SOTA.md (origin/main)",
+   "derivation": "file holds \"$1.30\""
+  },
+  {
+   "printed": "10,204",
+   "meaning": "chunks replaced by the weekly compaction (Sections 2.3, 3.2)",
+   "source": "docs/DECISIONS.md (origin/main)",
+   "derivation": "file holds \"10.204 chunks\"; Portuguese digit grouping in the source"
+  },
+  {
+   "printed": "1.24",
+   "meaning": "section bypass with the cross-encoder, Overall delta, GPT-4.1-mini (Section 5.2)",
+   "source": "eval/evermembench/RESULTS-PHASEMAP-5BATCH.md (origin/main)",
+   "derivation": "file holds \"Δ -1.24 pp\"; Phase MAP = MA-Protection bypass-entity"
+  },
+  {
+   "printed": "6.55",
+   "meaning": "section bypass with the cross-encoder, Memory Awareness delta (Section 5.2)",
+   "source": "eval/evermembench/RESULTS-PHASEMAP-5BATCH.md (origin/main)",
+   "derivation": "file holds \"Δ -6.55pp\""
+  },
+  {
+   "printed": "1.4.10",
+   "meaning": "LightRAG version (Table 11)",
+   "source": "eval/q4-comparison/adapters/lightrag.md (origin/main)",
+   "derivation": "file holds \"1.4.10\""
+  },
+  {
+   "printed": "0.9.21",
+   "meaning": "agentmemory version pinned in the adapter (Table 3)",
+   "source": "eval/q4-comparison/adapters/agentmemory.py (origin/main)",
+   "derivation": "file holds \"v0.9.21\""
+  },
+  {
+   "printed": "3.4.0",
+   "meaning": "first npm release with the temporal filter (Section 3.6)",
+   "source": "npm registry, package nox-mem",
+   "derivation": "\"3.4.0\": \"2026-09-29T00:18:33.424Z\" (2026-09-28 in São Paulo time), read 2026-12-02"
+  },
+  {
+   "printed": "2.7%",
+   "meaning": "token share of lightweight construction, quoted (Section 2.3)",
+   "source": "Xu, X. et al. (2026), Chain-of-Memory, ACL 2026, doi:10.18653/v1/2026.acl-long.534",
+   "derivation": "paper: \"requiring approximately 2.7% of the token consumption and merely 6.0% of the time compared to prevailing complex memory architectures\"; checked 2026-12-02"
+  },
+  {
+   "printed": "1.27",
+   "meaning": "median latency of N-prod in seconds (abstract, Section 1)",
+   "source": "paper/publication/ipm/data/rc5/latency/report-latency.json",
+   "derivation": "arms/Nprod/median_ms = 1270.5"
+  },
+  {
+   "printed": "2.27",
+   "meaning": "median latency of M1 in seconds (abstract, Section 1)",
+   "source": "paper/publication/ipm/data/rc5/latency/report-latency.json",
+   "derivation": "arms/M1/median_ms = 2268.1"
+  },
+  {
+   "printed": "5.58",
+   "meaning": "median latency of M-default in seconds (abstract, Section 1)",
+   "source": "paper/publication/ipm/data/rc5/latency/report-latency.json",
+   "derivation": "arms/Mdefault/median_ms = 5578.4"
+  },
+  {
+   "printed": "1.1%",
+   "meaning": "lowest mean CPU steal of an arm (Section 5.4)",
+   "source": "paper/publication/ipm/data/rc5/latency/report-latency.json",
+   "derivation": "min steal_mean = 0.0107"
+  },
+  {
+   "printed": "2.9%",
+   "meaning": "highest mean CPU steal of an arm (Section 5.4)",
+   "source": "same file",
+   "derivation": "max steal_mean = 0.029"
+  },
+  {
+   "printed": "3.1%",
+   "meaning": "mean share of a LoCoMo query's gold turns without any M1 record (Section 4.5.2)",
+   "source": "paper/publication/ipm/data/rc5/M1-diagnostics.json",
+   "derivation": "1 − gold_coverage_mean/locomo 0.9687 = 0.0313"
+  }
+ ]
+}
