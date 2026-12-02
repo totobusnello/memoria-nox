@@ -304,8 +304,10 @@ measurement repeats searches on the research host only, one process at a time:
   each block file starts with the same 5 warm-up queries from outside the sample, discarded.
 - **Arms:** N-core (union, on a copy of the rc4 store copy), N-prod (3.11.2 as scored, query
   expansion on), N-prod-noexp (the same package and chunks with the product's own setting
-  `meta.expansion_enabled = false`, the store of exploratory run R1; this is the setting of the
-  3.11.3 release now in production), M0, M1, M-default. Stores and code as in the scored runs.
+  `meta.expansion_enabled = false`, the store of exploratory run R1), M0, M1, M-default.
+  *Correction, 2026-12-02 after the run:* this paragraph first called N-prod-noexp "the setting of the
+  3.11.3 release now in production". It is not: 3.11.3 also joins the lexical query with OR (R8 of
+  §11), which this arm does not. The arm is 3.11.2 with expansion off; 3.11.3 was not timed. Stores and code as in the scored runs.
 - **Order:** one arm process per block, the arm order rotating by one position per block so each
   arm takes each position once. CPU steal from `/proc/stat` around every process.
 - **Outcome:** per-arm median and p90 of the arm's own per-query wall time (`latency_ms`, which
