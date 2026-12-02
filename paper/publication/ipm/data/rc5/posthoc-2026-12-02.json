@@ -1,0 +1,221 @@
+{
+ "what": "protocol v2 post-hoc additions (\u00a712.3), exploratory",
+ "queries_sha256": "4993e9ebd09211ef2850370502524a622025f0f6e6e395ec11fb4ff3b8dc0b3c",
+ "inputs_sha256": {
+  "M0": "78b8e4655bfee00d9deca76c5af6e18c525f58a1e29faabec1add1ef0945d217",
+  "M1": "3cc58c824dfd236aa74355edcdad912f6e58ecac37156702e2a3e67e02a26cfe",
+  "M-default": "e9c7ad8c33fea59d8569644bfe876f815399161ec5125f0954ee4d0423d3b0ca",
+  "N-core": "26fc3f9b6d6366311919a8afccafd26e8252078eab757687fa112ab26d34919a",
+  "N-prod": "583c4cc5ad905bd6d066517695fea3619df0a74602d94c96ecec03ad717b1bd5"
+ },
+ "contrasts_exploratory": {
+  "M0 - N-prod": {
+   "locomo": {
+    "diff": 0.0426,
+    "ci95": [
+     0.0193,
+     0.0626
+    ],
+    "reading": "first arm higher"
+   },
+   "longmemeval": {
+    "diff": 0.0875,
+    "ci95": [
+     0.066,
+     0.1095
+    ],
+    "reading": "first arm higher"
+   },
+   "overall": {
+    "diff": 0.0516,
+    "ci95": [
+     0.0326,
+     0.0685
+    ],
+    "reading": "first arm higher"
+   },
+   "locomo_leave_one_conversation_out": {
+    "conv-26": 0.0438,
+    "conv-30": 0.0392,
+    "conv-41": 0.0418,
+    "conv-42": 0.0396,
+    "conv-43": 0.0411,
+    "conv-44": 0.0444,
+    "conv-47": 0.0519,
+    "conv-48": 0.0457,
+    "conv-49": 0.0377,
+    "conv-50": 0.0406
+   },
+   "n_pairs": 2482
+  },
+  "M0 - N-core": {
+   "locomo": {
+    "diff": -0.0027,
+    "ci95": [
+     -0.0145,
+     0.0077
+    ],
+    "reading": "no difference shown"
+   },
+   "longmemeval": {
+    "diff": 0.0354,
+    "ci95": [
+     0.0143,
+     0.0562
+    ],
+    "reading": "first arm higher"
+   },
+   "overall": {
+    "diff": 0.005,
+    "ci95": [
+     -0.0054,
+     0.0145
+    ],
+    "reading": "no difference shown"
+   },
+   "locomo_leave_one_conversation_out": {
+    "conv-26": -0.0009,
+    "conv-30": -0.0032,
+    "conv-41": -0.0041,
+    "conv-42": -0.0035,
+    "conv-43": -0.0045,
+    "conv-44": -0.0022,
+    "conv-47": -0.0022,
+    "conv-48": 0.002,
+    "conv-49": -0.0057,
+    "conv-50": -0.0028
+   },
+   "n_pairs": 2482
+  }
+ },
+ "by_category": {
+  "M0": {
+   "adversarial": {
+    "n": 524,
+    "ndcg10": 0.4333
+   },
+   "multi-hop": {
+    "n": 415,
+    "ndcg10": 0.3946
+   },
+   "open-domain": {
+    "n": 92,
+    "ndcg10": 0.256
+   },
+   "single-hop": {
+    "n": 997,
+    "ndcg10": 0.5964
+   },
+   "temporal": {
+    "n": 454,
+    "ndcg10": 0.5453
+   }
+  },
+  "M1": {
+   "adversarial": {
+    "n": 524,
+    "ndcg10": 0.3687
+   },
+   "multi-hop": {
+    "n": 415,
+    "ndcg10": 0.3987
+   },
+   "open-domain": {
+    "n": 92,
+    "ndcg10": 0.2108
+   },
+   "single-hop": {
+    "n": 997,
+    "ndcg10": 0.5507
+   },
+   "temporal": {
+    "n": 454,
+    "ndcg10": 0.5589
+   }
+  },
+  "M-default": {
+   "adversarial": {
+    "n": 524,
+    "ndcg10": 0.3875
+   },
+   "multi-hop": {
+    "n": 415,
+    "ndcg10": 0.3356
+   },
+   "open-domain": {
+    "n": 92,
+    "ndcg10": 0.1522
+   },
+   "single-hop": {
+    "n": 997,
+    "ndcg10": 0.4799
+   },
+   "temporal": {
+    "n": 454,
+    "ndcg10": 0.5451
+   }
+  },
+  "N-core": {
+   "adversarial": {
+    "n": 524,
+    "ndcg10": 0.437
+   },
+   "multi-hop": {
+    "n": 415,
+    "ndcg10": 0.3641
+   },
+   "open-domain": {
+    "n": 92,
+    "ndcg10": 0.2592
+   },
+   "single-hop": {
+    "n": 997,
+    "ndcg10": 0.5922
+   },
+   "temporal": {
+    "n": 454,
+    "ndcg10": 0.5502
+   }
+  },
+  "N-prod": {
+   "adversarial": {
+    "n": 524,
+    "ndcg10": 0.3083
+   },
+   "multi-hop": {
+    "n": 415,
+    "ndcg10": 0.3327
+   },
+   "open-domain": {
+    "n": 92,
+    "ndcg10": 0.2547
+   },
+   "single-hop": {
+    "n": 997,
+    "ndcg10": 0.6054
+   },
+   "temporal": {
+    "n": 454,
+    "ndcg10": 0.4443
+   }
+  }
+ },
+ "ingest_spend_estimate": {
+  "N-prod": {
+   "chars_embedded": 14135911,
+   "usd": 0.5301
+  },
+  "M0": {
+   "chars_embedded": 14139763,
+   "usd": 0.5302
+  },
+  "N-prod_store": {
+   "chunks": 10536,
+   "chars_embedded": 14135911,
+   "vectors": 10536,
+   "store_sha256": "710520ebcbac9d040dcc73965d861dce97ecd2d83c9b05cbc71346504a9374f1",
+   "read": "2026-12-02"
+  }
+ },
+ "gate_table10_reproduced": true
+}
