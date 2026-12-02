@@ -1,3 +1,30 @@
+## ▶ Terça 01/12, 22h35 BRT — Paper 1 IP&M (devolvido 29/11): protocolo v2 COMPLETO; amanhã reescrever o manuscrito
+
+**Estado:** todos os braços do protocolo v2 rodaram com 0 falhas. Leitura completa em
+`paper/publication/ipm/rc5-results-2026-12-01.md` na branch `paper1-ipm-manuscript` (commit `81cd3879`),
+dados em `paper/publication/ipm/data/rc5/`. Entradas grandes (buscas, amostra da auditoria) em
+`~/Backups/paper1-ipm-revision-2026-11-29/runs/rc5-search/`. Sessões tmux da VPS de pesquisa encerradas (sem chave na memória).
+
+**Resultado em uma linha:** com o Mem0 no Qdrant padrão com BM25, nox-mem e Mem0 empatam no geral
+(M1 − N-prod e M-default − N-prod sem diferença); nox-mem à frente no LoCoMo, Mem0 com extração no LME. A
+liderança antiga (0,5013 vs 0,4331) vinha do Mem0 sem BM25 (M0 − M0-off = +0,056). N-prod < N-core (−0,047).
+Auditoria do M1: 44/60 (LoCoMo 24/40, LME 20/20): ADD carimbado com o documento atual, fato vindo da janela das
+últimas 10 mensagens (Mem0 2.0.10); leitor único, não cego.
+
+**Próximo (ordem):** reescrever abstract, highlights, §1, §4.5, §6, §7 com esses números → colocar as 8 citações
+restantes → errata do relatório técnico Zenodo v1.0.6 (publicar só com OK do Toto) → copy edit → avoid-ai-writing →
+LaTeX (`latex/build_latex.py`, `highlights.txt`) → Response to the Editor → reenvio no Editorial Manager pelo Toto.
+Vozes só se o Toto pedir. PR #777 continua rascunho, não mergear.
+
+**Decisões do Toto (01/12 22h37):** (1) nova tese = empate no geral + achados de método (BM25 decide a comparação;
+granularidade do gabarito inverte a ordem; extração quebra a proveniência), **com o adendo: local, provider aberto,
+muito mais barato e rápido**; (2) segundo leitor CEGO da auditoria com o juiz delimitado (gpt-6-luna) + kappa.
+Para o adendo: custo já medido (Mem0 com extração US$ 31,48–32,43 por 6.830 docs vs US$ 0,53 sem extração);
+latência mediana por query desta rodada: N-core 421 ms, N-prod 1.172, M0 1.443, M1 2.201, M-default 5.689; o
+Mem0 rodou em Qdrant local (lento por aviso do próprio Mem0) e o host do N-prod precisa ser confirmado antes de
+escrever «mais rápido». «Provider aberto» sozinho não diferencia (Mem0 também é multi-provider): o diferencial é
+não chamar LLM na ingestão.
+
 ## ▶ Sábado 28/11, 00h25 BRT — Paper 1 SUBMETIDO ao IP&M (IPM-D-26-10125); nox-mem 3.11.2 no npm; fim da sessão
 
 **Feito de 27/11 21h a 28/11 00h25:**

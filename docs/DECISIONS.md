@@ -3513,6 +3513,13 @@ a primeira tentativa abortou assim, sem efeito.
   lotes FTS contra 1 semântico no RRF), mas aqui OR com expansão ainda dá +0,17. O gabarito de maio era
   por id de chunk, e hoje 84 dos 136 ids não existem; a régua v3 é por âncora e seu pool foi BM25-OR
   top-40 ∪ KNN top-40, então não pune o OR por construção.
+- **Ressalva de 2026-11-30 (noite), a parte da expansão não está estabelecida.** O pool da régua v3 saiu só
+  da consulta original, então chunk que só as variantes alcançam conta como erro. Julgados os 740 pares
+  não gold do top-10 de B e C (regra fixada antes, juiz delimitado de 26/10): C − B vai de −0,051
+  [−0,097; −0,005] para **−0,0005 [−0,039; +0,039]**. A expansão não mostra ganho e custa uma chamada
+  Gemini por consulta, o que basta para ficar desligada; mas "piora" foi artefato do gabarito. Só a
+  forma implementada foi testada (variante = mais uma lista FTS com o peso da semântica). Detalhe:
+  `audits/2026-11-30-expansion-pooled-recheck.md`.
 - **Artefatos:** `~/Backups/paper1-ipm-revision-2026-11-29/prod-gate-2026-11-30/` (out por braço,
   logs, gold resolvido); snapshot medido (`daily-main` de 2026-11-29 03:00 UTC) em
   `/var/tmp/nwcmp/snap.db.gz` na VPS de pesquisa.
