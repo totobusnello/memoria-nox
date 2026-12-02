@@ -1,3 +1,13 @@
+## ▶ Quarta 02/12, 12h10 BRT — Paper 1: errata v1.0.7 em RASCUNHO no Zenodo (aguarda Publish do Toto); highlights ficam no formato do editor
+
+- Decisões do Toto (12h04): (1) OK para a errata v1.0.7; (2) highlights seguem a regra do editor (15–30 palavras).
+- Rascunho de nova versão **24753587**, DOI reservado **`10.5281/zenodo.24753587`** (conceito …268): aviso de 240
+  palavras no topo da descrição; arquivos = PDF da v1.0.6 importado sem mudança (md5 `6bf378c0…`) +
+  `erratum-v1.0.7.pdf` (8 p., 31 itens) + `.md`. Readback OK. Publicar em <https://zenodo.org/uploads/24753587>.
+- Script, id do rascunho e arquivos da errata: `~/Backups/paper1-ipm-revision-2026-11-29/errata/v1.0.7/`. Depois do
+  Publish: conferir pela API pública e registrar em `paper/publication/zenodo-paper1/PUBLISHED.md` (+ `deposit-v107.py`) num PR.
+- Falta: Toto lê `response-to-editor.pdf` e `latex/manuscript.pdf` e reenvia no Editorial Manager.
+
 ## ▶ Quarta 02/12, 10h35 BRT — Paper 1 IP&M: manuscrito reescrito na tese B, gate verde; falta errata v1.0.7 e o reenvio
 
 **Feito hoje (branch `paper1-ipm-manuscript`, PR #777 rascunho, não mergear):**
