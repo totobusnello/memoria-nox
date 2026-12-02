@@ -1,3 +1,16 @@
+## ▶ Quarta 02/12, 17h45 BRT — Resposta ao editor e tese B: avoid-ai-writing + Codex/Kimi aplicados; pronto para o Toto ler e reenviar
+
+- avoid-ai-writing (17h20, pedido do Toto «segue c td que sugeriu»): vocabulário limpo; §6.2 ainda lia intervalo com
+  zero como equivalência («reaches», «matched») → corrigido, também na Resposta (`91da25dc`).
+- Codex + Kimi em review (recibos válidos, ambos «send after fixes», nenhuma divergência numérica; pareceres em
+  `~/Backups/paper1-ipm-revision-2026-11-29/voices-2026-12-02b/`). Aplicado (`37ace415`): LoCoMo M1 − N-prod sem
+  diferença (só M-default abaixo); M0 × N-core «no overall difference»; diagnóstico = OR + expansão off (não a query
+  léxica sozinha); datação não isolada; Mem0 de junho e v2 = mesma 2.0.10; latência vs N-prod; referências de seção da
+  Resposta; escopo do PROVENANCE; seis configurações cronometradas; «The author». Gates: 403 claims 0 falhas, 440 = 440;
+  abstract 249 palavras, highlights 23–28.
+- Site: site-labf#83 (card na v1.0.7 + link da errata), preview com o Toto; merge espera o ok dele.
+- Falta: Toto lê `response-to-editor.pdf` + `latex/manuscript.pdf` (#777) e reenvia no Editorial Manager.
+
 ## ▶ Quarta 02/12, 17h20 BRT — Paper 1: errata v1.0.7 PUBLICADA no Zenodo
 
 - Publish do Toto às ~17h09. Registro **24753587**, DOI `10.5281/zenodo.24753587`; o conceito …268 resolve para ela.
