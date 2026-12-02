@@ -1,3 +1,14 @@
+## ▶ Quarta 02/12, 16h40 BRT — errata v1.0.7 revisada pelas vozes (Codex + Kimi: «publish after fixes»), rascunho atualizado
+
+- Vozes pedidas pelo Toto 15h46 («segue»). Números do rc5 conferidos pelas duas; achados de interpretação aplicados:
+  resumo sem ler intervalo com zero como equivalência, resultado por dataset no aviso, M1 (Gemini pareado) ×
+  M-default (OpenAI), BM25 sem atribuição causal ao lead antigo, E12/E24/E27/E30 reescritos, seções e citações.
+- **E14 (repo privado em maio) RETIRADO: era falso.** Público desde 05/05 (log da sessão), PUBLIC em 05/06 e 08/06
+  (handoffs), privado em 22/06 (`7faa12d4`), público de novo 30/06. E23 (filtro temporal) também saiu. 29 itens.
+- **Manuscrito IP&M corrigido na mesma linha** (§4, l.141, `1a7e670d` no #777): dizia «private again by May 2026».
+  Gate de proveniência 0 falhas, LaTeX 440 = 440.
+- Rascunho Zenodo **24753587** atualizado (aviso 350 palavras, readback OK). Aguarda Publish do Toto.
+
 ## ▶ Quarta 02/12, 12h10 BRT — Paper 1: errata v1.0.7 em RASCUNHO no Zenodo (aguarda Publish do Toto); highlights ficam no formato do editor
 
 - Decisões do Toto (12h04): (1) OK para a errata v1.0.7; (2) highlights seguem a regra do editor (15–30 palavras).
