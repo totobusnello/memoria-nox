@@ -16,6 +16,15 @@ restantes → errata do relatório técnico Zenodo v1.0.6 (publicar só com OK d
 LaTeX (`latex/build_latex.py`, `highlights.txt`) → Response to the Editor → reenvio no Editorial Manager pelo Toto.
 Vozes só se o Toto pedir. PR #777 continua rascunho, não mergear.
 
+**Decisões do Toto (01/12 22h37):** (1) nova tese = empate no geral + achados de método (BM25 decide a comparação;
+granularidade do gabarito inverte a ordem; extração quebra a proveniência), **com o adendo: local, provider aberto,
+muito mais barato e rápido**; (2) segundo leitor CEGO da auditoria com o juiz delimitado (gpt-6-luna) + kappa.
+Para o adendo: custo já medido (Mem0 com extração US$ 31,48–32,43 por 6.830 docs vs US$ 0,53 sem extração);
+latência mediana por query desta rodada: N-core 421 ms, N-prod 1.172, M0 1.443, M1 2.201, M-default 5.689; o
+Mem0 rodou em Qdrant local (lento por aviso do próprio Mem0) e o host do N-prod precisa ser confirmado antes de
+escrever «mais rápido». «Provider aberto» sozinho não diferencia (Mem0 também é multi-provider): o diferencial é
+não chamar LLM na ingestão.
+
 ## ▶ Sábado 28/11, 00h25 BRT — Paper 1 SUBMETIDO ao IP&M (IPM-D-26-10125); nox-mem 3.11.2 no npm; fim da sessão
 
 **Feito de 27/11 21h a 28/11 00h25:**
