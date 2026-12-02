@@ -166,6 +166,16 @@ add("2.7%", "token share of lightweight construction, quoted (Section 2.3)",
     'paper: "requiring approximately 2.7% of the token consumption and merely 6.0% of the time compared to '
     'prevailing complex memory architectures"; checked 2026-12-02', True)
 
+for pr, what in (("94%", "LoCoMo"), ("85%", "LongMemEval")):
+    add(pr, f"share of {what} questions needing evidence from at most two earlier sessions, quoted (Section 6.3)",
+        "Uddin, M. N. et al. (2026), From recall to forgetting, Findings of ACL 2026, doi:10.18653/v1/2026.findings-acl.1337",
+        'full text: "In LoCoMo (Maharana et al., 2024), 94% of the evaluation questions require grounding evidence '
+        'from no more than two previous sessions. We observe the same pattern for 85% of the evaluation questions in '
+        'LongMemEval"; read 2026-11-30', True)
+add("23%", "largest gain of an iterative memory method, quoted (Section 6.4)",
+    "Ji, S., Li, Y., & Hooi, B. (2026), Memory is reconstructed, not retrieved, arXiv:2606.06036",
+    'abstract: "significant improvements over strong baselines (up to 23%)"; read 2026-11-30', True)
+
 # -- protocol v2 roundings ------------------------------------------------------------------------------
 lat = json.loads((ROOT / "paper/publication/ipm/data/rc5/latency/report-latency.json").read_text())["arms"]
 for arm, pr, what in (("Nprod", "1.27", "N-prod"), ("M1", "2.27", "M1"), ("Mdefault", "5.58", "M-default")):
