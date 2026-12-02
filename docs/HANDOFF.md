@@ -1,3 +1,12 @@
+## ▶ Quarta 02/12, 17h20 BRT — Paper 1: errata v1.0.7 PUBLICADA no Zenodo
+
+- Publish do Toto às ~17h09. Registro **24753587**, DOI `10.5281/zenodo.24753587`; o conceito …268 resolve para ela.
+  Conferido pela API pública: versão 1.0.7, `versions/latest` = 24753587, os três arquivos baixados com o md5
+  certo, `doi.org` → 302 Zenodo. Registrado em `paper/publication/zenodo-paper1/PUBLISHED.md` + `deposit-v107.py` (#789).
+- Cópia `revisao-errata-v107/` das vozes apagada do clone principal.
+- Falta: Toto lê `response-to-editor.pdf` e `latex/manuscript.pdf` e reenvia no Editorial Manager (#777 segue
+  rascunho, não mergear). Depois: validar 3.11.3 fora da amostra (#786) e pré-registrar 3.11.3/3.12 × M0.
+
 ## ▶ Quarta 02/12, 16h40 BRT — errata v1.0.7 revisada pelas vozes (Codex + Kimi: «publish after fixes»), rascunho atualizado
 
 - Vozes pedidas pelo Toto 15h46 («segue»). Números do rc5 conferidos pelas duas; achados de interpretação aplicados:
