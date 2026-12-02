@@ -273,3 +273,46 @@ the semantic leg three to one and costs LoCoMo (R7). Turning both off recovers N
 These configurations were found by looking at the evaluation queries, so their scores are not an
 independent estimate of a fixed release; they are reported as diagnosis. The same AND query is in
 the production mirror's `search.ts` (2026-11-28), with no OR fallback at all.
+
+## 12. Added after the results (2026-12-02, not pre-specified)
+
+Two measurements the owner asked for on 2026-12-01 at 22:37 BRT, after reading the results, and
+ordered run on 2026-12-02 at 07:09 BRT ("faz 1 e 2"). Both are written here, with their code
+committed, before any of their calls. They are reported as post-hoc.
+
+### 12.1 Second, blind reader of the fact-to-source audit
+
+The first reading of the 60 records (`data/rc5/M1-audit-judged.json`) had one reader who knew the
+arm and the hypothesis. The second reader is OpenAI's Decisions API (`gpt-6-luna`), a bounded judge
+that returns a probability for a predicate and a distribution over ordered levels, with no
+free-text field. It sees only the memory record and the **full** text of the credited document,
+never truncated; not the dataset, chunk id, stratum, arm, first label or purpose; records in a
+seeded random order (seed 42). The predicate states the first reader's rule (core claim stated in
+the credited text; speaker names and session date from neighbouring turns tolerated). Primary
+agreement statistic: Cohen's kappa against the first reading at the cut p > 0.5, overall and per
+dataset; cuts 0.3 and 0.7 reported beside it. Code: `paper/measurement/rc5-audit-second-reader.py`.
+A smoke on two synthetic pairs (not from the sample) checked the envelope.
+
+### 12.2 Latency on one host
+
+The per-query latencies of the scored runs are not comparable across arms: N-core ran on the
+owner's laptop and the others on the research host, on different days, and `run-search.sh` started
+the arms of one call concurrently unless `SEQ` was set (M1s with M1, M0 with M0-off). The
+measurement repeats searches on the research host only, one process at a time:
+
+- **Sample:** 300 of the 2,482 queries (240 LoCoMo, 60 LongMemEval), seed 42, in 6 blocks of 50;
+  each block file starts with the same 5 warm-up queries from outside the sample, discarded.
+- **Arms:** N-core (union, on a copy of the rc4 store copy), N-prod (3.11.2 as scored, query
+  expansion on), N-prod-noexp (the same package and chunks with the product's own setting
+  `meta.expansion_enabled = false`, the store of exploratory run R1; this is the setting of the
+  3.11.3 release now in production), M0, M1, M-default. Stores and code as in the scored runs.
+- **Order:** one arm process per block, the arm order rotating by one position per block so each
+  arm takes each position once. CPU steal from `/proc/stat` around every process.
+- **Outcome:** per-arm median and p90 of the arm's own per-query wall time (`latency_ms`, which
+  spans the query embedding over the network, any provider call for query expansion, and local
+  retrieval), bootstrap interval over queries (10,000, seed 42), and the paired median ratio to
+  N-prod. Code: `eval/q4-comparison/rc5/latency/`.
+- **What it cannot show:** Mem0 runs on Qdrant in local mode, which Mem0 itself warns against above
+  20,000 points (M-default holds 20,028, plus 47,703 entity points); a Qdrant server deployment may
+  be faster. Network time to two different embedding providers (Gemini, OpenAI) is part of the wall
+  time. One host, one time window.
