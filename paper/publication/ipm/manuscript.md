@@ -49,7 +49,7 @@ This study has three objectives.
 
 **RO3.** To identify which components of the ranking stack produce the measured gains, including the severity signal the design was built around (Section 5.1), and how the design behaves on benchmarks outside the comparison (Sections 5.2 and 5.3).
 
-The rest of the paper is organized as follows. Section 2 places the design and the comparison in the literature. Section 3 describes the system. Section 4 describes the data and samples (Section 4.3) and reports the cross-system comparison. Section 5 reports the ablation, the EverMemBench and LongMemEval evaluations and the operational profile. Section 6 discusses what the results support and their limits, and Section 7 concludes.
+The rest of the paper is organized as follows. Section 2 places the design and the comparison in the literature. Section 3 describes the system. Section 4 describes the data and samples (Section 4.3) and reports the cross-system comparison. Section 5 reports the ablation, the EverMemBench and LongMemEval evaluations and the operational profile. Section 6 discusses the practical and theoretical implications of the results and their limits, and Section 7 concludes.
 
 ## 2. Related work
 
@@ -424,9 +424,9 @@ Mem0 with extraction took 1.78 times as long per query as nox-mem 3.11.2, Mem0 a
 
 The API process idles at a 399 MB resident set and peaks at 423 MB under ten concurrent requests. The knowledge-graph path costs nothing per query beyond the host. The embedding call of the hybrid path costs, at the US$0.13 per million input tokens recorded with the measurement and assuming about 10 tokens per query, about US$0.0000013 per query, or US$1.30 per million queries; this is an embedding-only lower bound, since the query-expansion calls of that release were not costed. We measured none of the other systems' footprints.
 
-## 6. Discussion
+## 6. Discussion and implications
 
-### 6.1 What the comparison supports
+### 6.1 Practical implications: choosing and comparing memory systems
 
 For a reader choosing a memory system, the comparison separates two questions that vendor reports run together: what an LLM memory retrieves, and what its extraction step costs. Against Mem0 with extraction, under protocol v2, the released nox-mem package shows no overall difference, while the systems differ by dataset: the extracting arms lead on LongMemEval and trail on LoCoMo. Extraction raised indexing provider spend about 60-fold and, on one host, per-query time by 1.78 to 4.23 times. Without extraction, Mem0 on its own hybrid store is as cheap to index as nox-mem, takes 1.10 times as long per query, and outperforms the released package, whose loss traces, in exploratory runs, to its lexical query; nox-mem's retrieval core shows no difference from it. On these benchmarks the extraction step, which accounts for nearly all of the indexing spend, did not improve overall retrieval: under the matched embedder it lowered it by 0.031. Which configuration suits a deployer depends on whether its queries resemble the turn-level or the session-level dataset, and on what it pays for each write.
 
@@ -434,7 +434,7 @@ The first stage shows how fragile such comparisons are. Under native embedders n
 
 We draw four practical conclusions. First, a comparison of memory systems should state, for every system, which retrieval legs ran: here one leg moved Mem0 by most of the gap the first stage reported between the two systems. Second, results should be reported per dataset and with the granularity of the gold label stated: a memory that extracts facts gained where the label is a session and lost where it is a turn, and an overall mean averaged the two away. Third, when a system rewrites what it stores, its provenance should be audited: a document-level metric scores a misattributed fact as a retrieval miss, and a user of the memory sees a citation to a document that does not say what is attributed to it. Fourth, cost should be reported beside quality, with each arm named: the services, keys and model calls the systems need differ widely (Table 11), and here the extraction step multiplied indexing spend by about 60 without improving overall retrieval. Vendor-reported answer accuracies on vendor-authored benchmarks are not a substitute for a shared retrieval protocol: the system that leads our comparison reports 93.05% on LoCoMo, and our retrieval measurement neither confirms nor contradicts that number. Table 11 describes shipped configurations, not the measured runs, and its nox-mem row is the npm product, while the first-stage nox-mem was the harness's retrieval core with a provider key for embeddings. We did not vary services or keys, so the comparison does not measure what they buy in quality.
 
-### 6.2 What the design result supports
+### 6.2 Theoretical implications: what an extraction step buys
 
 A single-file store with conventional lexical and dense retrieval, fused by RRF, reaches the overall retrieval of a memory that extracts facts with an LLM: its released package shows no overall difference from Mem0 with extraction, and its retrieval core none from Mem0 without it. It does so with no trained ranking component (its dense channel uses a pre-trained provider embedding) and no language model on its passage-indexing path. Cost is part of such a comparison: Arjona-Giner et al. (2027) frame retrieval as a trade-off between an inexpensive hybrid retriever and a reasoning-based retriever that costs much more. Here the inexpensive design reached the overall retrieval of a memory that calls a language model at every write, and the re-ranked pipeline scored higher than both. That does not make the design better than the alternatives. Mem0 configured without extraction reaches the same quality at the same indexing spend, the released package scored below it because of a defect in its lexical query, and no ablation of nox-mem's two retrieval channels was run on the comparison's query set to say which part of its pipeline earns the result. What the evidence supports is narrower: on these benchmarks, an LLM extraction step was the expensive part of a memory system and did not pay for itself in overall retrieval, and a design without it, with every result traceable to the stored text it came from, matched it at a small fraction of the indexing spend.
 
@@ -476,7 +476,7 @@ During the preparation of this work the author used Anthropic's Claude models (O
 
 ## Data availability
 
-The source code (MIT license), the evaluation harness and adapters, the per-query outputs of the full-set runs, and an evidence dataset with a verifier that recomputes the figures of Section 6 of the technical report (condensed here as Section 4) are publicly available. Their links are withheld for double-anonymized review and are given on the title page; Supplementary material S4 is an anonymized copy of the code, the two evaluation harnesses, the execution plan and the evidence dataset.
+The source code (MIT license), the evaluation harness and adapters, the per-query outputs of the first-stage full-set runs, the protocol, code and aggregate results of protocol v2 (its per-query outputs are preserved outside the repository with checksums), and an evidence dataset with a verifier that recomputes the figures of Section 6 of the technical report (condensed here as Section 4) are publicly available. Their links are withheld for double-anonymized review and are given on the title page; Supplementary material S4 is an anonymized copy of the code, the two evaluation harnesses, the execution plan and the evidence dataset.
 
 ## Declaration of competing interest
 
