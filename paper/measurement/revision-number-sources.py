@@ -69,6 +69,11 @@ add("0.155", "largest EverOS − nox-mem margin over the five categories (Sectio
     "paper/measurement/out/recompute-sep-categories.json", f"max of the five margins = {max(gaps):.6f}",
     f"{max(gaps):.3f}" == "0.155")
 
+g = sep["overall"]["nox-mem (rc4)"]["ndcg10"] - sep["overall"]["Mem0 (rc4)"]["ndcg10"]
+add("0.068", "gap between nox-mem and Mem0 overall in the matched run (Table 6), Section 4.5.2",
+    "paper/measurement/out/recompute-sep-categories.json",
+    f"overall nox-mem (rc4) − Mem0 (rc4) = {g:.6f}", f"{g:.3f}" == "0.068")
+
 # -- Section 4.5.1 (e): off-dataset share of the top 10 in the matched run ----------------------------
 loc_ids = {json.loads(l)["id"] for l in local("eval/q4-comparison/cache/locomo.jsonl").open() if l.strip()}
 lme_ids = {json.loads(l)["id"] for l in local("eval/q4-comparison/cache/longmemeval.jsonl").open() if l.strip()}
@@ -165,6 +170,16 @@ add("2.7%", "token share of lightweight construction, quoted (Section 2.3)",
     "Xu, X. et al. (2026), Chain-of-Memory, ACL 2026, doi:10.18653/v1/2026.acl-long.534",
     'paper: "requiring approximately 2.7% of the token consumption and merely 6.0% of the time compared to '
     'prevailing complex memory architectures"; checked 2026-12-02', True)
+
+for pr, what in (("94%", "LoCoMo"), ("85%", "LongMemEval")):
+    add(pr, f"share of {what} questions needing evidence from at most two earlier sessions, quoted (Section 6.3)",
+        "Uddin, M. N. et al. (2026), From recall to forgetting, Findings of ACL 2026, doi:10.18653/v1/2026.findings-acl.1337",
+        'full text: "In LoCoMo (Maharana et al., 2024), 94% of the evaluation questions require grounding evidence '
+        'from no more than two previous sessions. We observe the same pattern for 85% of the evaluation questions in '
+        'LongMemEval"; read 2026-11-30', True)
+add("23%", "largest gain of an iterative memory method, quoted (Section 6.4)",
+    "Ji, S., Li, Y., & Hooi, B. (2026), Memory is reconstructed, not retrieved, arXiv:2606.06036",
+    'abstract: "significant improvements over strong baselines (up to 23%)"; read 2026-11-30', True)
 
 # -- protocol v2 roundings ------------------------------------------------------------------------------
 lat = json.loads((ROOT / "paper/publication/ipm/data/rc5/latency/report-latency.json").read_text())["arms"]

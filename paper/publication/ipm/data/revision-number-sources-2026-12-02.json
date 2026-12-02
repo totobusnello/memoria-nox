@@ -80,6 +80,12 @@
    "derivation": "max of the five margins = 0.154852"
   },
   {
+   "printed": "0.068",
+   "meaning": "gap between nox-mem and Mem0 overall in the matched run (Table 6), Section 4.5.2",
+   "source": "paper/measurement/out/recompute-sep-categories.json",
+   "derivation": "overall nox-mem (rc4) − Mem0 (rc4) = 0.068174"
+  },
+  {
    "printed": "20.5%",
    "meaning": "share of nox-mem's top-10 results from the other dataset, matched run (Section 4.5.1)",
    "source": "eval/q4-comparison/output/rc4/nox_mem.json (not versioned; sha256 in inputs)",
@@ -192,6 +198,24 @@
    "meaning": "token share of lightweight construction, quoted (Section 2.3)",
    "source": "Xu, X. et al. (2026), Chain-of-Memory, ACL 2026, doi:10.18653/v1/2026.acl-long.534",
    "derivation": "paper: \"requiring approximately 2.7% of the token consumption and merely 6.0% of the time compared to prevailing complex memory architectures\"; checked 2026-12-02"
+  },
+  {
+   "printed": "94%",
+   "meaning": "share of LoCoMo questions needing evidence from at most two earlier sessions, quoted (Section 6.3)",
+   "source": "Uddin, M. N. et al. (2026), From recall to forgetting, Findings of ACL 2026, doi:10.18653/v1/2026.findings-acl.1337",
+   "derivation": "full text: \"In LoCoMo (Maharana et al., 2024), 94% of the evaluation questions require grounding evidence from no more than two previous sessions. We observe the same pattern for 85% of the evaluation questions in LongMemEval\"; read 2026-11-30"
+  },
+  {
+   "printed": "85%",
+   "meaning": "share of LongMemEval questions needing evidence from at most two earlier sessions, quoted (Section 6.3)",
+   "source": "Uddin, M. N. et al. (2026), From recall to forgetting, Findings of ACL 2026, doi:10.18653/v1/2026.findings-acl.1337",
+   "derivation": "full text: \"In LoCoMo (Maharana et al., 2024), 94% of the evaluation questions require grounding evidence from no more than two previous sessions. We observe the same pattern for 85% of the evaluation questions in LongMemEval\"; read 2026-11-30"
+  },
+  {
+   "printed": "23%",
+   "meaning": "largest gain of an iterative memory method, quoted (Section 6.4)",
+   "source": "Ji, S., Li, Y., & Hooi, B. (2026), Memory is reconstructed, not retrieved, arXiv:2606.06036",
+   "derivation": "abstract: \"significant improvements over strong baselines (up to 23%)\"; read 2026-11-30"
   },
   {
    "printed": "1.27",

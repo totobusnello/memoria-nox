@@ -318,3 +318,15 @@ measurement repeats searches on the research host only, one process at a time:
   20,000 points (M-default holds 20,028, plus 47,703 entity points); a Qdrant server deployment may
   be faster. Network time to two different embedding providers (Gemini, OpenAI) is part of the wall
   time. One host, one time window.
+
+### 12.3 Post-hoc additions after two reviewing voices (2026-12-02)
+
+Codex and Kimi, asked by the owner on 2026-12-02 at 09:52 BRT to challenge the revised manuscript,
+both pointed at results the manuscript did not report. Computed with the frozen analysis code
+(`paper/measurement/rc5-posthoc.py`, output `data/rc5/posthoc-2026-12-02.json`), all exploratory:
+the contrasts M0 − N-prod and M0 − N-core (same population, cluster bootstrap, seed and resamples as
+§6); nDCG@10 by question category for the five union arms, with the corrected LoCoMo category map
+(the script exits 1 unless N-core reproduces Table 10's nox-mem column), which answers the
+observation under §10 on run-clock dating; and nox-mem's ingest provider spend, estimated with the
+same rule the run's spend ledger applies to Mem0's embeddings (characters / 4 × US$0.15 per million
+tokens), since the N-prod package embeds each chunk's text once and calls no other model on that path.
