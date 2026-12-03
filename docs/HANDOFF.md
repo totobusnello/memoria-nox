@@ -1,3 +1,72 @@
+## ▶ Quarta 02/12, 17h45 BRT — Resposta ao editor e tese B: avoid-ai-writing + Codex/Kimi aplicados; pronto para o Toto ler e reenviar
+
+- avoid-ai-writing (17h20, pedido do Toto «segue c td que sugeriu»): vocabulário limpo; §6.2 ainda lia intervalo com
+  zero como equivalência («reaches», «matched») → corrigido, também na Resposta (`91da25dc`).
+- Codex + Kimi em review (recibos válidos, ambos «send after fixes», nenhuma divergência numérica; pareceres em
+  `~/Backups/paper1-ipm-revision-2026-11-29/voices-2026-12-02b/`). Aplicado (`37ace415`): LoCoMo M1 − N-prod sem
+  diferença (só M-default abaixo); M0 × N-core «no overall difference»; diagnóstico = OR + expansão off (não a query
+  léxica sozinha); datação não isolada; Mem0 de junho e v2 = mesma 2.0.10; latência vs N-prod; referências de seção da
+  Resposta; escopo do PROVENANCE; seis configurações cronometradas; «The author». Gates: 403 claims 0 falhas, 440 = 440;
+  abstract 249 palavras, highlights 23–28.
+- Site: site-labf#83 (card na v1.0.7 + link da errata), preview com o Toto; merge espera o ok dele.
+- Falta: Toto lê `response-to-editor.pdf` + `latex/manuscript.pdf` (#777) e reenvia no Editorial Manager.
+
+## ▶ Quarta 02/12, 17h20 BRT — Paper 1: errata v1.0.7 PUBLICADA no Zenodo
+
+- Publish do Toto às ~17h09. Registro **24753587**, DOI `10.5281/zenodo.24753587`; o conceito …268 resolve para ela.
+  Conferido pela API pública: versão 1.0.7, `versions/latest` = 24753587, os três arquivos baixados com o md5
+  certo, `doi.org` → 302 Zenodo. Registrado em `paper/publication/zenodo-paper1/PUBLISHED.md` + `deposit-v107.py` (#789).
+- Cópia `revisao-errata-v107/` das vozes apagada do clone principal.
+- Falta: Toto lê `response-to-editor.pdf` e `latex/manuscript.pdf` e reenvia no Editorial Manager (#777 segue
+  rascunho, não mergear). Depois: validar 3.11.3 fora da amostra (#786) e pré-registrar 3.11.3/3.12 × M0.
+
+## ▶ Quarta 02/12, 16h40 BRT — errata v1.0.7 revisada pelas vozes (Codex + Kimi: «publish after fixes»), rascunho atualizado
+
+- Vozes pedidas pelo Toto 15h46 («segue»). Números do rc5 conferidos pelas duas; achados de interpretação aplicados:
+  resumo sem ler intervalo com zero como equivalência, resultado por dataset no aviso, M1 (Gemini pareado) ×
+  M-default (OpenAI), BM25 sem atribuição causal ao lead antigo, E12/E24/E27/E30 reescritos, seções e citações.
+- **E14 (repo privado em maio) RETIRADO: era falso.** Público desde 05/05 (log da sessão), PUBLIC em 05/06 e 08/06
+  (handoffs), privado em 22/06 (`7faa12d4`), público de novo 30/06. E23 (filtro temporal) também saiu. 29 itens.
+- **Manuscrito IP&M corrigido na mesma linha** (§4, l.141, `1a7e670d` no #777): dizia «private again by May 2026».
+  Gate de proveniência 0 falhas, LaTeX 440 = 440.
+- Rascunho Zenodo **24753587** atualizado (aviso 350 palavras, readback OK). Aguarda Publish do Toto.
+
+## ▶ Quarta 02/12, 12h10 BRT — Paper 1: errata v1.0.7 em RASCUNHO no Zenodo (aguarda Publish do Toto); highlights ficam no formato do editor
+
+- Decisões do Toto (12h04): (1) OK para a errata v1.0.7; (2) highlights seguem a regra do editor (15–30 palavras).
+- Rascunho de nova versão **24753587**, DOI reservado **`10.5281/zenodo.24753587`** (conceito …268): aviso de 240
+  palavras no topo da descrição; arquivos = PDF da v1.0.6 importado sem mudança (md5 `6bf378c0…`) +
+  `erratum-v1.0.7.pdf` (8 p., 31 itens) + `.md`. Readback OK. Publicar em <https://zenodo.org/uploads/24753587>.
+- Script, id do rascunho e arquivos da errata: `~/Backups/paper1-ipm-revision-2026-11-29/errata/v1.0.7/`. Depois do
+  Publish: conferir pela API pública e registrar em `paper/publication/zenodo-paper1/PUBLISHED.md` (+ `deposit-v107.py`) num PR.
+- Falta: Toto lê `response-to-editor.pdf` e `latex/manuscript.pdf` e reenvia no Editorial Manager.
+
+## ▶ Quarta 02/12, 10h35 BRT — Paper 1 IP&M: manuscrito reescrito na tese B, gate verde; falta errata v1.0.7 e o reenvio
+
+**Feito hoje (branch `paper1-ipm-manuscript`, PR #777 rascunho, não mergear):**
+- Testes de ontem: 2º leitor cego da auditoria (gpt-6-luna, kappa 1,00) e latência no mesmo host (Tabela 13:
+  M1 1,78×, M-default 4,23×, M0 1,10× o tempo do N-prod 3.11.2).
+- Vozes Codex e Kimi (pedidas pelo Toto 09h52) rejeitaram a tese «empatamos e somos mais eficientes». Pareceres
+  em `~/Backups/paper1-ipm-revision-2026-11-29/voices-2026-12-02/`.
+- **Tese B (decisão do Toto 10h17, «segue!»):** contra o Mem0 COM extração, nenhuma diferença geral mostrada
+  (M1 − N-prod +0,021 [−0,009; 0,052]); a extração é o custo (~60× na indexação, 1,78–4,23× na busca); SEM
+  extração o Mem0 supera o pacote 3.11.2 (M0 − N-prod +0,0516 [0,0326; 0,0685], exploratório) e empata com o
+  núcleo. Custo do nox-mem medido pela regra do ledger: US$ 0,53 (= M0). Pós-hoc no protocolo §12.3
+  (`paper/measurement/rc5-posthoc.py`).
+- Reescritos abstract (249 palavras), highlights (23–28 palavras), §1, §4.5.2 (Tabelas 7–8 com document view,
+  escopados e exploratórios), §6 («Discussion and implications»: 6.1 práticas, 6.2 teóricas), §7; RO2 e
+  declaração de IA atualizados. LaTeX refeito (440 números md = pdf). `response-to-editor.md` + `.pdf` escritos.
+- Artefatos na main pelos PRs #787 e #788; `PROVENANCE.json` regenerado: gate `proveniencia` verde no #777.
+
+**Falta (ordem):**
+1. Errata Zenodo v1.0.7 (formato b do Toto: aviso na descrição + errata itemizada anexa; relatório não muda):
+   agente `errata-pass2` escrevendo `~/Backups/paper1-ipm-revision-2026-11-29/errata/erratum-v1.0.7-draft.md`
+   (aviso anonimizado, sem «tie», T1–T11 resolvidos). **Publicar só com OK do Toto.**
+2. Toto lê `response-to-editor.pdf` e o `latex/manuscript.pdf`; decide se os highlights seguem a regra do editor
+   (15–30 palavras, seguida) ou a do Guide for Authors (85 caracteres).
+3. Reenvio no Editorial Manager pelo Toto (pasta «Submissions Sent Back to Author»). Nunca submeter por ele.
+4. Produto, depois do reenvio: validar a 3.11.3 fora da amostra (#786) e pré-registrar o estudo 3.11.3/3.12 × M0.
+
 ## ▶ Terça 01/12, 22h35 BRT — Paper 1 IP&M (devolvido 29/11): protocolo v2 COMPLETO; amanhã reescrever o manuscrito
 
 **Estado:** todos os braços do protocolo v2 rodaram com 0 falhas. Leitura completa em
