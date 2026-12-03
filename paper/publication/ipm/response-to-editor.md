@@ -131,7 +131,7 @@ vague and promotional wording, and the claims of difference were checked against
 > The manuscript is short, so you have space to go into more detail concerning this research's prior
 > literature, methods, data, and implications.
 
-The body grew from about 8,100 to about 16,100 words, the reference list from 52 to 70 entries, and
+The body grew from about 8,100 to about 16,200 words, the reference list from 52 to 70 entries, and
 the tables from 7 to 11:
 
 - **Literature.** Section 2 has four subsections (memory systems for LLM agents; scoring and

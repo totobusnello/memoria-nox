@@ -103,7 +103,7 @@ Format: **E#** · ledger id · where · quote · what is wrong · corrected stat
 - **Quote (L1050):** "The two pipelines differ in shape, and the difference is the cross-encoder re-ranking stage"
 - **Wrong:** EverOS is also the only system that built memory with an LLM at ingest (one extraction per document, `gemini-2.5-flash-lite`), and it was scored through its knowledge surface (ranks extracted topics, mapped back to `doc_id`), not its episodic memory surface.
 - **Corrected:** name LLM extraction at ingest and the knowledge surface as differences beside the re-ranker.
-- **Evidence:** `adapters/evermind.py:20-55`; `eval/q4-comparison/RESULTADOS-Q4-2026-09-10.md:140-150` (environ of the live process).
+- **Evidence:** `adapters/evermind.py:20-55`; `eval/q4-comparison/<results file of the 2026-09-10 runs>:140-150` (environ of the live process).
 
 ### E12 · 4b D32 · "exactly 50 hits"
 - **Where:** §6.3.1, L1003.
@@ -117,7 +117,7 @@ Format: **E#** · ledger id · where · quote · what is wrong · corrected stat
 - **Quote (L1074):** "Its p50 of 6,002 ms is 3.8× EverOS's 1,592 ms in the same harness"
 - **Wrong:** the EverOS and Zep runs overlapped on one host, so the latency columns were taken in an overlapping window.
 - **Corrected:** state that the two p50 values were measured concurrently; do not compare them as if measured separately. The second protocol timed one process at a time on one host, but only for nox-mem and Mem0 (see E25); it gives no replacement EverOS–Zep comparison.
-- **Evidence:** run timestamps in `eval/q4-comparison/RESULTADOS-Q4-2026-09-10.md:390`; ledger "EverOS execution (4b D32, D33, D34, D47)".
+- **Evidence:** run timestamps in `eval/q4-comparison/<results file of the 2026-09-10 runs>:390`; ledger "EverOS execution (4b D32, D33, D34, D47)".
 
 ### E14 · D1 · how the canonical sample was drawn
 - **Where:** §6.3 L952; §6.5 principle 2 L1130.

@@ -33,7 +33,8 @@ not deposited. Other evidence paths are relative to the repository unless stated
 body = re.sub(r"\bL(\d{2,4})\b", lambda m: f"L{int(m.group(1)) + S1_OFFSET}", body)
 body = re.sub(r"`[0-9a-f]{7,40}`", "`[commit withheld]`", body)
 body = re.sub(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,12}\b(?=:)", "[commit withheld]", body)  # git show <hash>:path
-body = body.replace("nox-workspace/", "<deployment repository>/")  # the private deployment repository's name
+body = body.replace("nox-workspace/", "<deployment repository>/")
+body = re.sub(r"RESULTADOS-Q4-(\d{4}-\d\d-\d\d)\.md", r"<results file of the \1 runs>", body)  # file name in Portuguese  # the private deployment repository's name
 text = head + body
 for pat, rep in RULES:
     text = pat.sub(rep, text)
