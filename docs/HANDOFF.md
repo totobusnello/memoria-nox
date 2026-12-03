@@ -1,3 +1,25 @@
+## ▶ FIM DE QUARTA 02/12 (23h40 BRT) — retomar aqui na quinta 03/12
+
+**Fechado hoje:** errata Zenodo v1.0.7 publicada (#789) e no labf.bio (site-labf#83); Paper 1 REENVIADO à IP&M
+(IPM-D-26-10125, aprovado pelo Toto às 22h54; #777 em `cbb8fc32`, rascunho, NÃO mergear); 3.11.3 passa a checagem
+fora da amostra no sintético PT-BR (+0,106 [0,027; 0,181], #790). Nada rodando; nenhuma voz aberta.
+
+**Amanhã: pré-registro do estudo 3.11.3 × M0 em LongMemEval_S (opção 1-a do Toto, 23h36).** Ordem sugerida:
+1. Ler o harness de maio (`paper/publication/baselines/longmemeval_hybrid_eval.py`, nota do conserto UNIQUE em
+   `paper/publication/results/longmemeval-scleaned-fix-notes.md`, `eval/longmemeval/`) e decidir se serve ou se o
+   estudo usa o harness do rc5 (`eval/q4-comparison/rc5/`) com um haystack por pergunta.
+2. Fixar no protocolo, antes da 1ª chamada pontuada: braços (3.11.3 do npm, M0 = Mem0 2.0.10 raw passages no Qdrant
+   com BM25, N-core, 3.11.2 de referência); um store por pergunta (cenário padrão do LME_S) ou corpus único;
+   métrica primária (nDCG@10, gold de sessão); contraste primário 3.11.3 − M0 e regra de decisão (intervalo com zero =
+   sem diferença); bootstrap por pergunta, 10.000, seed 42; teto de gasto e vigia de erro POR ITEM (lição do 429).
+3. Declarar a contaminação parcial: as 500 perguntas são as mesmas do oracle usado na escolha do conserto; o
+   haystack com distratores é o que muda.
+4. Custo estimado ~US$ 10 de embeddings Gemini (~115k tokens × 500). A 3.12 entra depois, por emenda datada.
+5. Vozes no protocolo antes de aprovar (a pedido do Toto), como no protocolo v2.
+
+Pendências que não são de amanhã: na aceitação da IP&M, trocar a declaração de dados («linked on acceptance»), DOI
+da Elsevier no card do labf.bio e decidir o merge do #777.
+
 ## ▶ Quarta 02/12, 23h30 BRT — 3.11.3 passa a checagem fora da amostra (#790); próximo: pré-registro 3.11.3 × M0
 
 - Corpus sintético PT-BR (45 queries, regra de #786 fixada em 29/11): 3.11.2 0,5968 → 3.11.3 0,7025,
