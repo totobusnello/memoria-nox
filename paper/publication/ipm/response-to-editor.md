@@ -22,7 +22,7 @@ than its default; and the nox-mem scored there was the evaluation harness, not t
 none of the rest.
 
 We therefore ran the nox-mem and Mem0 comparison again under a second protocol, approved and frozen in
-the public repository before its first scored call (Section 4.5.2, Tables 7 and 8): Mem0 2.0.10 on its
+the public repository before its first scored call (Section 4.5.2, Tables 5 and 6): Mem0 2.0.10 on its
 default store with BM25, storing raw passages (M0), with BM25 switched off (M0-off), with LLM extraction
 (M1), and at its documented default with the two repairs it needs to run (M-default), against the
 harness core (N-core) and the nox-mem package as installed from npm (N-prod), on the same 6,830
@@ -30,7 +30,8 @@ documents and 2,482 queries. The new result replaces the old one:
 
 - Against Mem0 with extraction, the released package shows no overall difference in nDCG@10
   (M1 − N-prod +0.021, 95% CI [−0.009, 0.052]; M-default − N-prod −0.019 [−0.049, 0.015]), with
-  differences by dataset in both directions.
+  opposite dataset results: both Mem0 configurations higher on LongMemEval; on LoCoMo, M-default lower
+  and no difference shown for M1.
 - Extraction raised indexing provider spend from US$0.53 to US$31.48–32.43 (59.4 and 61.2 times),
   and on one host the extracting configurations took 1.78 and 4.23 times as long per query.
 - Without extraction, Mem0 outperforms the released package by 0.0516 [0.0326, 0.0685] at the same
@@ -40,26 +41,27 @@ documents and 2,482 queries. The new result replaces the old one:
   version reported.
 
 The abstract, highlights, introduction, discussion and conclusion now report this result. The lead
-reported in the submitted version is described in Section 4.5.1 as a finding about how such comparisons
-fail, not as a result. A provenance file, checked in continuous integration, ties the manuscript's
-sourced claims to the artifacts they come from; Section 6.3 states which results can no longer be
-recomputed. As stated in the generative-AI
-declaration, LLM-based reviewers from other model families (Codex and Kimi) challenged the revised
-thesis before resubmission; their objections were checked against the artifacts and led to changes
+reported in the submitted version is described in Sections 4.5.1, 4.5.2 and 6.1 as a finding about how
+such comparisons fail, not as a result. A provenance file on the revision branch of the repository, checked in
+continuous integration, ties the manuscript's sourced claims to the artifacts they come from; Sections
+4.3, 4.4, 5.1, 5.2 and 6.3 state which results can no longer be recomputed. As stated in the generative-AI
+declaration, LLM-based reviewers from other model families (Codex and Kimi, among those named
+there) challenged the revised thesis before resubmission; their objections were checked against the artifacts and led to changes
 (for example, an overall interval that includes zero is reported as no difference shown, not as
-equivalence, and the results they found missing were added to Tables 7 and 8).
+equivalence, and the results they found missing were added to Tables 5 and 6).
 
 ## Comment 1: highlights
 
 > Highlights are not highlights (i.e., what is unique about your research) or are too long. Keep each
 > to about a sentence or two, which would be about 15 to 30 words. Highlight the great stuff!
 
-The five highlights were rewritten as findings, each with its number, at 23 to 28 words each. They now
+The five highlights were rewritten as findings, each with its number, at 24 to 28 words each. They now
 state: no overall retrieval difference against Mem0 with extraction under a pre-published protocol;
 extraction raised the indexing spend about 60-fold, and the extracting configurations took 1.78 to 4.23
 times as long per query; Mem0 without extraction outperforms the released package by 0.0516 at the same
-spend (exploratory); one retrieval leg (BM25, +0.056) moves Mem0 by most of the earlier gap, and the
-system order differs between the turn-labelled and the session-labelled dataset; and extraction
+spend (exploratory); one retrieval leg (BM25, +0.056) moves Mem0 by most of the earlier gap, and, in three
+of four extraction contrasts, the system order differs between the turn-labelled and the
+session-labelled dataset; and extraction
 misattributes sources (16 of 40 audited LoCoMo facts). Highlights section and
 `highlights.txt`.
 
@@ -69,7 +71,7 @@ misattributes sources (16 of 40 audited LoCoMo facts). Highlights section and
 > background information. Some details of your research would be nice […] (e.g., sample size, dataset
 > size, numbers from results, etc.)
 
-The abstract (249 words) now has one sentence of background. The rest reports the corpus and sample
+The abstract (250 words) now has one sentence of background. The rest reports the corpus and sample
 (6,830 documents from LoCoMo and LongMemEval, 2,482 queries, nDCG@10), the protocol, the effect sizes
 with 95% confidence intervals, the indexing spend in US dollars, the per-query latency ratios, the BM25
 effect, the audit counts (16 of 40 and 0 of 20) and the score of the highest system (0.6455).
@@ -102,8 +104,8 @@ Section 6 is now "Discussion and implications", with two subsections on implicat
 - **6.2 Theoretical implications: what an extraction step buys.** A single-file store with conventional
   hybrid retrieval showed no overall retrieval difference from a memory that extracts facts with an LLM
   (an interval that includes zero, not a claim of equivalence), at a small fraction of the indexing
-  spend, with every result traceable to the stored text. The evidence therefore does not support a
-  retrieval benefit from LLM extraction here; separately, the released package scores below both Mem0
+  spend, with every result traceable to the stored text. The evidence therefore does not support an
+  overall retrieval benefit from LLM extraction here (it gained on LongMemEval and lost on LoCoMo); separately, the released package scores below both Mem0
   without extraction and its own retrieval core.
 
 How the work differs from existing work is stated in Section 1 (contributions 1 to 4) and Section 2.4.
@@ -121,7 +123,7 @@ audits extracted facts against their sources.
 
 The manuscript was copy edited with non-native readers in mind: long sentences were split, each
 system configuration has one short name used throughout (M0, M0-off, M1, M-default, N-core, N-prod),
-and the reading rule for intervals is stated in Section 4.5.2, before Tables 7 and 8, and again in Section 6.2. A separate pass removed
+and the reading rule for intervals is stated in Section 4.5.2, before Tables 5 and 6, and again in Section 6.2. A separate pass removed
 vague and promotional wording, and the claims of difference were checked against their intervals.
 
 ## Comment 6: more detail on literature, methods, data and implications
@@ -129,7 +131,7 @@ vague and promotional wording, and the claims of difference were checked against
 > The manuscript is short, so you have space to go into more detail concerning this research's prior
 > literature, methods, data, and implications.
 
-The body grew from about 8,100 to about 15,800 words, the reference list from 52 to 70 entries, and
+The body grew from about 8,100 to about 16,100 words, the reference list from 52 to 70 entries, and
 the tables from 7 to 11:
 
 - **Literature.** Section 2 has four subsections (memory systems for LLM agents; scoring and
@@ -138,7 +140,7 @@ the tables from 7 to 11:
   the results touch it (Sections 4.5.2, 4.6 and 6.2).
 - **Methods.** Section 4.1 describes the first stage's design; Section 4.5.2 gives the second
   protocol's arms, the cluster bootstrap (10,000 resamples, seed 42) and the decision rule; Sections
-  4.5.1 and 6.3 list the departures from the plans and the threats to validity.
+  4.1, 4.5.1 and 6.3 list the departures from the plans and the threats to validity.
 - **Data.** Section 4.3, "Data, samples and metric", describes the corpus (sources, sizes, identifier
   collisions), the query sets, the gold labels and their granularity, the canonical sample of 100
   queries per dataset and a resampling check of it.
@@ -148,7 +150,7 @@ the tables from 7 to 11:
 
 - A fact-to-source audit of 60 extracted facts, read by two LLM readers, the second blinded and added
   post hoc (Cohen's kappa 1.00), with the mechanism located in Mem0's source code (Section 4.5.2).
-- Six configurations timed on one host, with the arm order rotated (Table 13, Section 5.4).
+- Six configurations timed on one host, with the arm order rotated (Table 11, Section 5.4).
 - A diagnosis of the released package's loss against its own core: on these queries, OR matching with
   query expansion off recovered the core's score. It is reported as exploratory because it was chosen
   on these queries (Section 4.5.2).

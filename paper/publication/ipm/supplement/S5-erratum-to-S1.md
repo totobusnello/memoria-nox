@@ -6,9 +6,9 @@
 > manuscript already reflects them.
 
 Sources. "L###" is a line number of S1's text source; each item also names the section and quotes the
-text, which locate it in the S1 PDF. "rc5-results" is the results file of the second protocol in the
-repository (withheld for review), frozen in the repository before its first scored call, with its post-hoc
-additions of 2026-12-02. "Ledger" is the audit's internal list of numbered divergences (D1-D86), which is
+text, which locate it in the S1 PDF. "rc5-results" is the results file of the second protocol (withheld
+for review); the protocol was frozen in the repository before its first scored call, and the file includes
+the post-hoc additions of 2026-12-02. "Ledger" is the audit's internal list of numbered divergences (D1-D86), which is
 not deposited. Other evidence paths are relative to the repository unless stated otherwise.
 
 ## 1. Summary
@@ -66,7 +66,7 @@ Format: **E#** · ledger id · where · quote · what is wrong · corrected stat
 - **Quote:** "The run issued the 2.x form, at the intended parameterisation"
 - **Wrong:** the adapter at the run commit calls `search(query, user_id=, limit=k)`, the 0.1.x signature that 2.0.10 rejects; the code that produced `output/rc4/mem0.json` is not in the repository at that commit. The 2.x-signature adapter in the repository was committed about 1 h 50 min after the run (4a D6, PARTLY).
 - **Corrected:** the 2.x call is an inference from the clean exit; the adapter that makes it was committed after the run.
-- **Evidence:** `git show a6e7e4d4:eval/q4-comparison/adapters/mem0.py` L334.
+- **Evidence:** `git show [commit withheld]:eval/q4-comparison/adapters/mem0.py` L334.
 
 ### E7 · D12 · a fifth confound is missing
 - **Where:** §6.3.2, L1023 (and L1012, L1021: "four residual confounds").
@@ -80,7 +80,7 @@ Format: **E#** · ledger id · where · quote · what is wrong · corrected stat
 - **Quote (L1129):** "All systems receive the same `chunks.text` ingested via each system's native API."
 - **Wrong:** the scored nox-mem is the harness adapter's `hybrid` mode: its own SQLite (`eval_chunks`, FTS5, vec0 3072-d), its own ingest (`INSERT OR IGNORE`), its own BM25 + dense + RRF search. None of the boosts, salience, sanitizer or dedup of §3–§4 runs; the npm/HTTP stack is the separate `prod` mode. The version was never resolved.
 - **Corrected:** the §6 nox-mem numbers measure the harness's retrieval core, not the released system. The second protocol also scored the package as installed from npm: N-prod (nox-mem 3.11.2) 0.4546 vs N-core 0.5013; N-prod − N-core = −0.047 [−0.060; −0.030].
-- **Evidence:** `run_rc4_full.sh:16`; `git show a6e7e4d4:eval/q4-comparison/adapters/nox_mem.py` (docstring L14-37); `rc4-run.log:13`; `cache/rc4-nox-hybrid.db` (`vec0(embedding float[3072])`); rc5-results nDCG@10 table.
+- **Evidence:** `run_rc4_full.sh:16`; `git show [commit withheld]:eval/q4-comparison/adapters/nox_mem.py` (docstring L14-37); `rc4-run.log:13`; `cache/rc4-nox-hybrid.db` (`vec0(embedding float[3072])`); rc5-results nDCG@10 table.
 
 ### E9 · D29 · the knowledge-graph term
 - **Where:** §6.3.3 L1050; §6.3.4 L1092.
@@ -88,7 +88,7 @@ Format: **E#** · ledger id · where · quote · what is wrong · corrected stat
 - **Quote (L1092):** "nox-mem fuses by RRF with a KG neighbourhood term and no cross-encoder"
 - **Wrong:** the matched run had no KG: `NOX_RETRIEVAL_KG` defaults to 0 and is not set in `run_rc4_full.sh`; `rc4-nox-hybrid.db` has no KG table; `rc4-run.log` has no KG line. When on, the KG path multiplies by 1.5; it is not an added term.
 - **Corrected:** the scored nox-mem ran without the KG path.
-- **Evidence:** `git show a6e7e4d4:eval/q4-comparison/adapters/nox_mem.py` L101, L558-558; sqlite `immutable=1` query.
+- **Evidence:** `git show [commit withheld]:eval/q4-comparison/adapters/nox_mem.py` L101, L558-558; sqlite `immutable=1` query.
 
 ### E10 · D31 · EverOS and its cross-encoder
 - **Where:** abstract L16; §6.2 table L942; §6.3.3 L1050; §6.3.4 L1091; §8 L1271.

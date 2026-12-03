@@ -25,7 +25,7 @@ Three points the editor should know:
    and the system's name, so a reviewer who searches for the name can find the report.
 2. **New measurements.** Unlike the first submission, the revision reports new runs (the second
    protocol, a fact-to-source audit and a one-host latency measurement). A provenance file, checked in
-   continuous integration in the public repository, ties the manuscript's sourced claims to the artifacts
+   continuous integration on the revision branch of the public repository, ties the manuscript's sourced claims to the artifacts
    they come from.
 3. **Generative AI.** Its use is declared in the manuscript, in the form the journal asks for, including
    the LLM reviewers that challenged the revised thesis.

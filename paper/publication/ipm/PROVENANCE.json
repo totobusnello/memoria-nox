@@ -69,7 +69,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-core | −0.026 [−0.051; −0.002] | −0.077 [−0.106; −0.052] | +0.178 [0.149; 0.206] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -79,7 +79,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-core | +0.0050 [−0.0054; 0.0145], none shown | −0.0027 [−0.0145; 0.0077], none shown | +0.0354 [0.0143; 0.0562] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -119,7 +119,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-core | +0.0050 [−0.0054; 0.0145], none shown | −0.0027 [−0.0145; 0.0077], none shown | +0.0354 [0.0143; 0.0562] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -129,7 +129,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-core | +0.0050 [−0.0054; 0.0145], none shown | −0.0027 [−0.0145; 0.0077], none shown | +0.0354 [0.0143; 0.0562] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -149,7 +149,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-core | +0.0050 [−0.0054; 0.0145], none shown | −0.0027 [−0.0145; 0.0077], none shown | +0.0354 [0.0143; 0.0562] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -169,7 +169,17 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-prod | +0.021 [−0.009; 0.052], none shown | −0.031 [−0.067; 0.003], none shown | +0.230 [0.199; 0.259] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
+   "superseded_by": null
+  },
+  {
+   "id": "n-0.01",
+   "value": "0.01",
+   "population": "carried verbatim from the technical report v1.0.6 (condensation; no new measurement)",
+   "date": "2026-11-27",
+   "artifact": "paper/paper-tecnico-nox-mem.md",
+   "locator": "e standalone lifts (KG −0.01 pp + AC +0.81 pp + MQ +",
+   "commit": "e1a1a67ee007",
    "superseded_by": null
   },
   {
@@ -179,7 +189,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − M0 | −0.031 [−0.049; −0.011] | −0.074 [−0.093; −0.055] | +0.142 [0.114; 0.171] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -189,7 +199,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1s − N-prod-s (scoped) | — | −0.030 [−0.066; 0.012], none shown | — |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -209,7 +219,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-core | +0.0050 [−0.0054; 0.0145], none shown | −0.0027 [−0.0145; 0.0077], none shown | +0.0354 [0.0143; 0.0562] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -249,7 +259,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default − N-prod | −0.019 [−0.049; 0.015], none shown | −0.070 [−0.107; −0.031] | +0.187 [0.157; 0.216] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -259,7 +269,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-prod | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -269,7 +279,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-prod | +0.021 [−0.009; 0.052], none shown | −0.031 [−0.067; 0.003], none shown | +0.230 [0.199; 0.259] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -289,7 +299,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod − N-core | −0.047 [−0.060; −0.030] | −0.045 [−0.060; −0.025] | −0.052 [−0.077; −0.028] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -299,7 +309,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-core | −0.026 [−0.051; −0.002] | −0.077 [−0.106; −0.052] | +0.178 [0.149; 0.206] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -309,7 +319,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − M0-off | +0.056 [0.041; 0.070] | +0.047 [0.028; 0.064] | +0.094 [0.078; 0.111] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -329,7 +339,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod − N-core | −0.047 [−0.060; −0.030] | −0.045 [−0.060; −0.025] | −0.052 [−0.077; −0.028] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -349,7 +359,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-prod | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -389,7 +399,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-core | +0.0050 [−0.0054; 0.0145], none shown | −0.0027 [−0.0145; 0.0077], none shown | +0.0354 [0.0143; 0.0562] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -399,7 +409,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − M0-off | +0.056 [0.041; 0.070] | +0.047 [0.028; 0.064] | +0.094 [0.078; 0.111] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -419,7 +429,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-prod | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -429,7 +439,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod-s − N-core-s (scoped) | — | −0.044 [−0.062; −0.025] | — |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -439,7 +449,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod − N-core | −0.047 [−0.060; −0.030] | −0.045 [−0.060; −0.025] | −0.052 [−0.077; −0.028] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -459,7 +469,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − M0 | −0.031 [−0.049; −0.011] | −0.074 [−0.093; −0.055] | +0.142 [0.114; 0.171] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -479,7 +489,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-core | −0.026 [−0.051; −0.002] | −0.077 [−0.106; −0.052] | +0.178 [0.149; 0.206] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -489,7 +499,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-prod | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -499,7 +509,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-core | −0.026 [−0.051; −0.002] | −0.077 [−0.106; −0.052] | +0.178 [0.149; 0.206] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -529,7 +539,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − M0-off | +0.056 [0.041; 0.070] | +0.047 [0.028; 0.064] | +0.094 [0.078; 0.111] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -539,7 +549,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-core | +0.0050 [−0.0054; 0.0145], none shown | −0.0027 [−0.0145; 0.0077], none shown | +0.0354 [0.0143; 0.0562] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -549,7 +559,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod − N-core | −0.047 [−0.060; −0.030] | −0.045 [−0.060; −0.025] | −0.052 [−0.077; −0.028] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -569,7 +579,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-prod | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -579,7 +589,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − M0-off | +0.056 [0.041; 0.070] | +0.047 [0.028; 0.064] | +0.094 [0.078; 0.111] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -589,7 +599,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1s − N-prod-s (scoped) | — | −0.030 [−0.066; 0.012], none shown | — |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -599,7 +609,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-prod | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -609,7 +619,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-prod | +0.021 [−0.009; 0.052], none shown | −0.031 [−0.067; 0.003], none shown | +0.230 [0.199; 0.259] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -619,7 +629,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-prod | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -629,7 +639,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-prod | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -649,7 +659,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − M0-off | +0.056 [0.041; 0.070] | +0.047 [0.028; 0.064] | +0.094 [0.078; 0.111] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -659,7 +669,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − M0 | −0.031 [−0.049; −0.011] | −0.074 [−0.093; −0.055] | +0.142 [0.114; 0.171] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -679,7 +689,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-core | −0.026 [−0.051; −0.002] | −0.077 [−0.106; −0.052] | +0.178 [0.149; 0.206] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -689,7 +699,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − M0-off | +0.056 [0.041; 0.070] | +0.047 [0.028; 0.064] | +0.094 [0.078; 0.111] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -709,7 +719,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-prod | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -719,7 +729,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − M0 | −0.031 [−0.049; −0.011] | −0.074 [−0.093; −0.055] | +0.142 [0.114; 0.171] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -769,7 +779,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-core | −0.026 [−0.051; −0.002] | −0.077 [−0.106; −0.052] | +0.178 [0.149; 0.206] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -789,7 +799,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − N-prod | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -799,7 +809,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 − M0-off | +0.056 [0.041; 0.070] | +0.047 [0.028; 0.064] | +0.094 [0.078; 0.111] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -849,7 +859,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − M0 | −0.031 [−0.049; −0.011] | −0.074 [−0.093; −0.055] | +0.142 [0.114; 0.171] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -869,7 +879,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-core | −0.026 [−0.051; −0.002] | −0.077 [−0.106; −0.052] | +0.178 [0.149; 0.206] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -899,7 +909,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default − N-prod | −0.019 [−0.049; 0.015], none shown | −0.070 [−0.107; −0.031] | +0.187 [0.157; 0.216] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -929,7 +939,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − M0 | −0.031 [−0.049; −0.011] | −0.074 [−0.093; −0.055] | +0.142 [0.114; 0.171] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -939,7 +949,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-core | −0.026 [−0.051; −0.002] | −0.077 [−0.106; −0.052] | +0.178 [0.149; 0.206] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -959,7 +969,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default − N-prod | −0.019 [−0.049; 0.015], none shown | −0.070 [−0.107; −0.031] | +0.187 [0.157; 0.216] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -969,7 +979,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-prod | +0.021 [−0.009; 0.052], none shown | −0.031 [−0.067; 0.003], none shown | +0.230 [0.199; 0.259] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -999,7 +1009,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-core | −0.026 [−0.051; −0.002] | −0.077 [−0.106; −0.052] | +0.178 [0.149; 0.206] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1009,7 +1019,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default − N-prod | −0.019 [−0.049; 0.015], none shown | −0.070 [−0.107; −0.031] | +0.187 [0.157; 0.216] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1019,7 +1029,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 − N-prod | +0.021 [−0.009; 0.052], none shown | −0.031 [−0.067; 0.003], none shown | +0.230 [0.199; 0.259] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1040,6 +1050,26 @@
    "artifact": "paper/paper-tecnico-nox-mem.md",
    "locator": " vs 0.3218; open-domain 0.2365 vs 0.2351). **Correctio",
    "commit": "e1a1a67ee007",
+   "superseded_by": null
+  },
+  {
+   "id": "n-0.2547",
+   "value": "0.2547",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| open-domain | 92 | 0.2560 | 0.2108 | 0.1522 | 0.2592 | 0.2547 |",
+   "commit": "7b80cb3e9e3c",
+   "superseded_by": null
+  },
+  {
+   "id": "n-0.2560",
+   "value": "0.2560",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| open-domain | 92 | 0.2560 | 0.2108 | 0.1522 | 0.2592 | 0.2547 |",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1103,6 +1133,16 @@
    "superseded_by": null
   },
   {
+   "id": "n-0.3083",
+   "value": "0.3083",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| adversarial | 524 | 0.4333 | 0.3687 | 0.3875 | 0.4370 | 0.3083 |",
+   "commit": "7b80cb3e9e3c",
+   "superseded_by": null
+  },
+  {
    "id": "n-0.3218",
    "value": "0.3218",
    "population": "carried verbatim from the technical report v1.0.6 (condensation; no new measurement)",
@@ -1110,6 +1150,16 @@
    "artifact": "paper/paper-tecnico-nox-mem.md",
    "locator": "op | 415 | **0.3641** | 0.3218 | +0.042 |",
    "commit": "e1a1a67ee007",
+   "superseded_by": null
+  },
+  {
+   "id": "n-0.3327",
+   "value": "0.3327",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| multi-hop | 415 | 0.3946 | 0.3987 | 0.3356 | 0.3641 | 0.3327 |",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1163,13 +1213,23 @@
    "superseded_by": null
   },
   {
+   "id": "n-0.3687",
+   "value": "0.3687",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| adversarial | 524 | 0.4333 | 0.3687 | 0.3875 | 0.4370 | 0.3083 |",
+   "commit": "7b80cb3e9e3c",
+   "superseded_by": null
+  },
+  {
    "id": "n-0.37",
    "value": "0.37",
    "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 0.4360 | 0.3796 | 0.6599 | 0.4213 | 8.83 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1179,7 +1239,27 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 0.4360 | 0.3796 | 0.6599 | 0.4213 | 8.83 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
+   "superseded_by": null
+  },
+  {
+   "id": "n-0.3946",
+   "value": "0.3946",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| multi-hop | 415 | 0.3946 | 0.3987 | 0.3356 | 0.3641 | 0.3327 |",
+   "commit": "7b80cb3e9e3c",
+   "superseded_by": null
+  },
+  {
+   "id": "n-0.3987",
+   "value": "0.3987",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| multi-hop | 415 | 0.3946 | 0.3987 | 0.3356 | 0.3641 | 0.3327 |",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1249,7 +1329,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 | 0.4758 | 0.4185 | 0.7030 | 0.4835 | 8.81 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1259,7 +1339,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 0.4360 | 0.3796 | 0.6599 | 0.4213 | 8.83 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1289,7 +1369,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "Scoped (LoCoMo only): M1s 0.4285, N-core-s 0.5022, N-prod-s 0.4581.",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1303,13 +1383,23 @@
    "superseded_by": null
   },
   {
+   "id": "n-0.4333",
+   "value": "0.4333",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| adversarial | 524 | 0.4333 | 0.3687 | 0.3875 | 0.4370 | 0.3083 |",
+   "commit": "7b80cb3e9e3c",
+   "superseded_by": null
+  },
+  {
    "id": "n-0.4360",
    "value": "0.4360",
    "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 0.4360 | 0.3796 | 0.6599 | 0.4213 | 8.83 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1343,13 +1433,23 @@
    "superseded_by": null
   },
   {
+   "id": "n-0.4443",
+   "value": "0.4443",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| temporal | 454 | 0.5453 | 0.5589 | 0.5451 | 0.5502 | 0.4443 |",
+   "commit": "7b80cb3e9e3c",
+   "superseded_by": null
+  },
+  {
    "id": "n-0.4460",
    "value": "0.4460",
    "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0-off | 0.4502 | 0.4460 | 0.4670 | 0.4504 | 9.99 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1369,7 +1469,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod | 0.4546 | 0.4499 | 0.4734 | 0.4586 | 9.70 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1389,7 +1489,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0-off | 0.4502 | 0.4460 | 0.4670 | 0.4504 | 9.99 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1399,7 +1499,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0-off | 0.4502 | 0.4460 | 0.4670 | 0.4504 | 9.99 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1429,7 +1529,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "Scoped (LoCoMo only): M1s 0.4285, N-core-s 0.5022, N-prod-s 0.4581.",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1439,7 +1539,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod | 0.4546 | 0.4499 | 0.4734 | 0.4586 | 9.70 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1459,7 +1559,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0-off | 0.4502 | 0.4460 | 0.4670 | 0.4504 | 9.99 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1479,7 +1579,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod | 0.4546 | 0.4499 | 0.4734 | 0.4586 | 9.70 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1499,7 +1599,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 | 0.4758 | 0.4185 | 0.7030 | 0.4835 | 8.81 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1529,7 +1629,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 | 0.4758 | 0.4185 | 0.7030 | 0.4835 | 8.81 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1559,7 +1659,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 | 0.5062 | 0.4924 | 0.5610 | 0.5112 | 9.98 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1619,7 +1719,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "Scoped (LoCoMo only): M1s 0.4285, N-core-s 0.5022, N-prod-s 0.4581.",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1629,7 +1729,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 | 0.5062 | 0.4924 | 0.5610 | 0.5112 | 9.98 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1649,7 +1749,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 | 0.5062 | 0.4924 | 0.5610 | 0.5112 | 9.98 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1699,7 +1799,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "the Gemini embedder, US$ 0.53 for the 6,830 documents; M1 US$ 31.48; M1s US$ 21.32; M-default",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1709,7 +1809,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| temporal | 454 | 0.5453 | 0.5589 | 0.5451 | 0.5502 | 0.4443 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1759,7 +1859,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| temporal | 454 | 0.5453 | 0.5589 | 0.5451 | 0.5502 | 0.4443 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1789,7 +1889,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 | 0.5062 | 0.4924 | 0.5610 | 0.5112 | 9.98 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1853,6 +1953,16 @@
    "superseded_by": null
   },
   {
+   "id": "n-0.5964",
+   "value": "0.5964",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| single-hop | 997 | 0.5964 | 0.5507 | 0.4799 | 0.5922 | 0.6054 |",
+   "commit": "7b80cb3e9e3c",
+   "superseded_by": null
+  },
+  {
    "id": "n-0.6.6",
    "value": "0.6.6",
    "population": "carried verbatim from the technical report v1.0.6 (condensation; no new measurement)",
@@ -1869,7 +1979,17 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| LoCoMo | 24 / 40 | 0.60 [0.45; 0.74] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
+   "superseded_by": null
+  },
+  {
+   "id": "n-0.6054",
+   "value": "0.6054",
+   "population": "protocol v2 runs (2026-11-29 to 2026-12-02): printed read-out of analyze.py, the M1 diagnostics, the fact-to-source audit and the one-host latency run",
+   "date": "2026-12-02",
+   "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
+   "locator": "| single-hop | 997 | 0.5964 | 0.5507 | 0.4799 | 0.5922 | 0.6054 |",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -1989,7 +2109,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 0.4360 | 0.3796 | 0.6599 | 0.4213 | 8.83 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2029,7 +2149,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 | 0.4758 | 0.4185 | 0.7030 | 0.4835 | 8.81 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2039,7 +2159,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod, expansion off | 996 [924; 1,014] | 1,066 | 0.74 [0.71; 0.77] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2089,7 +2209,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod, expansion off | 996 [924; 1,014] | 1,066 | 0.74 [0.71; 0.77] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2129,7 +2249,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "the result is the same; at p > 0.7, 43/60 (kappa 0.958), the one change being a record the first",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2159,7 +2279,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod, expansion off | 996 [924; 1,014] | 1,066 | 0.74 [0.71; 0.77] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2169,7 +2289,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "- Documents with zero records: 1,137, all LoCoMo (of 5,882 LoCoMo turns); 22% of documents under",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2199,7 +2319,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod (3.11.2, expansion on) | 1,271 [1,262; 1,287] | 1,429 | 1 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2209,7 +2329,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 (raw passages) | 1,404 [1,390; 1,423] | 1,563 | 1.10 [1.09; 1.12] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2219,7 +2339,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod (3.11.2, expansion on) | 1,271 [1,262; 1,287] | 1,429 | 1 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2229,7 +2349,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 (raw passages) | 1,404 [1,390; 1,423] | 1,563 | 1.10 [1.09; 1.12] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2249,7 +2369,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "block; 5 warm-up queries per process discarded. 0 errors in 1,800 timed searches; CPU steal 1.1–2.9%",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2319,7 +2439,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 (raw passages) | 1,404 [1,390; 1,423] | 1,563 | 1.10 [1.09; 1.12] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2459,7 +2579,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 (LLM extraction) | 2,268 [2,241; 2,283] | 2,658 | 1.78 [1.76; 1.80] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2469,7 +2589,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 (LLM extraction) | 2,268 [2,241; 2,283] | 2,658 | 1.78 [1.76; 1.80] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2489,7 +2609,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 (LLM extraction) | 2,268 [2,241; 2,283] | 2,658 | 1.78 [1.76; 1.80] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2499,7 +2619,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "- Records per document: 1.45 (<200 chars), 1.88 (200–500), 10.76 (≥3,000; the LongMemEval sessions).",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2549,7 +2669,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod | nox-mem 3.11.2 as installed from npm | 10,536 chunks (its own ingest; long sessions split; `SELECT COUNT(*) FROM chunks`, rechecked 2026-12-02) | 2,482 | 0 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2579,7 +2699,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "- Records per document: 1.45 (<200 chars), 1.88 (200–500), 10.76 (≥3,000; the LongMemEval sessions).",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2629,7 +2749,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "## Post-hoc additions (protocol §12.3, 2026-12-02)",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2639,7 +2759,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "14,135,911 characters (10,536 chunks), US$0.53; M0 14,139,763 characters, US$0.53. Ratios of the",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2649,7 +2769,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "14,135,911 characters (10,536 chunks), US$0.53; M0 14,139,763 characters, US$0.53. Ratios of the",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2669,7 +2789,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 | Mem0 with LLM extraction (gpt-5-mini), hybrid, one union user | 18,983 records, US$ 31.48 | 2,482 | 0 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2689,7 +2809,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 (LLM extraction) | 2,268 [2,241; 2,283] | 2,658 | 1.78 [1.76; 1.80] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2739,7 +2859,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 (LLM extraction) | 2,268 [2,241; 2,283] | 2,658 | 1.78 [1.76; 1.80] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2859,7 +2979,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "block; 5 warm-up queries per process discarded. 0 errors in 1,800 timed searches; CPU steal 1.1–2.9%",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2869,7 +2989,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "local work. Mem0 ran on Qdrant in local mode, which Mem0 itself warns against above 20,000 points;",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2879,7 +2999,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | Mem0 as documented: OpenAI `text-embedding-3-small`, `[nlp]` extra, threshold 0.1, `top_k` 20 cut to 10 | 20,028 records, US$ 32.43 | 2,482 | 0 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2899,7 +3019,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1s | M1 scoped per LoCoMo conversation, LoCoMo queries only | 9,360 records, US$ 21.32 | 1,982 | 0 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2939,7 +3059,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "- Records per document: 1.45 (<200 chars), 1.88 (200–500), 10.76 (≥3,000; the LongMemEval sessions).",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2979,7 +3099,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod | nox-mem 3.11.2 as installed from npm | 10,536 chunks (its own ingest; long sessions split; `SELECT COUNT(*) FROM chunks`, rechecked 2026-12-02) | 2,482 | 0 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -2989,7 +3109,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "a Qdrant server may be faster. The N-prod-noexp arm is 3.11.2 with expansion off, not the 3.11.3",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3109,7 +3229,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 | Mem0 with LLM extraction (gpt-5-mini), hybrid, one union user | 18,983 records, US$ 31.48 | 2,482 | 0 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3119,7 +3239,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | Mem0 as documented: OpenAI `text-embedding-3-small`, `[nlp]` extra, threshold 0.1, `top_k` 20 cut to 10 | 20,028 records, US$ 32.43 | 2,482 | 0 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3169,7 +3289,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 5,578 [5,397; 5,760] | 7,365 | 4.23 [4.05; 4.42] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3199,7 +3319,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 5,578 [5,397; 5,760] | 7,365 | 4.23 [4.05; 4.42] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3229,7 +3349,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 5,578 [5,397; 5,760] | 7,365 | 4.23 [4.05; 4.42] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3349,7 +3469,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 5,578 [5,397; 5,760] | 7,365 | 4.23 [4.05; 4.42] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3629,7 +3749,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "extraction arms to M0: 59.4 (M1, matched embedder) and 61.2 (M-default, OpenAI embedder).",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3709,7 +3829,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 5,578 [5,397; 5,760] | 7,365 | 4.23 [4.05; 4.42] |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3819,7 +3939,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M1 | 0.4758 | 0.4185 | 0.7030 | 0.4835 | 8.81 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3829,7 +3949,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M-default | 0.4360 | 0.3796 | 0.6599 | 0.4213 | 8.83 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3959,7 +4079,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| N-prod | 0.4546 | 0.4499 | 0.4734 | 0.4586 | 9.70 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3969,7 +4089,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0 | 0.5062 | 0.4924 | 0.5610 | 0.5112 | 9.98 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {
@@ -3979,7 +4099,7 @@
    "date": "2026-12-02",
    "artifact": "paper/publication/ipm/rc5-results-2026-12-01.md",
    "locator": "| M0-off | 0.4502 | 0.4460 | 0.4670 | 0.4504 | 9.99 |",
-   "commit": "988117b2e6de",
+   "commit": "7b80cb3e9e3c",
    "superseded_by": null
   },
   {

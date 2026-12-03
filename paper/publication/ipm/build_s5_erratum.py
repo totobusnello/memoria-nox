@@ -24,14 +24,15 @@ head = """# Supplementary material S5: erratum to the technical report in S1 (an
 > manuscript already reflects them.
 
 Sources. "L###" is a line number of S1's text source; each item also names the section and quotes the
-text, which locate it in the S1 PDF. "rc5-results" is the results file of the second protocol in the
-repository (withheld for review), frozen in the repository before its first scored call, with its post-hoc
-additions of 2026-12-02. "Ledger" is the audit's internal list of numbered divergences (D1-D86), which is
+text, which locate it in the S1 PDF. "rc5-results" is the results file of the second protocol (withheld
+for review); the protocol was frozen in the repository before its first scored call, and the file includes
+the post-hoc additions of 2026-12-02. "Ledger" is the audit's internal list of numbered divergences (D1-D86), which is
 not deposited. Other evidence paths are relative to the repository unless stated otherwise.
 
 """
 body = re.sub(r"\bL(\d{2,4})\b", lambda m: f"L{int(m.group(1)) + S1_OFFSET}", body)
 body = re.sub(r"`[0-9a-f]{7,40}`", "`[commit withheld]`", body)
+body = re.sub(r"\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,12}\b(?=:)", "[commit withheld]", body)  # git show <hash>:path
 body = body.replace("nox-workspace/", "<deployment repository>/")  # the private deployment repository's name
 text = head + body
 for pat, rep in RULES:

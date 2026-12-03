@@ -1,5 +1,5 @@
 Against Mem0 with LLM fact extraction, the released nox-mem package showed no overall retrieval difference on 2,482 LoCoMo and LongMemEval queries, under a pre-published protocol.
-Extraction drove the indexing cost, raising provider spend about 60-fold; the extracting Mem0 configurations also took 1.78 to 4.23 times as long per query as nox-mem.
+Extraction drove the indexing cost, raising provider spend about 60-fold; on one host, post-hoc, the extracting Mem0 configurations took 1.78 and 4.23 times as long per query.
 Without extraction, Mem0 on its own hybrid store outperformed the released package by 0.0516 nDCG@10 (exploratory), at the same indexing spend; nox-mem's retrieval core showed no overall difference.
-Enabling Mem0's BM25 leg added 0.056 nDCG@10, and the system order reversed between turn-labelled LoCoMo and session-labelled LongMemEval, so comparisons must name every retrieval leg.
-Extraction misattributed sources: 16 of 40 audited LoCoMo facts cited a turn that does not state them, against none of 20 on LongMemEval.
+Mem0's BM25 leg added 0.056 nDCG@10, and in three of four extraction contrasts the order reversed between turn-labelled LoCoMo and session-labelled LongMemEval; comparisons must name every retrieval leg.
+Mem0's extraction misattributed sources: 16 of 40 audited LoCoMo facts cited a turn that does not state them, against none of 20 on LongMemEval.
