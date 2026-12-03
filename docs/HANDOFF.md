@@ -1,3 +1,10 @@
+## ▶ Quarta 02/12, 23h30 BRT — 3.11.3 passa a checagem fora da amostra (#790); próximo: pré-registro 3.11.3 × M0
+
+- Corpus sintético PT-BR (45 queries, regra de #786 fixada em 29/11): 3.11.2 0,5968 → 3.11.3 0,7025,
+  +0,106 [0,027; 0,181] (21↑ 7↓ 17=). PASSA. Identidade (3.11.3 com os dois interruptores de volta): +0,027, 41/45
+  rankings idênticos; diff de código só toca os interruptores ⇒ ruído do LLM da expansão. `eval/q4-comparison/rc5/validation/RESULT-2026-12-02.md`.
+- Pré-registro do estudo 3.11.3 × M0: decisões do Toto pendentes (conjunto de teste não contaminado; 3.12 agora ou por emenda).
+
 ## ▶ Quarta 02/12, 22h55 BRT — Paper 1 REENVIADO à IP&M (IPM-D-26-10125), aprovado pelo Toto no Editorial Manager
 
 - Toto clicou Approve Submission às ~22h54; EM confirmou «Thank you for approving the changes». Agora é esperar a revista.
