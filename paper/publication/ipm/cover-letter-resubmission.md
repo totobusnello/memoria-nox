@@ -32,8 +32,9 @@ Three points the editor should know:
 
 The manuscript has not been submitted elsewhere and is not under consideration by another journal. The
 author developed the system evaluated and has no financial relationship with the developers of the
-compared systems. The anonymized supplementary files S1 to S4 accompany the submission; S2 now carries
-an erratum to two statements of its Section S5.1.9.
+compared systems. The anonymized supplementary files S1 to S5 accompany the submission: S2 now carries
+an erratum to two statements of its Section S5.1.9, and S5, new, is the itemized erratum to the report in
+S1 (the same erratum as version 1.0.7 of the record).
 
 Sincerely,
 

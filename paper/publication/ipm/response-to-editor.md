@@ -152,6 +152,8 @@ the tables from 7 to 11:
 - A diagnosis of the released package's loss against its own core: on these queries, OR matching with
   query expansion off recovered the core's score. It is reported as exploratory because it was chosen
   on these queries (Section 4.5.2).
+- A new supplementary file, S5: the itemized erratum to the technical report in S1, from the same audit;
+  S2 also carries an erratum to two statements of its Section S5.1.9.
 - Corrections found by the source check, among them a permuted LoCoMo category map in the per-category
   table and a re-ranker statement that held for one EverOS search surface only.
 

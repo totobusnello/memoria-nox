@@ -489,9 +489,14 @@ This research did not receive any specific grant from funding agencies in the pu
 ## Supplementary material
 
 S1. The full technical report from which this article is condensed (anonymized), with the sections moved out of this article: classical multi-hop QA, LoCoMo cross-benchmark results, the EverMemBench multi-hop analysis, the orchestration experiments, the five-batch protocol, and a summary of the session-brief measurements.
+
 S2. Cross-backbone analysis and the retrieval add-on experiments on EverMemBench.
+
 S3. Operational appendices: interfaces, schedule, backups, observability and error-rate monitoring, the measured account of the session brief, and the author's unmeasured estimates of the compared systems' footprints.
+
 S4. Code and evidence (anonymized, zip): the system's source and tests, the cross-system harness with one adapter per system, the EverMemBench harness of Section 5, the execution plan (its 2026-11-08 revision, whose methodology text is identical to the version committed on 2026-05-21 before the first run), and the per-query outputs with the verifier that recomputes the figures of Section 6 of the technical report.
+
+S5. Erratum to the technical report in S1 (anonymized): the errors an audit of the report found, deposited with the report as a new version of its record; this article already reflects them.
 
 ---
 
