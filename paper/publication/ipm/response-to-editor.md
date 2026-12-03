@@ -33,7 +33,8 @@ documents and 2,482 queries. The new result replaces the old one:
   opposite dataset results: both Mem0 configurations higher on LongMemEval; on LoCoMo, M-default lower
   and no difference shown for M1.
 - Extraction raised indexing provider spend from US$0.53 to US$31.48–32.43 (59.4 and 61.2 times),
-  and on one host the extracting configurations took 1.78 and 4.23 times as long per query.
+  and, in a post-hoc measurement on one host, the extracting configurations took 1.78 and 4.23 times as
+  long per query.
 - Without extraction, Mem0 outperforms the released package by 0.0516 [0.0326, 0.0685] at the same
   indexing spend; nox-mem's retrieval core shows no overall difference from it (both contrasts
   exploratory).
@@ -57,11 +58,10 @@ equivalence, and the results they found missing were added to Tables 5 and 6).
 
 The five highlights were rewritten as findings, each with its number, at 24 to 28 words each. They now
 state: no overall retrieval difference against Mem0 with extraction under a pre-published protocol;
-extraction raised the indexing spend about 60-fold, and the extracting configurations took 1.78 to 4.23
+extraction raised the indexing spend about 60-fold, and the extracting configurations took 1.78 and 4.23
 times as long per query; Mem0 without extraction outperforms the released package by 0.0516 at the same
-spend (exploratory); one retrieval leg (BM25, +0.056) moves Mem0 by most of the earlier gap, and, in three
-of four extraction contrasts, the system order differs between the turn-labelled and the
-session-labelled dataset; and extraction
+spend (exploratory); Mem0's BM25 leg adds 0.056 nDCG@10, and, in three of four extraction
+contrasts, the system order differs between the turn-labelled and the session-labelled dataset; and extraction
 misattributes sources (16 of 40 audited LoCoMo facts). Highlights section and
 `highlights.txt`.
 
@@ -71,7 +71,7 @@ misattributes sources (16 of 40 audited LoCoMo facts). Highlights section and
 > background information. Some details of your research would be nice […] (e.g., sample size, dataset
 > size, numbers from results, etc.)
 
-The abstract (250 words) now has one sentence of background. The rest reports the corpus and sample
+The abstract (249 words) now has one sentence of background. The rest reports the corpus and sample
 (6,830 documents from LoCoMo and LongMemEval, 2,482 queries, nDCG@10), the protocol, the effect sizes
 with 95% confidence intervals, the indexing spend in US dollars, the per-query latency ratios, the BM25
 effect, the audit counts (16 of 40 and 0 of 20) and the score of the highest system (0.6455).
@@ -149,7 +149,7 @@ the tables from 7 to 11:
 ## Other changes
 
 - A fact-to-source audit of 60 extracted facts, read by two LLM readers, the second blinded and added
-  post hoc (Cohen's kappa 1.00), with the mechanism located in Mem0's source code (Section 4.5.2).
+  post hoc (Cohen's kappa 1.00), with a mechanism consistent with it found in Mem0's source code (Section 4.5.2).
 - Six configurations timed on one host, with the arm order rotated (Table 11, Section 5.4).
 - A diagnosis of the released package's loss against its own core: on these queries, OR matching with
   query expansion off recovered the core's score. It is reported as exploratory because it was chosen
