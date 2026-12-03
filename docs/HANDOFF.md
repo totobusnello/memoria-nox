@@ -1,3 +1,15 @@
+## ▶ Quarta 02/12, 22h55 BRT — Paper 1 REENVIADO à IP&M (IPM-D-26-10125), aprovado pelo Toto no Editorial Manager
+
+- Toto clicou Approve Submission às ~22h54; EM confirmou «Thank you for approving the changes». Agora é esperar a revista.
+- Última conferência antes do Approve: o PDF montado pelo EM (46 p.) tem manuscrito e Response idênticos palavra por
+  palavra aos arquivos enviados; DeepSeek (22h28, pedido do Toto) deu «enviar» sem achados, depois de Codex, Kimi e
+  dois passes do Fable.
+- O que foi: manuscrito/Response/highlights/carta/title page de `cbb8fc32` (#777, rascunho, NÃO mergear), S1/S3/S4 de
+  28/11, S2 com errata, S5 novo (errata anonimizada do S1). Cópia do que subiu + o PDF do EM:
+  `~/Backups/paper1-ipm-revision-2026-11-29/em-resubmission-2026-12-02/`.
+- Próximo (trilha do produto): validar 3.11.3 fora da amostra (#786) e pré-registrar 3.11.3/3.12 × M0. Na aceitação:
+  trocar a declaração de dados («linked on acceptance»), DOI da Elsevier no card do labf.bio, decidir o merge do #777.
+
 ## ▶ Quarta 02/12, 22h30 BRT — Reenvio IP&M montado no Editorial Manager; falta só o Build PDF + Approve do Toto
 
 - Zenodo v1.0.7 publicada (#789) e card labf.bio na v1.0.7 (site-labf#83).
