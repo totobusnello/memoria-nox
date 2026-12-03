@@ -1,3 +1,17 @@
+## ▶ Quarta 02/12, 22h30 BRT — Reenvio IP&M montado no Editorial Manager; falta só o Build PDF + Approve do Toto
+
+- Zenodo v1.0.7 publicada (#789) e card labf.bio na v1.0.7 (site-labf#83).
+- Fable em dois passes (pedido do Toto 21:39 e 22:08): 2 BLOCKER (proveniência na `main` = 1º envio → texto diz
+  «revision branch»; tabelas 3–13 → 1–11) + 20 FIX + NITs, depois 7 FIX no diff; tudo aplicado. Pareceres em
+  `~/Backups/paper1-ipm-revision-2026-11-29/voices-2026-12-02b/`. Novos: S5 (errata anonimizada do S1,
+  `build_s5_erratum.py`), title page e carta refeitas (declaravam «no new measurement»), nota no `rc5-results` da main.
+- #777 em `cbb8fc32` (rascunho, NÃO mergear), CI 19/19 verde; gates 415 claims, 452 números md = pdf, 0 falhas;
+  abstract 249 palavras, highlights 24–28.
+- EM: 10 arquivos (carta, response, highlights, manuscrito, S1–S5, title page), declaração de dados e abstract
+  novos. Upload via input-ponte na página de fora do iframe (`file_upload` + `fileupload('add')`).
+- Falta: Toto clica Build PDF for Approval, confere o PDF e clica Approve Submission. Depois apagar
+  `revisao-ipm-envio-final/` do clone principal e `~/Desktop/IPM-resubmissao/` (reconstrói do repo).
+
 ## ▶ Quarta 02/12, 17h45 BRT — Resposta ao editor e tese B: avoid-ai-writing + Codex/Kimi aplicados; pronto para o Toto ler e reenviar
 
 - avoid-ai-writing (17h20, pedido do Toto «segue c td que sugeriu»): vocabulário limpo; §6.2 ainda lia intervalo com
