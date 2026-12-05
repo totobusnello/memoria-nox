@@ -1,3 +1,17 @@
+## ▶ Sábado 05/12, ~14h45 BRT — §7 item 6a PRONTO (#796): orquestrador + teto com reserva
+
+- `eval/q4-comparison/lme-s/run_study.py` (`init` = G0 + livro-caixa; `run` = ingest com 1 reconstrução no G3, G4 do
+  store, até 3 tentativas 10 s/60 s/120 s em processo novo, G5 contra a origem do store, retomada; `export` = JSONL que
+  o scorer aceita; `project` = G9). `ledger.py`/`ledger.mjs`: UM livro-caixa do 1º call do smoke ao fim (`init
+  --ledger <o do smoke>` na corrida completa); reserva no `embed_content` dos dois SDKs e no `fetch` do nox-mem.
+- Smoke REAL das 13 perguntas × 6 braços com fakes: 78/78 válidos, ~11 s/pergunta, G4 sem falso positivo. Achado:
+  `mode=ro` em snapshot WAL deixa `-wal`/`-shm` ao lado (o driver nox recusa) ⇒ tudo lido com `immutable=1`.
+- ⚠️ **Decisão do Toto no smoke (G9):** projeção a preço de tabela = **US$ 26,6** (cabe; bate com a §4); sobre as
+  reservas (×1,2 nunca reconciliado, embedding não informa uso) = **US$ 31,9** (estoura). O código decide pela 1ª e
+  grava as duas em `gates/G9-projection.json`.
+- **Próximo:** 6b (G2 diff de pacote + reuso do store, G7 sondas de limite + medida por unidade, canários G8 no smoke).
+  Depois smoke na Pesquisa.
+
 ## ▶ Sábado 05/12, ~14h05 BRT — §7 itens 4 e 5 PRONTOS (#795): drivers N-core e B-sess
 
 - `eval/q4-comparison/lme-s/ncore_arm.py`: adaptador `adapters/nox_mem.py` (`hybrid`), um banco por pergunta. Ingest
