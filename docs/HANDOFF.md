@@ -1,3 +1,14 @@
+## ▶ Sábado 05/12, 12h BRT — §7 itens 1 e 7 PRONTOS (#792): construtor da entrada cega + scorer; scorer `ecfae3fa` no protocolo
+
+- `eval/q4-comparison/lme-s/build_input.py` (+ `input-manifest.json`: arm input `81efc2ca…`, scorer table `2772176f…`;
+  rebuild bate) e `scorer.py` (§5 literal). 30 testes (`python3 -m pytest eval/q4-comparison/lme-s`); 8 mutações, todas
+  pegas. Ponta a ponta na tabela real: oráculo 1,000, aleatório 0,104.
+- Entrada construída fica fora do git (256 MB); reconstruir com `build_input.py --data cache/raw/longmemeval_s_cleaned.json
+  --out DIR --check-manifest eval/q4-comparison/lme-s/input-manifest.json`.
+- **Próximo:** itens 2–6 da §7: driver nox-mem (3.11.3 e 3.11.2, um processo por pergunta, snapshot antes da busca,
+  instrumentação das pernas FTS e densa), driver M0 (collection por pergunta, `user_id`, mapa externo, canário `explain`),
+  driver N-core (`NOX_HYBRID_DB_PATH`), B-sess, gates G0–G9 com estados e teto por reserva. Depois smoke na Pesquisa.
+
 ## ▶ Sábado 05/12, 11h30 BRT — pré-registro 3.11.3 × M0 no LongMemEval_S CONGELADO (#791, `c5e4edda`)
 
 - Protocolo v2.2 em `eval/q4-comparison/lme-s/PROTOCOL.md`, aprovado pelo Toto às 11:28 («ok aprovo») depois de três
