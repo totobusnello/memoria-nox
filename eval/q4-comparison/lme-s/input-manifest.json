@@ -1,0 +1,9 @@
+{
+  "arm_input_sha256": "81efc2ca9bc36ac34a9cc78eb1af231f60bd357516c29b4f55e9dbe6628f7910",
+  "data_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+  "questions": 500,
+  "scorer_table_sha256": "2772176f3bba13ec96f288194ffc15d95ea8cc68e8e80bae0292fe2f62b0cfac",
+  "seed": 42,
+  "sessions": 23854,
+  "turns": 246595
+}
