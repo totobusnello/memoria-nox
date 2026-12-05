@@ -19,6 +19,9 @@ embedder (`gemini-embedding-001`, 3,072-d), no spaCy, `fastembed` for BM25.
       (G5). `--query/--explain` run the BM25 canary (G8 S) instead of the question.
       Exit 0 = valid; 4 = technical failure (retry); 2 = integrity violation.
 
+G9: every provider call (`embed_content` of the SDK) first reserves an upper bound in the ledger
+named by LME_LEDGER (ledger.py); a refusal ends the process with exit 2.
+
 The mem0 2.0.10 constructor builds its default OpenAI LLM client even with `infer=False`, and that
 client refuses to start without a key: the config passes a placeholder key, and every LLM entry
 point is wrapped to abort the run if mem0 ever calls it (it must not, with `infer=False`).
@@ -38,6 +41,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import ledger as L  # noqa: E402
 from build_input import m0_turn_content  # noqa: E402
 
 EXIT_OK, EXIT_INTEGRITY, EXIT_G3, EXIT_TECHNICAL = 0, 2, 3, 4
@@ -90,6 +94,19 @@ class Probe:
         self.query_vector = None
         emb = client.embedding_model
         orig_embed = emb.embed
+        # G9: the reservation sits on the provider call itself (`embed_content` of google-genai), which
+        # every mem0 path reaches, `embed` and `embed_batch` alike.
+        ledger = L.from_env()
+        models = emb.client.models
+        orig_call = models.embed_content
+
+        def reserving_embed_content(*a, **kw):
+            contents = kw.get("contents", a[1] if len(a) > 1 else "")
+            chars = len(contents) if isinstance(contents, str) else sum(len(str(c)) for c in contents)
+            L.guard_embed(ledger, chars, "embed_content")
+            return orig_call(*a, **kw)
+
+        models.embed_content = reserving_embed_content
 
         def embed(text, memory_action=None):
             rec = {"action": memory_action, "chars": len(text) if isinstance(text, str) else None}

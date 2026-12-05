@@ -113,3 +113,15 @@ def test_refuses_to_reingest(m0):
     code, err = run(["ingest", "--arm-input", str(m0["tmp"] / "arm.jsonl"), "--store-key", m0["rec"]["store_key"],
                      "--store", str(m0["store"])])
     assert code == 2 and "not empty" in err
+
+
+@needs_env
+def test_cap_refusal_ends_the_search_with_exit_2(m0, tmp_path):
+    import ledger as L
+    L.init(tmp_path / "ledger", 0.0)
+    os.environ["LME_LEDGER"] = str(tmp_path / "ledger")
+    try:
+        code, res, err = search(m0, "cap0")
+    finally:
+        del os.environ["LME_LEDGER"]
+    assert code == 2 and "G9" in err and res is None

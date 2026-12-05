@@ -172,3 +172,21 @@ def test_refuses_to_reingest(nc):
     code, err = run(["ingest", "--arm-input", str(nc["tmp"] / "arm.jsonl"), "--store-key", nc["rec"]["store_key"],
                      "--store", str(nc["store"])])
     assert code == 2 and "not empty" in err
+
+
+@needs_env
+def test_cap_refusal_ends_the_search_with_exit_2(nc, tmp_path):
+    import ledger as L
+    L.init(tmp_path / "ledger", 0.0)
+    code, res, err = search(nc, tmp_path / "a", extra_env={"LME_LEDGER": str(tmp_path / "ledger")})
+    assert code == 2 and "G9" in err and res is None
+
+
+@needs_env
+def test_ingest_reserves_every_embedding(nc, tmp_path):
+    import ledger as L
+    L.init(tmp_path / "ledger", 30.0)
+    code, err = run(["ingest", "--arm-input", str(nc["tmp"] / "arm.jsonl"), "--store-key", nc["rec"]["store_key"],
+                     "--store", str(tmp_path / "st")], extra_env={"LME_LEDGER": str(tmp_path / "ledger")})
+    rep = json.loads((tmp_path / "st" / "ingest-report.json").read_text())
+    assert code == 0 and L.read_total(tmp_path / "ledger")["reservations"] == rep["embed_calls"]
