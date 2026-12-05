@@ -1,3 +1,18 @@
+## ▶ Sábado 05/12, ~14h05 BRT — §7 itens 4 e 5 PRONTOS (#795): drivers N-core e B-sess
+
+- `eval/q4-comparison/lme-s/ncore_arm.py`: adaptador `adapters/nox_mem.py` (`hybrid`), um banco por pergunta. Ingest
+  pelo `setup()` do próprio adaptador com o loader do LongMemEval TROCADO pela entrada cega (LoCoMo recusado, `oracle`
+  nunca lido); G1/G3/G4; snapshot por checkpoint + backup. Search abre a cópia SEM `setup()` (que retomaria o ingest),
+  `NOX_TOP_K_EXPAND = n_sessions`, pernas FTS e densa instrumentadas (o adaptador engole os dois erros), chave lida da
+  linha (G5), G6. Testes: `LME_NCORE_PYTHON=<venv com google-generativeai 0.8.6 + sqlite-vec 0.1.9>` (16 passam).
+- `bsess_arm.py`: stdlib, FTS5 em memória, snapshot por backup antes da busca; 9 testes rodam em qualquer lugar.
+- Medido (só integridade, NENHUMA nota calculada): B-sess nas 500 perguntas = 500 válidas, perna `ok`, nenhuma sem
+  token. N-core na 18bc8abd com fake: 43 sessões, `k_fetch` 43, 43 devolvidas; 86 mil chars embedados, 390 mil
+  cortados pelo limite de 2.000 do adaptador (declarado na §3). O adaptador força `k_fetch` ≥ 10 (declarado no docstring).
+- `testing/run_fake.py` agora instala o fake de cada SDK do Gemini presente e recusa rodar sem nenhum.
+- **Próximo:** item 6 (orquestrador: tentativas, estados, G0–G9 como código, teto com reserva, fixture de troca no mapa
+  do G5). Depois smoke na Pesquisa.
+
 ## ▶ Sábado 05/12, ~13h40 BRT — §7 item 3 PRONTO (#794): driver M0 / M0-off (Mem0 2.0.10, turnos crus)
 
 - `eval/q4-comparison/lme-s/m0_arm.py` (ingest: collection por pergunta, `user_id` = store key, mapa externo
