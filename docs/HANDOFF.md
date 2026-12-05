@@ -1,3 +1,16 @@
+## ▶ Sábado 05/12, ~13h40 BRT — §7 item 3 PRONTO (#794): driver M0 / M0-off (Mem0 2.0.10, turnos crus)
+
+- `eval/q4-comparison/lme-s/m0_arm.py` (ingest: collection por pergunta, `user_id` = store key, mapa externo
+  UUID→turno, G1/G3/G4; search: uma busca por tentativa numa cópia, G6, pernas densa/léxica, sessão do payload; M0-off
+  com patch OBSERVADO; `--query --explain` = canário BM25). Testes com google-genai falso: `LME_M0_PYTHON=<venv do
+  rc5/requirements-rc5.txt>` (6 passam).
+- Achados: mem0 abre Qdrant próprio em `~/.mem0` (paralelo colide) ⇒ `MEM0_DIR` por store/tentativa; cliente Qdrant vivo
+  devolve vetor normalizado float32, store reaberto devolve o gravado ⇒ identidade SEMPRE de cópia reaberta; LLM
+  OpenAI do mem0 exige chave mesmo com `infer=False` ⇒ chave placeholder + qualquer chamada aborta; fastembed baixa
+  `Qdrant/bm25` do HF no 1º uso (a VPS precisa de rede).
+- **Próximo:** item 4 (N-core, `NOX_HYBRID_DB_PATH`), item 5 (B-sess), item 6 (orquestrador: tentativas, estados,
+  G0–G9, teto com reserva). Depois smoke na Pesquisa.
+
 ## ▶ Sábado 05/12, ~12h45 BRT — §7 item 2 PRONTO (#793): driver nox-mem (3.11.3 e 3.11.2)
 
 - `eval/q4-comparison/lme-s/prepare_store.py` + `noxmem_arm.mjs` (ingest: G1/G3, snapshot por backup, identidade;
