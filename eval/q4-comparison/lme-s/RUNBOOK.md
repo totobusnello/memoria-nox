@@ -22,13 +22,14 @@ Before anything paid: `python3 -m pytest -q` in this directory with `LME_NOX_PKG
 ## 1. Smoke (13 questions, every arm)
 
 ```sh
-OPTS="--pkg-3113 $PKG3113 --pkg-3112 $PKG3112 --m0-python $M0PY --ncore-python $NCPY"
+GOPTS="--pkg-3113 $PKG3113 --pkg-3112 $PKG3112 --m0-python $M0PY"   # smoke_gates.py takes no --ncore-python
+OPTS="$GOPTS --ncore-python $NCPY"
 python3 run_study.py init --data $DATA --manifest input-manifest.json --work $WS      # G0, ledger (US$ 30)
 python3 run_study.py run  --work $WS --data $DATA --phase smoke --questions smoke $OPTS
-python3 smoke_gates.py g2       --work $WS --data $DATA $OPTS                        # G2 (one fixture ingest per package)
+python3 smoke_gates.py g2       --work $WS --data $DATA $GOPTS                       # G2 (one fixture ingest per package)
 python3 smoke_gates.py g7-units --work $WS --data $DATA --arms M0 --questions all     # countTokens (free), ~49k turns
-python3 smoke_gates.py g7       --work $WS --data $DATA $OPTS                        # G7 probes + stop rule
-python3 smoke_gates.py g8       --work $WS --data $DATA $OPTS                        # G8 canaries
+python3 smoke_gates.py g7       --work $WS --data $DATA $GOPTS                       # G7 probes + stop rule
+python3 smoke_gates.py g8       --work $WS --data $DATA $GOPTS                       # G8 canaries
 python3 run_study.py project    --work $WS                                           # G9 projection
 ```
 
