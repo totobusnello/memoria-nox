@@ -1,3 +1,20 @@
+## ▶ Sábado 05/12, ~18h20 BRT — SMOKE REAL PASSOU; CORRIDA COMPLETA RODANDO na Pesquisa (teto US$ 30, Toto)
+
+- Smoke real (`/root/lme-s/w-smoke`, repo `dbc0f35d`): 78/78 válidos, 0 reconstrução, 0 retentativa. **G2 passa**
+  (pacotes diferem só nos arquivos de busca; store igual; fixture 175 = 175). **G7 passa**: nox-mem e mem0 CORTAM em
+  silêncio no limite (classe `truncate`); M0 = 181 de 246.595 turnos acima do limite (`countTokens`, 0 erro), sem
+  decisão do dono. **G8 passa** 6/6 (OR do 3.11.3 achou 8 linhas, AND do 3.11.2 0; expansão 0 × 1 chamada).
+  **G9**: US$ 26,56 (tabela × 1,3) cabe. Gasto: US$ 0,69 no livro-caixa (~US$ 0,58 real).
+- ⚠️ Correção do registro de 14h45: «US$ 31,9 sobre as reservas estoura» somava as DUAS margens (×1,3 da projeção e
+  ×1,2 da reserva). O livro-caixa da corrida completa deve chegar a ~US$ 25,2 (0,643 × 38,1 + 0,69), folga ~19%. O
+  Toto decidiu manter **US$ 30** (18h12, «30 mesmo»); nenhuma emenda.
+- RUNBOOK consertado (`4cf456b8`): `smoke_gates.py` não aceita `--ncore-python`; G2/G7/G8 refeitos sem ele.
+- **Corrida completa** desde 21:14Z (`/root/lme-s/full.sh`, log `full.log`, tmux `lme-s` janela `full`, trabalho
+  `/root/lme-s/w-full`, repo `4cf456b8`, mesmo livro-caixa do smoke). ~290 s/pergunta (M0 ingest ~175 s) ⇒ **~40 h**;
+  disco ~185 MB/pergunta ⇒ ~92 GB de 158 livres. 1ª pergunta: 6/6 válidas. O script segue com `g7-units`, `export` e
+  `scorer.py` → `w-full/report.json`.
+- **Próximo:** acompanhar (pausa = `run` exit 5: rodar `full.sh` de novo retoma); ao fim, preservação da §6 e leitura.
+
 ## ▶ Sábado 05/12, ~15h20 BRT — §7 COMPLETO (#797): gates do smoke G2, G7, G8; pronto para o smoke na Pesquisa
 
 - `eval/q4-comparison/lme-s/smoke_gates.py` (`g2`, `g7`, `g7-units`, `g8`), sondas `g7_probe.mjs`/`g7_probe_m0.py`,
