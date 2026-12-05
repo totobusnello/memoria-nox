@@ -270,7 +270,8 @@ contrasts.
 
 A new scorer is written for this study and committed to `main` with tests before the first scored
 call; its commit is added here by a follow-up change that touches nothing else, and it is the only
-code that produces reported numbers. It is not an adaptation of `rc5/analyze.py` (whose `primary`
+code that produces reported numbers. **Scorer: `eval/q4-comparison/lme-s/scorer.py` at commit
+`ecfae3fa`** (merged 2026-12-05 as #792, before any scored call). It is not an adaptation of `rc5/analyze.py` (whose `primary`
 means the native top 10 and whose dictionaries let a duplicated id overwrite another). Its tests
 include: native and session views with known, different values; a duplicated question (rejected);
 a population or gold mismatch (rejected); several units of one session in a list.
