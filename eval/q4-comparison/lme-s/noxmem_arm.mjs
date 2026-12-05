@@ -16,12 +16,16 @@
 //       reads each unit's session from the store's own source_file (G5), and writes ATT_DIR/result.json.
 //       Exit 0 = attempt valid; 4 = technical failure (orchestrator retries); 2 = integrity violation.
 //
+// G9: every provider call first reserves an upper bound in the ledger named by LME_LEDGER
+// (ledger.mjs); a refusal ends the process with exit 2.
+//
 // Nothing here receives gold, session ids or question ids: only the store key, the query and the
 // opaque session keys of question.json.
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { pathToFileURL } from "node:url";
+import { LedgerRefusal, openLedger } from "./ledger.mjs";
 
 const EXIT = { ok: 0, integrity: 2, g3: 3, technical: 4 };
 const ALLOWED_SET = new Set(["NOX_DB_PATH", "NOX_TOP_K_EXPAND", "NOX_EVAL_MODE", "NOX_HYBRID_DB_PATH"]);
@@ -71,19 +75,56 @@ const envRecord = () =>
     ["NOX_DB_PATH", "OPENCLAW_WORKSPACE", "NOX_TOP_K_EXPAND", "NOX_EVAL_MODE", "NOX_HYBRID_DB_PATH"].map((k) => [k, process.env[k] ?? null]),
   );
 
+// --- spending cap (G9): ledger.mjs, same format as ledger.py ---------------------------------------
+// The package would swallow an exception thrown from inside its fetch, so a refusal ends the process.
+let ledger = null;
+try {
+  ledger = openLedger(process.env.LME_LEDGER || null, {
+    arm: process.env.LME_ARM ?? null, store_key: process.env.LME_STORE_KEY ?? null, phase: process.env.LME_PHASE ?? null,
+  });
+} catch (e) {
+  die(EXIT.integrity, e.message);
+}
+const guarded = (fn) => {
+  try {
+    return fn();
+  } catch (e) {
+    if (e instanceof LedgerRefusal) die(EXIT.integrity, e.message);
+    throw e;
+  }
+};
+
 // --- network instrumentation: every provider call is recorded --------------------------------------
 const calls = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, init) => {
   const u = String(url);
   const kind = u.includes(":batchEmbedContents") ? "embed_batch" : u.includes(":embedContent") ? "embed" : u.includes(":generateContent") ? "generate" : "other";
+  const billable = kind !== "other";
+  if (!billable && ledger && new URL(u).hostname === "generativelanguage.googleapis.com") {
+    die(EXIT.integrity, `G9: unrecognised provider call ${new URL(u).pathname}`);
+  }
+  if (billable && init?.body != null && typeof init.body !== "string") die(EXIT.integrity, "G9: provider call with a body that cannot be sized");
   const body = typeof init?.body === "string" ? init.body : "";
   const rec = { kind, t0: Date.now(), req_chars: body.length, status: null, error: null };
   calls.push(rec);
+  const reservation = billable && ledger ? guarded(() => ledger.reserve(kind, body)) : null;
+  if (reservation) rec.reservation = reservation;
   try {
     const resp = await realFetch(url, init);
     rec.status = resp.status;
     rec.ms = Date.now() - rec.t0;
+    if (kind === "generate" && reservation && resp.ok) {
+      try {
+        const um = (await resp.clone().json())?.usageMetadata ?? null;
+        if (um) {
+          guarded(() => ledger.reconcile(reservation, um));
+          rec.usage = um;
+        }
+      } catch (e) {
+        rec.usage_error = String(e?.message ?? e);
+      }
+    }
     if (kind === "embed" && body.includes("RETRIEVAL_QUERY") && resp.ok) {
       try {
         const j = await resp.clone().json();

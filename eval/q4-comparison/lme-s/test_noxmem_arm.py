@@ -152,3 +152,22 @@ def test_snapshot_with_a_wal_beside_it_aborts(ingested, tmp_path):
         assert code == 2 and "-wal" in err
     finally:
         wal.unlink()
+
+
+@needs_pkgs
+def test_cap_refusal_ends_the_search_with_exit_2(ingested, tmp_path):
+    import ledger as L
+    L.init(tmp_path / "ledger", 0.0)
+    code, res, err = run("search", ingested, "3.11.3", tmp_path / "a", extra_env={"LME_LEDGER": str(tmp_path / "ledger")})
+    assert code == 2 and "G9" in err and res is None
+
+
+@needs_pkgs
+def test_search_reserves_its_query_embedding(ingested, tmp_path):
+    import ledger as L
+    L.init(tmp_path / "ledger", 30.0)
+    code, res, _ = run("search", ingested, "3.11.3", tmp_path / "a", extra_env={"LME_LEDGER": str(tmp_path / "ledger"), "LME_ARM": "N-3.11.3"})
+    lines = [json.loads(x) for x in (tmp_path / "ledger" / "ledger.jsonl").read_text().splitlines()]
+    billable = [c for c in res["provider_calls"] if c["kind"] != "other"]
+    assert code == 0 and lines and all(x["op"] == "reserve" and x["arm"] == "N-3.11.3" for x in lines)
+    assert len(lines) == len(billable) and all("reservation" in c for c in billable)

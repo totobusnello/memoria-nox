@@ -145,7 +145,7 @@ def cmd_search(a) -> int:
     ing = json.loads((store / "ingest-report.json").read_text())
     keys = set(q["order"])
     con = sqlite3.connect(":memory:")
-    src = sqlite3.connect(f"file:{store / 'snapshot.db'}?mode=ro", uri=True)
+    src = sqlite3.connect(f"file:{store / 'snapshot.db'}?mode=ro&immutable=1", uri=True)
     src.backup(con)
     src.close()
     before = identity(con)

@@ -20,6 +20,9 @@ behind the published nox-mem numbers, run here one database per question.
       from the row in the attempt's store (G5).
       Exit 0 = valid; 4 = technical failure (retry); 2 = integrity violation.
 
+G9: every provider call (`embed_content` of the SDK) first reserves an upper bound in the ledger
+named by LME_LEDGER (ledger.py); a refusal ends the process with exit 2.
+
 Declared, as built: the adapter clamps `NOX_TOP_K_EXPAND` to [10, 500]; it embeds the first 2,000
 characters of a session; a failed document embedding skips that session (caught by G3 here); the FTS
 and dense legs each swallow their errors (caught by the instrumentation here).
@@ -45,6 +48,7 @@ Q4 = HERE.parent
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(Q4))
 
+import ledger as L  # noqa: E402
 from build_input import session_text  # noqa: E402
 
 EXIT_OK, EXIT_INTEGRITY, EXIT_G3, EXIT_TECHNICAL = 0, 2, 3, 4
@@ -132,6 +136,17 @@ class Embeds:
         self.calls: list[dict] = []
         self.query_vector = None
         doc, query = A._embed_text, A._embed_query
+        # G9: the reservation sits on the SDK's `embed_content`, the provider call every adapter path
+        # reaches (the adapter's own helpers resolve `genai.embed_content` at call time).
+        import google.generativeai as G
+        ledger, orig_call = L.from_env(), G.embed_content
+
+        def reserving_embed_content(*a, **kw):
+            content = kw.get("content", a[1] if len(a) > 1 else "")
+            L.guard_embed(ledger, len(content) if isinstance(content, str) else len(json.dumps(content)), "embed_content")
+            return orig_call(*a, **kw)
+
+        G.embed_content = reserving_embed_content
 
         def wrap(fn, kind):
             def inner(genai, text):
