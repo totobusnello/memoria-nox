@@ -1,3 +1,15 @@
+## ▶ Sábado 05/12, ~12h45 BRT — §7 item 2 PRONTO (#793): driver nox-mem (3.11.3 e 3.11.2)
+
+- `eval/q4-comparison/lme-s/prepare_store.py` + `noxmem_arm.mjs` (ingest: G1/G3, snapshot por backup, identidade;
+  search: uma `searchHybrid` por tentativa numa cópia, G6 na abertura e depois, pernas FTS/densa instrumentadas,
+  G5 pelo `source_file`). Exit 0/3/4/2 = ok/reconstruir/falha técnica/abortar.
+- Testes com Gemini FALSO (`testing/fake_gemini.mjs`, só por `node --import`), sem gasto: 40 passam com
+  `LME_NOX_PKG_3113` / `LME_NOX_PKG_3112` apontando para pacotes instalados de verdade (o `--ignore-scripts` deixa o
+  better-sqlite3 sem binário). Achado no teste: snapshot com `-wal` ao lado seria copiado sem o estado ⇒ driver recusa.
+- **Próximo:** item 3 (driver M0: collection por pergunta, `user_id`, turnos, mapa externo, canário `explain`, M0-off),
+  item 4 (N-core com `NOX_HYBRID_DB_PATH`), item 5 (B-sess), item 6 (orquestrador: tentativas, estados, G0–G9, teto com
+  reserva). Depois smoke na Pesquisa.
+
 ## ▶ Sábado 05/12, 12h BRT — §7 itens 1 e 7 PRONTOS (#792): construtor da entrada cega + scorer; scorer `ecfae3fa` no protocolo
 
 - `eval/q4-comparison/lme-s/build_input.py` (+ `input-manifest.json`: arm input `81efc2ca…`, scorer table `2772176f…`;
