@@ -193,7 +193,7 @@ session repeated in the list.
   stochastic expansion of 3.11.2.
 - **Decision rule.** nox-mem 3.11.3 is reported as ranking the evidence higher only if the whole
   interval is above zero, lower only if it is below zero; otherwise "no difference shown", never
-  equivalence. **Practical importance (proposed, confirmed at approval): 0.03 nDCG@10.** Expected
+  equivalence. **Practical importance: 0.03 nDCG@10** (owner, 2026-12-05 10:53 BRT, "pode ser"). Expected
   half-width of the interval at n = 500 for a paired standard deviation of 0.20 / 0.30 / 0.40:
   ±0.018 / ±0.026 / ±0.035.
 - **Denominator.** All 500 questions; technical failures score zero and their rate is reported per
