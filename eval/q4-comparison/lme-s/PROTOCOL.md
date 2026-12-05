@@ -1,6 +1,7 @@
 # Protocol: nox-mem 3.11.3 against Mem0 2.0.10 (raw turns) on LongMemEval_S, one store per question
 
-Status: **DRAFT v2.2, 2026-12-05. Not approved. Nothing has been run.** Three rounds of two voices:
+Status: **v2.2, approved by the owner on 2026-12-05 at 11:28 BRT ("ok aprovo"). Nothing has been
+run.** Three rounds of two voices:
 round 1 challenged v0 (Codex "approve after changes", Kimi "redesign"); round 2 reviewed v1 (both
 "freeze after the listed changes"); round 3 reviewed v2.1 (both again "freeze after the listed
 changes", operational items only). Opinions and receipts outside the repository
