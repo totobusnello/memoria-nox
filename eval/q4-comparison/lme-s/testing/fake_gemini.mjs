@@ -28,7 +28,13 @@ const json = (obj, status = 200) =>
 
 globalThis.fetch = async (url, init) => {
   const u = String(url);
-  if (!u.includes("generativelanguage.googleapis.com")) return realFetch(url, init);
+  let host = "";
+  try {
+    host = new URL(u).hostname;
+  } catch {
+    return realFetch(url, init);
+  }
+  if (host !== "generativelanguage.googleapis.com") return realFetch(url, init);
   const body = init?.body ? JSON.parse(init.body) : {};
   if (u.includes(":batchEmbedContents")) {
     return json({ embeddings: body.requests.map((r) => ({ values: vector(r.content.parts[0].text) })) });
