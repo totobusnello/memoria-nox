@@ -1,3 +1,16 @@
+## ▶ Sábado 05/12, ~15h20 BRT — §7 COMPLETO (#797): gates do smoke G2, G7, G8; pronto para o smoke na Pesquisa
+
+- `eval/q4-comparison/lme-s/smoke_gates.py` (`g2`, `g7`, `g7-units`, `g8`), sondas `g7_probe.mjs`/`g7_probe_m0.py`,
+  `--query` no driver nox (canário, nunca pontuado); `run_study.py --phase full` exige `--gates` do smoke e para em
+  gate reprovado salvo `gates/owner-decisions.json`. **`RUNBOOK.md` = a sequência exata na Pesquisa.**
+- Smoke com fakes (13 perguntas): G2 passa (exceções declaradas: `.package-lock.json` com nome da pasta; linha de
+  `search_telemetry` no `sqlite_sequence`), G8 6/6, sondas G7 válidas. `countTokens` RESPONDE no
+  `gemini-embedding-001` (grátis) ⇒ G7 por unidade conta tokens de verdade.
+- 49.300 turnos do M0 (de 246.595) passam de 2.048 bytes: `g7-units --arms M0 --questions all` (~49 mil chamadas
+  grátis) antes do `g7`. 110 testes passam com todos os ambientes.
+- **Próximo:** smoke real na Pesquisa seguindo o RUNBOOK (instalar pacotes e venvs lá; chave do ambiente do Toto);
+  depois o Toto lê os gates (G9: US$ 26,6 na base de tabela, 31,9 sobre as reservas).
+
 ## ▶ Sábado 05/12, ~14h45 BRT — §7 item 6a PRONTO (#796): orquestrador + teto com reserva
 
 - `eval/q4-comparison/lme-s/run_study.py` (`init` = G0 + livro-caixa; `run` = ingest com 1 reconstrução no G3, G4 do
