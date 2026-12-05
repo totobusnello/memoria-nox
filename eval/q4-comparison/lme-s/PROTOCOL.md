@@ -1,13 +1,15 @@
 # Protocol: nox-mem 3.11.3 against Mem0 2.0.10 (raw turns) on LongMemEval_S, one store per question
 
-Status: **DRAFT v2.1, 2026-12-05. Not approved. Nothing has been run.** Two rounds of two voices:
+Status: **DRAFT v2.2, 2026-12-05. Not approved. Nothing has been run.** Three rounds of two voices:
 round 1 challenged v0 (Codex "approve after changes", Kimi "redesign"); round 2 reviewed v1 (both
-"freeze after the listed changes"). Opinions and receipts outside the repository
-(`~/Backups/prereg-lme-s-2026-12-05/voices-v0/` and `voices-v1/`); v0 and v1 are in git history;
+"freeze after the listed changes"); round 3 reviewed v2.1 (both again "freeze after the listed
+changes", operational items only). Opinions and receipts outside the repository
+(`~/Backups/prereg-lme-s-2026-12-05/voices-v0/`, `voices-v1/`, `voices-v2-1/`); v0 and v1 are in git history;
 §9 lists what changed and why. Owner's decisions: the study ("1-a", 2026-12-02 23:36 BRT);
 turn-level M0, session-view primary, arms, US$ 30 cap (2026-12-05 ~10:25); Q1 as pre-specified
 primary with a post-selection label, maximum-depth search, lexical session baseline (~10:55);
-practical importance 0.03 nDCG@10 (10:53, "pode ser"). Frozen on `main` before the first scored
+practical importance 0.03 nDCG@10 (10:53, "pode ser e roda": "pode ser" answered the 0.03
+question, "roda" the second round). Frozen on `main` before the first scored
 call; any later change is a dated amendment in §10.
 
 ## 1. Questions and what they can support
@@ -98,8 +100,9 @@ the whole haystack. Known omissions, declared:
 
 - nox-mem: requested `n` → each FTS variant receives `2n` but its SQL has a fixed `LIMIT 20`; the
   semantic batch is `4n` from a KNN of `8n`; the fused list is cut at `3n`, then the diversity
-  filter keeps at most two chunks per file and drops near-duplicate texts (Jaccard > 0.85 on
-  180-character prefixes) across files (`dist/search.js`, `dist/search-dedup.js`). Measured
+  filter keeps at most two chunks per file and drops near-duplicate texts (Jaccard ≥ 0.85 on
+  180-character prefixes) across files; before that, fusion keys candidates by file and the first 50
+  characters of the chunk, so two chunks of one file with the same opening merge (`dist/search.js`, `dist/search-dedup.js`). Measured
   2026-12-05 with the package's own chunker on the arm text: 160-188 chunks per store (median
   173); at most 20 chunks per file, which equals `INLINE_EMBED_CAP` (the package embeds the first
   20 inline), so no file depends on the 4-hourly `vectorize`; G3 catches one that would.
@@ -130,7 +133,9 @@ OpenAI), `threshold=0.0` (default 0.1), `infer=False` (default `True`), `top_k` 
 truncates its dense input at 2,000 characters (LongMemEval_S sessions: median 10,507), as built.
 
 **Environment allow-list.** Only these variables may affect ranking and each is recorded per
-process: `NOX_DB_PATH`, `OPENCLAW_WORKSPACE`, `NOX_TOP_K_EXPAND`, `NOX_EVAL_MODE`, and, required unset,
+process: `NOX_DB_PATH`, `OPENCLAW_WORKSPACE`, `NOX_TOP_K_EXPAND`, `NOX_EVAL_MODE`, `NOX_HYBRID_DB_PATH` (N-core
+only: the adapter opens the database it names, otherwise a fixed default; set to the question's
+opaque path and checked against the file actually opened), and, required unset,
 `NOX_QUERY_EXPANSION`, `NOX_HYBRID_FTS_QUERY`, `NOX_FTS_OR_FALLBACK`, `NOX_EMBEDDING_PROVIDER`,
 `NOX_EMBED_PROVIDER`; any other `NOX_*` variable set aborts the process.
 
@@ -144,9 +149,12 @@ already drawn, ties by id: `18bc8abd, 06db6396, 9d25d4e0, 88432d0a, 4388e9dd, 28
 smoke stores are discarded and rebuilt in the full run.
 
 Where each gate runs: **S** = smoke only; **Q** = every question's store in the full run; **C** =
-every search call in the full run. A failed S gate stops before the full run. A failed Q or C gate
-in the full run either rebuilds that question's store from the arm input (G3, at most once) or
-aborts the run (all others).
+every search call in the full run. A failed S gate stops before the full run. In the full run
+there are three outcomes and no other: (1) a G3 shortfall rebuilds that question's store from the
+arm input once, and a second shortfall aborts; (2) a call error, a timeout or a required leg in
+state *error* (G8 C) is a **technical failure**, handled by the attempts of the execution states
+below; (3) any other Q or C failure (G0, G1, G4, G5, G6, an expansion provider call by 3.11.3, a
+G9 refusal) is an **integrity violation** and aborts the run.
 
 - **G0 (S, Q). Data.** File sha256 as in §2; the arm input and scorer table rebuilt on the run host
   match the committed sha256.
@@ -175,68 +183,87 @@ aborts the run (all others).
 - **G4 (S, Q). Blindness and isolation.** Each store holds exactly its question's keys. Checked
   against the arm input manifest, not by string search in content: no file name, path, payload
   field, metadata value, filter or argument other than the allow-listed text carries a session id,
-  question id, `has_answer` or any field outside the allow-list; every indexed text equals its
-  manifest text (or, for nox-mem, its prepared form, G3). Fixture tests before the smoke: (i)
-  changing session ids, flags and indices of a toy file while keeping texts and dates leaves the
-  arm input byte-identical; (ii) a toy turn containing `answer_start` passes; (iii) a session id
-  injected into a payload fails.
-- **G5 (C). Output integrity.** Exactly one scored list per question and arm; the query equals the
-  source text; every returned unit is unique in the list, has a finite score and maps through the
-  arm's own unit map to a session key of the same question; unit id and session key are both kept.
-  A mapping error aborts; it is never turned into an empty list. A fixture swaps two sessions of the
-  same question in the unit map and must fail.
+  question id, `has_answer` or a field outside the allow-list. Fields each package writes by
+  itself are enumerated per arm and allowed (for Mem0 2.0.10: `data`, `hash`, `text_lemmatized`,
+  `created_at`, `updated_at`, `role`, `user_id` and the custom `session_key`; for nox-mem: the
+  columns of `chunks`); the lists are fixed by inspecting one smoke store and committed with the
+  gate. Every indexed text equals its manifest text (for nox-mem, its prepared form, G3). Fixture
+  tests before the smoke: (i) changing session ids, flags and indices of a toy file while keeping
+  texts and dates leaves the arm input byte-identical; (ii) a toy turn containing `answer_start`
+  passes; (iii) a session id injected into a payload fails.
+- **G5 (C). Output integrity.** For each scored list: the query equals the source text; every
+  returned unit is unique in the list and has a finite score; its session key is taken from the
+  origin persisted in the store and reconciled in G3 (nox-mem: chunk id → `source_file` → key;
+  M0: memory UUID → `payload.session_key`; N-core: row → key; B-sess: row → key), not from a map
+  built by the driver, and belongs to the same question; unit id and session key are both kept. A
+  unit whose origin cannot be read aborts; it is never turned into an empty list. A fixture that
+  swaps two sessions of one question in a driver-side map must fail. A question that ends in three
+  technical failures has no scored list and is not subject to G5.
 - **G6 (Q, C). Search changes nothing that ranks.** Stores are snapshotted only after the writing
-  client is closed: nox-mem with `PRAGMA wal_checkpoint(TRUNCATE)` and the SQLite backup API,
-  Qdrant by copying the whole closed directory; the snapshot's logical identity (unit ids, texts,
-  vector values' sha256, sparse vectors, FTS row counts, ranking-relevant columns such as
-  `access_count`, `last_accessed_at`, `pain`, `importance`) equals the original before any search
-  and is unchanged after it. nox-mem appends to `search_telemetry`, which no ranking reads:
-  declared. Per call, recorded: wall clock, every attempt, the query vector (values, not only a
-  hash), and for N-3.11.2 every expansion attempt and variant.
-- **G7 (S). Over-limit input.** Characters are a proxy; the provider limit is in tokens (2,048 for
-  `gemini-embedding-001`). Every unit sent to an embedder is measured in characters before and
-  after the client's preparation, and in tokens with the provider's `countTokens` where available.
-  The smoke sends, per embedder path, one text over 2,048 tokens and two texts with the same first
-  2,048 tokens and different suffixes, and classifies the provider's behaviour as *error*,
-  *truncate* (identical vectors) or *unknown*. Accepted truncations, enumerated: N-core's own
-  2,000-character cut; M0 turns over 2,048 tokens if the provider truncates (count reported).
-  *Error* or *unknown* on M0 turns over the limit stops the run for the owner's decision; any other
-  truncation fails the smoke.
+  client is closed: nox-mem and N-core with `PRAGMA wal_checkpoint(TRUNCATE)` and the SQLite
+  backup API; Qdrant by copying the whole closed directory; B-sess, an in-memory database, by the
+  SQLite backup API into a file while its connection is open, before any search. The logical
+  identity of a snapshot is: unit ids and texts; dense vector values (sha256) and sparse vectors;
+  the content of every FTS index (for each row, its indexed text and an FTS5 `integrity-check`),
+  not row counts; Qdrant payloads, including the fields used as filters; ranking-relevant columns
+  (`access_count`, `last_accessed_at`, `pain`, `importance`) and configuration rows (nox-mem
+  `meta`). It equals the original before any search and is unchanged after it. nox-mem appends to
+  `search_telemetry`, which no ranking reads: declared. Per call, recorded: wall clock, every
+  attempt, and, where the arm has them, the query vector (values) and, for N-3.11.2, every
+  expansion provider call and variant; B-sess has no query vector (recorded as not applicable).
+- **G7 (S, Q). Over-limit input.** Characters are a proxy; the provider limit is in tokens (2,048
+  for `gemini-embedding-001`). (S) Per embedder path, the smoke sends one text over 2,048 tokens and
+  two texts sharing their first 2,048 tokens and differing after; the provider's behaviour is
+  classified as *error*, *truncate* (identical vectors) or *unknown* only when the texts that reach
+  the provider after the client's preparation are still distinct and over the limit. N-core's own
+  2,000-character cut makes its fixture texts identical before the call, so its path is not probed
+  remotely (its cut is pre-declared). (Q) Every unit actually sent is measured in characters before
+  and after the client's preparation and in tokens with the provider's `countTokens` where
+  available; per arm, the units over the limit and the units whose token count is unknown are
+  reported. Stop rule on real exposure: if the smoke classifies M0's path as *error* or *unknown*
+  and the arm input has M0 turns over the limit, the owner decides before the full run; a
+  truncation by the provider is accepted for those M0 turns (counted) and for nothing else.
 - **G8. Behaviour.** (S) M0: on a diagnostic query with a known rare term,
   `search(..., explain=True)` shows a positive BM25 contribution on a dense candidate, and M0-off
   shows none. (S) nox-mem: on a diagnostic query whose AND form has no FTS hit and whose OR form
-  has one, the original-query FTS leg (instrumented separately from variants) returns it in 3.11.3
-  and not in 3.11.2; on that query (≥3 words, below which 3.11.2 skips expansion) 3.11.3 makes zero
-  expansion attempts and 3.11.2 one. In the full run, expansion attempts per call are recorded for
-  both versions; any attempt by 3.11.3 aborts. (C) Leg health,
-  instrumented where the legs run: nox-mem's dense leg (its errors and query-embedding timeouts fall
-  back to FTS silently), Mem0's `keyword_search` (its errors return `None`), N-core's FTS and dense
-  legs (each caught and skipped by the adapter). Each call records per leg *ok*, *zero matches* or
-  *fell back / error*; *fell back / error* makes the attempt a technical failure. Exceptions,
-  by design: M0-off's lexical leg is off (patched to `None`) and is recorded as *off*, not as a
-  failure; a failed expansion call in N-3.11.2 makes the package search without variants, as
-  shipped, and is recorded and its rate reported, not counted as a technical failure.
-- **G9 (S, C). Cost.** One budget for smoke, retries, expansion and searches. Projection: tokens
-  per question and arm measured on the 13 smoke questions, scaled by haystack characters to the
-  500, plus 30%. If it exceeds **US$ 30**, stop and ask the owner; N-core is dropped first (this
-  cancels Q4 only), then M0-off (cancels Q3). The running cap reserves, before each question and
-  arm, its projected cost times 1.5 including retries, reconciles the actual cost after, and stops
-  dispatching when reservations would cross the ceiling. Disk and duration per question recorded.
-  Estimate at list price (US$ 0.15 per million embedding tokens, 4 characters per token): N-3.11.3
-  ~US$ 9.3, M0 ~US$ 9.2, N-core ~US$ 1.8, queries and expansion under US$ 1; ~US$ 20, ~US$ 26
-  with the margin.
+  has one, the original-query FTS leg returns it in 3.11.3 and not in 3.11.2; on that query (≥3
+  words, below which 3.11.2 skips expansion) 3.11.3 makes zero expansion provider calls and 3.11.2
+  one. An "expansion attempt" is a call to the provider: 3.11.3 invokes `expandQuery`, which
+  returns `disabled` without a call. (C) Leg health, instrumented where each leg's SQL or request
+  runs, recorded per call as *ok*, *zero matches*, *off* or *error*: nox-mem's FTS legs, original
+  and each variant (the package catches an SQL error and returns `[]`, which only instrumentation
+  distinguishes from zero matches), and its dense leg (errors and query-embedding timeouts fall back
+  to FTS silently); Mem0's dense search and `keyword_search` (its errors return `None`); N-core's
+  FTS and dense legs (each caught and skipped by the adapter); B-sess's FTS query. Required legs
+  are all of them except M0-off's lexical leg, which is *off* by design. For N-3.11.2, an eligible
+  query (≥3 words) whose expansion made no provider call is recorded apart from one whose call
+  failed; neither invalidates the call (the package then searches without variants, as shipped),
+  and both rates are reported. Any expansion provider call by 3.11.3 is an integrity violation.
+- **G9 (S, C). Cost.** Projection, used only to decide which arms fit: per arm, (smoke cost ÷ smoke
+  haystack characters) × all haystack characters × 1.3. If it exceeds **US$ 30**, stop and ask the
+  owner; N-core is dropped first (this cancels Q4 only), then M0-off (cancels Q3). Authorisation of
+  spending: from the first smoke call, every billable call (ingest embedding, query embedding,
+  expansion, each retry and rebuild) atomically reserves an upper bound before it is sent (tokens
+  counted before the call, or 4 characters per token rounded up, × list price × 1.2; for an
+  expansion call, its maximum output as well); a call whose reservation would take the total over
+  US$ 30 is refused, which is an integrity violation; a call that timed out keeps its reservation;
+  reservations are reconciled with reported usage when it arrives. Disk and duration per question
+  recorded. Estimate at list price (US$ 0.15 per million embedding tokens, 4 characters per token):
+  N-3.11.3 ~US$ 9.3, M0 ~US$ 9.2, N-core ~US$ 1.8, queries and expansion under US$ 1; ~US$ 20,
+  ~US$ 26 with the margin.
 
-**Execution states**, per question and arm: *valid* (the call returned with every leg *ok* or
-*zero matches*; an empty list is valid and scores zero, counted as empty); *technical failure* (an
-attempt errored, timed out at 120 s, or had a leg *fell back / error*; up to three attempts with 10
-s and 60 s waits, each in a fresh process on the same snapshot; if none is valid, it scores zero
-and is counted); *not executed* (a gate abort or the cap stopped the run before it). Only one list
-per question and arm is ever scored: the first valid attempt. A provider outage longer than the
-retry window pauses the run; after the owner is told, it resumes from the first question not
-yet attempted, and no question already scored is run again. A question still not executed when
-the run ends is *not executed* in the final state. If any question is not executed for N-3.11.3 or M0, the interruption is
-reported and no primary decision is made; an interruption confined to exploratory arms cancels
-only their contrasts.
+**Execution states**, per question and arm: *valid* (the call returned and every required leg is
+*ok* or *zero matches*; an empty list is valid and scores zero, counted as empty); *technical
+failure* (an attempt errored, timed out at 120 s, or had a required leg in *error*; up to three
+attempts with 10 s and 60 s waits, each in a fresh process on the same snapshot; if none is valid,
+the question scores zero for that arm, with no scored list, and is counted); *not executed* (a gate
+abort or the cap stopped the run before it). Only one list per question and arm is ever scored: the
+first valid attempt. A provider outage longer than the retry window pauses the run; after the
+owner is told, it resumes from the first (question, arm) pair not yet attempted, and no pair
+already scored is run again. A pair still not executed when the run ends is *not executed* in the
+final state. If any question is not executed for N-3.11.3 or M0, the interruption is reported and
+no primary decision is made; an interruption confined to exploratory arms cancels only their
+contrasts.
 
 ## 5. Outcomes and analysis (frozen before the first scored call)
 
@@ -252,9 +279,11 @@ a population or gold mismatch (rejected); several units of one session in a list
   the returned order), take the first 10, score binary nDCG@10 against the gold sessions (ideal DCG
   over min(|gold|, 10)). Fewer than 10 sessions: missing positions gain zero.
 - **Primary contrast:** N-3.11.3 − M0, paired by question, all 500 questions.
-- **Interval.** Differences in ascending `question_id` order (Python string order);
-  `rng = numpy.random.default_rng(42)`; `idx = rng.integers(0, 500, size=(10000, 500))`; means of
-  each row; 95% interval = `numpy.percentile(means, [2.5, 97.5], method="linear")`. The decision
+- **Interval.** For a set of n paired differences in ascending `question_id` order (Python string
+  order; n = 500 for the primary, fewer for the sensitivities), a fresh
+  `rng = numpy.random.default_rng(42)` per contrast and set; `idx = rng.integers(0, n,
+  size=(10000, n))`; means of each row; 95% interval =
+  `numpy.percentile(means, [2.5, 97.5], method="linear")`. The decision
   uses unrounded values. The interval describes resampling of questions under §1 and does not
   include the version selection, provider drift or the stochastic expansion of 3.11.2.
 - **Decision rule.** Direction: nox-mem 3.11.3 ranks the evidence higher only if the whole interval
@@ -263,7 +292,7 @@ a population or gold mismatch (rejected); several units of one session in a list
   only if the lower bound exceeds +0.03 (or the upper bound is below −0.03); an interval that
   excludes zero but crosses ±0.03 is "a difference, of uncertain practical importance"; an interval
   that includes zero is described by where its bounds fall relative to ±0.03, without claiming
-  equivalence. Expected half-width at n = 500 for a paired standard deviation of 0.20 / 0.30 /
+  equivalence. Example: [0.01; 0.02] is a positive difference shown, below practical importance. Expected half-width at n = 500 for a paired standard deviation of 0.20 / 0.30 /
   0.40: ±0.018 / ±0.026 / ±0.035.
 - **Denominator.** All 500 questions; technical failures score zero; failure rates are reported per
   arm with the paired difference. Sensitivity: the complete-pair intersection of each contrast.
@@ -272,11 +301,13 @@ a population or gold mismatch (rejected); several units of one session in a list
 - **Sensitivities**, identical for every arm: (a) native view: the first 10 units of the same list,
   a repeated session gaining zero at its repeated position, no re-fill (a prefix of the
   maximum-depth call, not the behaviour of a `k=10` call); (b) the 470 questions without the
-  abstention suffix; (c) family resampling: base ids (`question_id` without `_abs`) are resampled,
-  each drawn family contributes all its questions, and the mean is over questions; (d) Hit@10 (any
+  abstention suffix; (c) family resampling: the F base ids (`question_id` without `_abs`) are resampled
+  (`idx = rng.integers(0, F, size=(10000, F))`), each drawn family contributes all its questions,
+  and the mean is over questions; (d) Hit@10 (any
   gold session in the first 10 sessions) and Recall@10 (share of gold sessions in the first 10);
   (e) the primary by question type, descriptive.
-- **Diagnostics** (not outcomes), per arm: units requested and returned, distinct sessions in the
+- **Diagnostics** (not outcomes), per arm: units requested and returned, candidates before and
+  after the arm's own filters where observable (nox-mem: fused list before and after diversity), distinct sessions in the
   list, share of questions reaching 10 sessions, rank of the first gold session, units per session,
   share of gold sessions anywhere in the list, leg states per call.
 
@@ -288,7 +319,7 @@ the cap. Each sentence names the arm it rests on. M0 is always named "Mem0 2.0.1
 
 Preserved outside git, two copies, sha256 in `MANIFESTO-LASTRO.json`: the arm input and scorer
 table; every attempt of every call (rank, unit id, session key, score, requested and returned
-depth, leg states); unit → session → turn maps; query vectors and expansion variants; the effective
+depth, leg states); unit → session → turn maps; query vectors where the arm has them and expansion variants; the effective
 configuration; ingest logs; the stores of each ingesting arm, as closed snapshots.
 
 Run on the research host inside tmux, keys from the owner's environment, never in a file.
@@ -343,6 +374,19 @@ v2 → v2.1 (Claude's own re-read, asked by the owner at 11:10, "revisou antes d
 allow-list); `sanitizeUtf8` is not exported (G3); M0-off's absent BM25 leg and 3.11.2's
 failed expansion are not technical failures (G8); chunk counts re-measured (160-188, max 20 per
 file = `INLINE_EMBED_CAP`); repaired and redacted sessions counted (3 and 3).
+
+v2.1 → v2.2 (round 3, Codex and Kimi, both "freeze after the listed changes"): one rule for the
+full run (G3 rebuild, technical failure with attempts, integrity violation aborts), replacing the
+contradiction between "every C gate aborts" and G8's attempts; nox-mem FTS legs instrumented (an
+SQL error returns `[]`); required legs defined, M0-off's lexical leg *off*; expansion attempt =
+provider call; `NOX_HYBRID_DB_PATH` allowed for N-core; G4 enumerates fields each package writes
+by itself; G5 reads the session from the store's own origin, not a driver map; G6 covers FTS
+content, Qdrant payloads and filters, configuration rows and B-sess, with query vectors only where
+they exist; G7 classifies the provider only on distinct over-limit texts and counts real exposure
+in the full run; G9 reserves an upper bound per billable call and refuses past US$ 30; Jaccard
+`≥ 0.85` and the 50-character fusion key; bootstrap parametrised by n and by families; an example
+for an interval below 0.03; coverage before and after filters as a diagnostic. Not taken: moving
+the 0.03 attribution away from 10:53 (the owner's "pode ser e roda" answered both questions).
 
 ## 10. Amendments
 
