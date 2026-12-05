@@ -9,7 +9,7 @@
 //       WAL and writes DIR/snapshot.db with the SQLite backup API, then DIR/ingest-report.json.
 //       Exit 0 = pass; 3 = G3 shortfall (the orchestrator rebuilds the store once); 2 = integrity
 //       violation (abort the run).
-//   search --pkg <node_modules/nox-mem> --store <DIR> --attempt <ATT_DIR> --arm N-3.11.3|N-3.11.2
+//   search --pkg <node_modules/nox-mem> --store <DIR> --attempt <ATT_DIR> --arm N-3.11.3|N-3.11.2 [--query Q]
 //       Copies DIR/snapshot.db into ATT_DIR, opens it with the given package, checks that its logical
 //       identity equals the one recorded at ingest (G6), runs ONE searchHybrid(query, n_units, false,
 //       undefined, {surface: "eval"}) with every leg instrumented (G8 C), checks the identity again,
@@ -314,11 +314,12 @@ async function search() {
     return stmt;
   };
 
+  const queryText = arg("query") ?? question.query;
   const wall = new Date().toISOString();
   let results;
   let searchError = null;
   try {
-    results = await searchHybrid(question.query, nUnits, false, undefined, { surface: "eval" });
+    results = await searchHybrid(queryText, nUnits, false, undefined, { surface: "eval" });
   } catch (e) {
     searchError = String(e?.message ?? e);
   }
@@ -348,7 +349,7 @@ async function search() {
     fts_variants: fts.length > nOrig ? legState(fts.slice(nOrig)) : "not_run",
     dense: denseFailed ? "error" : legState(knn),
   };
-  const expansion = { provider_calls: generate.length, failed: generate.filter((c) => c.error || c.status >= 400).length, words: question.query.trim().split(/\s+/).length };
+  const expansion = { provider_calls: generate.length, failed: generate.filter((c) => c.error || c.status >= 400).length, words: queryText.trim().split(/\s+/).length };
   if (arm === "N-3.11.3" && expansion.provider_calls > 0) die(EXIT.integrity, "N-3.11.3 made an expansion provider call");
 
   // Units, with the session read from the store's own source_file (G5).
@@ -375,6 +376,8 @@ async function search() {
     state: technical ? "technical_failure" : "valid", search_error: searchError, legs, leg_runs: legRuns,
     expansion, provider_calls: calls.map(({ query_vector, ...c }) => c), query_vector: qv,
     warnings, identity: before, units: technical ? [] : units, integrity,
+    // G8 (S) canary: a diagnostic query replaces the question; such a result is never scored.
+    canary: queryText === question.query ? null : { query: queryText, fts_original_rows: fts.slice(0, nOrig).reduce((a, r) => a + (r.rows ?? 0), 0) },
   };
   fs.writeFileSync(path.join(att, "result.json"), JSON.stringify(out));
   if (integrity.length) die(EXIT.integrity, `G5: ${integrity.slice(0, 3).join("; ")}`);

@@ -323,6 +323,23 @@ class Run:
             raise Abort(f"question ids not in the input: {missing}")
         return [by_id[i] for i in sorted(ids)]
 
+    def check_smoke_gates(self, arms: list[str]) -> None:
+        """A failed S gate stops before the full run (§4). The gates are read from the smoke's work dir
+        (--gates); gates/owner-decisions.json, written by the owner, may let a named gate through."""
+        if not self.a.gates:
+            raise Abort("the full run needs --gates <smoke work dir>/gates")
+        g = Path(self.a.gates).resolve()
+        owner = json.loads((g / "owner-decisions.json").read_text()) if (g / "owner-decisions.json").exists() else {}
+        need = [("G7.json", "pass"), ("G8.json", "pass"), ("G9-projection.json", "fits")]
+        if "N-3.11.2" in arms:
+            need.append(("G2.json", "pass"))
+        for name, field in need:
+            f = g / name
+            ok = f.exists() and json.loads(f.read_text()).get(field) is True
+            if not ok and name.split(".")[0].split("-")[0] not in owner:
+                raise Abort(f"smoke gate {name} not passed ({f}); the owner decides (owner-decisions.json)")
+        write_json(self.w / "smoke-gates.json", {"gates_dir": str(g), "owner_decisions": owner, "checked": now()})
+
     def go(self) -> int:
         arms = self.a.arms.split(",")
         if any(x not in ARMS for x in arms):
@@ -334,10 +351,8 @@ class Run:
         missing = sorted({o for x in arms for o in need[SYSTEM[x]] if not getattr(self.a, o)})
         if missing:
             raise Abort(f"missing options for the arms requested: {missing}")
-        if "N-3.11.2" in arms and self.phase == "full":
-            g2 = self.w / "gates" / "G2.json"
-            if not (g2.exists() and json.loads(g2.read_text()).get("pass") is True):
-                raise Abort("N-3.11.2 needs a passed G2 (W/gates/G2.json); otherwise the owner is asked")
+        if self.phase == "full":
+            self.check_smoke_gates(arms)
         with open(self.w / "invocations.jsonl", "a") as f:
             f.write(json.dumps({"at": now(), "argv": sys.argv[1:]}) + "\n")
         for sk in self.select():
@@ -480,6 +495,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--m0-python")
     r.add_argument("--ncore-python")
     r.add_argument("--node", default="node")
+    r.add_argument("--gates", help="the smoke work dir's gates/ (required in the full run)")
     r.add_argument("--wait-scale", type=float, default=1.0, help=argparse.SUPPRESS)  # tests only
     r.add_argument("--fake", action="store_true", help=argparse.SUPPRESS)  # tests only
     e = sub.add_parser("export")
