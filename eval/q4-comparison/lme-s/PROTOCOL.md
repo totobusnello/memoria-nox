@@ -1,6 +1,6 @@
 # Protocol: nox-mem 3.11.3 against Mem0 2.0.10 (raw turns) on LongMemEval_S, one store per question
 
-Status: **DRAFT v2, 2026-12-05. Not approved. Nothing has been run.** Two rounds of two voices:
+Status: **DRAFT v2.1, 2026-12-05. Not approved. Nothing has been run.** Two rounds of two voices:
 round 1 challenged v0 (Codex "approve after changes", Kimi "redesign"); round 2 reviewed v1 (both
 "freeze after the listed changes"). Opinions and receipts outside the repository
 (`~/Backups/prereg-lme-s-2026-12-05/voices-v0/` and `voices-v1/`); v0 and v1 are in git history;
@@ -100,7 +100,9 @@ the whole haystack. Known omissions, declared:
   semantic batch is `4n` from a KNN of `8n`; the fused list is cut at `3n`, then the diversity
   filter keeps at most two chunks per file and drops near-duplicate texts (Jaccard > 0.85 on
   180-character prefixes) across files (`dist/search.js`, `dist/search-dedup.js`). Measured
-  2026-12-05: 160-188 chunks per store.
+  2026-12-05 with the package's own chunker on the arm text: 160-188 chunks per store (median
+  173); at most 20 chunks per file, which equals `INLINE_EMBED_CAP` (the package embeds the first
+  20 inline), so no file depends on the 4-hourly `vectorize`; G3 catches one that would.
 - Mem0: `top_k = n_memories` makes the dense candidate pool exhaustive, but candidates with negative
   dense similarity are dropped before BM25 is added, even with `threshold=0.0`
   (`mem0/utils/scoring.py`).
@@ -111,7 +113,7 @@ the whole haystack. Known omissions, declared:
 | arm | system and path | ingest unit | search call |
 |---|---|---|---|
 | **N-3.11.3** | `nox-mem@3.11.3` from npm (tarball sha256 recorded), one process and one `NOX_DB_PATH` per question; `ingestFile()` on one Markdown file per session | the session, after the package's own preparation (mojibake repair and privacy redaction, both part of the configuration), split into chunks of ≤4,000 characters; up to 20 chunks per file embedded inline | `searchHybrid(question, n_units, false, undefined, {surface: "eval"})`: OR lexical query, expansion off, boosts, diversity filter as shipped; `trackAccess=false` as in rc5; KG path off |
-| **N-3.11.2** | `nox-mem@3.11.2`, search only, over a snapshot of the N-3.11.3 store of the same question | none (G2) | same call with 3.11.2 (AND lexical query, expansion on, `gemini-2.5-flash-lite`); expansion attempts and variants recorded |
+| **N-3.11.2** | `nox-mem@3.11.2`, search only, over a snapshot of the N-3.11.3 store of the same question | none (G2) | same call with 3.11.2 (AND lexical query; its OR fallback is `auto`, off when an embedding key is present; expansion on, `gemini-2.5-flash-lite`, skipped for queries under 3 words); expansion attempts and variants recorded |
 | **M0** | `mem0ai==2.0.10` with `fastembed==0.9.1`, `qdrant-client==1.20.0` and the rest of `rc5/requirements-rc5.txt` (hashes recorded); **no spaCy**: BM25 on the original text, entity extraction and lemmatisation off, as M0/M1 in protocol v2; Qdrant local, one collection per question | the turn: per session one `add(messages=<the session's turns>, user_id=<store key>, metadata={"session_key": <key>}, infer=False)`, which writes one memory per turn (`mem0/memory/main.py:831-864`); mem0 also stores role, hash, timestamps and text by itself; the driver records outside the store `memory_uuid → session key, turn index, content sha256` from the returned records, in order | `search(question, filters={"user_id": <store key>}, top_k=n_memories, threshold=0.0)`, hybrid |
 | **M0-off** | a snapshot of the M0 store, no re-ingest | none | same call with `keyword_search` patched to return `None` (mem0's own fallback, as protocol v2) |
 | **N-core** | harness adapter `adapters/nox_mem.py` (`hybrid`), one database per question, ingest from the arm input (not the adapter's `oracle` loader) | the session, one chunk; dense side embeds `chunk.text[:2000]` (adapter's own code), BM25 the whole text | adapter's `search(question, k=n_sessions)` with `NOX_TOP_K_EXPAND=n_sessions` |
@@ -128,8 +130,9 @@ OpenAI), `threshold=0.0` (default 0.1), `infer=False` (default `True`), `top_k` 
 truncates its dense input at 2,000 characters (LongMemEval_S sessions: median 10,507), as built.
 
 **Environment allow-list.** Only these variables may affect ranking and each is recorded per
-process: `NOX_DB_PATH`, `OPENCLAW_WORKSPACE`, `NOX_QUERY_EXPANSION` (unset), `NOX_HYBRID_FTS_QUERY`
-(unset), `NOX_TOP_K_EXPAND`, `NOX_EVAL_MODE`; any other `NOX_*` variable set aborts the process.
+process: `NOX_DB_PATH`, `OPENCLAW_WORKSPACE`, `NOX_TOP_K_EXPAND`, `NOX_EVAL_MODE`, and, required unset,
+`NOX_QUERY_EXPANSION`, `NOX_HYBRID_FTS_QUERY`, `NOX_FTS_OR_FALLBACK`, `NOX_EMBEDDING_PROVIDER`,
+`NOX_EMBED_PROVIDER`; any other `NOX_*` variable set aborts the process.
 
 ## 4. Gates
 
@@ -160,9 +163,11 @@ aborts the run (all others).
   and a fixture file ingested by both packages yields identical chunk texts. If either fails,
   N-3.11.2 does not reuse the store and the owner is asked.
 - **G3 (Q). Content, not counts.** N-3.11.3: the chunks of each file, in order and
-  whitespace-normalised, equal the package's own preparation of that file (mojibake repair and
-  redaction applied by the same exported functions), and the number of redactions and repairs per
-  file is reported; every chunk has exactly one vector, 3,072-d, finite. M0: joining by memory UUID,
+  whitespace-normalised, equal the package's own preparation of that file: redaction by the
+  package's exported `redact`; mojibake repair by a copy of its non-exported `sanitizeUtf8`, whose
+  source sha256 is recorded and which a fixture ingest checks against the package. Measured on the
+  arm text: 3 sessions altered by the repair, 3 redacted; counts per file are reported; every
+  chunk has exactly one vector, 3,072-d, finite. M0: joining by memory UUID,
   the returned records, the stored payloads and the external map reproduce the arm input's
   multiset of (session key, turn index, role, dated content sha256); every memory has one finite
   3,072-d dense vector and a non-empty sparse vector. N-core: one row and one vector per session.
@@ -201,11 +206,16 @@ aborts the run (all others).
   `search(..., explain=True)` shows a positive BM25 contribution on a dense candidate, and M0-off
   shows none. (S) nox-mem: on a diagnostic query whose AND form has no FTS hit and whose OR form
   has one, the original-query FTS leg (instrumented separately from variants) returns it in 3.11.3
-  and not in 3.11.2; 3.11.3 makes zero expansion attempts, 3.11.2 one per query. (C) Leg health,
+  and not in 3.11.2; on that query (≥3 words, below which 3.11.2 skips expansion) 3.11.3 makes zero
+  expansion attempts and 3.11.2 one. In the full run, expansion attempts per call are recorded for
+  both versions; any attempt by 3.11.3 aborts. (C) Leg health,
   instrumented where the legs run: nox-mem's dense leg (its errors and query-embedding timeouts fall
   back to FTS silently), Mem0's `keyword_search` (its errors return `None`), N-core's FTS and dense
   legs (each caught and skipped by the adapter). Each call records per leg *ok*, *zero matches* or
-  *fell back / error*; *fell back / error* makes the attempt a technical failure.
+  *fell back / error*; *fell back / error* makes the attempt a technical failure. Exceptions,
+  by design: M0-off's lexical leg is off (patched to `None`) and is recorded as *off*, not as a
+  failure; a failed expansion call in N-3.11.2 makes the package search without variants, as
+  shipped, and is recorded and its rate reported, not counted as a technical failure.
 - **G9 (S, C). Cost.** One budget for smoke, retries, expansion and searches. Projection: tokens
   per question and arm measured on the 13 smoke questions, scaled by haystack characters to the
   500, plus 30%. If it exceeds **US$ 30**, stop and ask the owner; N-core is dropped first (this
@@ -222,8 +232,9 @@ attempt errored, timed out at 120 s, or had a leg *fell back / error*; up to thr
 s and 60 s waits, each in a fresh process on the same snapshot; if none is valid, it scores zero
 and is counted); *not executed* (a gate abort or the cap stopped the run before it). Only one list
 per question and arm is ever scored: the first valid attempt. A provider outage longer than the
-retry window stops the run (not executed for the rest), and it resumes from the next question
-after the owner is told. If any question is not executed for N-3.11.3 or M0, the interruption is
+retry window pauses the run; after the owner is told, it resumes from the first question not
+yet attempted, and no question already scored is run again. A question still not executed when
+the run ends is *not executed* in the final state. If any question is not executed for N-3.11.3 or M0, the interruption is
 reported and no primary decision is made; an interruption confined to exploratory arms cancels
 only their contrasts.
 
@@ -326,6 +337,12 @@ consistent snapshots of closed stores with vector values; one logical search wit
 single scored list; operational rule for 0.03; deterministic smoke list, keys, permutation,
 bootstrap and B-sess tokenisation; G7 in tokens with an *unknown* outcome; G9 reservation;
 gate scope (S/Q/C); rc5 drivers declared historical.
+
+v2 → v2.1 (Claude's own re-read, asked by the owner at 11:10, "revisou antes de mergear?"):
+3.11.2 skips expansion under 3 words and its OR fallback is off with a key (G8, arm table, env
+allow-list); `sanitizeUtf8` is not exported (G3); M0-off's absent BM25 leg and 3.11.2's
+failed expansion are not technical failures (G8); chunk counts re-measured (160-188, max 20 per
+file = `INLINE_EMBED_CAP`); repaired and redacted sessions counted (3 and 3).
 
 ## 10. Amendments
 
