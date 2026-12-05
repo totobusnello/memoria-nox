@@ -1,3 +1,19 @@
+## ▶ Sábado 05/12, 11h30 BRT — pré-registro 3.11.3 × M0 no LongMemEval_S CONGELADO (#791, `c5e4edda`)
+
+- Protocolo v2.2 em `eval/q4-comparison/lme-s/PROTOCOL.md`, aprovado pelo Toto às 11:28 («ok aprovo») depois de três
+  rodadas Codex + Kimi (v0 challenge: «approve after changes» / «redesign»; v1 e v2.1 review: os dois «freeze after
+  changes»). Pareceres e recibos: `~/Backups/prereg-lme-s-2026-12-05/voices-{v0,v1,v2-1}/`. Nada rodou.
+- Decisões do Toto: M0 = Mem0 2.0.10 por turno (`infer=False`); nDCG@10 em visão de sessão; braços N-3.11.3 (primário
+  × M0), N-3.11.2, M0-off, N-core, B-sess (BM25 de sessão, custo zero); uma busca de profundidade máxima por braço;
+  Q1 pré-especificado mas PÓS-SELEÇÃO (mesmas 500 perguntas do oracle do rc5); importância prática 0,03; teto US$ 30.
+- Achados que mudaram o desenho: o rc5 nunca rodou LME_S (era oracle); no LME_S as 948 sessões gold são `answer_*`
+  E têm `has_answer` nos turnos (0 distratores) ⇒ entrada cega por construção; BM25 do Qdrant usa IDF da collection
+  ⇒ uma collection por pergunta; FTS do nox tem `LIMIT 20` fixo e diversidade 2 chunks/arquivo.
+- Dataset baixado em `eval/q4-comparison/cache/raw/longmemeval_s_cleaned.json` (sha256 `d6f21ea9…`, gitignored).
+- **Próximo: código da §7** (cada item na `main` com testes antes do smoke): 1 construtor da entrada cega + tabela do
+  scorer; 2 driver nox-mem; 3 driver M0; 4 driver N-core; 5 B-sess; 6 gates G0–G9 + estados + teto com reserva;
+  7 scorer. Começar por 1 e 7 (locais, custo zero). Smoke = 13 perguntas listadas na §4; roda na VPS Pesquisa.
+
 ## ▶ FIM DE QUARTA 02/12 (23h40 BRT) — retomar aqui na quinta 03/12
 
 **Fechado hoje:** errata Zenodo v1.0.7 publicada (#789) e no labf.bio (site-labf#83); Paper 1 REENVIADO à IP&M
