@@ -226,13 +226,16 @@
   <path d="M 578 455 L 605 455 L 605 448 L 615 448" fill="none" stroke="#7B61FF" stroke-width="1.25" stroke-dasharray="3 3" opacity="0.8" marker-end="url(#arrow-vec-l)"/>
 
   <g filter="url(#glow-l)">
-    <rect x="885" y="298" width="255" height="106" rx="14" fill="url(#node-rrf-l)" stroke="#00C896" stroke-width="2.25"/>
+    <rect x="885" y="298" width="255" height="106" rx="14" fill="url(#node-salience-l)" stroke="#FFB800" stroke-width="2"/>
   </g>
-  <circle cx="903" cy="328" r="4" fill="#00C896"/>
-  <text x="917" y="323" fill="#00876A" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="9" letter-spacing="1.5" font-weight="700">FUSION</text>
-  <text x="1012" y="350" fill="#0F172A" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="22" font-weight="700" text-anchor="middle">RRF</text>
-  <text x="1012" y="372" fill="#00876A" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="13" text-anchor="middle" font-weight="600">k = 60</text>
-  <text x="1012" y="389" fill="#475569" font-family="'Inter', system-ui, sans-serif" font-size="11" text-anchor="middle">reciprocal rank fusion</text>
+  <circle cx="903" cy="328" r="4" fill="#E69500"/>
+  <text x="917" y="323" fill="#8B5A00" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="9" letter-spacing="1.5" font-weight="700">BOOSTS + SALIENCE · EACH LIST</text>
+
+  <text x="1012" y="347" fill="#0F172A" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="11" font-weight="600" text-anchor="middle">section · source type · tier</text>
+  <text x="1012" y="368" fill="#0F172A" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="10.5" font-weight="700" text-anchor="middle">importance + recency + pain + access</text>
+
+  
+  <text x="1012" y="392" fill="#8B5A00" font-family="'Inter', system-ui, sans-serif" font-size="10" text-anchor="middle" font-style="italic">salience: shadow by default · opt-in</text>
 
   <path d="M 835 340 Q 860 340 870 340 L 885 340" fill="none" stroke="#FF9F1C" stroke-width="2.5" marker-end="url(#arrow-fts-l)"/>
   <path d="M 835 448 Q 860 448 870 380 L 885 372" fill="none" stroke="#7B61FF" stroke-width="2.5" marker-end="url(#arrow-vec-l)"/>
@@ -241,15 +244,13 @@
   <circle cx="878" cy="356" r="2.5" fill="#00C896"/>
 
   <g filter="url(#glow-l)">
-    <rect x="885" y="430" width="255" height="116" rx="14" fill="url(#node-salience-l)" stroke="#FFB800" stroke-width="2"/>
+    <rect x="885" y="430" width="255" height="116" rx="14" fill="url(#node-rrf-l)" stroke="#00C896" stroke-width="2.25"/>
   </g>
-  <circle cx="903" cy="460" r="4" fill="#E69500"/>
-  <text x="917" y="455" fill="#8B5A00" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="9" letter-spacing="1.5" font-weight="700">SALIENCE · OPT-IN</text>
-
-  <text x="1012" y="496" fill="#0F172A" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="10.5" font-weight="700" text-anchor="middle">importance + recency + pain + access</text>
-
-  
-  <text x="1012" y="538" fill="#8B5A00" font-family="'Inter', system-ui, sans-serif" font-size="10" text-anchor="middle" font-style="italic">shadow by default · NOX_SALIENCE_MODE=active</text>
+  <circle cx="903" cy="460" r="4" fill="#00C896"/>
+  <text x="917" y="455" fill="#00876A" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="9" letter-spacing="1.5" font-weight="700">FUSION</text>
+  <text x="1012" y="488" fill="#0F172A" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="22" font-weight="700" text-anchor="middle">RRF</text>
+  <text x="1012" y="510" fill="#00876A" font-family="'JetBrains Mono', 'Menlo', monospace" font-size="13" text-anchor="middle" font-weight="600">k = 60</text>
+  <text x="1012" y="528" fill="#475569" font-family="'Inter', system-ui, sans-serif" font-size="11" text-anchor="middle">reciprocal rank fusion</text>
 
   <line x1="1012" y1="406" x2="1012" y2="424" stroke="#00C896" stroke-width="2" marker-end="url(#arrow-accent-l)"/>
 

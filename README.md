@@ -139,7 +139,7 @@ memoria-nox is a research lab and a working product. The report *nox-mem: Pain-W
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/architecture-dark.svg">
-    <img alt="nox-mem architecture: ingest router → SQLite store (chunks + FTS5 + sqlite-vec + KG) → hybrid retrieve (BM25 ∥ semantic) → RRF fusion → answer with citations" src="assets/readme/architecture-light.svg" width="900">
+    <img alt="nox-mem architecture: ingest router → SQLite store (chunks + FTS5 + sqlite-vec + KG) → hybrid retrieve (BM25 ∥ semantic) → boosts and salience on each list → RRF fusion → answer with citations" src="assets/readme/architecture-light.svg" width="900">
   </picture>
 </p>
 
@@ -151,7 +151,7 @@ Five layers, one SQLite file:
 4. **Rank** &mdash; boosts act on each leg's candidates before fusion: section_boost (`compiled 2.0 / frontmatter 1.5 / timeline 0.8`) for entity files, source-type and entity mutex. Salience (`0.55·importance + 0.15·recency + 0.10·pain + 0.20·access`, additive; access is a log-scaled count) is computed in shadow by default; `NOX_SALIENCE_MODE=active` adds it as a bounded delta.
 5. **Answer** &mdash; CLI, MCP, and HTTP surfaces with citation footers, anti-hallucination guard, telemetry persistence, and a phase-broken-down latency budget.
 
-Deeper architecture write-up (written before the erratum): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Paper: [`paper/paper-tecnico-nox-mem.md`](paper/paper-tecnico-nox-mem.md).
+Mermaid source: [`assets/readme/mermaid/architecture-source.mmd`](assets/readme/mermaid/architecture-source.mmd). Deeper architecture write-up (written before the erratum): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Paper: [`paper/paper-tecnico-nox-mem.md`](paper/paper-tecnico-nox-mem.md).
 
 ## Pillars
 

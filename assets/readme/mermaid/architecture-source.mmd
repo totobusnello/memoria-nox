@@ -8,28 +8,29 @@ flowchart TD
     classDef output fill:#0E0E10,stroke:#2A2A2E,color:#EBEBEB,rx:4
     classDef bubble fill:#1A1A1F,stroke:#2A2A2E,color:#888888,rx:4
 
+    %% Matches nox-mem 3.11.3 (npm). Updated 2026-12-07 after erratum v1.0.7.
+
     %% Ingest side
-    FILE["📄 file / text / entity"]:::input
+    FILE["📄 markdown / entity file"]:::input
     ROUTER["ingest router"]:::retrieval
     PRIVACY["privacy filter"]:::retrieval
-    PARSER["entity parser\nchunking (512t)"]:::retrieval
+    PARSER["entity parser\nsection-aware chunks"]:::retrieval
     EMBED["Gemini embed\n3072d"]:::retrieval
 
-    %% Storage layer
-    CHUNKS[("chunks\n62.9k rows")]:::storage
+    %% Storage layer (one SQLite file)
+    CHUNKS[("chunks")]:::storage
     FTS5[("FTS5 BM25\nchunks_fts")]:::storage
     VEC[("sqlite-vec\nvec_chunks")]:::storage
-    KG[("KG\n402 entities\n21k relations")]:::storage
+    KG[("KG entities + relations\nbuilt by kg-extract")]:::storage
 
     %% Retrieval
     QUERY["query"]:::input
-    BM25["BM25 search\nFTS5"]:::retrieval
+    BM25["BM25 search\nany content word (OR)"]:::retrieval
     VSEARCH["vector search\nGemini 3072d"]:::retrieval
-    GSEARCH["graph traversal\nKG path"]:::retrieval
 
-    %% Fusion + Ranking
+    %% Per-list scoring, then fusion
+    BOOST["boosts on each list\nsection · source type · tier\n+ salience (shadow by default)\nimportance + recency + pain + access"]:::fusion
     RRF["RRF fusion\nk=60"]:::fusion
-    RANK["salience ranking\nrecency × pain × importance\n+ section_boost\n+ lang-aware RRF"]:::fusion
 
     %% Output
     TOPK["top-K chunks\n+ citations"]:::output
@@ -42,28 +43,23 @@ flowchart TD
     EMBED --> VEC
     PARSER --> CHUNKS
     CHUNKS --> FTS5
-    PARSER --> KG
+    CHUNKS -.->|kg-extract| KG
 
     %% Retrieval flow
     QUERY --> BM25
     QUERY --> VSEARCH
-    QUERY --> GSEARCH
     FTS5 --> BM25
     VEC --> VSEARCH
-    KG --> GSEARCH
 
-    %% Fusion
-    BM25 --> RRF
-    VSEARCH --> RRF
-    GSEARCH --> RRF
-    RRF --> RANK
-    RANK --> TOPK
+    %% Scoring and fusion
+    BM25 --> BOOST
+    VSEARCH --> BOOST
+    BOOST --> RRF
+    RRF --> TOPK
 
     %% Side bubbles
-    SQLITE[["SQLite file\n~1.24 GB"]]:::bubble
-    SHADOW[["shadow-mode\ndiscipline"]]:::bubble
-    SCHEMA[["Schema v18\nzero vendor lock"]]:::bubble
+    SQLITE[["one SQLite file\nWAL mode"]]:::bubble
+    SCHEMA[["schema v20\nadditive migrations"]]:::bubble
 
     CHUNKS -.-> SQLITE
-    RANK -.-> SHADOW
     KG -.-> SCHEMA
