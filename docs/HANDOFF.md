@@ -1,3 +1,18 @@
+## ▶ Segunda 07/12, ~13h50 BRT — corrida LME_S com laço de retomada; README, demo e nox-mem 3.11.4 alinhados à errata
+
+- **Corrida completa** pausou duas vezes por 503 do Gemini no ingest do M0 (`f0866f91` dom 20:02Z, ~16 h parada;
+  `37af7606` seg). Retomada às 16:49Z por `/root/lme-s/full-loop.sh` (tmux `lme-s:full`): refaz `full.sh` a cada
+  `exit 5`, 15 min de espera, no máximo 6 vezes; qualquer outra saída para o laço. 334/500 e US$ 17,18 no livro-caixa
+  às 16:49Z (projeção ~US$ 25,4, teto 30).
+- **memoria-nox#798** (mergeado): README, diagrama, Mermaid, docs ligados e `CITATION.cff` seguem a errata v1.0.7 e o
+  rc5; demo regravada no 3.11.3 (`assets/readme/demo/record.sh`). Revisão Codex + Grok aplicada. Imagem social nova
+  (`357cfc09`), subida pelo Toto nos dois repos.
+- **nox-mem 3.11.4 = latest** (nox-mem#76 saliência lê a tabela canônica de retenção: `distilled` nunca decai, `digest`
+  180 d; #77 README do GitHub pela errata, `answer` é só Gemini; #79 hero "self-hosted"). VPS de produção NÃO
+  atualizada: confirmar se o `nox-workspace` tem a mesma tabela duplicada antes de portar (pedir ok ao Toto).
+- Fora: `docs-site/` (não publicado) ainda tem afirmações pré-errata.
+- **Próximo:** acompanhar a corrida até `FULL DONE`; depois preservação da §6 e leitura.
+
 ## ▶ Sábado 05/12, ~18h20 BRT — SMOKE REAL PASSOU; CORRIDA COMPLETA RODANDO na Pesquisa (teto US$ 30, Toto)
 
 - Smoke real (`/root/lme-s/w-smoke`, repo `dbc0f35d`): 78/78 válidos, 0 reconstrução, 0 retentativa. **G2 passa**
