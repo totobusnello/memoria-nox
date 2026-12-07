@@ -7,10 +7,10 @@
 
 <h1 align="center">Pain-weighted hybrid memory for LLM agents &mdash; self-hosted, yours by design.</h1>
 
-<p align="center"><em>The only agent memory that&rsquo;s genuinely yours. SQLite on your disk, provider your choice, zero vendor lock-in.</em></p>
+<p align="center"><em>Agent memory that stays yours: one SQLite file on your disk, your choice of embedding provider.</em></p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Q-Quality-00C896?style=for-the-badge&labelColor=1A1A2E" alt="Q — Quality: numbers #1">
+  <img src="https://img.shields.io/badge/Q-Quality-00C896?style=for-the-badge&labelColor=1A1A2E" alt="Q — Quality">
   <img src="https://img.shields.io/badge/A-Autonomy-00C896?style=for-the-badge&labelColor=1A1A2E" alt="A — Autonomy: data yours, provider yours">
   <img src="https://img.shields.io/badge/P-Product-00C896?style=for-the-badge&labelColor=1A1A2E" alt="P — Product: UX that ships">
 </p>
@@ -34,7 +34,7 @@
 
 ### Where the numbers stand (December 2026)
 
-A second protocol, frozen in this repository before its first scored call, re-ran the cross-system comparison on the same 6,830 documents and 2,482 queries (1,982 LoCoMo + 500 LongMemEval, retrieval nDCG@10 at k=10). Brackets are 95% cluster-bootstrap intervals (10,000 resamples, seed 42). Source: [`rc5-results-2026-12-01.md`](paper/publication/ipm/rc5-results-2026-12-01.md).
+A second protocol, frozen in this repository before its first scored call, re-ran the cross-system comparison on the same 6,830 documents and 2,482 queries (1,982 LoCoMo, which leaves out four questions whose evidence list is empty, + 500 LongMemEval; retrieval nDCG@10 at k=10). Each system ingested the documents its own way: nox-mem 3.11.2 split long sessions into 10,536 chunks. Brackets are 95% cluster-bootstrap intervals (10,000 resamples, seed 42). Source: [`rc5-results-2026-12-01.md`](paper/publication/ipm/rc5-results-2026-12-01.md).
 
 | Arm | Overall | LoCoMo | LongMemEval |
 |---|---:|---:|---:|
@@ -44,12 +44,12 @@ A second protocol, frozen in this repository before its first scored call, re-ra
 | Mem0 at its documented default, two repairs (M-default) | 0.4360 | 0.3796 | 0.6599 |
 | Mem0 storing raw passages, Qdrant with BM25 (M0) | 0.5062 | 0.4924 | 0.5610 |
 
-- **Overall, no difference is shown between the released package and Mem0:** M1 − N-prod = +0.021 [−0.009; 0.052] and M-default − N-prod = −0.019 [−0.049; 0.015]. An interval that includes zero shows no difference; it does not show equivalence.
+- **Overall, no difference is shown between the released package and Mem0 with extraction (M1) or at its default (M-default):** M1 − N-prod = +0.021 [−0.009; 0.052] and M-default − N-prod = −0.019 [−0.049; 0.015]. An interval that includes zero shows no difference; it does not show equivalence. A third Mem0 configuration, raw passages with BM25 (M0), scores above the package: +0.0516 [0.0326; 0.0685] (post-hoc).
 - **By dataset the results run in opposite directions.** Both Mem0 configurations score above the package on LongMemEval (+0.230 [0.199; 0.259]; +0.187 [0.157; 0.216]). On LoCoMo the M1 interval includes zero and Mem0 at its default scores lower (−0.070 [−0.107; −0.031]).
-- **What the protocol found about method.** Turning BM25 off costs Mem0 0.056 [0.041; 0.070]. The npm package scored 0.047 [0.030; 0.060] below the harness core because its keyword leg required every word of the question, so the fused list was in effect semantic-only. nox-mem **3.11.3** fixes that (keyword leg on any content word, query expansion off by default); on 45 held-out synthetic Portuguese queries it moved nDCG@10 from 0.5968 to 0.7025, +0.106 [0.027; 0.181] ([result](eval/q4-comparison/rc5/validation/RESULT-2026-12-02.md)). How 3.11.3 compares with Mem0 is being measured in a pre-registered study on LongMemEval_S that is still running; there is no result yet.
-- **Cost and speed on one host** (post-hoc, 300 queries, median with 95% interval): nox-mem 3.11.2 1,271 [1,262; 1,287] ms with expansion on and 996 [924; 1,014] ms with it off; Mem0 raw passages 1,404 ms, Mem0 with extraction 2,268 ms, Mem0 default 5,578 ms. The package builds memory with no LLM call at ingest; Mem0's extraction cost US$ 31.48 for this corpus.
+- **What the protocol found about method.** In the raw-passage configuration, turning BM25 off costs Mem0 0.056 [0.041; 0.070]. The npm package scored 0.047 [0.030; 0.060] below the harness core. An exploratory ablation on the same evaluation queries ([protocol §11](paper/publication/ipm/protocol-mem0-default-2026-11-29.md)) traced the gap to two defaults acting together: the keyword leg required every word of the question, and query expansion added more lists of that kind. Changing only the first did not recover the score; changing both did (0.5020 against the core's 0.5013). nox-mem **3.11.3** changes both defaults. On a different corpus, 45 synthetic Portuguese queries that took no part in choosing the change, 3.11.3 moved nDCG@10 from 0.5968 to 0.7025 against 3.11.2, +0.106 [0.027; 0.181] (paired bootstrap, one run; [result](eval/q4-comparison/rc5/validation/RESULT-2026-12-02.md)). How 3.11.3 compares with Mem0 storing raw passages is the subject of a pre-registered study on LongMemEval_S ([protocol](eval/q4-comparison/lme-s/PROTOCOL.md)); its 500 questions are the LongMemEval questions above, now with distractor sessions. As of 2026-12-07 it is running and has no result.
+- **Cost and speed on one host** (post-hoc, 300 queries, median search latency with 95% interval): nox-mem 3.11.2 1,271 [1,262; 1,287] ms with expansion on and 996 [924; 1,014] ms with it off; Mem0 raw passages 1,404 [1,390; 1,423] ms, with extraction 2,268 [2,241; 2,283] ms, at its default 5,578 [5,397; 5,760] ms. The package builds memory with no LLM call at ingest. Building this corpus cost Mem0 US$ 31.48 with extraction (M1) and US$ 32.43 at its default (M-default); for nox-mem 3.11.2 the embedding cost, estimated after the run from the characters embedded at the same rate, is about US$ 0.53.
 
-<sub>Other results of report v1.0.6, with the erratum's corrections: EverMemBench Overall 51.68% (GPT-4.1-mini, 5-batch) against MemOS's published 42.55% on the same backbone, but 62% of its questions are multiple choice scored by letter match and comparability with the MemOS row is unverified (E28). MuSiQue-Ans answer F1 58.62% and HotPotQA 73.37% (single full-dev runs) sit above those benchmarks' own readers and 10–12 pp below the published state of the art. Section references: [Comparison](#comparison).</sub>
+<sub>Other results of report v1.0.6, with the erratum's corrections: EverMemBench Overall 51.68% (GPT-4.1-mini, 5-batch) against MemOS's published 42.55% on the same backbone, but 62% of its questions are multiple choice scored by letter match, the two Overall figures are aggregated differently, and comparability with the MemOS row is unverified (E28). MuSiQue-Ans answer F1 58.62% and HotPotQA 73.37% (single dev-set runs) sit above the original readers of those benchmarks and 10–12 pp below Beam Retrieval, which reports on the test splits. Section references: [Comparison](#comparison).</sub>
 
 <p align="center">
   <a href="#quick-start">Quick start</a> &middot;
@@ -107,17 +107,17 @@ claude mcp add nox-mem -e GEMINI_API_KEY="$GEMINI_API_KEY" -- nox-mem-mcp
 
 Full walkthrough: [`docs/QUICKSTART.md`](docs/QUICKSTART.md).
 
-## 3 primitives, 1 file, any LLM
+## 3 primitives, 1 file
 
-The entire user-facing contract surface fits on a card. Three primitives, surfaced identically across CLI, HTTP API, and MCP, all backed by one SQLite file on your disk &mdash; and the LLM provider is swappable without code changes.
+The entire user-facing contract surface fits on a card. Three primitives, surfaced identically across CLI, HTTP API, and MCP, all backed by one SQLite file on your disk. The embedding provider is set by configuration (`NOX_EMBEDDING_PROVIDER`; switching it means re-embedding the store); `answer` uses Gemini.
 
 > **Status in the published package (`nox-mem@3.11.3`):** all three primitives ship on all three surfaces (CLI, HTTP, MCP), and the temporal filter applies to both `search` and `answer` (since 3.5.0).
 
 | Primitive | Status | What it does | Surfaces | Spec |
 |---|---|---|---|---|
 | **`search`** | ✅ shipped | Hybrid retrieval &mdash; FTS5 BM25 on any content word of the query &#8741; Gemini 3072d semantic &rarr; RRF fusion (k=60), Hard Mutex section gating, SOURCE_TYPE_BOOST overlays. Query expansion is off by default since 3.11.3. Returns ranked chunks with scores + provenance. | `nox-mem search` &middot; `POST /api/search` &middot; `nox_mem_search` | [Paper &sect;4](paper/paper-tecnico-nox-mem.md), [`archive/specs/2026-03-14-nox-memory-system-design.md`](archive/specs/2026-03-14-nox-memory-system-design.md) |
-| **`answer`** | ✅ shipped | Grounded RAG with citations &mdash; wraps `search` (top-K=10) &rarr; LLM (Gemini Flash Lite by default, D41-locked) &rarr; parses inline `[chunk_<id>]` citations &rarr; anti-hallucination retry. Empty-retrieval short-circuit avoids LLM spend. The LLM is Gemini; `reflect` is the command that takes an OpenAI-compatible endpoint. | `nox-mem answer` &middot; `POST /api/answer` | [`staged/P1/README.md`](staged/P1/edits/README.md), PRs #3 #18 #31 #34 #40 #114 #283 |
-| **Temporal filter** | ✅ shipped | `--as-of <date>` (time-travel) and `--changed-since <date>` (recency window) as **hard SQL pre-filters**, not ranking boosts. Closes Gap #2 (temporal decay) of the Six Gaps reframe &mdash; time is a first-class selector, not an opaque multiplier. ISO 8601 or relative (`7d`, `1w`, `30d`, `2h`, `15m`). | `--as-of` / `--changed-since` on `search` &middot; `?as_of=`, `?changed_since=` on HTTP &middot; `as_of` / `changed_since` on MCP | [`staged/P3/DEPLOY.md`](staged/P3/DEPLOY.md), PRs #2 #167 |
+| **`answer`** | ✅ shipped | Grounded RAG with citations &mdash; wraps `search` (top-K=8, `NOX_ANSWER_TOPK`) &rarr; LLM (Gemini Flash Lite by default, D41-locked) &rarr; parses inline `[chunk_<id>]` citations &rarr; anti-hallucination retry. Empty-retrieval short-circuit avoids LLM spend. The LLM is Gemini; `reflect` is the command that takes an OpenAI-compatible endpoint. | `nox-mem answer` &middot; `POST /api/answer` &middot; `nox_mem_answer` | [`staged/P1/README.md`](staged/P1/edits/README.md), PRs #3 #18 #31 #34 #40 #114 #283 |
+| **Temporal filter** | ✅ shipped | `--as-of <date>` (chunks that existed at that date, with their current text) and `--changed-since <date>` (recency window) as **hard SQL filters** on what can be returned, not ranking boosts. On the semantic leg the filter applies to an over-fetched nearest-neighbour pool. Closes Gap #2 (temporal decay) of the Six Gaps reframe &mdash; time is a first-class selector, not an opaque multiplier. ISO 8601 or relative (`7d`, `1w`, `30d`, `2h`, `15m`). | `--as-of` / `--changed-since` on `search` &middot; `?as_of=`, `?changed_since=` on HTTP &middot; `as_of` / `changed_since` on MCP | [`staged/P3/DEPLOY.md`](staged/P3/DEPLOY.md), PRs #2 #167 |
 
 ```bash
 # search and answer both take the temporal filter (since nox-mem@3.5.0)
@@ -128,30 +128,30 @@ Full reference: [`docs/PRIMITIVES.md`](docs/PRIMITIVES.md).
 
 ## Why memoria-nox
 
-Most agent memory systems force a trade you should not have to make: send your data to a vendor cloud, or self-host a half-baked store that does not retrieve well. memoria-nox refuses the trade. The whole system lives in a single SQLite file on your disk, with FTS5 keyword search, sqlite-vec 3072-dimensional Gemini embeddings, and a typed knowledge graph layered on top via Reciprocal Rank Fusion. Copy the file, you copy the memory. Switch the embedding provider, the store does not care.
+Most agent memory systems force a trade you should not have to make: send your data to a vendor cloud, or self-host a half-baked store that does not retrieve well. memoria-nox refuses the trade. The whole system lives in a single SQLite file on your disk: FTS5 keyword search and sqlite-vec 3072-dimensional Gemini embeddings, fused by Reciprocal Rank Fusion, with a typed knowledge graph in the same file. Back the file up and you have the memory (`sqlite3 nox.db ".backup copy.db"`; the store runs in WAL mode, so a plain `cp` is safe only when nothing is writing).
 
-The pain field on each chunk (`severity 0.1 trivial → 1.0 prod-outage`) is there so that incidents stay retrievable when their lessons matter, not when their dates are fresh. In the npm package the salience score that carries it is computed and reported but does not change the ranking unless you set `NOX_SALIENCE_MODE=active`. Ranking changes were meant to run in shadow before activation; in May 2026 that practice was bypassed for the salience and boost changes (erratum E20), and the audit that found it is part of why the report now carries an erratum. The retrieval logic is small enough to read in one sitting, and every score in the eval harness is auditable from the SQL up.
+The pain field on each chunk (`severity 0.1 trivial → 1.0 prod-outage`) is there so that incidents stay retrievable when their lessons matter, not when their dates are fresh. In the npm package the salience score that carries it is computed and reported but does not change the ranking unless you set `NOX_SALIENCE_MODE=active`. Ranking changes were meant to run in shadow before activation; in May 2026 that practice was bypassed for the salience and boost changes (erratum E20), and the audit that found it is part of why the report now carries an erratum. The retrieval logic is small enough to read in one sitting. Where a study's inputs or per-query outputs were lost, the erratum and the study's own provenance file say so.
 
-memoria-nox is a research lab and a working product. The report *nox-mem: Pain-Weighted Hybrid Memory for LLM Agents* (v1.0.7 with erratum, [10.5281/zenodo.24753587](https://doi.org/10.5281/zenodo.24753587); preprint, not peer reviewed; per-query evidence for Section 6: [10.5281/zenodo.23146656](https://doi.org/10.5281/zenodo.23146656)) documents the formulae and the experiments, including the ones that killed our own bad ideas. The repo ships the harnesses that produced those numbers, plus the same retrieval stack running against a live corpus of **~43k chunks** and **~15.6k entities / ~17.8k relations** (end of September 2026) with a monthly OPEX under **$11** (March–May 2026).
+memoria-nox is a research lab and a working product. The report *nox-mem: Pain-Weighted Hybrid Memory for LLM Agents* (v1.0.7 with erratum, [10.5281/zenodo.24753587](https://doi.org/10.5281/zenodo.24753587); preprint, not peer reviewed; per-query evidence for Section 6: [10.5281/zenodo.23146656](https://doi.org/10.5281/zenodo.23146656)) documents the formulae and the experiments, including the ones that killed our own bad ideas. The repo ships the harnesses that produced those numbers; the engine itself runs in a reference deployment against a live corpus of **~43k chunks** and **~15.6k entities / ~17.8k relations** (end of September 2026) with a monthly OPEX under **$11** (March–May 2026).
 
 ## Architecture
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/readme/architecture-dark.svg">
-    <img alt="nox-mem architecture: ingest router → SQLite store (chunks + FTS5 + sqlite-vec + KG) → hybrid retrieve (BM25 ∥ semantic) → RRF fusion → salience-ranked answer" src="assets/readme/architecture-light.svg" width="900">
+    <img alt="nox-mem architecture: ingest router → SQLite store (chunks + FTS5 + sqlite-vec + KG) → hybrid retrieve (BM25 ∥ semantic) → RRF fusion → answer with citations" src="assets/readme/architecture-light.svg" width="900">
   </picture>
 </p>
 
 Five layers, one SQLite file:
 
 1. **Ingest** &mdash; router auto-detects entity files (`compiled` / `frontmatter` / `timeline` sections with `section_boost`), markdown, or graphify input. Privacy filter applies thirteen redaction patterns pre-storage (A1, `<private>` tag, 1.7% false-positive rate, 68 tests).
-2. **Store** &mdash; chunks land in SQLite with FTS5 index plus 3072-d Gemini vector via sqlite-vec. Each chunk carries a typed retention window (`feedback`, `person` and `distilled` none, `lesson` 180d, `decision` and `project` 365d, default 90d). It is used only as the recency half-life of the salience score; nothing is deleted or archived by age. Distilled memory never decays by an explicit choice, measured before it was made (DECISIONS 2026-10-27 #3). Schema v19 is additive and idempotent.
+2. **Store** &mdash; chunks land in SQLite with FTS5 index plus 3072-d Gemini vector via sqlite-vec. Each chunk carries a typed retention window (`feedback` and `person` none, `lesson` 180d, `decision` and `project` 365d, default 90d). It is used only as the recency half-life of the salience score; nothing is deleted or archived by age. Distilled memory is meant never to decay (DECISIONS 2026-10-27 #3), but in nox-mem 3.11.3 the salience recency of a `distilled` chunk falls back to the 90-day default; this is a known bug. Schema v20 is additive and idempotent.
 3. **Retrieve** &mdash; query runs in parallel through FTS5 BM25 (any content word, since 3.11.3) and Gemini semantic. RRF fusion (k=60) merges.
-4. **Rank** &mdash; section_boost (`compiled 2.0 / frontmatter 1.5 / timeline 0.8`) applies to entity files. Salience (`0.55·importance + 0.15·recency + 0.10·pain + 0.20·access`, additive) is computed in shadow by default; `NOX_SALIENCE_MODE=active` adds it to the score as a bounded delta.
+4. **Rank** &mdash; boosts act on each leg's candidates before fusion: section_boost (`compiled 2.0 / frontmatter 1.5 / timeline 0.8`) for entity files, source-type and entity mutex. Salience (`0.55·importance + 0.15·recency + 0.10·pain + 0.20·access`, additive; access is a log-scaled count) is computed in shadow by default; `NOX_SALIENCE_MODE=active` adds it as a bounded delta.
 5. **Answer** &mdash; CLI, MCP, and HTTP surfaces with citation footers, anti-hallucination guard, telemetry persistence, and a phase-broken-down latency budget.
 
-Mermaid source: [`assets/readme/mermaid/architecture-source.mmd`](assets/readme/mermaid/architecture-source.mmd). Deeper architecture write-up: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Paper: [`paper/paper-tecnico-nox-mem.md`](paper/paper-tecnico-nox-mem.md).
+Deeper architecture write-up (written before the erratum): [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Paper: [`paper/paper-tecnico-nox-mem.md`](paper/paper-tecnico-nox-mem.md).
 
 ## Pillars
 
@@ -190,27 +190,27 @@ Each number carries its comparator and its caveat. The section at the top of thi
 **Cross-system retrieval (protocol v2, December 2026).** Overall, no difference is shown between nox-mem 3.11.2 and Mem0 with LLM extraction or at its default; Mem0 scores higher on LongMemEval, and lower or not differently on LoCoMo. The comparison also measured the package against its own harness core (−0.047), which led to the 3.11.3 search fix. A pre-registered comparison of 3.11.3 with Mem0 on LongMemEval_S is running.
 
 **EverMemBench (5-batch, 95% CI, n≈3,120 per backbone), as in report v1.0.6 with erratum E28:**
-- Same backbone, GPT-4.1-mini: 51.68% against MemOS's published 42.55%; Gemini-2.5-flash: 62.22% against 59.27%. 1,937 of the 3,121 questions (62.1%) are multiple choice scored by letter match; the Overall figures rest on retained totals without per-question files, and comparability with the published MemOS rows is unverified.
-- Gemini-3-flash backbone: Overall 63.28% against MemOS's GPT-4.1-mini numbers. **The backbones differ**, so this delta mixes a backbone upgrade with the memory system (§5.1.10).
+- Same backbone, GPT-4.1-mini: 51.68% against MemOS's published 42.55%. Same backbone, Gemini-3-flash: 63.28% against 59.27% (+4.01 pp; 63.77% with MemOS's own aggregation), where the published full-context baseline, with no memory system, is 72.61%. On Gemini-2.5-flash nox-mem scores 62.22%, with no published MemOS row to compare.
+- 1,937 of the 3,121 questions (62.1%) are multiple choice scored by letter match. Our Overall weights sub-dimensions by query count and includes F_HL; Table 4's is an unweighted mean of nine. The Overall figures rest on retained totals without per-question files, and comparability with the published MemOS rows is unverified.
 
 **Classical multi-hop QA, no task-specific training (single full-dev-set runs):**
-- **MuSiQue-Ans answer F1 58.62%** (n=2,417 dev, PR #407): above the benchmark's own readers (IRCoT 35.80%, EX(SA) 49.70%) and **10.58 pp below Beam Retrieval (69.20)**, the published state of the art.
-- **HotPotQA answer F1 73.37%** (n=7,405 dev distractor, PR #408): above the DPR+FiD reader range (65–72%) and **~12 pp below Beam Retrieval (85.04)**.
+- **MuSiQue-Ans answer F1 58.62%** (n=2,417 dev, PR #407, with the 20 candidate paragraphs of each question): above EX(SA) 49.80% (dev) and IRCoT 36.50% (500-question dev subset, open retrieval), and **10.58 pp below Beam Retrieval (69.20, test split)**.
+- **HotPotQA answer F1 73.37%** (n=7,405 dev distractor, PR #408): above the dataset's original baseline (58.28%, dev) and **11.67 pp below Beam Retrieval (85.04, blind test)**.
 - The backbones of these comparators differ from ours; the deltas are positioning, not SOTA claims (§5.2).
 
-**LoCoMo (PR #396, #404):** retrieval@10 strict 74.52%. Mem0's published 66.88% is end-to-end **answer F1**, a different metric, not a head-to-head (§5.3.1).
+**LoCoMo (PR #396, #404):** retrieval@10 strict 74.52%. Mem0's published 66.88% is an end-to-end LLM-judge score (J), a different metric, not a head-to-head (§5.3.1).
 
-**LongMemEval (PR #378):** task accuracy 68.16% (n=201 judged, Wilson 95% CI 0.614–0.742).
+**LongMemEval (PR #378):** task accuracy 68.16% (Wilson 95% CI 0.614–0.742) on one batch of the oracle split: of 300 questions, 201 were judged, 96 hit judge errors and 3 had no generation, so the rate is conditional on the 201.
 
-**Research-harness knobs (Wave A; results in the report, not shipped in the npm package):** KG path retrieval, MQ canonical multi-hop, MAP rerank protection, adaptive classifier. MAP, KG+MAP and their combination ran with the cross-encoder on (erratum E23). The Wave A ablation is a mechanism test on a synthetic set whose gold favors the boost stack by construction; its +78.8% headline should not be relied on (E22).
+**Research-harness knobs (Wave A; results in the report, not shipped in the npm package):** KG path retrieval, MQ canonical multi-hop, MAP rerank protection, adaptive classifier. MAP, KG+MAP and KG+MQ+MAP ran with the cross-encoder on (erratum E23). The Wave A ablation is a mechanism test on a synthetic set whose gold favors the boost stack by construction, and its +78.8% headline compared measurements on two different databases; it should not be relied on (E22).
 
 ### A &mdash; Autonomy (A1&ndash;A4)
 
-The "yours by design" claim, made tangible and auditable. A1 (privacy filter pre-storage, 13 patterns, integrated in the ingest router) is implemented. A2 (schema export/import portable, AES-256-GCM with scrypt, AAD-stable manifest, `--passphrase` argv rejected for `ps aux` leak guard) measured round-trip preservation of `nDCG@10 ± 0.001`; it runs in the reference deployment as `POST /api/export` and `POST /api/import` (checked 2026-11-08), with no CLI command, and it is not in the npm package. A3 (provider abstraction layer with fallback chain, cost cap, telemetry, 15 refactor sites) measured **0.0025ms overhead** per LLM call; the npm package uses it for embeddings (`NOX_EMBEDDING_PROVIDER`), while the reference deployment still calls Gemini directly. A4 (zero-vendor validation suite, 8 CI checks) proves no third-party runtime dep is critical.
+The "yours by design" claim, made tangible and auditable. A1 (privacy filter pre-storage, 13 patterns, integrated in the ingest router) is implemented. A2 (schema export/import portable, AES-256-GCM with scrypt, AAD-stable manifest, `--passphrase` argv rejected for `ps aux` leak guard) measured round-trip preservation of `nDCG@10 ± 0.001`; it runs in the reference deployment as `POST /api/export` and `POST /api/import` (checked 2026-11-08), with no CLI command, and it is not in the npm package. A3 (provider abstraction layer with fallback chain, cost cap, telemetry, 15 refactor sites) measured **0.0025ms overhead** per LLM call; the npm package uses it for embeddings (`NOX_EMBEDDING_PROVIDER`), while the reference deployment still calls Gemini directly. A4 is a zero-vendor validation suite of 8 CI checks.
 
 ### P &mdash; Product (P1&ndash;P5 + P5a)
 
-UX that ships without compromising Q or A. P1 (`answer` primitive with CLI + HTTP + MCP surfaces, anti-hallucination guard, citation parsing, telemetry on schema v11) measured **p95 = 101.74ms** on the latency benchmark, 42&times; under the 4.3s budget. P3 (`--as-of` / `--changed-since` temporal queries as hard pre-filters, not boosts). Both ship in `nox-mem@3.4.0`: P1 on the CLI and HTTP, and since then also as the MCP tool `nox_mem_answer`; P3 on CLI, HTTP and MCP (see the status note under [3 primitives](#3-primitives-1-file-any-llm)). P5 (real-time SSE viewer with four panels, default-deny redaction, multi-client fan-out, Last-Event-ID resume) runs in the reference deployment, not in the npm package, with a **11.7KB** vanilla-JS frontend &mdash; HTML+JS+CSS combined, no bundler, no React. P5a is the event-bus refactor that P5 depends on. P2 (Claude Code hooks for zero-manual-ingest auto-capture, five privacy layers): the hook endpoints run in the reference deployment; full auto-capture stays gated (DECISIONS, 2026-06-04).
+UX that ships without compromising Q or A. P1 (`answer` primitive with CLI + HTTP + MCP surfaces, anti-hallucination guard, citation parsing, telemetry on schema v11) measured **p95 = 101.74ms** on the latency benchmark with a mock LLM answering in 100 ms, so it times the pipeline around the model, not the model. P3 (`--as-of` / `--changed-since` temporal queries as hard pre-filters, not boosts). Both ship in `nox-mem@3.4.0`: P1 on the CLI and HTTP, and since then also as the MCP tool `nox_mem_answer`; P3 on CLI, HTTP and MCP (see the status note under [3 primitives](#3-primitives-1-file-any-llm)). P5 (real-time SSE viewer with four panels, default-deny redaction, multi-client fan-out, Last-Event-ID resume) runs in the reference deployment, not in the npm package, with a **11.7KB** vanilla-JS frontend &mdash; HTML+JS+CSS combined, no bundler, no React. P5a is the event-bus refactor that P5 depends on. P2 (Claude Code hooks for zero-manual-ingest auto-capture, five privacy layers): the hook endpoints run in the reference deployment; full auto-capture stays gated (DECISIONS, 2026-06-04).
 
 ### Lab &mdash; Retrieval research (40% capacity)
 
@@ -220,7 +220,7 @@ Paper-grade work, no ship pressure. L2 (KG conflict and contradiction detection 
 
 ### GTM Phase 2
 
-The 2026-05-18 unlock (Q4 gate, internal golden set +78.8% over an earlier version of this system, a figure the erratum withdraws, E22) was superseded. GTM was postponed on 2026-11-03 until the Paper 3 result, and reopened on 2026-11-04 on the operational case (one file, no external service, provider of your choice) together with where this memory loses: −21.2 pp against BM25 at equal budget in production, −5.8 pp against raw evidence on LongMemEval. The construction work is a research line with DOIs, not a product promise. Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-2026-11-03, D-2026-11-04).
+The 2026-05-18 unlock (Q4 gate, internal golden set +78.8% over an earlier version of this system, a figure the erratum withdraws, E22) was superseded. GTM was postponed on 2026-11-03 until the Paper 3 result, and reopened on 2026-11-04 on the operational case (one file, no external service, provider of your choice) together with where this memory loses, as measured in the construction studies (Paper 3: LLM-built memory units against BM25 over the raw corpus in production, and against the raw evidence turns on LongMemEval). The construction work is a research line with DOIs, not a product promise. Decisions: [`docs/DECISIONS.md`](docs/DECISIONS.md) (D-2026-11-03, D-2026-11-04).
 
 ## Numbers
 
@@ -230,16 +230,16 @@ Each row names the artifact or report section it comes from; dated rows are snap
 |---|---|---|
 | Chunks in the main production store | **~43k** (after duplicate and stale-import cleanup) | production snapshot 2026-09-30 |
 | KG | **~15.6k entities / ~17.8k relations** | production snapshot 2026-09-29 |
-| Internal golden nDCG@10 (n=78, honest set) | **0.6813** &mdash; +9.8pp / +16.9% over paper baseline 0.5831 | [`benchmark/baseline-2026-05-18.json`](benchmark/baseline-2026-05-18.json) (`metrics.L4`) |
-| Search fix of 3.11.3, held-out synthetic PT-BR queries (n=45) | nDCG@10 **0.5968 → 0.7025**, +0.106 [0.027; 0.181] | [`RESULT-2026-12-02.md`](eval/q4-comparison/rc5/validation/RESULT-2026-12-02.md) |
+| Internal golden nDCG@10 (n=78, honest set) | **0.6813** (an earlier baseline of 0.5831 was measured on a different set of 60 queries, so the two are not compared) | [`benchmark/baseline-2026-05-18.json`](benchmark/baseline-2026-05-18.json) (`metrics.L4`) |
+| Search fix of 3.11.3 against 3.11.2, held-out synthetic PT-BR queries (n=45, one run) | nDCG@10 **0.5968 → 0.7025**, +0.106 [0.027; 0.181] (paired bootstrap) | [`RESULT-2026-12-02.md`](eval/q4-comparison/rc5/validation/RESULT-2026-12-02.md) |
 | Hybrid search latency, one host (n=300 queries, median) | **1,271 ms** (3.11.2, expansion on) &middot; **996 ms** (expansion off) | [`rc5-results`](paper/publication/ipm/rc5-results-2026-12-01.md) §12.2, post-hoc |
 | Answer primitive p95 latency | **101.74ms** with a mock LLM answering in 100 ms (offline bench) | P1 benchmark, PR&nbsp;#40 |
-| Provider abstraction overhead | **0.0025ms** absolute per LLM call (target &lt;0.5ms) | A3 benchmark, PR&nbsp;#39 |
+| Provider abstraction overhead | p95 **0.001 ms** per embedding or LLM call, simulated network | A3 benchmark, PR&nbsp;#39, [`baseline-2026-05-18.json`](benchmark/baseline-2026-05-18.json) |
 | Serving process memory | **399 MB RSS** (the file watcher and scheduled jobs run beside it) | report §5.7.3, erratum E18 |
 | P5 viewer frontend bundle | **11.7KB** total (HTML+JS+CSS, vanilla, no bundler) | PR&nbsp;#42 |
 | Schema | **v20** in nox-mem 3.11.3 &mdash; additive, idempotent migrations | `SCHEMA_VERSION` in the package |
 | Monthly OPEX (Gemini embed + KG + VPS) | **&lt;$11/mo** all-in, Mar&ndash;May 2026 | operator's invoices (not published) |
-| LongMemEval oracle (pipeline validated, n=100) | **1.0 saturated** (oracle has ~0 distractors &mdash; expected). The `s_cleaned` run is now a pre-registered comparison with Mem0, running. | [paper/publication/results/longmemeval-hybrid-summary.md](paper/publication/results/longmemeval-hybrid-summary.md) |
+| LongMemEval oracle, Python retrieval harness (n=100) | nDCG@10 **1.0, saturated** (the oracle split has almost no distractors). Not the npm package; the `s_cleaned` comparison is the pre-registered study above. | [paper/publication/results/longmemeval-hybrid-summary.md](paper/publication/results/longmemeval-hybrid-summary.md) |
 
 Wave B post-mortem with PR-by-PR breakdown: [`docs/post-mortems/WAVE-B-2026-05-18.md`](docs/post-mortems/WAVE-B-2026-05-18.md).
 
@@ -267,7 +267,7 @@ Wave B post-mortem with PR-by-PR breakdown: [`docs/post-mortems/WAVE-B-2026-05-1
 | M0 − M0-off (what BM25 is worth to Mem0) | +0.056 [0.041; 0.070] | +0.047 [0.028; 0.064] | +0.094 [0.078; 0.111] |
 | M0 − N-prod (post-hoc) | +0.0516 [0.0326; 0.0685] | +0.0426 [0.0193; 0.0626] | +0.0875 [0.0660; 0.1095] |
 
-> **Reading.** An interval that includes zero shows no difference; it does not show equivalence. Building the store cost nox-mem US$ 0.53 in embeddings; Mem0's extraction arms cost about 60 times that (59.4× and 61.2× the raw-passage arm). The gap between N-prod and N-core was traced, in an exploratory ablation, to the package's keyword leg requiring every word of the question, plus query expansion adding more lists of that kind; nox-mem 3.11.3 changes both defaults. 3.11.3 itself was not in this protocol.
+> **Reading.** An interval that includes zero shows no difference; it does not show equivalence. Per category, the package is below the harness core on temporal, multi-hop and adversarial questions ([category table](paper/publication/ipm/rc5-results-2026-12-01.md)). Building the store cost Mem0's extraction arms about 60 times the embedding spend of the raw-passage arm (59.4× and 61.2×); nox-mem's estimated spend is about that of the raw-passage arm, US$ 0.53. The gap between N-prod and N-core was traced, in an exploratory ablation on the same queries ([protocol §11](paper/publication/ipm/protocol-mem0-default-2026-11-29.md)), to two defaults acting together; nox-mem 3.11.3 changes both. 3.11.3 itself was not in this protocol.
 
 ### Earlier runs, as corrected by the erratum
 
@@ -275,21 +275,23 @@ Wave B post-mortem with PR-by-PR breakdown: [`docs/post-mortems/WAVE-B-2026-05-1
 
 | System | Overall nDCG@10 | LoCoMo (n=1,982) | LongMemEval (n=500) | What ran |
 |---|---:|---:|---:|---|
-| EverOS 1.3.1 (2026-09-10) | 0.6455 | 0.6585 | 0.5942 | LLM extraction at ingest; scored through its knowledge surface, which requires the cross-encoder re-ranker (E10, E11) |
+| EverOS 1.3.1 (2026-09-10) | 0.6455 | 0.6585 | 0.5942 | LLM extraction at ingest; scored through its knowledge surface, which requires the cross-encoder re-ranker; Gemini by override (E10, E11, E17) |
 | nox-mem (rc4, 2026-06-29) | 0.5013 | 0.4952 | 0.5255 | the harness retrieval core, not the released package; no KG path (E8, E9) |
-| Zep 0.27.2 (2026-09-10) | 0.4546 | 0.4793 | 0.3567 | p50 6,002 ms |
-| Mem0 (rc4, 2026-06-29) | 0.4331 | 0.4407 | 0.4030 | Chroma store, so BM25 was off; raw passages without LLM extraction; one union store (E1–E7) |
+| Zep 0.27.2 (2026-09-10) | 0.4546 | 0.4793 | 0.3567 | OpenAI 1536-d embeddings, extractors off; ran concurrently with EverOS, so their latencies are not comparable (E13, E17) |
+| Mem0 (rc4, 2026-06-29) | 0.4331 | 0.4407 | 0.4030 | Chroma store, so BM25 was off; spaCy absent, so the entity boost was off; raw passages without LLM extraction; one union store (E1–E7) |
 
-The rc4 lead over Mem0 (+0.123 on LongMemEval, +0.055 on LoCoMo) and the statement that nox-mem led every category should not be relied on (E1). The canonical run of 2026-06-15 (n=100 per dataset, each system on its native embedder) split the datasets between nox-mem and Mem0; its sample departs from the plan for LoCoMo and cannot be rebuilt, because the query files were lost (E14). With the corrected category map, EverOS is above the nox-mem core in all five query categories and Zep below it in all five (E27).
+The rc4 lead over Mem0 (+0.123 on LongMemEval, +0.054 on LoCoMo) and the statement that nox-mem led every category should not be relied on (E1). The canonical run of 2026-06-15 (n=100 per dataset, each system on its native embedder) split the datasets between nox-mem and Mem0; its sample departs from the plan for LoCoMo and cannot be rebuilt, because the query files were lost (E14). With the corrected category map, EverOS is above the nox-mem core in all five query categories and Zep below it in all five (E27).
 
 ### EverMemBench against MemOS (report v1.0.6, with erratum E28)
 
-| System | EverMemBench Gemini-2.5-flash (5-batch, n=3,119) | EverMemBench GPT-4.1-mini (5-batch, n=3,121) |
-|---|---:|---:|
-| nox-mem (hybrid) | 62.22% | 51.68% |
-| MemOS (published, arXiv:2602.01313 Table 4) | 59.27% | 42.55% |
+| System | GPT-4.1-mini (5-batch, n=3,121) | Gemini-3-flash (5-batch, n=3,121) | Gemini-2.5-flash (5-batch, n=3,121) |
+|---|---:|---:|---:|
+| nox-mem (hybrid), our Overall | 51.68% | 63.28% | 62.22% |
+| nox-mem, Table 4's aggregation | &mdash; | 63.77% | &mdash; |
+| MemOS (published, arXiv:2602.01313 Table 4) | 42.55% | 59.27% | not published |
+| Full context, no memory system (Table 4) | &mdash; | 72.61% | &mdash; |
 
-> 62.1% of the questions are multiple choice scored by letter match. The per-question files were not retained, so no question can be rescored, and the judge behind the published MemOS rows is unknown: the comparison is unverified. Methodology: [`docs/discussions-seed/06-methodology-disclosure.md`](docs/discussions-seed/06-methodology-disclosure.md).
+> 62.1% of the questions are multiple choice scored by letter match. Our Overall weights sub-dimensions by query count and includes F_HL; Table 4 averages nine sub-dimensions unweighted. The per-question files were not retained, so no question can be rescored, and the judge behind the published MemOS rows is unknown: the comparison is unverified. Methodology: [`docs/discussions-seed/06-methodology-disclosure.md`](docs/discussions-seed/06-methodology-disclosure.md).
 
 ### Capabilities
 
@@ -305,11 +307,11 @@ The rc4 lead over Mem0 (+0.123 on LongMemEval, +0.055 on LoCoMo) and the stateme
 
 **Pain weighting** (an operator-assigned severity persisted on each chunk) is the report's own contribution; the scoring shape follows Generative Agents (recency, importance, relevance), and report §1.5 states what is and is not new. Head-to-head notes on other systems: [`docs/COMPARISON.md`](docs/COMPARISON.md) (written before the erratum; where it disagrees with this page, this page and the erratum hold).
 
-## Works with every agent
+## Agent integrations
 
-**Tier A &mdash; first-class integration:** Claude Code (MCP), ChatGPT (HTTP), Cursor (MCP), Cline (MCP), OpenClaw (native plugin).
+**Setup guides in [`integrations/`](integrations/):** Claude Code and Claude Desktop (MCP), and IDE guides for Cursor, Cline, Codex, Continue, Aider, Goose, Gemini CLI, JetBrains AI, OpenCode, Roo Code, Windsurf and Zed.
 
-**Tier B &mdash; works via MCP or HTTP:** Continue, Aider, Codex, Roo, Tabnine, Windsurf, Goose, Zed, Open Interpreter, LangChain, LlamaIndex, CrewAI, AutoGen, custom.
+Other clients that speak MCP or HTTP connect the same way.
 
 Per-agent setup: [`integrations/`](integrations/) · MCP/HTTP wiring: [`docs/QUICKSTART.md` §3](docs/QUICKSTART.md#3-connect-an-agent). The MCP server exposes 22 tools. The HTTP API exposes `/api/{health,search,kg,kg/path,agents,cross-kg,reflect,procedures,crystallize,brief}` plus `POST /api/answer`.
 
@@ -323,9 +325,7 @@ Per-agent setup: [`integrations/`](integrations/) · MCP/HTTP wiring: [`docs/QUI
 
 ⚠️ **It is not on arXiv, and that is settled, not pending.** arXiv did **not accept** the
 manuscript on 2026-09-03, stating it *"would benefit from additional review and revision
-that is outside of the services we provide"*. arXiv does not assess scientific
-correctness, so that sentence means "needs peer review, which we do not perform" — it is
-not a finding against any specific claim. A repository DOI does **not** satisfy that
+that is outside of the services we provide"*. A repository DOI does **not** satisfy that
 condition. Earlier versions of this README said "submission pending"; that had been false
 since 2026-09-03.
 
@@ -381,8 +381,8 @@ If you use nox-mem in your research or production:
   month   = {6},
   url     = {https://github.com/totobusnello/memoria-nox},
   version = {1.0.0},
-  doi     = {10.5281/zenodo.23147633},
-  note    = {Paper DOI; the software itself is MIT on GitHub}
+  doi     = {10.5281/zenodo.24753587},
+  note    = {Paper DOI (report v1.0.7, with erratum); the software itself is MIT on GitHub}
 }
 ```
 
@@ -438,7 +438,7 @@ Top environment variables. Full reference: [`docs/CONFIGURATION.md`](docs/CONFIG
 | `NOX_HYBRID_FTS_QUERY` | `or` | Keyword leg of hybrid search: `or` matches any content word (since 3.11.3); `and` restores the 3.11.2 behaviour, every word required. |
 | `NOX_QUERY_EXPANSION` | `off` | LLM query expansion in search (off by default since 3.11.3). |
 | `NOX_FTS_OR_FALLBACK` | `auto` | Keyword-only search: when an all-words query finds nothing, retry with OR of the content terms. `auto` = only when no embedding key is set; `on` / `off` force it. |
-| `NOX_DB_PATH` | `~/.nox-mem/nox.db` | SQLite store location (an existing `<package>/nox-mem.db` from ≤3.3 keeps being used). `cp` is your backup. |
+| `NOX_DB_PATH` | `~/.nox-mem/nox.db` | SQLite store location (an existing `<package>/nox-mem.db` from ≤3.3 keeps being used). Back it up with `sqlite3 "$NOX_DB_PATH" ".backup copy.db"` (WAL mode: plain `cp` only when nothing writes). |
 | `NOX_MUTEX_QUERY_ENTITY_THRESHOLD` | `1` | G10d Conditional Hard Mutex threshold (D51; the reference deployment sets `2`). Mutex applied when `query_entities ≤ N`; bypass on multi-entity queries to preserve chain signal. |
 | `NOX_DISABLE_CONDITIONAL_MUTEX` | `0` | Rollback to G10 always-on Hard Mutex (skip the conditional layer). |
 | `NOX_ALLOW_NO_SNAPSHOT` | `0` | Emergency override for destructive ops without pre-op snapshot. |

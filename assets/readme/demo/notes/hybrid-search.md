@@ -8,4 +8,4 @@ Search runs in three layers and fuses the results:
 
 This means a query matches both on exact keywords and on meaning. Lexical
 catches names and identifiers; semantic catches paraphrase. RRF gives you the
-best of both without hand-tuned weights. Disable with --no-hybrid for pure BM25.
+best of both without hand-tuned weights. --no-hybrid turns the semantic leg off and searches keywords only.

@@ -5,10 +5,10 @@ abstract: >-
   nox-mem is an open-source persistent memory system for autonomous LLM agent
   fleets. It combines BM25 full-text search (FTS5), semantic vector similarity
   (sqlite-vec, 3072-dim Gemini embeddings), and Reciprocal Rank Fusion into a
-  hybrid retrieval pipeline. A pain-weighted salience formula (recency × pain ×
-  importance) surfaces high-severity memories under retrieval pressure. An
-  LLM-powered knowledge graph with temporal decay and cross-agent intelligence
-  sharing completes the stack. Fully self-hosted; zero vendor lock-in.
+  hybrid retrieval pipeline. An additive salience score (importance, recency,
+  pain and access) is computed for every chunk; in the npm package it is in
+  shadow by default and changes the ranking only when activated. An LLM-built
+  knowledge graph lives in the same SQLite file. Self-hosted.
 authors:
   - family-names: "Busnello"
     given-names: "Luiz Antonio"
@@ -38,12 +38,14 @@ preferred-citation:
     - family-names: "Busnello"
       given-names: "Luiz Antonio"
   year: 2026
-  month: 10
+  month: 12
   publisher:
     name: "Zenodo"
-  doi: "10.5281/zenodo.23147633"
-  url: "https://doi.org/10.5281/zenodo.23147633"
-  # Preprint. NOT peer reviewed. CC BY 4.0. v1.0 deposited on Zenodo 2026-09-07;
+  version: "1.0.7"
+  doi: "10.5281/zenodo.24753587"
+  url: "https://doi.org/10.5281/zenodo.24753587"
+  # Preprint. NOT peer reviewed. CC BY 4.0. v1.0.7 (2026-12-02) keeps the v1.0.6 PDF and adds
+  # an itemized erratum of 29 items; read the two together. v1.0 deposited on Zenodo 2026-09-07;
   # v1.0.2 deposited 2026-09-29; v1.0.3, v1.0.4 and v1.0.5 deposited 2026-10-04;
   # v1.0.6 (the manuscript in this repo, see paper/CHANGELOG.md; scoring correction in
   # Section 6) deposited 2026-10-04. Section 6 per-query evidence: 10.5281/zenodo.23146656.
@@ -52,13 +54,15 @@ preferred-citation:
   # It is NOT on arXiv, and that is a fact about the manuscript, not a pending task:
   # arXiv did not accept it on 2026-09-03, stating it "would benefit from additional
   # review and revision that is outside of the services we provide". arXiv does not
-  # assess scientific correctness, so that sentence means "needs peer review, which we
-  # do not perform". A repository DOI does NOT satisfy that condition — do not replace
+  # assess scientific correctness. A repository DOI does NOT satisfy that condition — do not replace
   # this DOI with an arXiv ID unless one actually exists.
   identifiers:
     - type: doi
+      value: "10.5281/zenodo.24753587"
+      description: "This version (v1.0.7, the v1.0.6 report with an itemized erratum), 2026-12-02"
+    - type: doi
       value: "10.5281/zenodo.23147633"
-      description: "This version (v1.0.6, scoring correction in Section 6), 2026-10-04"
+      description: "Previous version (v1.0.6, scoring correction in Section 6), 2026-10-04"
     - type: doi
       value: "10.5281/zenodo.23146389"
       description: "Previous version (v1.0.5, front matter), 2026-10-04"
