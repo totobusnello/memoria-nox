@@ -74,7 +74,7 @@ curl -X POST http://localhost:18802/api/search \
   "results": [
     {
       "id": 42017,
-      "text": "Pain-weighted ranking multiplies recency × pain × importance...",
+      "text": "Salience adds importance, recency, pain and access with fixed weights...",
       "source_file": "memory/entities/decision/d48-implement-pain-weighted.md",
       "section": "compiled",
       "score": 8.42,

@@ -118,9 +118,9 @@
 **What we claim:**
 
 - **p95 = 101.74ms answer latency** (42× under 4.3s budget, mock LLM @ 100ms, P1 benchmark PR #40).
-- **Three primitives, one file, any LLM:** `search` (FTS5 + semantic + RRF), `answer` (RAG with citations), temporal filter (`--as-of` / `--changed-since` as hard SQL pre-filters, not boosts).
-- **CLI + HTTP API + MCP:** 26+ CLI subcommands, HTTP `/api/{search,answer,kg,kg/path,...}`, 16 MCP tools for agent integration.
-- **Pain-weighted salience** (`recency × pain × importance`) — incidents stay retrievable when their lessons matter. Shadow mode default ensures ranking changes don't regress silently.
+- **Three primitives, one file:** `search` (FTS5 + semantic + RRF), `answer` (RAG with citations), temporal filter (`--as-of` / `--changed-since` as hard SQL pre-filters, not boosts).
+- **CLI + HTTP API + MCP:** 26+ CLI subcommands, HTTP `/api/{search,answer,kg,kg/path,...}`, 22 MCP tools for agent integration (nox-mem 3.11.3).
+- **Pain-weighted salience** (additive: `0.55·importance + 0.15·recency + 0.10·pain + 0.20·access`) — meant to keep incidents retrievable when their lessons matter. In the npm package it runs in shadow by default and changes the ranking only when activated.
 - **F10 observability dashboard** — 4-panel real-time SSE viewer shipped at 11.7KB (no bundler, no React).
 - **Tunable ranking:** conditional Hard Mutex (`NOX_MUTEX_QUERY_ENTITY_THRESHOLD`). KG path retrieval and language-aware RRF were measured in the research harness and are not in the package.
 

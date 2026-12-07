@@ -60,7 +60,7 @@ integrations/
 
 | Area | Status |
 |---|---|
-| MCP server (16 tools) | Operational |
+| MCP server (22 tools in 3.11.3) | Operational |
 | HTTP API (`/api/*`) | Operational |
 | CLI (26+ commands) | Operational |
 | `nox-mem connect <ide>` P4 | Spec ready, implementation pending — est. 28–32h |
