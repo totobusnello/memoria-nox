@@ -84,3 +84,13 @@ SVG fallbacks are production-ready and used until PNG renders are committed.
 | Tests | 950+ | CI badge count |
 
 Stats `69k chunks / 21k relations` and `<$11/mo` are live and accurate as of 2026-05-18.
+
+## Demo GIF and retired cards (2026-12-07)
+
+`demo.gif` is recorded from [`demo/demo.tape`](demo/demo.tape) by [`demo/record.sh`](demo/record.sh), against a
+published npm version, in a throwaway HOME with the notes of [`demo/notes/`](demo/notes/). Re-record it when a
+release changes what the demo shows: `GEMINI_API_KEY=... assets/readme/demo/record.sh 3.11.3`.
+
+The stat cards (`stat-*.svg`) and the seven-axis comparison chart (`comparison-chart-*.svg`) are no longer used
+by the root README: they carried figures the report's erratum v1.0.7 withdraws (+78.8%, the lead over Mem0,
+shadow discipline) or snapshots that aged (latency, scale, tests). The files stay for the history of the design.
