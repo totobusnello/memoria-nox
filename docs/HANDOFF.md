@@ -1,3 +1,18 @@
+## ▶ Terça 08/12, ~16h BRT — estudo leg-ablation: protocolo v2.1 CONGELADO, etapa 0 feita, nox-mem 3.11.5 publicado, etapa D rodando
+
+- **Protocolo** `eval/q4-comparison/leg-ablation/PROTOCOL.md` v2.1 congelado (#800, `ae3d7853`), 3 rodadas Codex+Kimi
+  (pareceres em `~/Backups/prereg-leg-ablation-2026-12-08/`). Diagnóstico só nas 500 do LME_S; confirmação = outro protocolo.
+- **Etapa 0** (#802, `STAGE0.md`): gates Restore, reprodução (2 alvos) e B-sess 500/500 passaram. Controle de 1ª ocorrência:
+  M0 0,927 → 0,666 (1 turno sorteado) / 0,803 (mediana); nox 3.11.3 − M0 mediana +0,109. B-chunk − B-sess −0,022;
+  3.11.3 − B-chunk +0,034. Leitura: a vantagem do Mem0 vem de ~10 turnos por sessão (achar o turno certo) ⇒ U1 é o teste.
+- **nox-mem 3.11.5 = latest** (switches `NOX_FTS_CANDIDATES`, `NOX_DEDUP_SKIP`, `NOX_RRF_*`, `NOX_SEARCH_TRACE`; defaults =
+  3.11.4), tarball `f46b012c`, tag `v3.11.5`.
+- **Etapa D**: agente `etapaD-leg-ablation`, worktree `leg-ablation-stage-d`, host de pesquisa em `/root/leg-ablation/`
+  (tmux `legD`; restore verificado em `/root/leg-ablation/restore/`). Para no smoke do U1 com projeção; a ingestão completa
+  do U1 espera o Toto. Se a sessão cair: relançar a partir do PR/branch e do §3-§7 do protocolo.
+- **Cópia do lastro LME_S para o Mac**: `nohup` (`~/Backups/memoria-nox-lme-s-full-2026-12-08/copy-verify.sh`, log ao lado,
+  recibo em `recibos/`); com recibo 0 divergente ⇒ mergear #801.
+
 ## ▶ Terça 08/12, ~14h BRT — LME_S COMPLETO: Q1 = nox-mem 3.11.3 um pouco ABAIXO do Mem0 raw turns, abaixo da importância prática
 
 - **Corrida completa** `FULL DONE 2026-12-08T08:07:24Z`, 500/500 válidas nos 6 braços, falha técnica 0, livro-caixa
