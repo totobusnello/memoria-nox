@@ -5,28 +5,28 @@ sidebar:
   order: 1
 ---
 
-> Q is the gating constraint. Numbers must be demonstrably better before GTM Phase 2 activates.
+> Q is the priority pillar. Claims about retrieval quality follow the technical report's erratum (v1.0.7, [10.5281/zenodo.24753587](https://doi.org/10.5281/zenodo.24753587)); see the [README](https://github.com/totobusnello/memoria-nox#where-the-numbers-stand-december-2026) for the current numbers.
 
 ## Philosophy
 
-Every ranking change ships in **shadow mode** (exposed via `/api/health.salience`) for ≥7 days before it affects real queries. If the numbers do not improve in shadow, the change does not ship to prod.
+Ranking changes are meant to ship in **shadow mode** (exposed via `/api/health.salience`) for ≥7 days before they affect real queries. Ranking changes were meant to run in shadow before activation; in May 2026 that practice was bypassed for the salience and boost changes (erratum E20). In the npm package the salience score is computed and reported but does not change the ranking unless `NOX_SALIENCE_MODE=active`.
 
 This is the shadow discipline. It applies to salience formula changes, RRF parameter tuning, section boost adjustments — everything that touches scoring.
 
 ## Current numbers
 
-| Metric | Value | Baseline |
-|---|---|---|
-| Hybrid nDCG (golden set) | 0.699 | FTS-only = 0.000 |
-| E14 language-aware RRF improvement | +1.92pp | Zero regression |
-| Vector coverage | 99.99% | — |
-| Monthly OPEX | < $11 | — |
+| Metric | Value |
+|---|---|
+| Vector coverage | ~99.99% |
+| Monthly OPEX | < $11 (reference deployment, March–May 2026) |
+
+Retrieval nDCG figures are not repeated on this page. The erratum withdrew the head-to-head claims against Mem0 and flagged the E14 and ablation figures from report v1.0.6; the README section *Where the numbers stand* carries the current, caveated results (nox-mem 3.11.4 is the latest release on npm).
 
 ## Q1 — LoCoMo benchmark
 
 Source: [`eval/locomo/README.md`](https://github.com/totobusnello/memoria-nox/tree/main/eval/locomo)
 
-LoCoMo is a conversational memory benchmark measuring retrieval precision on long-term dialogue. Harness scaffold is live; full run requires VPS with live corpus.
+LoCoMo is a conversational memory benchmark measuring retrieval precision on long-term dialogue. The harness is in the repository; results from the cross-system comparison are in the README, not on this page.
 
 ```bash
 cd eval/locomo
@@ -38,7 +38,7 @@ npm run report                # generate comparison report
 
 Source: [`eval/longmemeval/README.md`](https://github.com/totobusnello/memoria-nox/tree/main/eval/longmemeval)
 
-LongMemEval tests single-session and multi-session memory over long horizons. Standardized benchmark enabling direct comparison with competitors.
+LongMemEval tests single-session and multi-session memory over long horizons. A pre-registered study on LongMemEval_S ([protocol](https://github.com/totobusnello/memoria-nox/blob/main/eval/q4-comparison/lme-s/PROTOCOL.md)) compares the npm package with Mem0 storing raw passages; see the README for its status.
 
 ```bash
 cd eval/longmemeval
@@ -57,9 +57,9 @@ Target: p50 < 200ms at 70K chunks on VPS hardware.
 
 Source: [`benchmark/README.md`](https://github.com/totobusnello/memoria-nox/tree/main/benchmark)
 
-Public reproducible comparison framework. Generated via `GATE_VERIFIED=1 npm run comparison`.
+Public reproducible comparison framework.
 
-The COMPARISON matrix is the GTM Phase 2 gate. Until it shows superiority on LoCoMo and LongMemEval, the hero positioning stays conservative.
+[`docs/COMPARISON.md`](https://github.com/totobusnello/memoria-nox/blob/main/docs/COMPARISON.md) is a historical document: its cross-system claims are superseded by erratum v1.0.7. Positioning stays conservative and follows the README.
 
 ## Eval harness design
 

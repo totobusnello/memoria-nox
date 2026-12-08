@@ -32,8 +32,8 @@ HTTP API :18802 ─────────────────► RRF fusio
 | `chunks_fts` | FTS5 virtual table for BM25 keyword search |
 | `vec_chunks` | sqlite-vec 3072-dimensional embeddings |
 | `vec_chunk_map` | Maps vec row IDs back to chunk IDs |
-| `kg_entities` | Knowledge graph entities (~15,646) |
-| `kg_relations` | KG relations via FK IDs (~21,533) |
+| `kg_entities` | Knowledge graph entities |
+| `kg_relations` | KG relations via FK IDs |
 | `ops_audit` | Append-only operation audit log |
 | `search_telemetry` | Query logs (opt-in via `NOX_SEARCH_LOG_TEXT=1`) |
 

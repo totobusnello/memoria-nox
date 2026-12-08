@@ -14,14 +14,14 @@ Full source: [`docs/cost-model.md`](https://github.com/totobusnello/memoria-nox/
 | VPS (Hostinger) | ~$7.00 | 4 vCPU, 8GB RAM, 100GB SSD |
 | Gemini embeddings | ~$2.50 | `gemini-embedding-001` at $0.00001/1K chars |
 | Gemini KG extraction | ~$1.20 | `gemini-2.5-flash` nightly batch |
-| Total | **< $11/month** | Live corpus: 69,298 chunks |
+| Total | **< $11/month** | Corpus size at the time: ~69k chunks (May 2026) |
 
 ## Embedding cost model
 
 Using `gemini-embedding-001`:
 - Input: ~1,000 chars/chunk average
 - Cost: $0.00001 per 1K chars
-- 69,298 chunks × 1K chars = $0.69 one-time ingest
+- ~69k chunks × 1K chars ≈ $0.69 one-time ingest (May 2026 corpus)
 - Nightly delta (~500 new chunks): ~$0.005/day = $0.15/month
 
 ## KG extraction cost
