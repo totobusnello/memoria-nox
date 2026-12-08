@@ -9,7 +9,7 @@ sidebar:
 
 ## Philosophy
 
-Ranking changes are meant to ship in **shadow mode** (exposed via `/api/health.salience`) for ≥7 days before they affect real queries. Ranking changes were meant to run in shadow before activation; in May 2026 that practice was bypassed for the salience and boost changes (erratum E20). In the npm package the salience score is computed and reported but does not change the ranking unless `NOX_SALIENCE_MODE=active`.
+Ranking changes are meant to ship in **shadow mode** (exposed via `/api/health.salience`) for ≥7 days before they affect real queries; in May 2026 that practice was bypassed for the salience and boost changes (erratum v1.0.7, E20). In the npm package the salience score is computed and reported but does not change the ranking unless `NOX_SALIENCE_MODE=active`.
 
 This is the shadow discipline. It applies to salience formula changes, RRF parameter tuning, section boost adjustments — everything that touches scoring.
 
@@ -38,7 +38,7 @@ npm run report                # generate comparison report
 
 Source: [`eval/longmemeval/README.md`](https://github.com/totobusnello/memoria-nox/tree/main/eval/longmemeval)
 
-LongMemEval tests single-session and multi-session memory over long horizons. A pre-registered study on LongMemEval_S ([protocol](https://github.com/totobusnello/memoria-nox/blob/main/eval/q4-comparison/lme-s/PROTOCOL.md)) compares the npm package with Mem0 storing raw passages; see the README for its status.
+LongMemEval tests single-session and multi-session memory over long horizons. A pre-registered study on LongMemEval_S ([protocol](https://github.com/totobusnello/memoria-nox/blob/main/eval/q4-comparison/lme-s/PROTOCOL.md)) compares the npm package with Mem0 storing raw passages. It was pre-registered and run; results in [`eval/q4-comparison/lme-s/RESULTS.md`](https://github.com/totobusnello/memoria-nox/blob/main/eval/q4-comparison/lme-s/RESULTS.md).
 
 ```bash
 cd eval/longmemeval

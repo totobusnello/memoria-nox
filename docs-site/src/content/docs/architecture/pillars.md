@@ -11,12 +11,12 @@ The Q/A/P pivot (D40, 2026-05-17) reorganizes all roadmap work into three strate
 
 ## Quality (Q) — Numbers #1
 
-The primary differentiator is retrieval quality. Ranking changes are meant to ship in shadow mode for ≥7 days before they affect real queries. Ranking changes were meant to run in shadow before activation; in May 2026 that practice was bypassed for the salience and boost changes (erratum E20).
+The primary differentiator is retrieval quality. Ranking changes are meant to ship in shadow mode for ≥7 days before they affect real queries; in May 2026 that practice was bypassed for the salience and boost changes (erratum v1.0.7, E20).
 
 | Sprint | Description | Status |
 |---|---|---|
 | Q1 | LoCoMo benchmark harness | Harness in repository |
-| Q2 | LongMemEval harness | Harness in repository; LongMemEval_S study pre-registered |
+| Q2 | LongMemEval harness | Harness in repository; LongMemEval_S study pre-registered and run; results in [`eval/q4-comparison/lme-s/RESULTS.md`](https://github.com/totobusnello/memoria-nox/blob/main/eval/q4-comparison/lme-s/RESULTS.md) |
 | Q3 | Latency benchmark (p50/p95/p99) | Active |
 | Q4 | Public COMPARISON matrix | Historical; cross-system claims superseded by erratum v1.0.7 |
 
