@@ -1,0 +1,26 @@
+{
+ "H0": {
+  "different": [],
+  "n": 500,
+  "n_equal": 500,
+  "pass": true
+ },
+ "T": {
+  "different": [],
+  "n": 500,
+  "n_equal": 500,
+  "pass": true
+ },
+ "recon_3113_equals_lme_s": {
+  "different": [],
+  "n": 500,
+  "n_equal": 500
+ },
+ "stop": false,
+ "vectors": {
+  "failures": [],
+  "n": 500,
+  "n_failures": 0,
+  "pass": true
+ }
+}

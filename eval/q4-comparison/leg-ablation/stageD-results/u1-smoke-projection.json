@@ -1,0 +1,42 @@
+{
+ "cap_usd": 50.0,
+ "full": {
+  "basis": "per turn file, scaled linearly from the smoke; reservation-based money (4 chars/token, list price, x1.2)",
+  "calls": 247812.2683121019,
+  "ingest_cpu_s_serial": 94738.77546257962,
+  "questions": 500,
+  "reserved_usd": 11.778604677659237,
+  "text_chars": 261377624.18232483,
+  "turns": 246595,
+  "wall_h_at_smoke_parallelism": 7.856616175690021
+ },
+ "smoke": {
+  "calls": 6311,
+  "calls_429": 0,
+  "calls_5xx": 0,
+  "calls_error": 0,
+  "calls_ok": 6311,
+  "chunks": 6311,
+  "ingest_ms": 2412699,
+  "ingest_s_per_store_median": 181.975,
+  "ingest_s_sum": 2412.699,
+  "ledger_committed_usd": 0.29996406,
+  "ledger_reservations": 6311,
+  "paid_reserved_usd_all_attempts": 0.29996406,
+  "questions": 13,
+  "req_chars": 7334247,
+  "reserved_nusd": 299964060,
+  "retries": 0,
+  "search": {
+   "process_s_median": 24.16,
+   "questions": 13,
+   "search_ms_max": 6135.527021,
+   "search_ms_median": 3776.620279,
+   "units_median": 485
+  },
+  "text_chars": 6656467,
+  "turn_files": 6280,
+  "wall_s": 720.3,
+  "workers": 4
+ }
+}

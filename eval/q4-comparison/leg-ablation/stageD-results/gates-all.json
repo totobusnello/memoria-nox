@@ -1,0 +1,109 @@
+{
+ "H0": {
+  "different": [],
+  "n": 500,
+  "n_equal": 500,
+  "pass": true
+ },
+ "NEG": {
+  "different": [],
+  "inventory_failures": [],
+  "inventory_ok": true,
+  "n": 500,
+  "n_equal": 500,
+  "pass": true
+ },
+ "T": {
+  "different": [],
+  "n": 500,
+  "n_equal": 500,
+  "pass": true
+ },
+ "offline_parity": {
+  "different": [],
+  "n": 500,
+  "n_equal": 500,
+  "pass": true
+ },
+ "opportunities": {
+  "dedupe": {
+   "L1": {
+    "ids_dropped": 25346,
+    "questions_with_drops": 500
+   },
+   "L2": {
+    "ids_dropped": 0,
+    "questions_with_drops": 0
+   },
+   "L3": {
+    "ids_dropped": 0,
+    "questions_with_drops": 0
+   },
+   "L4": {
+    "ids_dropped": 15945,
+    "questions_with_drops": 500
+   }
+  },
+  "f1_boundary_tie": 0,
+  "f1_opportunity": 499,
+  "fusion_collisions_questions": 389,
+  "l_raw_max_abs_diff_vs_knn": 0,
+  "l_raw_valid": 500,
+  "n": 500
+ },
+ "package_arm_states": {
+  "A0": {
+   "valid": 500
+  },
+  "D-all": {
+   "valid": 500
+  },
+  "D1": {
+   "valid": 500
+  },
+  "D2": {
+   "valid": 500
+  },
+  "D3": {
+   "valid": 500
+  },
+  "D4": {
+   "valid": 500
+  },
+  "F1": {
+   "valid": 500
+  },
+  "F1xD-all": {
+   "valid": 500
+  },
+  "NEG": {
+   "valid": 500
+  }
+ },
+ "recon_3113_equals_lme_s": {
+  "different": [],
+  "n": 500,
+  "n_equal": 500
+ },
+ "stop": false,
+ "store_identity": {
+  "integrity_exits": {
+   "A0": 0,
+   "D-all": 0,
+   "D1": 0,
+   "D2": 0,
+   "D3": 0,
+   "D4": 0,
+   "F1": 0,
+   "F1xD-all": 0,
+   "NEG": 0
+  },
+  "pass": true
+ },
+ "vectors": {
+  "failures": [],
+  "n": 500,
+  "n_failures": 0,
+  "pass": true
+ }
+}
