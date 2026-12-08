@@ -191,23 +191,238 @@ def reproduce(work: Path, committed_report: Path | None = None) -> dict:
     return {"ok": ok, "n_questions": len(table), "arms": list(HISTORICAL_ARMS), "target_a": a, "target_b": b}
 
 
+# --- stage D (PROTOCOL §5, §6) --------------------------------------------------------------------------------
+
+METRICS = ("ndcg_session", "ndcg_native", "hit_session", "recall_session")
+STAGE_D_PACKAGE = ("A0", "F1", "D1", "D2", "D3", "D4", "D-all", "F1xD-all", "NEG")
+STAGE_D_OFFLINE = ("L-sem", "L-fts", "L-sem-p", "L-fts-p", "L-raw", "R-w2", "R-k10")
+PARITY_DEPENDENT = ("L-sem-p", "L-fts-p", "R-w2", "R-k10")
+REFERENCES = ("M0", "M0-off", "B-sess")
+TRIO_ARMS = ("L-sem", "L-fts", "L-sem-p", "L-fts-p", "L-raw", "F1", "D1", "D2", "D3", "D4", "D-all", "F1xD-all",
+             "R-w2", "R-k10")
+
+
+def executed(scored: dict, keys: list[str]) -> list[str]:
+    return [k for k in keys if scored.get(k) is not None]
+
+
+def common_keys(table: dict[str, dict], *scored: dict) -> list[str]:
+    """Common intersection of executed questions, in ascending question_id (the scorer's order)."""
+    return [k for k in ordered_keys(table) if all(s.get(k) is not None for s in scored)]
+
+
+def arm_summary(name: str, recs: dict[str, dict], scored: dict, table: dict[str, dict]) -> dict:
+    states: dict[str, int] = {}
+    for r in recs.values():
+        states[r["state"]] = states.get(r["state"], 0) + 1
+    ks = executed(scored, ordered_keys(table))
+    means = {m: (float(np.mean([scored[k][m] for k in ks])) if ks else None) for m in METRICS}
+    return {"arm": name, "states": states, "n_executed": len(ks), "means": means}
+
+
+def contrast_all_metrics(a: dict, b: dict, table: dict[str, dict], keys: list[str]) -> dict:
+    return {m: paired_contrast(a, b, table, m, keys) for m in METRICS} if keys else {"computed": False, "n": 0}
+
+
+def interaction(f1xd: dict, dall: dict, f1: dict, a0: dict, table: dict[str, dict], metric: str = "ndcg_session") -> dict:
+    """(F1xD-all - D-all) - (F1 - A0), per question, on the common intersection of the four arms."""
+    keys = common_keys(table, f1xd, dall, f1, a0)
+    if not keys:
+        return {"computed": False, "n": 0}
+    d = np.array([(f1xd[k][metric] - dall[k][metric]) - (f1[k][metric] - a0[k][metric]) for k in keys], dtype=float)
+    lo, hi = scorer.bootstrap(d)
+    return {"computed": True, "n": len(keys), "diff": float(d.mean()), "ci95": [lo, hi],
+            "paired_sd": float(d.std(ddof=1)) if len(d) > 1 else None, **scorer.decide(lo, hi)}
+
+
+def stability(scored: dict[str, dict], table: dict[str, dict], metric: str = "ndcg_session",
+              resamples: int = scorer.RESAMPLES, seed: int = scorer.SEED) -> dict:
+    """Family resamples (base ids), the same draws for every arm; in each, the arm(s) with the highest mean get
+    the credit, split equally on exact ties. Arms with at least one executed question, on their common
+    intersection (§5, §6)."""
+    arms = [a for a, s in scored.items() if any(v is not None for v in s.values())]
+    keys = common_keys(table, *(scored[a] for a in arms))
+    if not arms or not keys:
+        return {"computable": False, "arms": arms, "n_questions": len(keys)}
+    fams = sorted({table[k]["base_id"] for k in keys})
+    pos = {f: i for i, f in enumerate(fams)}
+    sizes = np.zeros(len(fams))
+    sums = np.zeros((len(arms), len(fams)))
+    for k in keys:
+        j = pos[table[k]["base_id"]]
+        sizes[j] += 1
+        for i, a in enumerate(arms):
+            sums[i, j] += scored[a][k][metric]
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(fams), size=(resamples, len(fams)))
+    means = sums[:, idx].sum(axis=2) / sizes[idx].sum(axis=1)  # arms x resamples
+    best = means.max(axis=0)
+    winners = means == best
+    credit = (winners / winners.sum(axis=0)).sum(axis=1) / resamples
+    return {"computable": True, "arms": arms, "n_questions": len(keys), "n_families": len(fams),
+            "questions": keys, "families": fams, "resamples": resamples, "seed": seed,
+            "share": {a: float(c) for a, c in zip(arms, credit)}}
+
+
+def stage_d_report(table: dict[str, dict], stage_d: dict[str, list[dict]], refs: dict[str, list[dict]],
+                   parity_pass: bool) -> dict:
+    keys = ordered_keys(table)
+    recs = {name: validate_new_arm(name, r, table) for name, r in stage_d.items()}
+    if not parity_pass:
+        for name in PARITY_DEPENDENT:
+            recs.pop(name, None)
+    scored = {name: score_arm(r, table) for name, r in recs.items()}
+    rrec = {name: validate_arm(name, r, table) for name, r in refs.items()}
+    rscored = {name: score_arm(r, table) for name, r in rrec.items()}
+    out: dict = {"n_questions": len(keys), "parity_pass": parity_pass,
+                 "arms": {n: arm_summary(n, recs[n], scored[n], table) for n in scored},
+                 "references": {n: arm_summary(n, rrec[n], rscored[n], table) for n in rscored}}
+    a0 = scored["A0"]
+    vs = {}
+    for name, s in scored.items():
+        if name == "A0":
+            continue
+        ks = common_keys(table, s, a0)
+        both_valid = [k for k in ks if recs[name][k]["state"] == "valid" and recs["A0"][k]["state"] == "valid"]
+        vs[name] = {"all_executed": contrast_all_metrics(s, a0, table, ks),
+                    "complete_pairs_ndcg_session": paired_contrast(s, a0, table, "ndcg_session", both_valid) if both_valid else None,
+                    "n_complete_pairs": len(both_valid)}
+    out["vs_A0"] = vs
+    if all(n in scored for n in ("F1xD-all", "D-all", "F1")):
+        out["interaction_F1xD-all"] = interaction(scored["F1xD-all"], scored["D-all"], scored["F1"], a0, table)
+    trios = {}
+    for r, rs in rscored.items():
+        for x in TRIO_ARMS:
+            if x not in scored:
+                continue
+            ks = common_keys(table, a0, rs, scored[x])
+            m = "ndcg_session"
+            trios[f"{x}|{r}"] = {"n": len(ks), "A0-R": paired_contrast(a0, rs, table, m, ks),
+                                 "X-A0": paired_contrast(scored[x], a0, table, m, ks),
+                                 "X-R": paired_contrast(scored[x], rs, table, m, ks)}
+        ks = common_keys(table, a0, rs)
+        trios[f"A0|{r}"] = {"n": len(ks), "A0-R": paired_contrast(a0, rs, table, "ndcg_session", ks)}
+    out["position_vs_references"] = trios
+    stab_arms = {n: s for n, s in scored.items() if n != "NEG"}
+    out["stability"] = stability(stab_arms, table)
+    return out
+
+
+# --- gold displacement with the step, from traces (host side: needs the traces and the stores) --------------
+
+PIPE = ("fused", "cut", "L1", "L2", "L3", "L4")
+
+
+def session_rank(ids: list, sess_of: dict, session: str):
+    seen: list[str] = []
+    for i in ids:
+        s = sess_of.get(i)
+        if s is None or s in seen:
+            continue
+        seen.append(s)
+        if s == session:
+            return len(seen)
+    return None
+
+
+def displacement_from_trace(trace: dict, sess_of: dict, gold: list[str], k: int = scorer.K) -> list[dict]:
+    """Per gold session: its session-view rank in each leg list and after each pipeline step, and the step at
+    which it first fell outside the top k (or `legs` when the fused order already had it outside)."""
+    layers = {l["layer"]: l["output"] for l in (trace.get("dedupe") or {}).get("layers", [])}
+    lists = {"fts": trace["fts"][0]["returned"] if trace.get("fts") else [], "dense": trace["dense"]["returned"],
+             "fused": trace["fusion"]["order"], "cut": trace["fusion"]["preDedupIds"],
+             **{L: layers.get(L, []) for L in ("L1", "L2", "L3")}, "L4": trace["final"]}
+    out = []
+    for g in gold:
+        ranks = {name: session_rank(ids, sess_of, g) for name, ids in lists.items()}
+        out_of = lambda r: r is None or r > k  # noqa: E731
+        step = None
+        if out_of(ranks["L4"]):
+            if out_of(ranks["fused"]):
+                step = "legs_both" if out_of(ranks["fts"]) and out_of(ranks["dense"]) else "fusion"
+            else:
+                for prev, cur in zip(PIPE, PIPE[1:]):
+                    if not out_of(ranks[prev]) and out_of(ranks[cur]):
+                        step = cur
+                        break
+        moved = [cur for prev, cur in zip(PIPE, PIPE[1:]) if ranks[prev] != ranks[cur]]
+        out.append({"session": g, "ranks": ranks, "outside_top_k_step": step, "moved_at": moved})
+    return out
+
+
+TRACED_ARMS = ("A0", "F1", "D1", "D2", "D3", "D4", "D-all", "F1xD-all", "NEG")
+
+
+def displacement(table: dict[str, dict], staged: Path, restore: Path, arms=TRACED_ARMS) -> tuple[dict, dict]:
+    """Per traced arm: every gold session's ranks per step (per question, host only) and a summary."""
+    import sqlite3
+    per_q: dict[str, dict] = {}
+    summary: dict[str, dict] = {}
+    sess_cache: dict[str, dict] = {}
+    for arm in arms:
+        steps: dict[str, int] = {}
+        moved: dict[str, int] = {}
+        n_gold = n_out = 0
+        for sk in ordered_keys(table):
+            f = staged / "state" / arm / f"{sk}.json"
+            if not f.exists():
+                continue
+            st = json.loads(f.read_text())
+            if st["state"] != "valid":
+                continue
+            tr = json.loads((Path(st["dir"]) / "trace.jsonl").read_text().split("\n")[0])  # not splitlines(): chunk text may hold U+2028 or U+0085
+            if sk not in sess_cache:
+                con = sqlite3.connect(f"file:{restore / 'stores' / 'nox' / sk / 'snapshot.db'}?mode=ro&immutable=1", uri=True)
+                sess_cache[sk] = {i: sf.removeprefix("corpus/").removesuffix(".md") for i, sf in con.execute("SELECT id, source_file FROM chunks")}
+                con.close()
+            d = displacement_from_trace(tr, sess_cache[sk], table[sk]["gold_keys"])
+            per_q.setdefault(arm, {})[sk] = d
+            for g in d:
+                n_gold += 1
+                if g["outside_top_k_step"]:
+                    n_out += 1
+                    steps[g["outside_top_k_step"]] = steps.get(g["outside_top_k_step"], 0) + 1
+                for m in g["moved_at"]:
+                    moved[m] = moved.get(m, 0) + 1
+        summary[arm] = {"gold_sessions": n_gold, "outside_top10_final": n_out, "step_where_it_left_top10": steps,
+                        "gold_sessions_whose_rank_changed_at": moved}
+    return summary, per_q
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--work", required=True, type=Path, help="restored w-full directory")
     ap.add_argument("--reproduce", action="store_true")
     ap.add_argument("--committed-report", type=Path, help="committed copy of report.json (optional second target)")
+    ap.add_argument("--stage-d", type=Path, help="stage D work dir (arms/, gates-all.json); stage 0 step 1 runs first")
+    ap.add_argument("--displacement-out", type=Path, help="with --stage-d: per-question displacement (host only)")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
-    if not a.reproduce:
-        ap.error("nothing to do: pass --reproduce")
+    if not a.reproduce and not a.stage_d:
+        ap.error("nothing to do: pass --reproduce and/or --stage-d")
     res = reproduce(a.work, a.committed_report)
+    if a.stage_d and res["ok"]:
+        table = load_table(a.work)
+        gates = json.loads((a.stage_d / "gates-all.json").read_text())
+        arms = {n: load_jsonl(a.stage_d / "arms" / f"{n}.jsonl") for n in STAGE_D_PACKAGE + STAGE_D_OFFLINE
+                if (a.stage_d / "arms" / f"{n}.jsonl").exists()}
+        refs = {n: load_arms_file(a.work, n) for n in REFERENCES + ("N-3.11.3",)}
+        rep = stage_d_report(table, arms, refs, gates["offline_parity"]["pass"])
+        summ, per_q = displacement(table, a.stage_d, a.work)
+        rep["displacement"] = summ
+        if a.displacement_out:
+            a.displacement_out.write_text(json.dumps(per_q))
+        res = {"ok": True, "stage0_step1": {"ok": True}, "stage_d": rep}
     text = json.dumps(res, indent=2, sort_keys=True)
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(text + "\n")
-    print(text if not res["ok"] else json.dumps({"ok": True, "n_questions": res["n_questions"],
-                                                  "target_a_pairs": res["target_a"]["pairs"],
-                                                  "target_b": {k: v["ok"] for k, v in res["target_b"].items()}}))
+    if a.stage_d:
+        print(json.dumps({"ok": res["ok"]}))
+    else:
+        print(text if not res["ok"] else json.dumps({"ok": True, "n_questions": res["n_questions"],
+                                                      "target_a_pairs": res["target_a"]["pairs"],
+                                                      "target_b": {k: v["ok"] for k, v in res["target_b"].items()}}))
     return 0 if res["ok"] else 1
 
 

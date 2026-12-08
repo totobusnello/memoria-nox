@@ -1,0 +1,80 @@
+{
+ "g5_integrity_errors": 0,
+ "g8_legs": [
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  },
+  {
+   "dense": "ran",
+   "fts": "ran",
+   "fts_batches": 1
+  }
+ ],
+ "l_raw_valid": 13,
+ "note": "smoke timing and gate check only; U1 numbers are not reported from the smoke",
+ "process_s_median": 24.16,
+ "questions": 13,
+ "search_ms_max": 6135.527021,
+ "search_ms_median": 3776.620279,
+ "states": {
+  "valid": 13
+ },
+ "units_median": 485
+}

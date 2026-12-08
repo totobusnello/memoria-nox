@@ -1,0 +1,161 @@
+{
+ "checks": [
+  {
+   "name": "A0 fixture run valid",
+   "ok": true,
+   "status": 0
+  },
+  {
+   "a0": 20,
+   "name": "F1: default FTS list capped at 20",
+   "ok": true
+  },
+  {
+   "f1": 33,
+   "name": "F1: a 21st FTS match enters with NOX_FTS_CANDIDATES=n",
+   "ok": true
+  },
+  {
+   "counted": 33,
+   "name": "F1: opportunity counted offline before the cap",
+   "ok": true
+  },
+  {
+   "dropped": [
+    28,
+    29
+   ],
+   "name": "L1: a planted chunk is dropped by the layer",
+   "ok": true
+  },
+  {
+   "dropped": [
+    28,
+    29
+   ],
+   "name": "L1: the same chunk is kept when D1 skips the layer",
+   "ok": true
+  },
+  {
+   "dropped": [
+    31
+   ],
+   "name": "L2: a planted chunk is dropped by the layer",
+   "ok": true
+  },
+  {
+   "dropped": [
+    31
+   ],
+   "name": "L2: the same chunk is kept when D2 skips the layer",
+   "ok": true
+  },
+  {
+   "dropped": [
+    27
+   ],
+   "name": "L4: a planted chunk is dropped by the layer",
+   "ok": true
+  },
+  {
+   "dropped": [
+    27
+   ],
+   "name": "L4: the same chunk is kept when D4 skips the layer",
+   "ok": true
+  },
+  {
+   "input_pos": 8,
+   "name": "L3: planted note moved ahead of benched lessons with the layer on",
+   "ok": true,
+   "output_pos": 6
+  },
+  {
+   "name": "L3: order kept when D3 skips it",
+   "ok": true
+  },
+  {
+   "name": "R-w2: recomputer equals the package with NOX_RRF_W_SEM",
+   "ok": true
+  },
+  {
+   "name": "R-w2: fused order inverted relative to A0",
+   "ok": true
+  },
+  {
+   "name": "R-k10: recomputer equals the package with NOX_RRF_K",
+   "ok": true
+  },
+  {
+   "name": "R-k10: fused order inverted relative to A0",
+   "ok": true
+  },
+  {
+   "name": "offline parity on the fixture (A0-recomputed == A0)",
+   "ok": true
+  },
+  {
+   "name": "fixture fusion contains an RRF tie (first-insertion order exercised)",
+   "ok": true
+  },
+  {
+   "a0": 1.2,
+   "name": "NEG: boosted chunk's FTS score changes",
+   "neg": 0.48,
+   "ok": true
+  },
+  {
+   "a0": 8.1,
+   "name": "NEG: boosted chunk's dense score changes",
+   "neg": 4.77,
+   "ok": true
+  },
+  {
+   "legs": {
+    "dense": "ran",
+    "fts": "sql_error",
+    "fts_batches": 1
+   },
+   "name": "injection prepare_throws: fts leg recorded as sql_error, attempt not valid",
+   "ok": true,
+   "status": 4
+  },
+  {
+   "legs": {
+    "dense": "ran",
+    "fts": "sql_error",
+    "fts_batches": 1
+   },
+   "name": "injection all_throws: fts leg recorded as sql_error, attempt not valid",
+   "ok": true,
+   "status": 4
+  },
+  {
+   "legs": {
+    "dense": "fallback",
+    "fts": "ran",
+    "fts_batches": 1
+   },
+   "name": "injection empty_vec: dense leg recorded as fallback, attempt not valid",
+   "ok": true,
+   "status": 4
+  },
+  {
+   "legs": {
+    "dense": "fallback",
+    "fts": "ran",
+    "fts_batches": 1
+   },
+   "name": "injection embed_fail: dense leg recorded as fallback, attempt not valid",
+   "ok": true,
+   "status": 4
+  },
+  {
+   "name": "environment: a non-dummy key is refused",
+   "ok": true
+  }
+ ],
+ "failed": [],
+ "n_checks": 25,
+ "ok": true
+}
