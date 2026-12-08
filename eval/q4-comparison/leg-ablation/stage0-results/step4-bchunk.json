@@ -1,0 +1,2670 @@
+{
+ "arm_means": {
+  "B-chunk": {
+   "hit_session": 0.982,
+   "n": 500,
+   "ndcg_session": 0.8776318013900551,
+   "recall_session": 0.9410333333333333
+  },
+  "B-sess": {
+   "hit_session": 0.99,
+   "n": 500,
+   "ndcg_session": 0.8996566629229732,
+   "recall_session": 0.9519
+  },
+  "N-3.11.3": {
+   "hit_session": 0.992,
+   "n": 500,
+   "ndcg_session": 0.9118524410740635,
+   "recall_session": 0.9605
+  }
+ },
+ "bsess_reproduction": {
+  "identical": 500,
+  "not_identical": [],
+  "pass": true,
+  "total": 500
+ },
+ "contrasts": [
+  {
+   "contrast": "B-chunk - B-sess",
+   "hit_session": {
+    "ci95": [
+     -0.02,
+     0.002
+    ],
+    "computed": true,
+    "diff": -0.008,
+    "direction": "no difference shown",
+    "mean_a": 0.982,
+    "mean_b": 0.99,
+    "n": 500,
+    "paired_sd": 0.12636429824813447,
+    "practical": "interval [-0.0200, 0.0020] relative to \u00b10.03: no equivalence claimed"
+   },
+   "ndcg_session": {
+    "ci95": [
+     -0.031122193559627604,
+     -0.013446336964121538
+    ],
+    "computed": true,
+    "diff": -0.022024861532917994,
+    "direction": "lower",
+    "mean_a": 0.8776318013900551,
+    "mean_b": 0.8996566629229732,
+    "n": 500,
+    "paired_sd": 0.09954735917922021,
+    "practical": "a difference, of uncertain practical importance"
+   },
+   "recall_session": {
+    "ci95": [
+     -0.020933333333333335,
+     -0.0017000000000000001
+    ],
+    "computed": true,
+    "diff": -0.010866666666666667,
+    "direction": "lower",
+    "mean_a": 0.9410333333333333,
+    "mean_b": 0.9519,
+    "n": 500,
+    "paired_sd": 0.10842757834683474,
+    "practical": "below practical importance"
+   }
+  },
+  {
+   "contrast": "N-3.11.3 - B-chunk",
+   "hit_session": {
+    "ci95": [
+     0.0,
+     0.02
+    ],
+    "computed": true,
+    "diff": 0.01,
+    "direction": "no difference shown",
+    "mean_a": 0.992,
+    "mean_b": 0.982,
+    "n": 500,
+    "paired_sd": 0.11801633662939569,
+    "practical": "interval [0.0000, 0.0200] relative to \u00b10.03: no equivalence claimed"
+   },
+   "ndcg_session": {
+    "ci95": [
+     0.018547421707652206,
+     0.05062081850637212
+    ],
+    "computed": true,
+    "diff": 0.03422063968400833,
+    "direction": "higher",
+    "mean_a": 0.9118524410740635,
+    "mean_b": 0.8776318013900551,
+    "n": 500,
+    "paired_sd": 0.1819692953316001,
+    "practical": "a difference, of uncertain practical importance"
+   },
+   "recall_session": {
+    "ci95": [
+     0.009699166666666667,
+     0.029966666666666666
+    ],
+    "computed": true,
+    "diff": 0.019466666666666667,
+    "direction": "higher",
+    "mean_a": 0.9605,
+    "mean_b": 0.9410333333333333,
+    "n": 500,
+    "paired_sd": 0.1141363355600619,
+    "practical": "below practical importance"
+   }
+  },
+  {
+   "contrast": "N-3.11.3 - B-sess",
+   "hit_session": {
+    "ci95": [
+     -0.004,
+     0.01
+    ],
+    "computed": true,
+    "diff": 0.002,
+    "direction": "no difference shown",
+    "mean_a": 0.992,
+    "mean_b": 0.99,
+    "n": 500,
+    "paired_sd": 0.07751139291784225,
+    "practical": "interval [-0.0040, 0.0100] relative to \u00b10.03: no equivalence claimed"
+   },
+   "ndcg_session": {
+    "ci95": [
+     -0.001931566336176173,
+     0.02679972262664111
+    ],
+    "computed": true,
+    "diff": 0.012195778151090336,
+    "direction": "no difference shown",
+    "mean_a": 0.9118524410740635,
+    "mean_b": 0.8996566629229732,
+    "n": 500,
+    "paired_sd": 0.16495512646275248,
+    "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+   },
+   "recall_session": {
+    "ci95": [
+     0.00043333333333333315,
+     0.016900833333333323
+    ],
+    "computed": true,
+    "diff": 0.008600000000000002,
+    "direction": "higher",
+    "mean_a": 0.9605,
+    "mean_b": 0.9519,
+    "n": 500,
+    "paired_sd": 0.09372684008444722,
+    "practical": "below practical importance"
+   }
+  }
+ ],
+ "label": "exploratory, post-selection; session view only",
+ "per_question": {
+  "B-chunk": {
+   "0003d49bf21a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "00cbbbdfb574": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "013900948a5a": {
+    "hit_session": 0.0,
+    "ndcg_session": 0.0,
+    "recall_session": 0.0
+   },
+   "01a2c3abb5f1": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8395700624665824,
+    "recall_session": 1.0
+   },
+   "01b116a48bfa": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "01cbad994f15": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "026e4251d2f0": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "02a60d16192b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "02de2415a4d5": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.1480409554829326,
+    "recall_session": 0.3333333333333333
+   },
+   "0397d32d81cb": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.4632423659320675,
+    "recall_session": 0.6666666666666666
+   },
+   "04848d7cf0c2": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "04a4ffcf956e": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.38685280723454163,
+    "recall_session": 1.0
+   },
+   "04a705476e17": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "04a966f38d43": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "0520d8718196": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "052b492114a3": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "059f3acf0cbf": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "05e89de80e55": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6052602440527057,
+    "recall_session": 1.0
+   },
+   "06165b24da29": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8726787744521319,
+    "recall_session": 1.0
+   },
+   "06d676509bcd": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.43067655807339306,
+    "recall_session": 1.0
+   },
+   "06ec36160e06": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "077522ed1e25": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "07be84b9cc5a": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8519590445170673,
+    "recall_session": 1.0
+   },
+   "07efb45a6ab3": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "090c90fcdf57": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "09ed9f40ce6a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "09f74b1fa028": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "0a329241e029": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "0be17c24d03b": {
+    "hit_session": 0.0,
+    "ndcg_session": 0.0,
+    "recall_session": 0.0
+   },
+   "0bfa7fa79708": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "0c6ea7ed47d5": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "0caa85ac0d30": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "0d4191c99644": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "0d6a43ef2016": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.43067655807339306,
+    "recall_session": 1.0
+   },
+   "0d6de73fb622": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "0dae89a87774": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6934264036172708,
+    "recall_session": 1.0
+   },
+   "0dc87d32c7e6": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "0e6bed0d6017": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "0f7fb3da2bee": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6364391809889587,
+    "recall_session": 0.6666666666666666
+   },
+   "0f9710518316": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8357799744028238,
+    "recall_session": 0.8
+   },
+   "0f9d53e6c977": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "0fc730d0ef78": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "0fd49273f0c1": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8772153153380493,
+    "recall_session": 1.0
+   },
+   "0fd74f908490": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "106451106091": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1065f40b0779": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "106b155da943": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "10a7bef81d85": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8048099750039491,
+    "recall_session": 0.75
+   },
+   "10b94806069b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "10bb07bf63ee": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "12afc91ac2f2": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8248239677678634,
+    "recall_session": 0.8
+   },
+   "133954c35fcd": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.23719771276929622,
+    "recall_session": 0.5
+   },
+   "138eea8104ad": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8772153153380493,
+    "recall_session": 1.0
+   },
+   "148bf45e0a21": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9709286432396581,
+    "recall_session": 1.0
+   },
+   "14e9145c343c": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6309297535714575,
+    "recall_session": 1.0
+   },
+   "1526cd180a82": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6131471927654584,
+    "recall_session": 0.5
+   },
+   "15672f39f8c8": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "159fd9edaf6a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "15ca903ce3b1": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "16259b47e639": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "173307ef3d7c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1816515b045a": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5706417189553201,
+    "recall_session": 1.0
+   },
+   "18175415668e": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1842bfdb4ed8": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5,
+    "recall_session": 1.0
+   },
+   "185062b97bbf": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "18eaf0072b9b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "18fc5c86a6f9": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1950cf962bfa": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.2685357229842324,
+    "recall_session": 0.5
+   },
+   "1951bf5eaf8e": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "19adac1445af": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "19dd96053035": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.3065735963827292,
+    "recall_session": 0.5
+   },
+   "1aab66815708": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.21840743681816419,
+    "recall_session": 0.5
+   },
+   "1b0cf6204f2d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1c80a3b1799d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1cfe2af06f48": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1d11693c1915": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.43067655807339306,
+    "recall_session": 1.0
+   },
+   "1de203288b00": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1de8bd8fad35": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1e7bd2228ef8": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1f512b356a41": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "1f5d776abf09": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "20a6ccf6f9f0": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5714285040141098,
+    "recall_session": 1.0
+   },
+   "21014fe54745": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "216bec466708": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "22716cccbb4d": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8539316501572937,
+    "recall_session": 0.8
+   },
+   "22de5821f077": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "2477534fa89b": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8710785440003369,
+    "recall_session": 1.0
+   },
+   "24fe5f7a6026": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "2528a60c2bed": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "258455b06753": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "259a07ba408b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "263d86863614": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "27099e1be56d": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7039180890341347,
+    "recall_session": 0.6666666666666666
+   },
+   "28455e20c957": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "2888f3fd80f2": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5413996682199069,
+    "recall_session": 0.5
+   },
+   "2902bcfc1f9f": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "2938556dfaf1": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9325210919548239,
+    "recall_session": 1.0
+   },
+   "2a099de562c3": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "2b3f06236fcc": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.38685280723454163,
+    "recall_session": 1.0
+   },
+   "2c98d4b6f0f2": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "2cc36cb3c944": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "2e2c6b17bd75": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "2e480cebd6f4": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "2e7001902620": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "2f8af330dc59": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "2ff5cd29de77": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3106cc8ffff1": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "316d407c4370": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "318cfab0a15d": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6309297535714575,
+    "recall_session": 1.0
+   },
+   "31929fb02727": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3252bd7a7c64": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "32804187222b": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6309297535714575,
+    "recall_session": 1.0
+   },
+   "338139ba243a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "33eef5defeba": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6309297535714575,
+    "recall_session": 1.0
+   },
+   "340d41476506": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "363bd3293724": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "36d5f37fd50d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "36eee3f1b8c4": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3766cdba2cac": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "377aec89cea7": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "37af76063072": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "37e431163301": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "37e84808884b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "38260e98686d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "390fdb06f072": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "398517dc8eff": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "39a981f25a73": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "39bc5167a3df": {
+    "hit_session": 0.0,
+    "ndcg_session": 0.0,
+    "recall_session": 0.0
+   },
+   "39c8ffdb88d7": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "39e70b7283ce": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3b206ff98cf7": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3b8818239790": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3c03c7f020cf": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3d672834e4c0": {
+    "hit_session": 0.0,
+    "ndcg_session": 0.0,
+    "recall_session": 0.0
+   },
+   "3db5b16d3da7": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3e045733fba4": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3e22054d35aa": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3e57a49acb02": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3e7699dd89b0": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9674679834891693,
+    "recall_session": 1.0
+   },
+   "3ec2f555364d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "3f769578ce6b": {
+    "hit_session": 0.0,
+    "ndcg_session": 0.0,
+    "recall_session": 0.0
+   },
+   "40b9b4d81135": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "420007b95f1f": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "42ce9398bc57": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6934264036172708,
+    "recall_session": 1.0
+   },
+   "459eac1ce3b2": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "45c964883548": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "47eb888b464b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "486df9ae8b43": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "48d030bb8598": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "48ed2d383f66": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "490ddc9d41e7": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5580107938044674,
+    "recall_session": 0.6
+   },
+   "495247b8d495": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5706417189553201,
+    "recall_session": 1.0
+   },
+   "4a2f99ac5f8c": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6934264036172708,
+    "recall_session": 1.0
+   },
+   "4a6470d913b6": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "4a9b76bb914e": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "4b4d59dc5d95": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "4b8ca5b40983": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "4ba4d15d4c43": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "4cf2ec1f5d97": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "4d150329d92d": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8503449055347546,
+    "recall_session": 1.0
+   },
+   "4d2d366c6b8a": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9325210919548239,
+    "recall_session": 1.0
+   },
+   "4e20598336e3": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "4e8a77242041": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "4f5222963760": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "502d636781d0": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "52a349069da9": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "53ac74672cd9": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.31546487678572877,
+    "recall_session": 1.0
+   },
+   "5486e3c72dd6": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "549f0171f5a7": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "563b924e48b4": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.3562071871080222,
+    "recall_session": 1.0
+   },
+   "5717960f765d": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.3065735963827292,
+    "recall_session": 0.5
+   },
+   "577671665346": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5437713091520254,
+    "recall_session": 1.0
+   },
+   "57f4c2a59d7b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "586302d8eb63": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "5888215a6d3a": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6131471927654584,
+    "recall_session": 0.5
+   },
+   "58f1fbc77e98": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "5a0084d16f5e": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6131471927654584,
+    "recall_session": 0.5
+   },
+   "5b0daf9f9ce0": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5,
+    "recall_session": 1.0
+   },
+   "5b24f9ad97ae": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "5bb433b90c47": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.715663226334951,
+    "recall_session": 1.0
+   },
+   "5bbc429910e0": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "5bc44b1a269b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "5c49b4b06014": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7903864795495061,
+    "recall_session": 1.0
+   },
+   "5c797d95db0d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "5ced2c67e9f6": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9709286432396581,
+    "recall_session": 1.0
+   },
+   "5e5b746cdb77": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "5e8a13fc927f": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5931729515195112,
+    "recall_session": 1.0
+   },
+   "5f1c51dd453a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "5f541f6c6a86": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "6009b265293e": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6309297535714575,
+    "recall_session": 1.0
+   },
+   "605bc16d074a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "616a2cc00336": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.43067655807339306,
+    "recall_session": 1.0
+   },
+   "619ae03a0ab6": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "619c93622966": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "619efaec8f42": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "61a471ef7e0a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "61ae67f1c18b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "623b8989d605": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6131471927654584,
+    "recall_session": 0.5
+   },
+   "62487412c272": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8270433092474515,
+    "recall_session": 1.0
+   },
+   "6258f7aeede8": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8772153153380493,
+    "recall_session": 1.0
+   },
+   "62e906278321": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "63a103113626": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "64071881836e": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "64491d6fa2e4": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "6449bf72ae52": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "64ea62a189fb": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "659e814ff657": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "65e3e335d0b4": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "65e86e8c7522": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "66415d0607cc": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "66e96b579789": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "689908403234": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "69341ccfb86d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "69ab5df195d6": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5307212739772434,
+    "recall_session": 0.6666666666666666
+   },
+   "6ae0c5335386": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "6b63d14a3950": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.42177340954886444,
+    "recall_session": 1.0
+   },
+   "6cc35b3292fd": {
+    "hit_session": 0.0,
+    "ndcg_session": 0.0,
+    "recall_session": 0.0
+   },
+   "6ce81eb2c170": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "6d75c36ad335": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "6db96aa792a8": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "6e33999bc180": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "6ea6fbde7e54": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6934264036172708,
+    "recall_session": 1.0
+   },
+   "6f23c1735503": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "6f2f00d190bd": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "704a7256c86f": {
+    "hit_session": 0.0,
+    "ndcg_session": 0.0,
+    "recall_session": 0.0
+   },
+   "7150bb64f988": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "71f4df337ee8": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "73fbe2ea5644": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "74570ecb845e": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7466afb144b5": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "75211726e178": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "755202627f73": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "768eaeb00fb9": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "777068fd1179": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "78956ae4a14f": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.640293831648171,
+    "recall_session": 1.0
+   },
+   "78ca1c6c8382": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "78efb7a4c719": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.3010299956639812,
+    "recall_session": 1.0
+   },
+   "79a2fbe33b24": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7b350e2ed619": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7c4b16dc49eb": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7cd20d45ffa3": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7d8636d83fad": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7d8b22a7899d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7eae8eba2e78": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.3562071871080222,
+    "recall_session": 1.0
+   },
+   "7ecdee403b9f": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7eecc8972af5": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7ef90c781edc": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7f03702724eb": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.19342640361727081,
+    "recall_session": 0.5
+   },
+   "7f1457eff244": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7f3b390ace15": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "7fc7b30672dc": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8315546295836225,
+    "recall_session": 1.0
+   },
+   "80700f962dde": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8503449055347546,
+    "recall_session": 1.0
+   },
+   "80884efede13": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.86034433104172,
+    "recall_session": 1.0
+   },
+   "8127803bd70b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "812ac878a7ad": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "813a7d810c21": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "816c7d96e941": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.17723928678404774,
+    "recall_session": 0.5
+   },
+   "824bcd42d024": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "82ca278ff760": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8301849b50bc": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "835f07f55f28": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6131471927654584,
+    "recall_session": 0.5
+   },
+   "8648bcc4c2a6": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6309297535714575,
+    "recall_session": 1.0
+   },
+   "86e1dd0f8a48": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9043980816456213,
+    "recall_session": 1.0
+   },
+   "8751d3b52910": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9674679834891693,
+    "recall_session": 1.0
+   },
+   "875be3bbeeb7": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7039180890341347,
+    "recall_session": 0.6666666666666666
+   },
+   "8787ec19e4eb": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "87db4c1d46c4": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8175295903539445,
+    "recall_session": 1.0
+   },
+   "894801fe513a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "89a0398f569b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8a0b36d8393a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8b29087c46f9": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8b6086a04192": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.4621520097001457,
+    "recall_session": 0.6
+   },
+   "8c301636244e": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6131471927654584,
+    "recall_session": 0.5
+   },
+   "8c797a0816df": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.3044671974905181,
+    "recall_session": 0.6666666666666666
+   },
+   "8c8197b6a461": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8d6c29d2a737": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8da3633b35fd": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8dd45c63b6f3": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8e3b7b132d39": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8f356b0376f0": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6309297535714575,
+    "recall_session": 1.0
+   },
+   "8f3f55cc7625": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8f56c1bbb767": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "8f8544dccebd": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9058ee9bf3e1": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "909150426c91": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.786448942643397,
+    "recall_session": 0.8
+   },
+   "90a623f2f68f": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8503449055347546,
+    "recall_session": 1.0
+   },
+   "90b8b062259e": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.38685280723454163,
+    "recall_session": 0.5
+   },
+   "91fbf5112438": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "92242a48687c": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "92902bef4363": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6509209298071326,
+    "recall_session": 1.0
+   },
+   "92d18d0d0cb9": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "933ef9c2f1f5": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8318724637288826,
+    "recall_session": 0.75
+   },
+   "9342058d8c09": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9409c7f8d098": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.43067655807339306,
+    "recall_session": 1.0
+   },
+   "96b9f58703c5": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7653606369886217,
+    "recall_session": 0.6666666666666666
+   },
+   "978613281726": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5,
+    "recall_session": 1.0
+   },
+   "983ad060b692": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "9979c8b190e1": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "99a6d56891ca": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "99dc1841d873": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9a5a055ae18d": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8175295903539445,
+    "recall_session": 1.0
+   },
+   "9a5dc2518611": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9b427f151663": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9b536d0982b7": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6309297535714575,
+    "recall_session": 1.0
+   },
+   "9d47c8163c27": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9d8772d78bdd": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9d9e1387bcda": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6131471927654584,
+    "recall_session": 0.5
+   },
+   "9da421ee0f6c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9db18fa8ae34": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9e79c1e464fb": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9f8f0cae965a": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9060254355346823,
+    "recall_session": 1.0
+   },
+   "9fada4455252": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "9fd9f5970e00": {
+    "hit_session": 0.0,
+    "ndcg_session": 0.0,
+    "recall_session": 0.0
+   },
+   "a01557dff89e": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5833416105149332,
+    "recall_session": 1.0
+   },
+   "a062d7131c2e": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9469024295259745,
+    "recall_session": 1.0
+   },
+   "a06df46e1583": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6947702914378464,
+    "recall_session": 1.0
+   },
+   "a1bdbfa5de52": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9456352704673576,
+    "recall_session": 1.0
+   },
+   "a218cab4f0e6": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a231fc25c2dc": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a24d79210a17": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a2dbaa6f7e94": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a2dfc9b7b082": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a39b8d5ca266": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a3b425c3cc9d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a3ceab8c309d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a44c03fc5e6c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a5b89619cf44": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a68f7edc2ce1": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9930783166417602,
+    "recall_session": 1.0
+   },
+   "a9c59dd0db9c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "a9df70c15f8e": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "aa0b5d124a22": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ab28959ee77e": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8772153153380493,
+    "recall_session": 1.0
+   },
+   "ac7e54cc1e2a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ad02080c28ad": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "ad85e3d97cc0": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "adabb0aa6363": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ae981053adba": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ae9f031a1b79": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6934264036172708,
+    "recall_session": 1.0
+   },
+   "aec16a6c0216": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "afdca34c4c78": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "afe6136ac2c8": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b0242198171d": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.2640681225725909,
+    "recall_session": 0.5
+   },
+   "b0496ac54227": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.34620964322385606,
+    "recall_session": 0.5
+   },
+   "b0a52803f0ba": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b0e2a8f0d513": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b1896a8d8a70": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b1f023e57b50": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b25a885f40aa": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b2a402b49d26": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b395d7d3b9d9": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.3065735963827292,
+    "recall_session": 0.5
+   },
+   "b430e2f0a58c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b55540571cf3": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b69e20e5b5b5": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b75325f50323": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b76fcc16687d": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6934264036172708,
+    "recall_session": 1.0
+   },
+   "b842d888dcb6": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b845413e3c2c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "b89352190216": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ba3be4b24b71": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8503449055347546,
+    "recall_session": 1.0
+   },
+   "bad43b523525": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6052602440527057,
+    "recall_session": 1.0
+   },
+   "bb552e266519": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "bb7ade1731e3": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "bba4adf8f767": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "bc8594517f78": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6309297535714575,
+    "recall_session": 1.0
+   },
+   "bc8ea52bdb1c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "bc9a6365fc2a": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7653606369886217,
+    "recall_session": 0.6666666666666666
+   },
+   "bcef00926d61": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "bdfecc34cceb": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9060254355346823,
+    "recall_session": 1.0
+   },
+   "bead9290f966": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "beec35a8e1b8": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "bf734ba12572": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "bfb8a18c5492": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5,
+    "recall_session": 1.0
+   },
+   "c0b87273702a": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "c165ec899be4": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "c17a1745d6d8": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8070380459557518,
+    "recall_session": 1.0
+   },
+   "c18c7d30e5e4": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.1480409554829326,
+    "recall_session": 0.3333333333333333
+   },
+   "c22e38107177": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "c2573aeaa9ba": {
+    "hit_session": 0.0,
+    "ndcg_session": 0.0,
+    "recall_session": 0.0
+   },
+   "c42f2a8c2b0a": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.4525081529734507,
+    "recall_session": 0.6666666666666666
+   },
+   "c46549bc8114": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "c49e4a325c9d": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6366824387328317,
+    "recall_session": 0.5
+   },
+   "c4a997975b0b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "c4c60cba3ea3": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "c5e97f4423d5": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "c607f80b2cea": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8854598815714874,
+    "recall_session": 1.0
+   },
+   "c6c27af4bb7d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "c7d0de9ccb51": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "c8caa33bd683": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ca6b3f8bc509": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8503449055347546,
+    "recall_session": 1.0
+   },
+   "ca7d7e6226e9": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5109559939712153,
+    "recall_session": 1.0
+   },
+   "cad3d583543a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "cb685fee2bc9": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.3065735963827292,
+    "recall_session": 0.5
+   },
+   "cb9a6ef735aa": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "cc3e5ad5cf06": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "cc88b1bad5eb": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "cd10331212d1": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "cd76e4acda19": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "cf255dc3b341": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "cf680b705933": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d09df4aa15ac": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d09f39e82ba5": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8503449055347546,
+    "recall_session": 1.0
+   },
+   "d12d673d2920": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d18977d8b428": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d2335ad27e7a": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6934264036172708,
+    "recall_session": 1.0
+   },
+   "d2aa67b29aec": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d2ec50fcdd45": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d301f8642165": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d6c679fe7ccc": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d756ed2eebea": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d76fe54c8739": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7757386182436072,
+    "recall_session": 0.75
+   },
+   "d7985a1ae461": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d799390be8d6": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d7bf0387f6d6": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d7c72d1368f3": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d94828e908d9": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "d9ce1b57856c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "da6d410e78b0": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8278123145308894,
+    "recall_session": 1.0
+   },
+   "db1b62c13143": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9217868789962071,
+    "recall_session": 1.0
+   },
+   "dc0a88bce600": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "dc3ba74e02a9": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9674679834891693,
+    "recall_session": 1.0
+   },
+   "dcc8b10d18b0": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "dd161dd75760": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "de7a3b6b6054": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "df2ec4fcbb84": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e088e43f05c8": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e0ad512db423": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7316362001126298,
+    "recall_session": 0.6666666666666666
+   },
+   "e27faa0b46ea": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e341f14ef0fe": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e3675aa6479c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e48d51a59b65": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e4ceb9e838b7": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e51228fa0a73": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e716581f03df": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5,
+    "recall_session": 1.0
+   },
+   "e78216217342": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e8c49f8c1c81": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e92a51db1a37": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e957f61b2bfd": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6240505200038379,
+    "recall_session": 1.0
+   },
+   "e958d21cf643": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "e990ac783741": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6131471927654584,
+    "recall_session": 0.5
+   },
+   "e99d071592d9": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ea0ccb70c67b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ea3d5ca641ec": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "eaf57ade78c0": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5531464700081437,
+    "recall_session": 0.4
+   },
+   "eb255f1873b1": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "eb911eb05b4a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ebae7dd63b51": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ebff0f1f928f": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7653606369886217,
+    "recall_session": 0.6666666666666666
+   },
+   "ec6e573f9ac9": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ed3a7aca29df": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.9197207891481876,
+    "recall_session": 1.0
+   },
+   "ed6fe292939c": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8072467605676945,
+    "recall_session": 1.0
+   },
+   "ee2b50634f9e": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ef292ebbfe0a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ef5e8a24d2fe": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ef827e0c5286": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "efc365b411ed": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f00c20453d2d": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f03860bbd4ab": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7315682114753617,
+    "recall_session": 1.0
+   },
+   "f03c2ca2a592": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8772153153380493,
+    "recall_session": 1.0
+   },
+   "f03c3abf9c65": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f0866f91cbb3": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f23b0bd18d4a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f29323aa26eb": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f2d8f4a6a03c": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6131471927654584,
+    "recall_session": 0.5
+   },
+   "f317b0928aeb": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6131471927654584,
+    "recall_session": 0.5
+   },
+   "f32318280e61": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f3dd4888171c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f480fb276440": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f62e5c29850b": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5,
+    "recall_session": 1.0
+   },
+   "f67e842f2c4b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f759ad6786f6": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7870111744655099,
+    "recall_session": 0.8
+   },
+   "f77b1e12bbed": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f82c5d037a06": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.6934264036172708,
+    "recall_session": 1.0
+   },
+   "f840a1b3036c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f8e82d5352d4": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f9016057153a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f9ac97706f7c": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "f9e533cda586": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fa21cc9b4d6f": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fa336d9935f0": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fa9837a95691": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fab0d5c9d4a4": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fae2e5693bb5": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8772153153380493,
+    "recall_session": 1.0
+   },
+   "fb33236e9007": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fbfa4aa425fe": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5,
+    "recall_session": 1.0
+   },
+   "fc0fc2ebbaa2": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fc62a859decd": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fd1974eda60e": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fd7a1736aadc": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fda8ef4bd7a8": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fe0ec01b07c4": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8772153153380493,
+    "recall_session": 1.0
+   },
+   "fe0fc7074546": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fe670a88e6ca": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "febfb5d0d08b": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "fed1ac76dac0": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.5307212739772434,
+    "recall_session": 0.6666666666666666
+   },
+   "fefb02bf8d3f": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ff78725e1d3b": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.3562071871080222,
+    "recall_session": 1.0
+   },
+   "ff7b12250b77": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.8772153153380493,
+    "recall_session": 1.0
+   },
+   "ff827c42eb39": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ff99e428539a": {
+    "hit_session": 1.0,
+    "ndcg_session": 1.0,
+    "recall_session": 1.0
+   },
+   "ffc3dfbba1b7": {
+    "hit_session": 1.0,
+    "ndcg_session": 0.7977228895450266,
+    "recall_session": 1.0
+   }
+  }
+ }
+}
