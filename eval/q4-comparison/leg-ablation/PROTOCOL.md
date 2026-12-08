@@ -1,6 +1,7 @@
 # Protocol: where nox-mem 3.11.3 loses rank on LongMemEval_S (unit, legs, fusion, filters), a diagnostic study
 
-Status: **v2.1, after the third review round; awaiting the owner's approval to freeze. Nothing run.** Owner's decisions (2026-12-08): study approved
+Status: **v2.1, approved by the owner on 2026-12-08 at 15:07 BRT ("aprovo") and frozen on `main` before any
+stage 0 computation or scored call. Nothing run.** Any later change is a dated amendment in §12. Owner's decisions (2026-12-08): study approved
 ("5. de acordo", ~14h BRT), unit granularity included ("6. vamos colocar no estudo"), cap US$ 50 and nox-mem 3.11.5
 with switches ("2. ok", "3. ok", 14:14 BRT), second review round ("2. sim", 14:38 BRT), third round ("pode ir pra rodada 3", 14:58 BRT). Three rounds of two voices:
 v0 challenged (Codex and Kimi, "redesign"), v1 reviewed (both "approve after the listed changes"), v2 checked (both "freeze
@@ -280,3 +281,7 @@ v2 → v2.1 (round 3, operational):
 | Depths, offline replay rules (order, key, ties, cut, score conversion) and leg states fixed | Codex |
 | Stage 0 controls and B-chunk declared session-view only | Codex |
 | States kept per pair when U1 stops; common intersections for interactions, trios and stability | Codex |
+
+## 12. Amendments
+
+(none)
