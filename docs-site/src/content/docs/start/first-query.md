@@ -49,10 +49,10 @@ The answer primitive (P1) retrieves relevant chunks, composes a cited response, 
 
 ```bash
 nox-mem stats
-# chunks: 69,298
-# embedded: 69,295 (99.99%)
-# kg_entities: 15,646
-# kg_relations: 21,533
+# chunks: <count>
+# embedded: <count>
+# kg_entities: <count>
+# kg_relations: <count>
 ```
 
 Or via the HTTP API:
