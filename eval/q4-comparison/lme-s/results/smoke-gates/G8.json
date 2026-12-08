@@ -1,0 +1,38 @@
+{
+ "gate": "G8 (S)",
+ "store_key": "cc3e5ad5cf06",
+ "m0_term": "abroad",
+ "nox_query": "abdomen ableton abrasive",
+ "runs": {
+  "M0": {
+   "exit": 0,
+   "bm25_positive": 1,
+   "returned": 479
+  },
+  "M0-off": {
+   "exit": 0,
+   "bm25_positive": 0,
+   "returned": 479
+  },
+  "N-3.11.3": {
+   "exit": 0,
+   "fts_original_rows": 8,
+   "expansion_provider_calls": 0
+  },
+  "N-3.11.2": {
+   "exit": 0,
+   "fts_original_rows": 0,
+   "expansion_provider_calls": 1
+  }
+ },
+ "checks": {
+  "m0_bm25_contributes": true,
+  "m0_off_bm25_absent": true,
+  "or_finds_in_3113": true,
+  "and_finds_none_in_3112": true,
+  "no_expansion_call_3113": true,
+  "one_expansion_call_3112": true
+ },
+ "pass": true,
+ "at": "2026-12-05T19:50:41Z"
+}

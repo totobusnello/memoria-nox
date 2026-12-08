@@ -1,3 +1,21 @@
+## ▶ Terça 08/12, ~14h BRT — LME_S COMPLETO: Q1 = nox-mem 3.11.3 um pouco ABAIXO do Mem0 raw turns, abaixo da importância prática
+
+- **Corrida completa** `FULL DONE 2026-12-08T08:07:24Z`, 500/500 válidas nos 6 braços, falha técnica 0, livro-caixa
+  **US$ 25,36** (teto 30). Resultado em `eval/q4-comparison/lme-s/RESULTS.md` + `results/report.json`.
+- **Q1** N-3.11.3 − Mem0 2.0.10 raw turns (`infer=False`, hybrid) = **−0,0150 [−0,0288; −0,0013]**: mais baixo, abaixo
+  de 0,03. Hit@10/Recall@10 sem diferença (0,992 × 0,990): a diferença é a ORDEM dentro do top 10. Visão nativa inverte
+  (+0,0115, n.d.). Todo braço devolve o haystack inteiro (mediana 48 sessões).
+- Exploratórios: Q2 3.11.3 − 3.11.2 +0,032 (o conserto vale com distratores); Q3 M0 − M0-off **−0,034** (o BM25 do Mem0
+  ATRAPALHA em turnos crus; no rc5 oracle ajudava +0,094); Q4 3.11.3 − N-core −0,002 n.d.; Q5 3.11.3 − B-sess +0,012
+  n.d. (nox-mem não ganha da busca lexical simples por sessão); M0 − B-sess +0,027. Maior média: M0-off 0,961.
+- **Preservação §6**: `/root/lme-s/preserve.py` (tmux `lme-s:preserve`) → `/var/backups/nox-mem/lme-s-full-2026-12-08/`
+  (tar.zst por peça + `FILES-SHA256.tsv` + `MANIFESTO-LASTRO.json`); 2ª cópia em `~/Backups/` do Mac, hash no destino.
+- **Paper 1**: texto candidato para a PRÓXIMA revisão em `paper/publication/ipm/next-revision-lme-s.md` (#777,
+  `24d14862`); manuscrito intocado enquanto em revisão na IP&M.
+- **3.11.4 em produção: nada a portar.** A linhagem do nox-workspace já trata `retention_days NULL` como nunca-decai
+  (`salience.ts`), e os três chamadores (busca, brief, tier-manager) leem a coluna; 9.211 `distilled`, todos NULL.
+- `docs-site/` alinhado à errata por agente (PR próprio).
+
 ## ▶ Segunda 07/12, ~13h50 BRT — corrida LME_S com laço de retomada; README, demo e nox-mem 3.11.4 alinhados à errata
 
 - **Corrida completa** pausou duas vezes por 503 do Gemini no ingest do M0 (`f0866f91` dom 20:02Z, ~16 h parada;

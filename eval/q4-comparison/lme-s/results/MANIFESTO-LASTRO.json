@@ -1,0 +1,79 @@
+{
+ "created": "2026-12-08T16:43:23Z",
+ "source_root": "/root/lme-s",
+ "repo_commit": "4cf456b82dc3f45064dc75fa61eb9260d6e2582d",
+ "pieces": {
+  "w-full-stores": {
+   "paths": [
+    "w-full/stores"
+   ],
+   "n_files": 34854,
+   "bytes": 44199777052,
+   "archive": "w-full-stores.tar.zst",
+   "archive_bytes": 15847349017,
+   "archive_sha256": "a2f3a7bd61823e9b929d3d7a2bd4fb355727cae1d1895fa1d57ebf0c0ac45fbf"
+  },
+  "w-full-attempts": {
+   "paths": [
+    "w-full/attempts"
+   ],
+   "n_files": 15500,
+   "bytes": 36645224035,
+   "archive": "w-full-attempts.tar.zst",
+   "archive_bytes": 15242404565,
+   "archive_sha256": "4719c3f4a5b2e296e667354f727c42cde4498a92048ebc5b86e9fb3ee63a602d"
+  },
+  "w-full-rest": {
+   "paths": [
+    "w-full/arms",
+    "w-full/gates",
+    "w-full/input",
+    "w-full/invocations.jsonl",
+    "w-full/logs",
+    "w-full/report.json",
+    "w-full/run-meta.json",
+    "w-full/smoke-gates.json",
+    "w-full/state"
+   ],
+   "n_files": 8017,
+   "bytes": 341919535,
+   "archive": "w-full-rest.tar.zst",
+   "archive_bytes": 88373546,
+   "archive_sha256": "4ab7c849bbeae44266adeaa1775fdbd2b1c8adf912567911810bccb376fabb27"
+  },
+  "w-smoke": {
+   "paths": [
+    "w-smoke"
+   ],
+   "n_files": 1650,
+   "bytes": 2531537854,
+   "archive": "w-smoke.tar.zst",
+   "archive_bytes": 904174844,
+   "archive_sha256": "d819f3c8bd35296cc75e6559746cc60f6302db1498109e27f547fab1cf54704f"
+  },
+  "inputs-and-scripts": {
+   "paths": [
+    "longmemeval_s_cleaned.json",
+    "npm-3.11.2",
+    "npm-3.11.3",
+    "pkg-3.11.2",
+    "pkg-3.11.3",
+    "full.log",
+    "smoke.log",
+    "full.sh",
+    "full-loop.sh",
+    "smoke.sh",
+    "smoke-gates.sh",
+    "env-freeze"
+   ],
+   "n_files": 1059,
+   "bytes": 307513366,
+   "archive": "inputs-and-scripts.tar.zst",
+   "archive_bytes": 71806615,
+   "archive_sha256": "537e619ad8fbb684008246860de04311e6a3feb073eb741542a1030f0d761803"
+  }
+ },
+ "files_manifest": "FILES-SHA256.tsv",
+ "files_manifest_sha256": "2d7b2a147ac824062e1c94c8653e3a116b88118d4d78408ac0a7bfd6de4a3bc8",
+ "finished": "2026-12-08T17:12:58Z"
+}

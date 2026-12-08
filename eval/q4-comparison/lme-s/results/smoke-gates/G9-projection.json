@@ -1,0 +1,51 @@
+{
+ "basis": "smoke cost at list price (reconciled usage, else 4 characters per token)",
+ "arms": {
+  "N-3.11.3": {
+   "smoke_usd": 0.243543,
+   "smoke_reserved_usd": 0.292251,
+   "smoke_chars": 6414571,
+   "projected_usd": 12.0691,
+   "projected_reserved_usd": 14.4829
+  },
+  "N-3.11.2": {
+   "smoke_usd": 0.000523,
+   "smoke_reserved_usd": 0.000531,
+   "smoke_chars": 6414571,
+   "projected_usd": 0.0259,
+   "projected_reserved_usd": 0.0263
+  },
+  "M0": {
+   "smoke_usd": 0.248005,
+   "smoke_reserved_usd": 0.297606,
+   "smoke_chars": 6414571,
+   "projected_usd": 12.2903,
+   "projected_reserved_usd": 14.7483
+  },
+  "M0-off": {
+   "smoke_usd": 3.8e-05,
+   "smoke_reserved_usd": 4.6e-05,
+   "smoke_chars": 6414571,
+   "projected_usd": 0.0019,
+   "projected_reserved_usd": 0.0023
+  },
+  "N-core": {
+   "smoke_usd": 0.043934,
+   "smoke_reserved_usd": 0.052721,
+   "smoke_chars": 6414571,
+   "projected_usd": 2.1772,
+   "projected_reserved_usd": 2.6127
+  },
+  "B-sess": {
+   "smoke_usd": 0.0,
+   "projected_usd": 0.0,
+   "projected_reserved_usd": 0.0
+  }
+ },
+ "projected_total_usd": 26.5644,
+ "projected_total_reserved_usd": 31.8725,
+ "committed_so_far_usd": 0.69100508,
+ "cap_usd": 30.0,
+ "fits": true,
+ "fits_with_committed": true
+}

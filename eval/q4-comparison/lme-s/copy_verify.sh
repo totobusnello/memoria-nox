@@ -1,0 +1,27 @@
+#!/bin/bash
+# Second copy of the LME_S §6 preservation on the Mac, verified by sha256 at the destination.
+set -euo pipefail
+SRC=${LME_S_PRESERVE_HOST:?set LME_S_PRESERVE_HOST}:/var/backups/nox-mem/lme-s-full-2026-12-08/
+DST="$HOME/Backups/memoria-nox-lme-s-full-2026-12-08"
+mkdir -p "$DST/recibos"
+rsync -a --partial "$SRC" "$DST/"
+cd "$DST"
+python3 - <<'EOF'
+import hashlib, json, sys, datetime
+m = json.load(open("MANIFESTO-LASTRO.json"))
+def sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 22), b""): h.update(b)
+    return h.hexdigest()
+res = {"checked": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "items": {}}
+bad = 0
+for name, p in m["pieces"].items():
+    got = sha(p["archive"]); ok = got == p["archive_sha256"]; bad += not ok
+    res["items"][p["archive"]] = {"ok": ok, "sha256": got}
+got = sha(m["files_manifest"]); ok = got == m["files_manifest_sha256"]; bad += not ok
+res["items"][m["files_manifest"]] = {"ok": ok, "sha256": got}
+res["divergent"] = bad
+json.dump(res, open(f"recibos/verify-{res['checked']}.json", "w"), indent=1)
+print(json.dumps(res, indent=1)); sys.exit(1 if bad else 0)
+EOF
