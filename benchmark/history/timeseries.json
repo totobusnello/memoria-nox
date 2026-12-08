@@ -1,17 +1,11 @@
 {
-  "generated": "2026-12-07T03:01:48.293Z",
+  "generated": "2026-12-08T03:01:35.416Z",
   "window_days": 30,
   "keys": [
     "A2.export.encrypted.500chunks_3072d.archive_mb",
     "A2.export.plain.500chunks_3072d.archive_mb"
   ],
   "rows": [
-    {
-      "date": "2026-11-07",
-      "overall": "PASS",
-      "A2.export.encrypted.500chunks_3072d.archive_mb": 6.303560256958008,
-      "A2.export.plain.500chunks_3072d.archive_mb": 5.357948303222656
-    },
     {
       "date": "2026-11-08",
       "overall": "PASS",
@@ -191,6 +185,12 @@
       "overall": "PASS",
       "A2.export.encrypted.500chunks_3072d.archive_mb": 6.303546905517578,
       "A2.export.plain.500chunks_3072d.archive_mb": 5.357963562011719
+    },
+    {
+      "date": "2026-12-08",
+      "overall": "PASS",
+      "A2.export.encrypted.500chunks_3072d.archive_mb": 6.303554534912109,
+      "A2.export.plain.500chunks_3072d.archive_mb": 5.357949256896973
     }
   ]
 }
