@@ -1,3 +1,36 @@
+## ▶ Terça 08/12, ~16h BRT — estudo leg-ablation: protocolo v2.1 CONGELADO, etapa 0 feita, nox-mem 3.11.5 publicado, etapa D rodando
+
+- **Protocolo** `eval/q4-comparison/leg-ablation/PROTOCOL.md` v2.1 congelado (#800, `ae3d7853`), 3 rodadas Codex+Kimi
+  (pareceres em `~/Backups/prereg-leg-ablation-2026-12-08/`). Diagnóstico só nas 500 do LME_S; confirmação = outro protocolo.
+- **Etapa 0** (#802, `STAGE0.md`): gates Restore, reprodução (2 alvos) e B-sess 500/500 passaram. Controle de 1ª ocorrência:
+  M0 0,927 → 0,666 (1 turno sorteado) / 0,803 (mediana); nox 3.11.3 − M0 mediana +0,109. B-chunk − B-sess −0,022;
+  3.11.3 − B-chunk +0,034. Leitura: a vantagem do Mem0 vem de ~10 turnos por sessão (achar o turno certo) ⇒ U1 é o teste.
+- **nox-mem 3.11.5 = latest** (switches `NOX_FTS_CANDIDATES`, `NOX_DEDUP_SKIP`, `NOX_RRF_*`, `NOX_SEARCH_TRACE`; defaults =
+  3.11.4), tarball `f46b012c`, tag `v3.11.5`.
+- **Etapa D**: agente `etapaD-leg-ablation`, worktree `leg-ablation-stage-d`, host de pesquisa em `/root/leg-ablation/`
+  (tmux `legD`; restore verificado em `/root/leg-ablation/restore/`). Para no smoke do U1 com projeção; a ingestão completa
+  do U1 espera o Toto. Se a sessão cair: relançar a partir do PR/branch e do §3-§7 do protocolo.
+- **Cópia do lastro LME_S para o Mac**: `nohup` (`~/Backups/memoria-nox-lme-s-full-2026-12-08/copy-verify.sh`, log ao lado,
+  recibo em `recibos/`); com recibo 0 divergente ⇒ mergear #801.
+
+## ▶ Terça 08/12, ~14h BRT — LME_S COMPLETO: Q1 = nox-mem 3.11.3 um pouco ABAIXO do Mem0 raw turns, abaixo da importância prática
+
+- **Corrida completa** `FULL DONE 2026-12-08T08:07:24Z`, 500/500 válidas nos 6 braços, falha técnica 0, livro-caixa
+  **US$ 25,36** (teto 30). Resultado em `eval/q4-comparison/lme-s/RESULTS.md` + `results/report.json`.
+- **Q1** N-3.11.3 − Mem0 2.0.10 raw turns (`infer=False`, hybrid) = **−0,0150 [−0,0288; −0,0013]**: mais baixo, abaixo
+  de 0,03. Hit@10/Recall@10 sem diferença (0,992 × 0,990): a diferença é a ORDEM dentro do top 10. Visão nativa inverte
+  (+0,0115, n.d.). Todo braço devolve o haystack inteiro (mediana 48 sessões).
+- Exploratórios: Q2 3.11.3 − 3.11.2 +0,032 (o conserto vale com distratores); Q3 M0 − M0-off **−0,034** (o BM25 do Mem0
+  ATRAPALHA em turnos crus; no rc5 oracle ajudava +0,094); Q4 3.11.3 − N-core −0,002 n.d.; Q5 3.11.3 − B-sess +0,012
+  n.d. (nox-mem não ganha da busca lexical simples por sessão); M0 − B-sess +0,027. Maior média: M0-off 0,961.
+- **Preservação §6**: `/root/lme-s/preserve.py` (tmux `lme-s:preserve`) → `/var/backups/nox-mem/lme-s-full-2026-12-08/`
+  (tar.zst por peça + `FILES-SHA256.tsv` + `MANIFESTO-LASTRO.json`); 2ª cópia em `~/Backups/` do Mac, hash no destino.
+- **Paper 1**: texto candidato para a PRÓXIMA revisão em `paper/publication/ipm/next-revision-lme-s.md` (#777,
+  `24d14862`); manuscrito intocado enquanto em revisão na IP&M.
+- **3.11.4 em produção: nada a portar.** A linhagem do nox-workspace já trata `retention_days NULL` como nunca-decai
+  (`salience.ts`), e os três chamadores (busca, brief, tier-manager) leem a coluna; 9.211 `distilled`, todos NULL.
+- `docs-site/` alinhado à errata por agente (PR próprio).
+
 ## ▶ Segunda 07/12, ~13h50 BRT — corrida LME_S com laço de retomada; README, demo e nox-mem 3.11.4 alinhados à errata
 
 - **Corrida completa** pausou duas vezes por 503 do Gemini no ingest do M0 (`f0866f91` dom 20:02Z, ~16 h parada;

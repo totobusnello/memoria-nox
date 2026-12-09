@@ -1,0 +1,9 @@
+{
+ "initialised": "2026-12-05T21:14:08Z",
+ "repo_commit": "4cf456b82dc3f45064dc75fa61eb9260d6e2582d",
+ "repo_dirty": false,
+ "cap_usd": 30.0,
+ "ledger": "/root/lme-s/w-smoke/ledger",
+ "data_sha256": "d6f21ea9d60a0d56f34a05b609c79c88a451d2ae03597821ea3d5a9678c3a442",
+ "manifest_sha256": "a613c8e3b115ac86b63dbde146192d6cf8287342c125f01070e0e19a7a51a69e"
+}

@@ -1,0 +1,44 @@
+{
+ "gate": "G7",
+ "paths": {
+  "nox-mem": {
+   "class": "truncate",
+   "valid": true,
+   "min_digit_tokens_sent": 4751,
+   "sent_chars": [
+    9501,
+    9505,
+    9505
+   ],
+   "errors": [
+    null,
+    null,
+    null
+   ],
+   "cosine_pair": 1.0
+  },
+  "mem0": {
+   "class": "truncate",
+   "valid": true,
+   "min_digit_tokens_sent": 4751,
+   "sent_chars": [
+    9501,
+    9505,
+    9505
+   ],
+   "errors": [
+    null,
+    null,
+    null
+   ],
+   "cosine_pair": 0.9999999999999999
+  }
+ },
+ "n_core": "not probed: its 2,000-character cut is pre-declared",
+ "m0_turns_over_2048_bytes": 49300,
+ "m0_turns_over_limit": 181,
+ "m0_basis": "countTokens (unknown counted as over)",
+ "owner_decision_required": false,
+ "pass": true,
+ "at": "2026-12-05T19:50:22Z"
+}
