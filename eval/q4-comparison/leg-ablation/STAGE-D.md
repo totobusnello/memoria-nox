@@ -158,6 +158,21 @@ were then reniced to 19. The uncontended rate measured afterwards was ~10 calls/
 | Disk | ~14 GB of U1 stores (373 MB for 13); free now 51 GB, so above the 20 GB floor |
 | Not yet run | the document drift check (200 chunk texts by seed 42, re-embedded during the full ingest) |
 
+## Document drift (PROTOCOL.md §4; reported, not a gate)
+
+200 chunks were drawn with `numpy.random.default_rng(42).choice(len(pool), 200, replace=False)` (sorted) from a pool of
+all 86,499 chunks of the 500 N-3.11.3 stores, ordered by (store key, chunk id). Each chunk text was re-embedded with the
+nox-mem 3.11.5 document path (`embedDocument`, `RETRIEVAL_DOCUMENT`, 3,072 dimensions; `drift.py`, `drift_embed.mjs`),
+every call reserved in the shared ledger under phase `u1-drift`, and compared by cosine with the vector stored in the
+store's `snapshot.db` (opened read-only and immutable). Numbers: `stageD-results/u1-drift.json`.
+
+| n valid / 200 | min | p1 | p5 | median | mean | max | < 0.999 | < 0.99 | failures |
+|---|---|---|---|---|---|---|---|---|---|
+| 200 | 0.9999999999999998 | 0.9999999999999998 | 0.9999999999999998 | 1.0 | 1.0 | 1.0000000000000002 | 0 | 0 | none |
+
+The ledger delta for the phase is about US$ 0.026 (200 reservations). The result describes the provider's embeddings of
+the same text at two dates; it says nothing about chunks that were not drawn.
+
 ## Assumptions made where the protocol is silent ("Assumido")
 
 - **Network blocked** = every search process runs under `unshare -n` (no network namespace) and with `fetch`

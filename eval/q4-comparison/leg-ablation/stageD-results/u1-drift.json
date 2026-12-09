@@ -1,0 +1,21 @@
+{
+ "cosine": {
+  "below_0.99": 0,
+  "below_0.999": 0,
+  "max": 1.0000000000000002,
+  "mean": 1.0,
+  "median": 1.0,
+  "min": 0.9999999999999998,
+  "n": 200,
+  "p1": 0.9999999999999998,
+  "p5": 0.9999999999999998
+ },
+ "embedder_exit": 0,
+ "failure_states": {},
+ "note": "reported, not a gate (PROTOCOL.md \u00a74)",
+ "pool_chunks": 86499,
+ "requested": 200,
+ "seed": 42,
+ "stores": 500,
+ "valid": 200
+}
