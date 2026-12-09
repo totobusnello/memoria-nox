@@ -111,7 +111,7 @@ def ingest_one(out: Path, sk: str, pkg: str, ledger: str, node: str, arm_input: 
     if log.exists():
         return json.loads(log.read_text())
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": "/root", "LANG": "C.UTF-8",
-           "GEMINI_API_KEY": os.environ.get("GEMINI_API_KEY", ""), "LME_LEDGER": ledger, "LME_PHASE": "u1-smoke"}
+           "GEMINI_API_KEY": os.environ.get("GEMINI_API_KEY", ""), "LME_LEDGER": ledger, "LME_PHASE": os.environ.get("LME_PHASE", "u1-smoke")}
     attempts = []
     state = "technical_failure"
     for i in (1, 2):
