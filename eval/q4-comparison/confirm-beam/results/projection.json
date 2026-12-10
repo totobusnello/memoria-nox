@@ -1,0 +1,217 @@
+{
+ "basis": "list price US$ 0.15 per million tokens, 4 characters per token rounded up per call, x1.2; reservations, not bills",
+ "both_parts_usd": 22.1478,
+ "cap_usd": 35.0,
+ "note": "time, calls, retries and disk need the smoke ingest, which did not run",
+ "reserve_usd": {
+  "primary": 20.656,
+  "primary|B": 10.3231,
+  "primary|C": 10.3256,
+  "primary|query": 0.0073,
+  "smoke": 1.4919,
+  "smoke|B": 0.7456,
+  "smoke|C": 0.7458,
+  "smoke|query": 0.0005
+ },
+ "rows": {
+  "primary|B|100K": {
+   "chunks": 12693,
+   "embed_chars": 11133101,
+   "files": 82,
+   "over_inline_cap_chunks": 11053,
+   "over_inline_cap_files": 82,
+   "redacted_files": 1,
+   "redactions": 2,
+   "reserve_nusd": 501847380,
+   "sanitize_changed_files": 0,
+   "stores": 18,
+   "tokens_ceil": 2788041,
+   "vec0_min_bytes": 239075328
+  },
+  "primary|B|1M": {
+   "chunks": 199016,
+   "embed_chars": 144651592,
+   "files": 320,
+   "over_inline_cap_chunks": 192616,
+   "over_inline_cap_files": 320,
+   "redacted_files": 25,
+   "redactions": 102,
+   "reserve_nusd": 6522743160,
+   "sanitize_changed_files": 0,
+   "stores": 32,
+   "tokens_ceil": 36237462,
+   "vec0_min_bytes": 2629828608
+  },
+  "primary|B|500K": {
+   "chunks": 98968,
+   "embed_chars": 73151623,
+   "files": 330,
+   "over_inline_cap_chunks": 92368,
+   "over_inline_cap_files": 330,
+   "redacted_files": 18,
+   "redactions": 138,
+   "reserve_nusd": 3298507920,
+   "sanitize_changed_files": 0,
+   "stores": 33,
+   "tokens_ceil": 18325044,
+   "vec0_min_bytes": 1447034880
+  },
+  "primary|C|100K": {
+   "chunks": 17681,
+   "embed_chars": 11127919,
+   "files": 5210,
+   "over_inline_cap_chunks": 77,
+   "over_inline_cap_files": 1,
+   "redacted_files": 2,
+   "redactions": 2,
+   "reserve_nusd": 501954840,
+   "sanitize_changed_files": 0,
+   "stores": 18,
+   "tokens_ceil": 2788638,
+   "vec0_min_bytes": 327155712
+  },
+  "primary|C|1M": {
+   "chunks": 265807,
+   "embed_chars": 144585624,
+   "files": 67864,
+   "over_inline_cap_chunks": 152,
+   "over_inline_cap_files": 30,
+   "redacted_files": 80,
+   "redactions": 102,
+   "reserve_nusd": 6524283240,
+   "sanitize_changed_files": 0,
+   "stores": 32,
+   "tokens_ceil": 36246018,
+   "vec0_min_bytes": 3485466624
+  },
+  "primary|C|500K": {
+   "chunks": 133820,
+   "embed_chars": 73117725,
+   "files": 35880,
+   "over_inline_cap_chunks": 205,
+   "over_inline_cap_files": 9,
+   "redacted_files": 58,
+   "redactions": 138,
+   "reserve_nusd": 3299339160,
+   "sanitize_changed_files": 0,
+   "stores": 33,
+   "tokens_ceil": 18329662,
+   "vec0_min_bytes": 1837105152
+  },
+  "primary|query|100K": {
+   "embed_chars": 34842,
+   "questions": 319,
+   "reserve_nusd": 1590840
+  },
+  "primary|query|1M": {
+   "embed_chars": 60631,
+   "questions": 531,
+   "reserve_nusd": 2765340
+  },
+  "primary|query|500K": {
+   "embed_chars": 63985,
+   "questions": 593,
+   "reserve_nusd": 2919060
+  },
+  "smoke|B|100K": {
+   "chunks": 1390,
+   "embed_chars": 1103693,
+   "files": 8,
+   "over_inline_cap_chunks": 1230,
+   "over_inline_cap_files": 8,
+   "redacted_files": 3,
+   "redactions": 3,
+   "reserve_nusd": 49757940,
+   "sanitize_changed_files": 0,
+   "stores": 2,
+   "tokens_ceil": 276433,
+   "vec0_min_bytes": 25165824
+  },
+  "smoke|B|1M": {
+   "chunks": 13873,
+   "embed_chars": 10990250,
+   "files": 20,
+   "over_inline_cap_chunks": 13473,
+   "over_inline_cap_files": 20,
+   "redacted_files": 7,
+   "redactions": 47,
+   "reserve_nusd": 495506520,
+   "sanitize_changed_files": 0,
+   "stores": 2,
+   "tokens_ceil": 2752814,
+   "vec0_min_bytes": 176160768
+  },
+  "smoke|B|500K": {
+   "chunks": 5504,
+   "embed_chars": 4443609,
+   "files": 20,
+   "over_inline_cap_chunks": 5104,
+   "over_inline_cap_files": 20,
+   "redacted_files": 0,
+   "redactions": 0,
+   "reserve_nusd": 200330640,
+   "sanitize_changed_files": 0,
+   "stores": 2,
+   "tokens_ceil": 1112948,
+   "vec0_min_bytes": 88080384
+  },
+  "smoke|C|100K": {
+   "chunks": 1885,
+   "embed_chars": 1103221,
+   "files": 522,
+   "over_inline_cap_chunks": 0,
+   "over_inline_cap_files": 0,
+   "redacted_files": 3,
+   "redactions": 3,
+   "reserve_nusd": 49769280,
+   "sanitize_changed_files": 0,
+   "stores": 2,
+   "tokens_ceil": 276496,
+   "vec0_min_bytes": 37748736
+  },
+  "smoke|C|1M": {
+   "chunks": 18371,
+   "embed_chars": 10985839,
+   "files": 4564,
+   "over_inline_cap_chunks": 11,
+   "over_inline_cap_files": 5,
+   "redacted_files": 22,
+   "redactions": 47,
+   "reserve_nusd": 495620640,
+   "sanitize_changed_files": 0,
+   "stores": 2,
+   "tokens_ceil": 2753448,
+   "vec0_min_bytes": 239075328
+  },
+  "smoke|C|500K": {
+   "chunks": 7500,
+   "embed_chars": 4441771,
+   "files": 2178,
+   "over_inline_cap_chunks": 0,
+   "over_inline_cap_files": 0,
+   "redacted_files": 0,
+   "redactions": 0,
+   "reserve_nusd": 200385000,
+   "sanitize_changed_files": 0,
+   "stores": 2,
+   "tokens_ceil": 1113250,
+   "vec0_min_bytes": 113246208
+  },
+  "smoke|query|100K": {
+   "embed_chars": 3795,
+   "questions": 36,
+   "reserve_nusd": 173160
+  },
+  "smoke|query|1M": {
+   "embed_chars": 3941,
+   "questions": 35,
+   "reserve_nusd": 179640
+  },
+  "smoke|query|500K": {
+   "embed_chars": 3737,
+   "questions": 36,
+   "reserve_nusd": 171180
+  }
+ },
+ "time_disk_from_smoke": null
+}

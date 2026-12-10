@@ -1,0 +1,1 @@
+{"files":165,"kinds":{"smoke|env-secret":48,"smoke|slack-token":1,"primary|env-secret":196,"primary|auth-header":8,"primary|jwt":18,"primary|credit-card":11,"primary|jwt+env-secret":3,"smoke|auth-header":1,"primary|pem-private-key":1,"primary|aws-access-key-id":5}}
