@@ -1,0 +1,68 @@
+{
+ "created": "2026-12-10T02:06:50Z",
+ "source_root": "/root/leg-ablation",
+ "lme_s_preservation": "/var/backups/nox-mem/lme-s-full-2026-12-08",
+ "pieces": {
+  "stageD-u1-full": {
+   "paths": [
+    "stageD/u1-full"
+   ],
+   "n_files": 250123,
+   "bytes": 14322239279,
+   "archive": "stageD-u1-full.tar.zst",
+   "archive_bytes": 6112469750,
+   "archive_sha256": "6627a150f2d7abb67842d207941b5c0b99f3290080e317cad496a53193e30761"
+  },
+  "stageD-rest": {
+   "paths": [
+    "stageD/MANIFEST-SHA256.txt",
+    "stageD/code",
+    "stageD/fx",
+    "stageD/fx-report.json",
+    "stageD/fx.err",
+    "stageD/ledger-u1",
+    "stageD/manifest.done",
+    "stageD/npm-3.11.5",
+    "stageD/phase1.log",
+    "stageD/phase2.log",
+    "stageD/pkg-3.11.5",
+    "stageD/results-out",
+    "stageD/run-h0.sh",
+    "stageD/run-phase2.sh",
+    "stageD/run-u1-full.sh",
+    "stageD/run-u1-smoke.sh",
+    "stageD/u1-full-search",
+    "stageD/u1-full.log",
+    "stageD/u1-smoke",
+    "stageD/u1-smoke-keys.txt",
+    "stageD/u1-smoke-search",
+    "stageD/u1-smoke.log",
+    "stageD/u1raw.log",
+    "stageD/w"
+   ],
+   "n_files": 35525,
+   "bytes": 1320324181,
+   "archive": "stageD-rest.tar.zst",
+   "archive_bytes": 266340980,
+   "archive_sha256": "0d8a58550c5f1d30514c8b34aec4446fad18f9876dacfddd426496756cf6f2ae"
+  },
+  "stage0-and-logs": {
+   "paths": [
+    "stage0",
+    "stage0.log",
+    "restore.sh",
+    "restore.log",
+    "report-committed-801.json",
+    "drift-run"
+   ],
+   "n_files": 42,
+   "bytes": 24184946,
+   "archive": "stage0-and-logs.tar.zst",
+   "archive_bytes": 6657595,
+   "archive_sha256": "e016267f0f406dd07cbc03e49fa2c9ba55ba90da8c9474a3bfe718b999ff6d5a"
+  }
+ },
+ "files_manifest": "FILES-SHA256.tsv",
+ "files_manifest_sha256": "06402e50e167629d2fec71cb3e835ef50ad9a46e7c81690518b3d9a778a75070",
+ "finished": "2026-12-10T02:10:54Z"
+}
