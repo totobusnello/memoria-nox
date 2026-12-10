@@ -107,7 +107,7 @@ def check_map(root: Path, sk: str, contents: dict[int, str]) -> dict:
 
 
 def run(a, rep: dict) -> dict:
-    root, out = Path(a.root), Path(a.out)
+    root, out = Path(a.root).resolve(), Path(a.out).resolve()  # the arms check absolute paths (trace file)
     out.mkdir(parents=True, exist_ok=True)
     rep.update({"fixture": a.fixture, "gates": {}, "measure": {}, "started": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())})
     index = json.loads((root / "index.json").read_text())

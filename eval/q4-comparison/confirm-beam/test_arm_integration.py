@@ -72,8 +72,9 @@ def test_smoke_pipeline_offline(tmp_path):
             index[f"{split}:{r['conversation_id']}"] = e
     (root / "index.json").write_text(json.dumps(index))
     out = tmp_path / "out"
-    p = subprocess.run([sys.executable, str(HERE / "run_smoke.py"), "--root", str(root), "--pkg", PKG, "--out", str(out), "--fixture", "--workers", "4"],
-                       capture_output=True, text=True, timeout=900)
+    # relative --root/--out, as on the research host (the first smoke run failed on them)
+    p = subprocess.run([sys.executable, str(HERE / "run_smoke.py"), "--root", "root", "--pkg", PKG, "--out", "out", "--fixture", "--workers", "4"],
+                       capture_output=True, text=True, timeout=900, cwd=tmp_path)
     rep = json.loads((out / "smoke-report.json").read_text())
     assert p.returncode == 0, (rep.get("result"), json.dumps(rep.get("gates"))[:3000], p.stderr[-2000:])
     g = rep["gates"]
