@@ -1,6 +1,8 @@
 # Protocol: a transfer test of one nox-mem configuration (C-k10) against its defaults on BEAM conversations
 
-Status: **v2.1, after the third review round; awaiting the owner's approval to freeze. Nothing run.** Owner's decisions: prepare the confirmation of §10 of
+Status: **v2.1, approved by the owner on 2026-12-10 at 12:06 BRT ("pode seguir") and frozen on `main` before any
+BEAM data is downloaded beyond the schema sample, ingested or scored. Nothing run.** Any later change is a dated
+amendment in §12. Owner's decisions: prepare the confirmation of §10 of
 `../leg-ablation/PROTOCOL.md` ("2. ok", 2026-12-09 23:05 BRT); C = C-k10, budget 4,000 characters, practical
 importance 0.03, cap US$ 35 ("aceito as 4 recomendações", 2026-12-09 23:28 BRT); after the first review round,
 primary outcome EC@4k (proportional coverage) and three exploratory query-only arms ("seguir sua recomendação",
@@ -255,3 +257,7 @@ v2 → v2.1 (round 3, operational; both voices "freeze after the listed changes"
 | Attempts transcribed from LME_S (120 s timeout; waits 10 s and 60 s; first valid scored) | Codex, Kimi |
 | Cost in two disjoint parts; one query embedding per question; disposable copies in peak disk | Codex, Kimi |
 | `vectorize()` without `force` named for the >20-chunk fixture; query-vector sha256 per question; C-dense checked on the final list | Codex |
+
+## 12. Amendments
+
+(none)
