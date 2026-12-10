@@ -1,6 +1,6 @@
 # Protocol: a transfer test of one nox-mem configuration (C-k10) against its defaults on BEAM conversations
 
-Status: **v2, draft for review. Not approved, nothing run.** Owner's decisions: prepare the confirmation of §10 of
+Status: **v2.1, after the third review round; awaiting the owner's approval to freeze. Nothing run.** Owner's decisions: prepare the confirmation of §10 of
 `../leg-ablation/PROTOCOL.md` ("2. ok", 2026-12-09 23:05 BRT); C = C-k10, budget 4,000 characters, practical
 importance 0.03, cap US$ 35 ("aceito as 4 recomendações", 2026-12-09 23:28 BRT); after the first review round,
 primary outcome EC@4k (proportional coverage) and three exploratory query-only arms ("seguir sua recomendação",
@@ -39,12 +39,13 @@ The exploratory arms of §3 describe, without a decision rule, what the componen
   dataset revision (commit sha) and the sha256 of every downloaded file are recorded before any row is parsed.
 - **Independence audit (before the smoke).** Text normalization: Unicode NFKC, lower-case, whitespace collapsed,
   words split on `\W+`. Two texts *match* if (a) their sha256 after normalization are equal, (b) the shorter one's
-  word 8-grams are ≥ 80% contained in the longer one's (containment, which catches prefixes and excerpts), or (c) for
-  texts under eight words, exact normalized equality. Checked: every BEAM question and gold-message text against
+  word 8-gram set is ≥ 80% contained in the longer one's (containment, which catches prefixes and excerpts), (c) the
+  Jaccard of the two 8-gram sets is ≥ 0.5, or (d) for texts under eight words, exact normalized equality. Checked: every BEAM question and gold-message text against
   every question and evidence text of rc5 (LoCoMo, LongMemEval oracle) and LongMemEval_S; and BEAM conversations
   against each other, within and across splits (a conversation pair matches if ≥ 20% of the shorter one's
-  messages match). Consequences: a BEAM question matching an external question is excluded; a BEAM gold message
-  matching external evidence excludes its question; BEAM conversations linked by matches form families (connected
+  messages match). Consequences (recorded with reason and count before the smoke draw): a BEAM question matching an external
+  question, or whose gold message matches external evidence, is excluded; a BEAM conversation meeting the
+  conversation-reuse criterion against an external conversation is excluded whole; BEAM conversations linked by matches form families (connected
   components), and **only one representative per family is kept**, the lowest (split order 100K, 500K, 1M; then
   conversation id), before the smoke draw; removals are reported. Cluster counts are computed from the final
   manifest (84 conversations, 18/33/33, hold only if nothing is removed).
@@ -54,7 +55,9 @@ The exploratory arms of §3 describe, without a decision rule, what the componen
   {`first_statement`, `second_statement`, `first_event`, `second_event`, `original_info`, `updated_info`} and whose
   values are grammar values. Duplicates collapse; id 0 is valid; every id must exist, uniquely, in the full
   conversation. **Unknown shape or key → the manifest build stops for review before any search; valid shape with an
-  id outside the conversation → the question is excluded with its reason.** Fixtures: the duplicated `66`, the
+  id outside the conversation → the question is excluded with its reason.** After expansion and deduplication, and
+before any search: `|G| = 0` → excluded as `empty_gold`; an id with no message → `missing_gold_id`; an id resolving
+to more than one message → `ambiguous_gold_id`; a gold message with empty eligible content → `empty_gold_content`. Fixtures: the duplicated `66`, the
   repeated `118`, id `0`, each dict family. Excluded questions are counted per split and type. Stratification uses the outer question type.
 - **Canonical message stream (both arms).** One stream per conversation: block index, order, `role`, `content`.
   `content` is sanitized by one rule only: a terminal generator marker matching the regular expression
@@ -105,20 +108,23 @@ the returned order, with line endings normalized to `\n`, joined by `"\n\n"`, co
 cut at the budget; the separator and any file header or role prefix inside a chunk count against the budget and
 have no origin. A code-point cut never splits a UTF-8 character.
 
-**Prepared message.** Each message's prepared form is `<role>: <sanitized content>` with `\n` line endings, the
-same string in both arms; it is the denominator of its coverage. A gold message whose prepared content is empty
-excludes its question before any search, with the reason recorded.
+**Eligible content.** Each message's eligible content is its sanitized `content` with CRLF and CR normalized to
+`\n`, the same string in both arms. It is the denominator of the message's coverage and the coordinate system of
+the origin map, the strata and the empty test. The written line is `<role>: <eligible content>`; the role prefix
+is delivered text and consumes budget, but has no origin and is never part of the denominator. Fixtures: delivering
+`user: X` whole gives EC = ER = 1 for gold message X; a gold message whose eligible content is empty excludes its
+question.
 
 **Origin map.** Built by the scorer, never by the arms: for every persisted chunk, the half-open code-point
-intervals mapping a position in `chunk_text` to (message, position in the prepared message), derived from the
+intervals mapping a position in `chunk_text` to (message, position in its eligible content), derived from the
 driver's file layout and the package's chunking and validated character by character against the persisted
 `chunk_text` (any mismatch is an integrity failure). The delivered context maps position → chunk → message through
 it. Credit goes only through this map, never by searching gold text in the context; overlapping deliveries consume
 budget each time and cover each character once. The arms differ in how much context a search delivers per call;
 that is part of Q1.
 
-- **Primary: EC@4k**, for question q with distinct gold set G: the mean over m ∈ G of (characters of m's prepared
-  content covered inside the 4,000-character context) / (length of m's prepared content). Gold messages of any
+- **Primary: EC@4k**, for question q with distinct gold set G: the mean over m ∈ G of (characters of m's eligible
+  content covered inside the 4,000-character context) / (length of m's eligible content). Gold messages of any
   length stay in the denominator.
 - **Secondary**: ER@4k (a gold message counts only if fully covered); EC@2k, EC@8k; Hit (any gold character inside
   the budget); message-view nDCG@10 (units expanded to the messages they cover, first occurrence, binary gain,
@@ -126,7 +132,7 @@ that is part of Q1.
   type, descriptive; per split, the share of gold messages longer than the budget.
 - Message-view nDCG@10 expands each unit to the messages it covers in offset order; a partially covered message
   counts at its first position; the first ten distinct message ids are scored. Length strata: a gold message
-  belongs to the stratum of its prepared length (≤ 2,000; 2,001-4,000; > 4,000); a question contributes to each
+  belongs to the stratum of its eligible-content length (≤ 2,000; 2,001-4,000; > 4,000); a question contributes to each
   stratum the mean coverage of its gold messages in that stratum. Also reported: the distribution of gold lengths
   and, per question, the optimistic ceiling of ER@4k (how many of its shortest gold messages fit if only they were
   delivered).
@@ -173,21 +179,25 @@ that is part of Q1.
   G8 (leg states per search; fallback or SQL error = technical failure) · store identity before/after each search ·
   disk floor 20 GB · ledger: one reserving ledger, the next call is refused before the cap is crossed (retries and
   timeouts included).
-- **States.** `valid`; `technical_failure` after at most three attempts in fresh processes (10 s / 60 s / 120 s
-  apart, as LME_S), scored zero, with a complete-pairs sensitivity; an integrity violation stops the study at once;
+- **States.** `valid`; `technical_failure` after at most three attempts in fresh processes, each with a 120 s
+  timeout, waiting 10 s before the second and 60 s before the third (as LME_S); the first valid attempt is scored; scored zero, with a complete-pairs sensitivity; an integrity violation stops the study at once;
   `not_executed` (stopped by cap, gate, owner or any external interruption; never imputed). If any primary pair is
   left `not_executed`, no primary decision is made.
 - **Frozen before the smoke:** embedding model and dimension (`gemini-embedding-001`, 3,072), the effective `NOX_*`
   environment per arm, the package `integrity` (sha512) and a manifest of the installed files; fixtures: a file of
-  more than 20 chunks (the supported path that completes its vectors is named and tested), and for C-dense a planted
-  candidate reachable only lexically, absent from the final list.
+  more than 20 chunks (the package's `vectorize()` without `force` is the path that completes its vectors, tested),
+  and for C-dense a planted candidate reachable only lexically, checked on the final list (the fusion can still
+  insert it with score zero). Per question, the sha256 of the served query vector (3,072 finite components,
+  float64 little-endian, as in STAGE-D) is recorded.
 
 ## 7. Cost and time
 
-Two ingests (B and C) of ~227 M characters each (the prepared payloads are measured locally per arm and split
-before any reservation; the smoke conversations are counted once and the full run covers the rest). Reservation basis as in LME_S (4 characters per token, list price, ×1.2): ~US$ 10.2 per ingest,
-~US$ 20.4 for both, plus queries (5 arms × ~1,600) and the smoke. **Cap: US$ 35** (owner). These are reservations,
-not bills. Time and disk are projected from the smoke.
+Two disjoint parts, each counted once: the **smoke** (its 6 conversations) and the **remaining population**. In
+each, the payloads actually sent are measured locally per arm (B, C) and split before any reservation, including
+chunk overlap; plus one query embedding per executed question (replayed to the five arms) and the reservations of
+retries. Reservation basis as in LME_S (4 characters per token, list price, ×1.2): ~227 M characters per ingest,
+~US$ 10.2 per ingest, ~US$ 20.4 for both. **Cap: US$ 35** (owner). These are reservations, not bills. Time counts
+the five searches per question locally; peak disk includes the concurrent disposable copies.
 
 ## 8. Reporting and preservation
 
@@ -234,3 +244,14 @@ v1 → v2 (round 2):
 | Power formulas, timing (after the smoke, before the full ingest), informative status; wild bootstrap specified | Codex, Kimi |
 | Attempts (3, as LME_S), integrity stop, `not_executed` from any interruption blocks the primary decision; frozen model, environment, package files; >20-chunk and C-dense fixtures; costs counted once | Codex |
 | One query vector per question replayed to every arm | Kimi |
+
+v2 → v2.1 (round 3, operational; both voices "freeze after the listed changes"):
+
+| Change | Voice |
+|---|---|
+| Eligible content (sanitized `content`) as denominator and coordinates; role prefix consumes budget but never counts; fixtures `user: X` and empty content | Codex, Kimi |
+| Empty gold, missing and ambiguous ids, empty gold content: excluded with named reasons before search | Codex, Kimi |
+| Jaccard ≥ 0.5 restored beside containment ≥ 80%; external consequences closed (question, evidence, whole conversation) | Codex |
+| Attempts transcribed from LME_S (120 s timeout; waits 10 s and 60 s; first valid scored) | Codex, Kimi |
+| Cost in two disjoint parts; one query embedding per question; disposable copies in peak disk | Codex, Kimi |
+| `vectorize()` without `force` named for the >20-chunk fixture; query-vector sha256 per question; C-dense checked on the final list | Codex |
