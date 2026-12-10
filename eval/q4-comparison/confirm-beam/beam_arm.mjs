@@ -87,15 +87,31 @@ export function inventory(dir) {
 }
 
 const tableExists = (db, name) => !!db.prepare("SELECT 1 FROM sqlite_master WHERE name = ?").get(name);
-// LME_S G6 logical identity (as ../leg-ablation/stage_d_arm.mjs).
+// LME_S G6 logical identity (as ../leg-ablation/stage_d_arm.mjs), streamed: one row at a time into an
+// incremental sha256, every BLOB replaced by its own sha256 BEFORE serialization. (The first version passed
+// whole tables to JSON.stringify with a replacer; Buffer.toJSON runs before the replacer, so blobs became
+// arrays of numbers and the largest smoke store overflowed V8's maximum string length: format 2 since the smoke.)
+export const IDENTITY_FORMAT = 2;
 export function identity(db) {
-  const h = (rows) => sha256(JSON.stringify(rows, (_, v) => (Buffer.isBuffer(v) ? sha256(v) : typeof v === "bigint" ? v.toString() : v)));
+  const h = (sql) => {
+    const hash = crypto.createHash("sha256");
+    if (sql) {
+      for (const row of db.prepare(sql).iterate()) {
+        const o = {};
+        for (const [k, v] of Object.entries(row)) o[k] = Buffer.isBuffer(v) ? `sha256:${sha256(v)}` : typeof v === "bigint" ? v.toString() : v;
+        hash.update(JSON.stringify(o));
+        hash.update("\n");
+      }
+    }
+    return hash.digest("hex");
+  };
   const id = {
-    chunks: h(db.prepare("SELECT * FROM chunks ORDER BY id").all()),
-    fts_content: h(db.prepare("SELECT rowid, chunk_text, source_file, chunk_type FROM chunks_fts ORDER BY rowid").all()),
-    meta: h(tableExists(db, "meta") ? db.prepare("SELECT * FROM meta ORDER BY key").all() : []),
-    vec_map: h(tableExists(db, "vec_chunk_map") ? db.prepare("SELECT * FROM vec_chunk_map ORDER BY vec_rowid").all() : []),
-    vec_values: h(tableExists(db, "vec_chunks") ? db.prepare("SELECT rowid, embedding FROM vec_chunks ORDER BY rowid").all() : []),
+    format: IDENTITY_FORMAT,
+    chunks: h("SELECT * FROM chunks ORDER BY id"),
+    fts_content: h("SELECT rowid, chunk_text, source_file, chunk_type FROM chunks_fts ORDER BY rowid"),
+    meta: h(tableExists(db, "meta") ? "SELECT * FROM meta ORDER BY key" : null),
+    vec_map: h(tableExists(db, "vec_chunk_map") ? "SELECT * FROM vec_chunk_map ORDER BY vec_rowid" : null),
+    vec_values: h(tableExists(db, "vec_chunks") ? "SELECT rowid, embedding FROM vec_chunks ORDER BY rowid" : null),
   };
   try {
     db.prepare("INSERT INTO chunks_fts(chunks_fts) VALUES('integrity-check')").run();
@@ -202,7 +218,12 @@ async function ingest() {
   globalThis.fetch = providerFetch({ fixture, ledger, guarded, textChars, calls, allow: ["embed", "embed_batch"] });
 
   const dbPath = path.join(store, "nox.db");
-  if (fs.existsSync(dbPath) || fs.existsSync(path.join(store, "snapshot.db"))) die(EXIT.integrity, `store already ingested: ${store}`);
+  // --resume: the ingest process ended after the package's ingest and before the snapshot (the identity crash of
+  // the first smoke run). The provider work is in nox.db; every check below runs again on it, nothing is re-sent.
+  const resume = flag("resume");
+  if (fs.existsSync(path.join(store, "snapshot.db"))) die(EXIT.integrity, `store already ingested: ${store}`);
+  if (resume && !fs.existsSync(dbPath)) die(EXIT.integrity, `--resume without an ingested nox.db: ${store}`);
+  if (!resume && fs.existsSync(dbPath)) die(EXIT.integrity, `store already ingested: ${store}`);
   process.env.NOX_DB_PATH = dbPath;
   process.env.OPENCLAW_WORKSPACE = path.join(store, "ws");
   const imp = (rel) => import(pathToFileURL(path.join(pkg, "dist", rel)).href);
@@ -224,7 +245,7 @@ async function ingest() {
     const raw = fs.readFileSync(file, "utf8");
     const san = sanitize(raw);
     const red = redact(san);
-    const r = await ingestFile(file);
+    const r = resume ? null : await ingestFile(file);
     perFile[key] = { expected: chunkMarkdown(red.text), redactions: red.redactionCount, sanitize_changed: san !== raw, inserted: r?.inserted?.length ?? null };
   }
   const ingestMs = Date.now() - t0;
@@ -275,7 +296,7 @@ async function ingest() {
   for (const ext of ["", "-wal", "-shm"]) fs.rmSync(dbPath + ext, { force: true });
   const report = {
     store_key: meta.store_key, arm_store: meta.arm_store, package_version: pkgVersion, package_inventory: inventory(pkg),
-    fixture, dim, chunks: total, files: meta.order.length, chunks_per_file: chunksPerFile, per_file: perFile, identity: ident,
+    fixture, resumed: resume, dim, chunks: total, files: meta.order.length, chunks_per_file: chunksPerFile, per_file: perFile, identity: ident,
     snapshot_sha256: sha256(fs.readFileSync(path.join(store, "snapshot.db"))),
     snapshot_bytes: fs.statSync(path.join(store, "snapshot.db")).size,
     inline: { missing_after_inline: missingAfterInline, calls: callsInline },
@@ -511,10 +532,43 @@ async function search() {
   process.exit(technical ? EXIT.technical : EXIT.ok);
 }
 
+// reidentify: recompute the logical identity of an ingested store (format 2) from its snapshot.db, opened the
+// way a search opens it (a disposable copy, the package's getDb), after checking the snapshot sha256 against the
+// ingest report. The previous identity is kept as identity_previous.
+async function reidentify() {
+  const pkg = path.resolve(arg("pkg") ?? die(EXIT.integrity, "--pkg required"));
+  const store = path.resolve(arg("store") ?? die(EXIT.integrity, "--store required"));
+  checkPackage(pkg);
+  const repPath = path.join(store, "ingest-report.json");
+  const rep = JSON.parse(fs.readFileSync(repPath, "utf8"));
+  if (rep.identity?.format === IDENTITY_FORMAT) { console.log(JSON.stringify({ store_key: rep.store_key, already: true })); return; }
+  for (const ext of ["-wal", "-shm", "-journal"]) if (fs.existsSync(path.join(store, "snapshot.db" + ext))) die(EXIT.integrity, `snapshot has a ${ext} file beside it`);
+  const snap = fs.readFileSync(path.join(store, "snapshot.db"));
+  if (sha256(snap) !== rep.snapshot_sha256) die(EXIT.integrity, "snapshot sha256 differs from the ingest report");
+  const tmp = fs.mkdtempSync(path.join(store, "reid-"));
+  const dbPath = path.join(tmp, "nox.db");
+  fs.writeFileSync(dbPath, snap);
+  process.env.NOX_DB_PATH = dbPath;
+  process.env.OPENCLAW_WORKSPACE = path.join(store, "ws");
+  globalThis.fetch = async () => { throw new Error("reidentify makes no provider call"); };
+  const { getDb, closeDb, DB_PATH } = await import(pathToFileURL(path.join(pkg, "dist", "db.js")).href);
+  if (path.resolve(DB_PATH) !== dbPath) die(EXIT.integrity, `package resolved DB_PATH ${DB_PATH}, expected ${dbPath}`);
+  const ident = identity(getDb());
+  closeDb();
+  fs.rmSync(tmp, { recursive: true, force: true });
+  if (sha256(fs.readFileSync(path.join(store, "snapshot.db"))) !== rep.snapshot_sha256) die(EXIT.integrity, "snapshot changed during reidentify");
+  rep.identity_previous = rep.identity;
+  rep.identity = ident;
+  rep.identity_recomputed = { from: "snapshot.db (sha256 checked against snapshot_sha256)", format: IDENTITY_FORMAT };
+  fs.writeFileSync(repPath, JSON.stringify(rep, null, 1));
+  console.log(JSON.stringify({ store_key: rep.store_key, reidentified: true }));
+}
+
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   if (mode === "ingest") await ingest();
   else if (mode === "embed-query") await embedQuery();
   else if (mode === "search") await search();
+  else if (mode === "reidentify") await reidentify();
   else die(EXIT.integrity, `unknown mode ${mode}`);
 }

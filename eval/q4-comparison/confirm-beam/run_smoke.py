@@ -147,10 +147,22 @@ def run(a, rep: dict) -> dict:
         if a.ledger:
             env["LME_LEDGER"] = str(a.ledger)
             env["LME_PHASE"] = "smoke"
+        sdir = root / "stores" / sk
         t0 = time.monotonic()
-        p = node(["ingest", "--pkg", a.pkg, "--store", str(root / "stores" / sk)] + (["--fixture"] if a.fixture else []), env)
-        r = json.loads((root / "stores" / sk / "ingest-report.json").read_text()) if (root / "stores" / sk / "ingest-report.json").exists() else {}
-        return sk, {"rc": p.returncode, "wall_s": round(time.monotonic() - t0, 3), "stderr": p.stderr[-800:], "chunks": r.get("chunks"),
+        how = "ingest"
+        if a.resume and (sdir / "ingest-report.json").exists():
+            # ingested by an earlier run of this smoke: its identity is recomputed in format 2 from the snapshot
+            how = "reused"
+            p = node(["reidentify", "--pkg", a.pkg, "--store", str(sdir)], base_env(a.fixture, key=False))
+        elif a.resume and (sdir / "nox.db").exists():
+            how = "resumed"
+            p = node(["ingest", "--resume", "--pkg", a.pkg, "--store", str(sdir)] + (["--fixture"] if a.fixture else []), env)
+        else:
+            p = node(["ingest", "--pkg", a.pkg, "--store", str(sdir)] + (["--fixture"] if a.fixture else []), env)
+        r = json.loads((sdir / "ingest-report.json").read_text()) if (sdir / "ingest-report.json").exists() else {}
+        if p.returncode == 0 and (r.get("errors") or r.get("g3")):
+            p = subprocess.CompletedProcess(p.args, 3, p.stdout, p.stderr + "\nreport carries errors or g3 failures")
+        return sk, {"how": how, "rc": p.returncode, "wall_s": round(time.monotonic() - t0, 3), "stderr": p.stderr[-800:], "chunks": r.get("chunks"),
                     "files": r.get("files"), "measure": r.get("measure"), "inline": r.get("inline"), "vectorize": r.get("vectorize"),
                     "snapshot_bytes": r.get("snapshot_bytes"), "redactions": sum(v.get("redactions", 0) for v in r.get("per_file", {}).values()),
                     "chunks_per_file_hist": _hist(r.get("chunks_per_file", {}))}
@@ -230,6 +242,10 @@ def run(a, rep: dict) -> dict:
                     "--out", str(d), "--arm", arm, "--vector", str(vec_dir / f"{qk}.json"), "--query", str(qf)]
             return argv + (["--fixture"] if a.fixture else []) + ([] if trace else ["--notrace"]), env
         res = gt.run_attempts(cmd, sleep=_sleep(a))
+        # the disposable copy of every attempt is removed once the attempt is over (peak disk = workers x store)
+        for n in range(1, len(res["attempts"]) + 1):
+            for ext in ("", "-wal", "-shm", "-journal"):
+                (att_root / f"{qk}.{arm}.{'t' if trace else 'n'}.{n}" / f"nox.db{ext}").unlink(missing_ok=True)
         r = None
         if res["state"] == "valid":
             r = json.loads((att_root / f"{qk}.{arm}.{'t' if trace else 'n'}.{res['scored_attempt']}" / "result.json").read_text())
@@ -302,6 +318,8 @@ def main() -> int:
     ap.add_argument("--fixture", action="store_true")
     ap.add_argument("--workers", type=int, default=4, help="parallel search processes")
     ap.add_argument("--ingest-workers", type=int, default=4, help="stores ingested in parallel")
+    ap.add_argument("--resume", action="store_true", help="reuse stores ingested by an earlier run (identity recomputed "
+                    "from the snapshot); finish a store whose nox.db exists without a snapshot (ingest --resume)")
     a = ap.parse_args()
     rep: dict = {}
     try:

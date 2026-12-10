@@ -167,3 +167,43 @@ def test_switch_fixtures(tmp_path):
     p = subprocess.run(["node", str(HERE / "switch_fixtures.mjs"), "run", "--pkg", PKG, "--root", str(tmp_path / "sw")], capture_output=True, text=True, timeout=300)
     rep = json.loads(p.stdout)
     assert p.returncode == 0 and rep["pass"], rep
+
+
+def test_identity_reidentify_and_resume(tmp_path):
+    """Identity format 2 (streamed, blobs hashed before serialization): recomputed from the snapshot through a
+    disposable copy it equals the ingest's; `ingest --resume` on a store whose nox.db holds the ingested content
+    (no snapshot yet) passes every check without a provider call and gives the same identity."""
+    root = tmp_path / "root"
+    r = conversation("7", "zeta")
+    red = rd.PackageRedactor(PKG)
+    qs, _, _ = pg.parse_conversation("100K", r, red)
+    entry = pr.prepare_conversation(root, "seed", "100K", r, set(), {}, "smoke", red)
+    sk = entry["stores"]["C"]
+    sdir = root / "stores" / sk
+    env = rs.base_env(True, key=True)
+    p = rs.node(["ingest", "--pkg", PKG, "--store", str(sdir), "--fixture"], env)
+    assert p.returncode == 0, p.stderr
+    rep = json.loads((sdir / "ingest-report.json").read_text())
+    ident = rep["identity"]
+    assert ident["format"] == 2 and not rep["resumed"]
+    # reidentify: a report with an identity of the first format is recomputed from the snapshot, equal
+    rep["identity"] = {k: v for k, v in ident.items() if k != "format"}
+    (sdir / "ingest-report.json").write_text(json.dumps(rep))
+    p = rs.node(["reidentify", "--pkg", PKG, "--store", str(sdir)], rs.base_env(True, key=False))
+    assert p.returncode == 0, p.stderr
+    rep2 = json.loads((sdir / "ingest-report.json").read_text())
+    assert rep2["identity"] == ident and rep2["identity_previous"] == rep["identity"]
+    # resume: same files, nox.db = the ingested content, no snapshot, no report
+    s2 = tmp_path / "copy" / sk
+    shutil.copytree(sdir / "ws", s2 / "ws")
+    shutil.copy(sdir / "store.json", s2 / "store.json")
+    shutil.copy(sdir / "snapshot.db", s2 / "nox.db")
+    p = rs.node(["ingest", "--resume", "--pkg", PKG, "--store", str(s2), "--fixture"], env)
+    assert p.returncode == 0, p.stderr
+    rep3 = json.loads((s2 / "ingest-report.json").read_text())
+    assert rep3["resumed"] and rep3["identity"] == ident and not rep3["g3"] and not rep3["errors"]
+    assert rep3["measure"]["calls"] == 0 and not (s2 / "nox.db").exists()
+    # without --resume an existing nox.db is refused
+    shutil.copy(sdir / "snapshot.db", tmp_path / "x.db")
+    p = rs.node(["ingest", "--pkg", PKG, "--store", str(s2), "--fixture"], env)
+    assert p.returncode != 0
