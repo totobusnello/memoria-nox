@@ -374,6 +374,24 @@ async function search() {
   process.exit(technical ? EXIT.technical : EXIT.ok);
 }
 
+// L-raw (PROTOCOL §4): exact full scan of every mapped vector with the vec_chunks metric (vec0 default: L2), float32
+// query (the same JSON the KNN received), ascending distance, ties by chunk id. Used by the A0/U1-hyb offline arms
+// and, unchanged, by the offline U1-raw mode (amendment 1b).
+function scanRaw({ db, qv, nUnits, srcOf, keys, integrity }) {
+  const vecSql = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'vec_chunks'").get()?.sql ?? null;
+  const metric = /distance_metric\s*=\s*(\w+)/i.exec(vecSql ?? "")?.[1]?.toLowerCase() ?? "l2";
+  const fn = metric === "cosine" ? "vec_distance_cosine" : metric === "l1" ? "vec_distance_l1" : "vec_distance_l2";
+  const qjson = JSON.stringify(Array.from(new Float32Array(qv)));
+  const raw = db.prepare(`SELECT m.chunk_id AS id, ${fn}(v.embedding, ?) AS d FROM vec_chunks v JOIN vec_chunk_map m ON m.vec_rowid = v.rowid`).all(qjson);
+  const nMapped = db.prepare("SELECT count(*) AS n FROM vec_chunk_map").get().n;
+  const nonFinite = raw.filter((r) => !Number.isFinite(r.d)).length;
+  raw.sort((a, b) => a.d - b.d || a.id - b.id);
+  const lraw = { metric, fn, mapped: nMapped, scanned: raw.length, non_finite: nonFinite, chunks: nUnits };
+  const valid = nonFinite === 0 && raw.length === nMapped && nMapped === nUnits;
+  const units = valid ? unitsFrom(raw.map((r) => r.id), (id, i) => raw[i].d, () => "raw_l2", srcOf, keys, integrity) : null;
+  return { units, lraw, valid, rawD: new Map(raw.map((r) => [r.id, r.d])) };
+}
+
 // ========================================================================================================
 async function offlineArms({ db, trace, nUnits, qv, srcOf, keys, integrity, pkg }) {
   const { dedupe } = await pkg("search-dedup.js");
@@ -402,21 +420,10 @@ async function offlineArms({ db, trace, nUnits, qv, srcOf, keys, integrity, pkg 
     "R-k10": run(lists, { k: 10, wFts: 1, wSem: 1 }),
   };
 
-  // L-raw: exact full scan of every mapped vector with the vec_chunks metric (vec0 default: L2), float32
-  // query (the same JSON the KNN received), ascending distance, ties by chunk id.
-  const vecSql = db.prepare("SELECT sql FROM sqlite_master WHERE name = 'vec_chunks'").get()?.sql ?? null;
-  const metric = /distance_metric\s*=\s*(\w+)/i.exec(vecSql ?? "")?.[1]?.toLowerCase() ?? "l2";
-  const fn = metric === "cosine" ? "vec_distance_cosine" : metric === "l1" ? "vec_distance_l1" : "vec_distance_l2";
-  const qjson = JSON.stringify(Array.from(new Float32Array(qv)));
-  const raw = db.prepare(`SELECT m.chunk_id AS id, ${fn}(v.embedding, ?) AS d FROM vec_chunks v JOIN vec_chunk_map m ON m.vec_rowid = v.rowid`).all(qjson);
-  const nMapped = db.prepare("SELECT count(*) AS n FROM vec_chunk_map").get().n;
-  const nonFinite = raw.filter((r) => !Number.isFinite(r.d)).length;
-  raw.sort((a, b) => a.d - b.d || a.id - b.id);
-  const lraw = { metric, fn, mapped: nMapped, scanned: raw.length, non_finite: nonFinite, chunks: nUnits };
-  const lrawValid = nonFinite === 0 && raw.length === nMapped && nMapped === nUnits;
-  arms["L-raw"] = lrawValid ? unitsFrom(raw.map((r) => r.id), (id, i) => raw[i].d, () => "raw_l2", srcOf, keys, integrity) : null;
+  // L-raw: exact full scan (scanRaw below, shared with the offline U1-raw mode).
+  const { units: lrawUnits, lraw, valid: lrawValid, rawD } = scanRaw({ db, qv, nUnits, srcOf, keys, integrity });
+  arms["L-raw"] = lrawUnits;
   // sanity: the KNN distances in the trace equal the full-scan distances for the same ids
-  const rawD = new Map(raw.map((r) => [r.id, r.d]));
   lraw.max_abs_diff_vs_knn = Math.max(0, ...dense.candidates.map((c) => Math.abs((rawD.get(c.id) ?? Infinity) - c.distance)));
 
   // Real-question opportunities (§6): F1 counted with A0's MATCH, JOIN and params, no LIMIT.
@@ -446,6 +453,61 @@ async function ingestU1() {
   await run({ arg, die, EXIT, sha256, inventory, identity, tableExists });
 }
 
+// ========================================================================================================
+// Offline U1-raw (amendment 1b): the exact full scan of a U1 store with the replayed query vector, independent of
+// the U1-hyb search state. No provider call (the offline dummy key, and the caller runs it with the network blocked).
+async function u1raw() {
+  const pkg = path.resolve(arg("pkg") ?? die(EXIT.integrity, "--pkg required"));
+  const store = path.resolve(arg("store") ?? die(EXIT.integrity, "--store required"));
+  const att = path.resolve(arg("out") ?? die(EXIT.integrity, "--out required"));
+  const pkgVersion = JSON.parse(fs.readFileSync(path.join(pkg, "package.json"), "utf8")).version;
+  if (pkgVersion !== "3.11.5") die(EXIT.integrity, `U1-raw needs nox-mem 3.11.5, got ${pkgVersion}`);
+  if (process.env.GEMINI_API_KEY !== DUMMY_KEY) die(EXIT.integrity, "GEMINI_API_KEY must be the offline dummy");
+  for (const k of Object.keys(process.env)) {
+    if (k.startsWith("NOX_")) die(EXIT.integrity, `forbidden environment variable set: ${k}`);
+    if (/API_KEY|TOKEN|SECRET/i.test(k) && k !== "GEMINI_API_KEY") die(EXIT.integrity, `credential-like variable set: ${k}`);
+  }
+  const question = JSON.parse(fs.readFileSync(path.join(store, "question.json"), "utf8"));
+  const tm = JSON.parse(fs.readFileSync(path.join(store, "turn-map.json"), "utf8"));
+  const keys = { sessions: new Set(question.sessions), map: Object.fromEntries(Object.entries(tm.files).map(([f, v]) => [f, v.session_key])) };
+  const hist = JSON.parse(fs.readFileSync(path.resolve(arg("vector-from") ?? die(EXIT.integrity, "--vector-from required")), "utf8"));
+  const qv = hist.query_vector;
+  if (!Array.isArray(qv) || qv.length !== DIM || !qv.every((x) => typeof x === "number" && Number.isFinite(x))) die(EXIT.integrity, "vectors: query_vector missing, not finite or of the wrong dimension");
+  const vectorSha = sha256(Buffer.from(new Float64Array(qv).buffer));
+  if (arg("vector-sha256") && arg("vector-sha256") !== vectorSha) die(EXIT.integrity, "vectors: sha256 differs from the plan");
+  if (fs.existsSync(att) && fs.readdirSync(att).length) die(EXIT.integrity, `attempt dir not empty: ${att}`);
+  fs.mkdirSync(att, { recursive: true });
+  for (const ext of ["-wal", "-shm", "-journal"]) {
+    if (fs.existsSync(path.join(store, "snapshot.db" + ext))) die(EXIT.integrity, `store identity: snapshot has a ${ext} file beside it`);
+  }
+  const snapBytes = fs.readFileSync(path.join(store, "snapshot.db"));
+  const snapSha = sha256(snapBytes);
+  if (snapSha !== arg("snapshot-sha256", null)) die(EXIT.integrity, `store identity: snapshot sha256 ${snapSha} differs from the manifest`);
+  const dbPath = path.join(att, "nox.db");
+  fs.writeFileSync(dbPath, snapBytes);
+  process.env.NOX_DB_PATH = dbPath;
+  process.env.OPENCLAW_WORKSPACE = path.join(store, "ws");
+  const imp = (rel) => import(pathToFileURL(path.join(pkg, "dist", rel)).href);
+  const { getDb, DB_PATH, closeDb } = await imp("db.js");
+  if (path.resolve(DB_PATH) !== dbPath) die(EXIT.integrity, `package resolved DB_PATH ${DB_PATH}, expected ${dbPath}`);
+  const db = getDb();
+  const nUnits = db.prepare("SELECT count(*) AS n FROM chunks").get().n;
+  const declared = Number(arg("n-units", NaN));
+  if (Number.isFinite(declared) && nUnits !== declared) die(EXIT.integrity, `store has ${nUnits} chunks, plan declares ${declared}`);
+  const srcOf = db.prepare("SELECT source_file FROM chunks WHERE id = ?");
+  const integrity = [];
+  const { units, lraw, valid } = scanRaw({ db, qv, nUnits, srcOf, keys, integrity });
+  const out = { arm: "U1-raw", store_key: question.store_key, package_version: pkgVersion, vector_sha256: vectorSha, snapshot_sha256: snapSha,
+    l_raw: lraw, valid: valid && !integrity.length, integrity, units: units ?? [] };
+  fs.writeFileSync(path.join(att, "u1raw.json"), JSON.stringify(out));
+  try { closeDb?.(); } catch { /* ignore */ }
+  for (const ext of ["", "-wal", "-shm"]) fs.rmSync(dbPath + ext, { force: true });
+  if (integrity.length) die(EXIT.integrity, `G5: ${integrity.slice(0, 3).join("; ")}`);
+  console.log(JSON.stringify({ store_key: question.store_key, arm: "U1-raw", valid, returned: out.units.length, l_raw: lraw }));
+  process.exit(valid ? EXIT.ok : EXIT.technical);
+}
+
 if (mode === "search") await search();
 else if (mode === "ingest-u1") await ingestU1();
-else die(EXIT.integrity, "mode must be search or ingest-u1");
+else if (mode === "u1-raw") await u1raw();
+else die(EXIT.integrity, "mode must be search, ingest-u1 or u1-raw");

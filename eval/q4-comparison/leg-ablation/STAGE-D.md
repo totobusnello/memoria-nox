@@ -1,4 +1,4 @@
-# Stage D of the leg-ablation protocol (search arms) and the U1 smoke
+# Stage D of the leg-ablation protocol (search arms), the U1 smoke and the U1 full run
 
 Protocol: `PROTOCOL.md` (v2.1, frozen 2026-12-08). Package: nox-mem **3.11.5** from npm, installed into its own
 prefix on the research host, tarball sha1 `f46b012cca3aca9a4e823f6fa891b9b33aa8bcd1` (checked). Code:
@@ -158,6 +158,111 @@ were then reniced to 19. The uncontended rate measured afterwards was ~10 calls/
 | Disk | ~14 GB of U1 stores (373 MB for 13); free now 51 GB, so above the 20 GB floor |
 | Not yet run | the document drift check (200 chunk texts by seed 42, re-embedded during the full ingest) |
 
+## U1 full run (amendment 1; exploratory, post-selection)
+
+**Status of this section.** Everything here is exploratory and post-selection (one protocol, one run, intervals
+unadjusted, §5). Every sentence names its arm. Stage 0 step 1 passed before the U1 numbers were computed.
+
+### Ingest and gates
+
+500/500 U1 stores `valid` (one file per turn; 246,595 turn files, 247,697 chunks; 0 files with zero chunks, 795 with
+two or more; 106 questions where every turn is exactly one chunk). U ingest, G5 (bijection turn files ↔ blind input
+turns, swap fixture detected) and U-unit passed. Ingest ledger commit US$ 11.80 (reservation-based, cap US$ 50).
+Files: `u1-full-gates.json`, `u1-full-ingest-summary.json`.
+
+### Amendment 1 (PROTOCOL.md §12), as applied
+
+The U1-hyb and U1-D4 searches ask the vec0 index for k = 8n neighbours; sqlite-vec refuses k above 4,096, so in
+every store with more than 512 chunks the dense leg falls back to FTS, which G8 records as a technical failure.
+That is 128 of 500 for each of U1-hyb and U1-D4, and they are exactly the 128 stores with more than 512 chunks
+(smallest failing store 513 chunks, largest valid 512; `u1-full-vec0-k-limit.json`).
+
+- (a) Those searches stay technical failures, **scored zero on all 500**, with a **complete-pairs sensitivity**
+  (the 372 questions where every U1 search of the contrast is valid) beside every contrast involving U1-hyb,
+  U1-D4 or U1-sem. U1-sem (the dense list as it enters U1-hyb's fusion) inherits U1-hyb's state.
+- (b) U1-raw is the exact full scan of each U1 store's vectors (the L-raw definition: `vec_distance_l2`, float32
+  query, ascending distance, ties by chunk id, every mapped chunk with a finite distance), computed offline for
+  all 500 questions with its own state (500 `valid`), independent of U1-hyb. It reuses the L-raw code of the A0
+  driver (`scanRaw`, factored out unchanged; the A0 offline output of a re-run store is byte-identical to the
+  committed one), with the network blocked, the offline key, and the stores opened as disposable copies of the
+  hash-checked snapshots.
+- **U1-raw parity gate**: for the 372 questions where U1-hyb has an in-process `offline.json`, the new list equals
+  the in-process U1-raw list exactly (ids, order, sessions, distances to the last digit, match type): **372/372
+  identical, 0 differences** (`u1-full-raw-parity.json`). The gate ran before any U1 number was computed.
+- (c) Package finding, descriptive: any search with `limit` above 512 loses its dense leg without an error to the
+  caller (a `[WARN]` on stderr only); at maximum depth this is every store above 512 chunks. N-3.11.3 stores
+  (A0: at most 188 chunks, so k ≤ 1,504) never reach it.
+
+### Means (session-view nDCG@10; failures scored zero)
+
+| Arm | states | nDCG@10 | Hit@10 | Recall@10 | native nDCG@10 |
+|---|---|---|---|---|---|
+| U1-hyb | 372 valid, 128 technical failure | 0.6921 | 0.7340 | 0.7105 | 0.6550 |
+| U1-D4 | 372 valid, 128 technical failure | 0.6921 | 0.7340 | 0.7105 | 0.6550 |
+| U1-sem | 372 valid, 128 technical failure | 0.7190 | 0.7440 | 0.7390 | 0.6808 |
+| U1-raw | 500 valid | 0.9634 | 1.0000 | 0.9943 | 0.9131 |
+
+References on the same 500 (stage D report): A0 0.9119, L-sem = L-raw 0.9483, M0 0.9269, M0-off 0.9612,
+B-sess 0.8997.
+
+### Contrasts (session-view nDCG@10, paired difference, 95% interval seed 42 / 10,000, paired SD)
+
+"All 500" scores technical failures as zero; "complete pairs" keeps the 372 questions where every U1 search in the
+contrast is valid. `U1-raw − L-raw` involves no failing search (500 both ways).
+
+| Contrast | all 500 | complete pairs (372) |
+|---|---|---|
+| U1-hyb − A0 | −0.2198 [−0.2590, −0.1810], SD 0.440 | +0.0220 [+0.0062, +0.0374], SD 0.154 |
+| U1-sem − L-sem | −0.2293 [−0.2675, −0.1908], SD 0.436 | +0.0167 [+0.0053, +0.0291], SD 0.115 |
+| U1-raw − L-raw | +0.0151 [+0.0061, +0.0247], SD 0.108 | same (n = 500) |
+| (U1-raw − L-raw) − (U1-hyb − A0) | +0.2349 [+0.1962, +0.2732], SD 0.439 | −0.0053 [−0.0201, +0.0099], SD 0.147 |
+| U1-D4 − U1-hyb | 0.0000 [0, 0] | 0.0000 [0, 0] |
+
+Other metrics, point differences (Hit@10 / Recall@10 / native nDCG@10), all 500 | complete pairs:
+`U1-hyb − A0` −0.2580 / −0.2500 / −0.2348 | −0.0027 / +0.0013 / −0.0046;
+`U1-sem − L-sem` −0.2520 / −0.2525 / −0.2332 | +0.0054 / +0.0047 / +0.0017;
+`U1-raw − L-raw` +0.0040 / +0.0028 / −0.0009;
+interaction +0.2620 / +0.2529 / +0.2339 | +0.0081 / +0.0034 / +0.0062. Intervals for every metric are in
+`u1-full-report.json`.
+
+Reading, descriptive only. With failures scored zero, U1-hyb and U1-sem sit far below A0 and L-sem because about a quarter
+(128 of 500) of their searches were technical failures, not because of the representation; on the 372 complete pairs they are
+slightly above (U1-hyb − A0 +0.0220, U1-sem − L-sem +0.0167), and the interaction on complete pairs is centred at
+zero. U1-D4 is indistinguishable from U1-hyb on every metric and every subset (D4 inert here, as declared). The
+representation change measured where it is not confounded by the vec0 limit is `U1-raw − L-raw`: +0.0151, with
+the same-direction but not distinguishable value +0.0125 [−0.0080, +0.0351] on the 106 conforming questions.
+
+### Position relative to the references (U1 arm X, reference R; nDCG@10 session view, paired)
+
+`X − R`, with `A0 − R` and `X − A0` on the same intersection in `u1-full-report.json`. All 500 | complete pairs:
+
+| X | − M0 | − M0-off | − B-sess |
+|---|---|---|---|
+| U1-raw (n = 500) | +0.0366 [+0.0229, +0.0510], SD 0.160 | +0.0022 [−0.0034, +0.0080], SD 0.064 | +0.0638 [+0.0490, +0.0794], SD 0.174 |
+| U1-hyb | −0.2348 [−0.2723, −0.1966] \| +0.0054 [−0.0072, +0.0182] | −0.2691 [−0.3069, −0.2314] \| −0.0300 [−0.0466, −0.0148] | −0.2076 [−0.2470, −0.1686] \| +0.0379 [+0.0238, +0.0522] |
+| U1-sem | −0.2078 [−0.2479, −0.1676] \| +0.0416 [+0.0262, +0.0582] | −0.2422 [−0.2799, −0.2044] \| +0.0061 [−0.0008, +0.0132] | −0.1806 [−0.2223, −0.1396] \| +0.0741 [+0.0564, +0.0927] |
+| U1-D4 | as U1-hyb | as U1-hyb | as U1-hyb |
+
+(`A0 − M0` −0.0150, `A0 − M0-off` −0.0494, `A0 − B-sess` +0.0122 on all 500.) The nox-mem exact dense order on turn
+files (U1-raw) is not distinguishable from M0-off (Mem0's own scan without its filters) in this run
+(+0.0022 [−0.0034, +0.0080]); the Mem0 text preparation, task type, candidates and filters still differ (§4).
+
+### U-unit conforming questions (106 where every turn is one chunk; 77 of them complete pairs)
+
+`U1-raw − L-raw` +0.0125 [−0.0080, +0.0351]; `U1-raw − M0-off` +0.0018 [−0.0096, +0.0132]; `U1-raw − M0`
++0.0302 [+0.0033, +0.0599]; `U1-hyb − A0` −0.2503 [−0.3379, −0.1649] all-executed and +0.0097 [−0.0291, +0.0442]
+on the 77 complete pairs. Every other contrast on these subsets is in `u1-full-report.json`.
+
+### Stability (§5): family resamples, same draws for every arm, ties split
+
+Arms: the 15 stage D arms of §5 without NEG (A0, L-sem, L-fts, L-sem-p, L-fts-p, L-raw, F1, D1–D4, D-all, F1xD-all,
+R-w2, R-k10) plus U1-hyb, U1-sem, U1-raw, U1-D4. Common intersection 500 questions, 471 families: U1-raw 0.9996,
+R-k10 0.0002, L-raw 0.0001, L-sem 0.0001, every other arm 0.0000. On the 372 complete-pairs questions (359
+families): U1-raw 0.499, U1-sem 0.499 (their lists coincide there), L-raw 0.0009, L-sem 0.0009, others 0. The
+included arms, questions (store keys) and families are listed in `u1-full-report.json` (`included_questions`,
+`included_families`). Shares, not a declaration of a best arm; U1-raw's lead comes from the full scan at turn
+level and does not describe the package's search.
+
 ## Document drift (PROTOCOL.md §4; reported, not a gate)
 
 200 chunks were drawn with `numpy.random.default_rng(42).choice(len(pool), 200, replace=False)` (sorted) from a pool of
@@ -208,6 +313,5 @@ the same text at two dates; it says nothing about chunks that were not drawn.
 
 ## Not covered
 
-The full U1 ingest and the U1 arms (U1-hyb, U1-sem, U1-raw, U1-D4, their contrasts and U-unit breakdown), the
-document drift check, and the second copy of traces and stores (§8: one copy on the research host with a sha256
+The second copy of traces and stores (§8: one copy on the research host with a sha256
 manifest so far).
