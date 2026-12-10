@@ -315,3 +315,11 @@ the same text at two dates; it says nothing about chunks that were not drawn.
 
 The second copy of traces and stores (§8: one copy on the research host with a sha256
 manifest so far).
+
+## Preservation (§8)
+
+Outside git, two copies, each verified by sha256 at its destination (`preserve.py`, manifest in
+`stageD-results/MANIFESTO-LASTRO.json`): three tar.zst pieces (U1 stores, the rest of stage D with traces,
+attempts, ledger and logs, stage 0 and logs), 285,690 files, 6.4 GB compressed; copy 1 on the research host,
+copy 2 on the owner's machine (verification receipt 2026-12-10T02:21:18Z, 0 divergent). The restored LME_S tree
+used as input is not preserved again: it is an extraction of the LME_S preservation, which has its own two copies.
