@@ -1,7 +1,8 @@
 # Protocol: confirming a nox-mem retrieval configuration on BEAM (conversations independent of rc5 and LongMemEval)
 
-Status: **v0, draft for review. Not approved, nothing run.** Owner's decision: prepare the confirmation of §10 of
-`../leg-ablation/PROTOCOL.md` ("2. ok", 2026-12-09 23:05 BRT). Open decisions are marked **[OWNER]**.
+Status: **v0, draft for review. Not approved, nothing run.** Owner's decisions: prepare the confirmation of §10 of
+`../leg-ablation/PROTOCOL.md` ("2. ok", 2026-12-09 23:05 BRT); C = C-k10, budget 4,000 characters, practical
+importance 0.03 ER@4k, cap US$ 35 ("aceito as 4 recomendações", 2026-12-09 23:28 BRT).
 
 ## 0. Why
 
@@ -47,12 +48,11 @@ ingest and search, query vectors from the package's call (no replay: this is a f
 | Arm | Unit written by the driver | Search |
 |---|---|---|
 | **B** | one file per block (batch) of the conversation, messages in order as `<role>: <content>` lines after a date line; the package chunks it (≤ 4,000 characters) | defaults |
-| **C** | one file per message (date line + `<role>: <content>`) | **[OWNER] one of:** C-k10: `NOX_RRF_K=10`, `NOX_FUSION_KEY=id`; or C-dense: `NOX_RRF_W_FTS=0`, `NOX_FUSION_KEY=id` |
+| **C** | one file per message (date line + `<role>: <content>`) | `NOX_RRF_K=10`, `NOX_FUSION_KEY=id` (C-k10) |
 
-The choice between C-k10 and C-dense is made by the owner before the freeze and recorded here. Evidence for each from
-the diagnostic study: C-dense (dense list alone +0.037; stability share ~0.4; U1-raw level with Mem0's dense leg);
-C-k10 (+0.032, keeps the lexical leg, which matters for exact identifiers in production use). The other one is not
-run.
+The owner chose C-k10 over C-dense (`NOX_RRF_W_FTS=0`, `NOX_FUSION_KEY=id`). Evidence from the diagnostic study:
+C-dense had the larger effect (dense list alone +0.037; U1-raw level with Mem0's dense leg); C-k10 (+0.032) keeps the
+lexical leg, which matters for exact identifiers in production use. C-dense is not run.
 
 Search depth: `limit = 10` per query (the product's normal use; no vec0 k limit is reached). Each search is one
 process on a disposable copy of the closed store; the trace (`NOX_SEARCH_TRACE`) is on; leg states as in
@@ -66,7 +66,7 @@ granularity-neutral:
 - **Primary: evidence recall at a fixed context budget (ER@4k).** Walk the returned units in order, concatenating
   their text until 4,000 characters (the last unit truncated); a gold message counts as retrieved if its full
   `content` lies inside that text; ER@4k = retrieved gold messages / gold messages of the question. The budget is
-  frozen here; **[OWNER]** 4,000 characters (~1k tokens) proposed.
+  frozen here at 4,000 characters (~1k tokens), owner's choice.
 - **Secondary**: ER@2k and ER@8k; message-view nDCG@10 (each unit expanded to the messages it contains, in order,
   first occurrence of each message, binary gain on gold messages, ideal over min(|gold|, 10)); Hit (any gold
   message inside the 4k budget); per question type, descriptive.
@@ -80,7 +80,7 @@ granularity-neutral:
   drawn conversation contributing all its questions, mean over questions; 95% interval by `numpy.percentile(...,
   method="linear")`. Sensitivity: question-level bootstrap; split-stratified resampling.
 - **Decision rule** (as LME_S §5): C better only if the whole interval is above zero, worse only if below;
-  otherwise "no difference shown", never equivalence. **Practical importance: 0.03 ER@4k [OWNER]**; called
+  otherwise "no difference shown", never equivalence. **Practical importance: 0.03 ER@4k** (owner); called
   practically important only if the lower bound exceeds +0.03.
 - **Size and power.** The population is fixed (~1,600 questions in 90 clusters), so the protocol states the minimum
   detectable effect instead of choosing n. A smoke (§7) on 6 conversations (2 per split, drawn by seed 42, excluded
@@ -100,7 +100,7 @@ ledger (one reserving ledger, reservation before every call) · G-MDE.
 
 Two ingests (B and C) of ~227 M characters each. On the LME_S/U1 ledgers (reservation-based: 4 characters per
 token, list price, ×1.2) that is ~US$ 10 per ingest, ~US$ 20 for both, plus ~1,600 × 2 query embeddings. **Cap:
-US$ 35 [OWNER]**, smoke included. Time: projected from the smoke before the full ingest; the owner sees money and
+US$ 35** (owner), smoke included. Time: projected from the smoke before the full ingest; the owner sees money and
 time before it starts. Disk: projected from the smoke.
 
 ## 8. Reporting and preservation
