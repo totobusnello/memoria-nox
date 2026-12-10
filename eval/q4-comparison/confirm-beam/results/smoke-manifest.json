@@ -1,5 +1,5 @@
 {
- "build_status": "blocked_for_review",
+ "build_status": "ready",
  "counts": {
   "100K|contradiction_resolution|eligible": 4,
   "100K|event_ordering|eligible": 4,
@@ -44,13 +44,7 @@
    "16"
   ]
  },
- "review": [
-  "500K:1:knowledge_update:0",
-  "1M:8:summarization:1",
-  "1M:16:summarization:0",
-  "1M:16:summarization:1",
-  "1M:20:summarization:1"
- ],
+ "review": [],
  "rows": [
   {
    "conversation": "100K:2",

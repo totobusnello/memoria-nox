@@ -1,0 +1,175 @@
+{
+ "note": "kinds_B / kinds_C count FILES in which a kind fired; markers count replacements",
+ "package": "nox-mem 3.11.6 redact() (dist/privacy/filter.js)",
+ "parts": {
+  "primary": {
+   "failures": {},
+   "pass": true,
+   "per_part_split": {
+    "primary|100K": {
+     "B": {
+      "files": 82,
+      "markers": 2,
+      "redacted_files": 1
+     },
+     "C": {
+      "files": 5210,
+      "markers": 2,
+      "redacted_files": 2
+     },
+     "conversations": 18,
+     "conversations_with_redaction": 1,
+     "kinds_B": {
+      "env-secret": 1
+     },
+     "kinds_C": {
+      "env-secret": 2
+     },
+     "markers_in_messages": 2,
+     "messages": 5210,
+     "redacted_messages": 2
+    },
+    "primary|1M": {
+     "B": {
+      "files": 320,
+      "markers": 102,
+      "redacted_files": 25
+     },
+     "C": {
+      "files": 67864,
+      "markers": 102,
+      "redacted_files": 80
+     },
+     "conversations": 32,
+     "conversations_with_redaction": 6,
+     "kinds_B": {
+      "auth-header": 4,
+      "aws-access-key-id": 2,
+      "credit-card": 4,
+      "env-secret": 21,
+      "jwt": 2,
+      "pem-private-key": 1
+     },
+     "kinds_C": {
+      "auth-header": 4,
+      "aws-access-key-id": 3,
+      "credit-card": 9,
+      "env-secret": 60,
+      "jwt": 4,
+      "pem-private-key": 1
+     },
+     "markers_in_messages": 102,
+     "messages": 67864,
+     "redacted_messages": 80
+    },
+    "primary|500K": {
+     "B": {
+      "files": 330,
+      "markers": 138,
+      "redacted_files": 18
+     },
+     "C": {
+      "files": 35880,
+      "markers": 138,
+      "redacted_files": 58
+     },
+     "conversations": 33,
+     "conversations_with_redaction": 5,
+     "kinds_B": {
+      "auth-header": 2,
+      "aws-access-key-id": 1,
+      "credit-card": 1,
+      "env-secret": 15,
+      "jwt": 3
+     },
+     "kinds_C": {
+      "auth-header": 3,
+      "aws-access-key-id": 1,
+      "credit-card": 1,
+      "env-secret": 46,
+      "jwt": 7
+     },
+     "markers_in_messages": 138,
+     "messages": 35880,
+     "redacted_messages": 58
+    }
+   }
+  },
+  "smoke": {
+   "failures": {},
+   "pass": true,
+   "per_part_split": {
+    "smoke|100K": {
+     "B": {
+      "files": 8,
+      "markers": 3,
+      "redacted_files": 3
+     },
+     "C": {
+      "files": 522,
+      "markers": 3,
+      "redacted_files": 3
+     },
+     "conversations": 2,
+     "conversations_with_redaction": 1,
+     "kinds_B": {
+      "env-secret": 2,
+      "slack-token": 1
+     },
+     "kinds_C": {
+      "env-secret": 2,
+      "slack-token": 1
+     },
+     "markers_in_messages": 3,
+     "messages": 522,
+     "redacted_messages": 3
+    },
+    "smoke|1M": {
+     "B": {
+      "files": 20,
+      "markers": 47,
+      "redacted_files": 7
+     },
+     "C": {
+      "files": 4564,
+      "markers": 47,
+      "redacted_files": 22
+     },
+     "conversations": 2,
+     "conversations_with_redaction": 1,
+     "kinds_B": {
+      "auth-header": 1,
+      "env-secret": 7
+     },
+     "kinds_C": {
+      "auth-header": 1,
+      "env-secret": 21
+     },
+     "markers_in_messages": 47,
+     "messages": 4564,
+     "redacted_messages": 22
+    },
+    "smoke|500K": {
+     "B": {
+      "files": 20,
+      "markers": 0,
+      "redacted_files": 0
+     },
+     "C": {
+      "files": 2178,
+      "markers": 0,
+      "redacted_files": 0
+     },
+     "conversations": 2,
+     "conversations_with_redaction": 0,
+     "kinds_B": {},
+     "kinds_C": {},
+     "markers_in_messages": 0,
+     "messages": 2178,
+     "redacted_messages": 0
+    }
+   }
+  }
+ },
+ "pass": true
+}

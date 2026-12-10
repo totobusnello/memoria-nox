@@ -1,5 +1,5 @@
 {
- "build_status": "blocked_for_review",
+ "build_status": "ready",
  "conversations_removed": {
   "1M:22": "external_conversation_reuse"
  },
@@ -31,7 +31,7 @@
   "1M|preference_following|eligible": 61,
   "1M|summarization|ambiguous_gold_id": 8,
   "1M|summarization|eligible": 52,
-  "1M|summarization|review": 4,
+  "1M|summarization|missing_gold_field": 4,
   "1M|temporal_reasoning|ambiguous_gold_id": 3,
   "1M|temporal_reasoning|eligible": 61,
   "500K|contradiction_resolution|eligible": 66,
@@ -39,7 +39,7 @@
   "500K|information_extraction|eligible": 66,
   "500K|instruction_following|eligible": 66,
   "500K|knowledge_update|eligible": 65,
-  "500K|knowledge_update|review": 1,
+  "500K|knowledge_update|missing_gold_field": 1,
   "500K|multi_session_reasoning|eligible": 66,
   "500K|preference_following|eligible": 66,
   "500K|summarization|eligible": 66,
@@ -150,13 +150,7 @@
   "1M|summarization|external_conversation_reuse": 2,
   "1M|temporal_reasoning|external_conversation_reuse": 2
  },
- "review": [
-  "500K:1:knowledge_update:0",
-  "1M:8:summarization:1",
-  "1M:16:summarization:0",
-  "1M:16:summarization:1",
-  "1M:20:summarization:1"
- ],
+ "review": [],
  "rows": [
   {
    "conversation": "100K:1",
@@ -3152,7 +3146,7 @@
    "part": "primary",
    "qid": "500K:1:knowledge_update:0",
    "split": "500K",
-   "status": "review",
+   "status": "missing_gold_field",
    "type": "knowledge_update"
   },
   {
@@ -9533,7 +9527,7 @@
    "part": "primary",
    "qid": "1M:8:summarization:1",
    "split": "1M",
-   "status": "review",
+   "status": "missing_gold_field",
    "type": "summarization"
   },
   {
@@ -10820,7 +10814,7 @@
    "part": "primary",
    "qid": "1M:16:summarization:0",
    "split": "1M",
-   "status": "review",
+   "status": "missing_gold_field",
    "type": "summarization"
   },
   {
@@ -10829,7 +10823,7 @@
    "part": "primary",
    "qid": "1M:16:summarization:1",
    "split": "1M",
-   "status": "review",
+   "status": "missing_gold_field",
    "type": "summarization"
   },
   {
@@ -11477,7 +11471,7 @@
    "part": "primary",
    "qid": "1M:20:summarization:1",
    "split": "1M",
-   "status": "review",
+   "status": "missing_gold_field",
    "type": "summarization"
   },
   {

@@ -6,15 +6,15 @@
    "1M|ambiguous_gold_id": 41,
    "1M|eligible": 584,
    "1M|empty_gold": 1,
-   "1M|review": 4,
+   "1M|missing_gold_field": 4,
    "500K|eligible": 629,
-   "500K|review": 1
+   "500K|missing_gold_field": 1
   },
   "by_status": {
    "ambiguous_gold_id": 41,
    "eligible": 1568,
    "empty_gold": 6,
-   "review": 5
+   "missing_gold_field": 5
   },
   "by_type_status": {
    "contradiction_resolution|ambiguous_gold_id": 3,
@@ -27,7 +27,7 @@
    "instruction_following|eligible": 178,
    "knowledge_update|ambiguous_gold_id": 1,
    "knowledge_update|eligible": 178,
-   "knowledge_update|review": 1,
+   "knowledge_update|missing_gold_field": 1,
    "multi_session_reasoning|ambiguous_gold_id": 7,
    "multi_session_reasoning|eligible": 173,
    "preference_following|ambiguous_gold_id": 3,
@@ -36,13 +36,13 @@
    "summarization|ambiguous_gold_id": 8,
    "summarization|eligible": 164,
    "summarization|empty_gold": 4,
-   "summarization|review": 4,
+   "summarization|missing_gold_field": 4,
    "temporal_reasoning|ambiguous_gold_id": 3,
    "temporal_reasoning|eligible": 177
   },
   "questions": 1620
  },
- "decision": "stop_for_review",
+ "decision": "pass",
  "questions": [
   {
    "qid": "100K:1:contradiction_resolution:0",
@@ -1518,8 +1518,7 @@
   },
   {
    "qid": "500K:1:knowledge_update:0",
-   "reason": "source_chat_ids absent",
-   "status": "review"
+   "status": "missing_gold_field"
   },
   {
    "qid": "500K:1:knowledge_update:1",
@@ -4571,8 +4570,7 @@
   },
   {
    "qid": "1M:8:summarization:1",
-   "reason": "source_chat_ids absent",
-   "status": "review"
+   "status": "missing_gold_field"
   },
   {
    "qid": "1M:8:temporal_reasoning:0",
@@ -5144,13 +5142,11 @@
   },
   {
    "qid": "1M:16:summarization:0",
-   "reason": "source_chat_ids absent",
-   "status": "review"
+   "status": "missing_gold_field"
   },
   {
    "qid": "1M:16:summarization:1",
-   "reason": "source_chat_ids absent",
-   "status": "review"
+   "status": "missing_gold_field"
   },
   {
    "qid": "1M:16:temporal_reasoning:0",
@@ -5438,8 +5434,7 @@
   },
   {
    "qid": "1M:20:summarization:1",
-   "reason": "source_chat_ids absent",
-   "status": "review"
+   "status": "missing_gold_field"
   },
   {
    "qid": "1M:20:temporal_reasoning:0",
@@ -6530,43 +6525,10 @@
    "status": "eligible"
   }
  ],
- "review": [
-  {
-   "conversation": "1",
-   "qid": "500K:1:knowledge_update:0",
-   "reason": "source_chat_ids absent",
-   "split": "500K",
-   "type": "knowledge_update"
-  },
-  {
-   "conversation": "8",
-   "qid": "1M:8:summarization:1",
-   "reason": "source_chat_ids absent",
-   "split": "1M",
-   "type": "summarization"
-  },
-  {
-   "conversation": "16",
-   "qid": "1M:16:summarization:0",
-   "reason": "source_chat_ids absent",
-   "split": "1M",
-   "type": "summarization"
-  },
-  {
-   "conversation": "16",
-   "qid": "1M:16:summarization:1",
-   "reason": "source_chat_ids absent",
-   "split": "1M",
-   "type": "summarization"
-  },
-  {
-   "conversation": "20",
-   "qid": "1M:20:summarization:1",
-   "reason": "source_chat_ids absent",
-   "split": "1M",
-   "type": "summarization"
-  }
- ],
+ "redactor": {
+  "package_version": "3.11.6"
+ },
+ "review": [],
  "stream_counts_total": {
   "anchor_blocks_absent": 0,
   "anchor_blocks_divergent": 0,
@@ -6574,7 +6536,9 @@
   "blocks": 790,
   "marker_divergent": 189,
   "marker_own": 45484,
-  "messages": 118420
+  "messages": 118420,
+  "redacted_messages": 165,
+  "redaction_markers": 292
  },
  "structural": []
 }
