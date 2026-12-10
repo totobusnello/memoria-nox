@@ -2,6 +2,236 @@
  "basis": "list price US$ 0.15 per million tokens, 4 characters per token rounded up per call, x1.2; reservations, not bills",
  "both_parts_usd": 22.1478,
  "cap_usd": 35.0,
+ "from_smoke": {
+  "basis": {
+   "ingest_workers": 4,
+   "reservation": "ledger reservations (4 characters per token, list price, x1.2), not bills",
+   "time": "process seconds per chunk and per search measured in the smoke, divided by the workers"
+  },
+  "disk": {
+   "disposable_search_copies_peak_bytes_estimate": 968908781,
+   "live_plus_two_preserved_copies_bytes": 37748402103,
+   "note": "disposable copies: workers x (mean store size x 2, a margin for the largest stores)",
+   "remaining_store_bytes": 11796498574,
+   "smoke_store_bytes": 786302127
+  },
+  "ingest_per_store": {
+   "39102f5f9406": {
+    "chunks": 5500,
+    "files": 1556,
+    "resumed": false,
+    "snapshot_bytes": 83070976,
+    "wall_s": 1818.147
+   },
+   "690f92929d32": {
+    "chunks": 2283,
+    "files": 10,
+    "resumed": false,
+    "snapshot_bytes": 42545152,
+    "wall_s": 196.173
+   },
+   "7045048339db": {
+    "chunks": 434,
+    "files": 3,
+    "resumed": false,
+    "snapshot_bytes": 13729792,
+    "wall_s": 46.817
+   },
+   "81198be3ed3e": {
+    "chunks": 3267,
+    "files": 1122,
+    "resumed": false,
+    "snapshot_bytes": 55451648,
+    "wall_s": 1071.408
+   },
+   "81ac3ec9c5ba": {
+    "chunks": 12871,
+    "files": 3008,
+    "resumed": true,
+    "snapshot_bytes": 180310016,
+    "wall_s": 4206.439
+   },
+   "8e78f2a5af70": {
+    "chunks": 620,
+    "files": 200,
+    "resumed": false,
+    "snapshot_bytes": 13791232,
+    "wall_s": 270.341
+   },
+   "af49943be122": {
+    "chunks": 9897,
+    "files": 10,
+    "resumed": false,
+    "snapshot_bytes": 140853248,
+    "wall_s": 674.747
+   },
+   "b9624f27562b": {
+    "chunks": 3221,
+    "files": 10,
+    "resumed": false,
+    "snapshot_bytes": 55099392,
+    "wall_s": 240.625
+   },
+   "ea6a7359759d": {
+    "chunks": 4233,
+    "files": 1056,
+    "resumed": false,
+    "snapshot_bytes": 67870720,
+    "wall_s": 1835.237
+   },
+   "fc36a3dfce0d": {
+    "chunks": 3976,
+    "files": 10,
+    "resumed": false,
+    "snapshot_bytes": 57622528,
+    "wall_s": 289.203
+   },
+   "fe1f81c3759a": {
+    "chunks": 956,
+    "files": 5,
+    "resumed": false,
+    "snapshot_bytes": 14106624,
+    "wall_s": 87.227
+   },
+   "ff48a8ce9a85": {
+    "chunks": 1265,
+    "files": 322,
+    "resumed": false,
+    "snapshot_bytes": 26853376,
+    "wall_s": 417.474
+   }
+  },
+  "money": {
+   "cap_usd": 35.0,
+   "remaining_usd_scaled": 20.6377,
+   "remaining_usd_upper": 20.6558,
+   "smoke_ledger_usd": 1.5051
+  },
+  "per_arm": {
+   "B": {
+    "remaining": {
+     "calls": 20331,
+     "chunks": 310677,
+     "largest_store_h": 0.2,
+     "process_h": 6.38,
+     "reserve_usd_scaled": 10.305,
+     "reserve_usd_upper": 10.3231,
+     "store_bytes": 5094879505,
+     "stores": 83,
+     "text_chars": 247403912,
+     "wall_h_at_ingest_workers": 1.59
+    },
+    "smoke": {
+     "calls": 1359,
+     "calls_429": 0,
+     "calls_5xx": 0,
+     "calls_error": 0,
+     "calls_ok": 1359,
+     "chunks": 20767,
+     "chunks_payload": 20767,
+     "chunks_per_file_hist": {
+      ">20": 48
+     },
+     "chunks_per_process_s": 13.531,
+     "missing_after_inline": 19807,
+     "process_s": 1534.8,
+     "projected_reserve_usd": 0.7456,
+     "reserved_usd": 0.7443,
+     "resumed_stores": 0,
+     "retries": 0,
+     "status_not_recorded_stores": 0,
+     "store_bytes": 340563874,
+     "stores": 6,
+     "text_chars": 16537552
+    }
+   },
+   "C": {
+    "remaining": {
+     "calls": 417158,
+     "chunks": 417308,
+     "largest_store_h": 1.23,
+     "process_h": 40.17,
+     "reserve_usd_scaled": 10.3256,
+     "reserve_usd_upper": 10.3256,
+     "store_bytes": 6701619069,
+     "stores": 83,
+     "text_chars": 248538983,
+     "wall_h_at_ingest_workers": 10.04
+    },
+    "smoke": {
+     "calls": 27746,
+     "calls_429": 0,
+     "calls_5xx": 0,
+     "calls_error": 0,
+     "calls_ok": 14885,
+     "chunks": 27756,
+     "chunks_payload": 27756,
+     "chunks_per_file_hist": {
+      "1": 3826,
+      "10": 317,
+      "11": 208,
+      "12": 136,
+      "13": 81,
+      "14": 16,
+      "15": 12,
+      "16": 4,
+      "17": 9,
+      "18": 5,
+      "19": 4,
+      "2": 156,
+      "3": 102,
+      "4": 498,
+      "5": 643,
+      "6": 424,
+      "7": 306,
+      "8": 230,
+      "9": 282,
+      ">20": 5
+     },
+     "chunks_per_process_s": 2.886,
+     "missing_after_inline": 0,
+     "process_s": 9619.0,
+     "projected_reserve_usd": 0.7458,
+     "reserved_usd": 0.7458,
+     "resumed_stores": 1,
+     "retries": 0,
+     "status_not_recorded_stores": 1,
+     "store_bytes": 445738253,
+     "stores": 6,
+     "text_chars": 16530831
+    }
+   }
+  },
+  "query": {
+   "remaining": {
+    "questions": 1443,
+    "reserve_usd": 0.007066
+   },
+   "smoke": {
+    "calls": 107,
+    "questions": 107,
+    "reserved_usd": 0.000524,
+    "text_chars": 11473
+   }
+  },
+  "search": {
+   "remaining": {
+    "note": "5 arms x (trace on + trace off for the parity gate), as in the smoke",
+    "searches": 14430,
+    "wall_h": 1.41,
+    "workers": 6
+   },
+   "smoke": {
+    "attempts_over_one": 0,
+    "process_s_per_search": 2.12,
+    "search_ms_median": 119.140278,
+    "search_ms_p95": 277.735228,
+    "searches": 1070,
+    "wall_s": 377.551,
+    "workers": 6
+   }
+  }
+ },
  "note": "time, calls, retries and disk need the smoke ingest, which did not run",
  "reserve_usd": {
   "primary": 20.656,

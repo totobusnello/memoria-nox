@@ -75,6 +75,11 @@ def _du(p: Path) -> int:
     return sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
 
 
+def _sum(meas: list[dict], key: str) -> int:
+    """Sum over the stores that recorded the field (a store finished by ingest --resume has no HTTP statuses)."""
+    return sum(m[key] for m in meas if m.get(key) is not None)
+
+
 def from_smoke(rep: dict, payload: dict, index: dict, smoke_root: Path, n_questions: dict, ingest_workers: int = 4,
                search_workers: int | None = None) -> dict:
     """Scales the smoke's measurements to the remaining population (part "primary" of index)."""
@@ -99,9 +104,10 @@ def from_smoke(rep: dict, payload: dict, index: dict, smoke_root: Path, n_questi
         largest_store_s[arm] = max(payload[sk]["chunks"] for sk in rem) / rate
         out["per_arm"][arm] = {
             "smoke": {"stores": len(sm), "chunks": chunks_s, "chunks_payload": sum(payload[sk]["chunks"] for sk in sm),
-                      "calls": calls, "calls_ok": sum(m["calls_ok"] for m in meas), "calls_429": sum(m["calls_429"] for m in meas),
-                      "calls_5xx": sum(m["calls_5xx"] for m in meas), "calls_error": sum(m["calls_error"] for m in meas),
-                      "retries": sum(m["retries"] for m in meas), "text_chars": sum(m["text_chars"] for m in meas),
+                      "calls": calls, "calls_ok": _sum(meas, "calls_ok"), "calls_429": _sum(meas, "calls_429"),
+                      "calls_5xx": _sum(meas, "calls_5xx"), "calls_error": _sum(meas, "calls_error"),
+                      "retries": _sum(meas, "retries"), "status_not_recorded_stores": sum(1 for m in meas if m.get("retries") is None),
+                      "text_chars": sum(m["text_chars"] for m in meas),
                       "reserved_usd": round(reserved / NANO, 4), "projected_reserve_usd": round(proj_smoke / NANO, 4),
                       "process_s": round(wall_s, 1), "chunks_per_process_s": round(rate, 3), "store_bytes": disk_s},
             "remaining": {"stores": len(rem), "chunks": chunks_rem, "calls": round(calls / chunks_s * chunks_rem),
@@ -150,6 +156,29 @@ def from_smoke(rep: dict, payload: dict, index: dict, smoke_root: Path, n_questi
     return out
 
 
+def merge_ingest(smoke_root: Path, index: dict, ledger_lines: list[dict], wall_report: dict | None) -> dict:
+    """Per smoke store: chunks and provider measurements from its ingest-report.json; wall seconds from the run that
+    ingested it (wall_report = that run's smoke-report). A store finished by `ingest --resume` made no call in the
+    resuming process: its calls, characters and reservations are read from the ledger (every call reserves once)."""
+    out = {}
+    for e in index.values():
+        if e["part"] != "smoke":
+            continue
+        for sk in e["stores"].values():
+            r = json.loads((smoke_root / "stores" / sk / "ingest-report.json").read_text())
+            m = dict(r["measure"])
+            if r.get("resumed"):
+                lines = [x for x in ledger_lines if x.get("store_key") == sk and x.get("op") == "reserve"]
+                m.update({"calls": len(lines), "text_chars": sum(x["chars"] for x in lines), "reserved_nusd": sum(x["nusd"] for x in lines),
+                          "calls_ok": None, "calls_429": None, "calls_5xx": None, "calls_error": None, "retries": None,
+                          "from_ledger": True, "ledger_span_s": round(lines[-1]["t"] - lines[0]["t"], 1) if lines else None})
+            wall = (wall_report or {}).get("measure", {}).get("ingest", {}).get(sk, {}).get("wall_s")
+            out[sk] = {"chunks": r["chunks"], "files": r["files"], "wall_s": wall if wall is not None else (m["ingest_ms"] + (m.get("vectorize_ms") or 0)) / 1000,
+                       "measure": m, "resumed": bool(r.get("resumed")), "inline": r["inline"], "snapshot_bytes": r["snapshot_bytes"],
+                       "chunks_per_file": r["chunks_per_file"]}
+    return out
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--payload", required=True)
@@ -161,6 +190,8 @@ def main() -> int:
     ap.add_argument("--smoke-root")
     ap.add_argument("--ingest-workers", type=int, default=4)
     ap.add_argument("--search-workers", type=int)
+    ap.add_argument("--ledger", help="ledger directory (for stores finished by ingest --resume)")
+    ap.add_argument("--ingest-run-report", help="smoke-report.json of the run that ingested the stores (wall seconds)")
     ap.add_argument("--out-projection", required=True)
     ap.add_argument("--out-power", required=True)
     a = ap.parse_args()
@@ -171,8 +202,23 @@ def main() -> int:
     proj = projection(payload, index, qc, smoke)
     if a.smoke_report:
         nq = {p: sum(len(v) for ck, v in qc.items() if index[ck]["part"] == p) for p in ("smoke", "primary")}
-        proj["from_smoke"] = from_smoke(json.loads(Path(a.smoke_report).read_text()), payload, index, Path(a.smoke_root), nq,
-                                        a.ingest_workers, a.search_workers)
+        rep = json.loads(Path(a.smoke_report).read_text())
+        lines = [json.loads(x) for x in (Path(a.ledger) / "ledger.jsonl").read_text().splitlines()] if a.ledger else []
+        rep["measure"]["ingest"] = merge_ingest(Path(a.smoke_root), index, lines,
+                                                json.loads(Path(a.ingest_run_report).read_text()) if a.ingest_run_report else None)
+        fs = from_smoke(rep, payload, index, Path(a.smoke_root), nq, a.ingest_workers, a.search_workers)
+        for arm in ("B", "C"):
+            sm = [e["stores"][arm] for e in index.values() if e["part"] == "smoke"]
+            ing = rep["measure"]["ingest"]
+            hist = collections.Counter()
+            for sk in sm:
+                for n in ing[sk]["chunks_per_file"].values():
+                    hist[">20" if n > 20 else str(n)] += 1
+            fs["per_arm"][arm]["smoke"]["chunks_per_file_hist"] = dict(sorted(hist.items(), key=lambda kv: (len(kv[0]), kv[0])))
+            fs["per_arm"][arm]["smoke"]["missing_after_inline"] = sum(ing[sk]["inline"]["missing_after_inline"] for sk in sm)
+            fs["per_arm"][arm]["smoke"]["resumed_stores"] = sum(1 for sk in sm if ing[sk]["resumed"])
+        fs["ingest_per_store"] = {sk: {k: v[k] for k in ("chunks", "files", "wall_s", "resumed", "snapshot_bytes")} for sk, v in rep["measure"]["ingest"].items()}
+        proj["from_smoke"] = fs
     Path(a.out_projection).write_text(json.dumps(proj, indent=1, sort_keys=True) + "\n")
     sizes = list(json.loads(Path(a.cluster_sizes).read_text()).values())
     pw = an.power_grid(sizes)
