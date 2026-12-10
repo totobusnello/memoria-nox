@@ -284,4 +284,17 @@ v2 → v2.1 (round 3, operational):
 
 ## 12. Amendments
 
-(none)
+**Amendment 1 (2026-12-09, approved by the owner at 22:51 BRT, "aprovo"), written before any U1 score was
+computed or read.** The full U1 ingest ended with 500/500 valid stores and the U1 gates passed (G5 with the swap
+fixture, U ingest, U-unit: 246,595 turn files, 0 with zero chunks, 795 with two or more, 247,697 chunks). In the U1
+searches, 128 of 500 U1-hyb and U1-D4 searches are technical failures with the same cause: at maximum depth the
+package asks the vec0 index for k = 8n nearest neighbours, and sqlite-vec refuses k above 4,096, so in every store
+with more than 512 chunks the dense leg falls back to FTS (`[WARN] Semantic search failed, falling back to FTS: k
+value in knn query too large`), which G8 records as a technical failure.
+
+(a) Those U1-hyb and U1-D4 searches stay technical failures, scored zero with the complete-pairs sensitivity of §6;
+U1-sem (the dense list as it enters U1-hyb's fusion) inherits their state.
+(b) U1-raw does not use the package's KNN: by §4 it is an exact full scan of the store's vectors. It is computed for
+all 500 questions by that scan, offline, with its own state, independent of U1-hyb's.
+(c) The vec0 limit is reported as a finding about the package: any search with `limit` above 512 loses its dense
+leg without an error to the caller.
