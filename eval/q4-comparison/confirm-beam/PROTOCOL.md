@@ -260,4 +260,26 @@ v2 → v2.1 (round 3, operational; both voices "freeze after the listed changes"
 
 ## 12. Amendments
 
-(none)
+### Amendment 1 (2026-12-10, approved by the owner at 14:28 BRT, "aprovo os 2")
+
+Raised by the code agent before the smoke (PR #810), with no provider call made, no store searched and no score
+computed on real data. Population and cost facts known at the time: 1,568 eligible questions parsed, 83 primary
+conversations after the audit; no outcome value of any arm.
+
+1. **Missing gold field.** A probing question without the `source_chat_ids` key (5 found: 500K:1, 1M:8, 1M:16 ×2,
+   1M:20; none in the smoke) is excluded with reason `missing_gold_field` instead of stopping the build. Any other
+   unknown shape or key still stops the build (§2).
+2. **Redaction by the package.** nox-mem 3.11.6 applies its privacy filter (`redact()` in `src/privacy/filter.ts`,
+   called unconditionally by `ingest.ts` before chunking) and replaces secret-like spans with a marker (165 messages
+   affected; 2 smoke conversations, 12 primary). The persisted text is therefore not the sanitized `content`, and the
+   §4 origin map cannot validate against it. Rule: a message's **eligible content** (§4) is the output of the pinned
+   package's own `redact()` applied to the sanitized, line-normalized `content`; it is the denominator, the
+   coordinate system of the origin map, the basis of the strata and of the empty test. A replacement marker is
+   eligible content of its message. **Redaction gate (before any search):** for every C file, `redact("<role>: " +
+   content)` must equal `"<role>: " + redact(content)`; for every B file, `redact(file)` must equal the B layout
+   rebuilt from the per-message redacted contents. Any mismatch is reported and stops the study for review (a span
+   crossing a message boundary or the role prefix would make the arms differ in what is redacted). Counts of
+   redacted messages and markers are reported per split and arm. Fixtures: a secret inside one message; a secret at
+   the start of a content line; a gold message with a redacted span delivered whole (EC = ER = 1).
+
+These two rules apply to both arms identically and were fixed before any outcome was observed.
