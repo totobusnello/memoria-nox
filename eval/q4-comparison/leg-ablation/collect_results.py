@@ -25,6 +25,12 @@ FILES = {
     "u1-smoke/ingest-summary.json": "u1-smoke-ingest-summary.json",
     "u1-smoke/projection.json": "u1-smoke-projection.json",
     "u1-smoke-search/gates-u1.json": "u1-smoke-search.json",
+    # U1 full run (amendment 1)
+    "u1-full/gates.json": "u1-full-gates.json",
+    "u1-full/ingest-summary.json": "u1-full-ingest-summary.json",
+    "u1-full-search/u1raw/parity.json": "u1-full-raw-parity.json",
+    "u1-full-search/vec0-k-limit.json": "u1-full-vec0-k-limit.json",
+    "u1-full-search/u1-report.json": "u1-full-report.json",
 }
 IPV4 = re.compile(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b")
 

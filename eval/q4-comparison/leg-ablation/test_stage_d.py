@@ -184,3 +184,87 @@ def test_displacement_step_from_trace():
     d = analyze.displacement_from_trace(tr, sess, ["g"], k=1)
     assert d[0]["ranks"]["fused"] == 1 and d[0]["ranks"]["L2"] is None
     assert d[0]["outside_top_k_step"] == "L2" and "L2" in d[0]["moved_at"]
+
+
+# --- U1 arms (amendment 1) ----------------------------------------------------------------------------------
+
+def _u1_fixture():
+    tab_rows = fixtures.make_table()
+    table = analyze.index_table(tab_rows)
+
+    def arm(shift, state_of=lambda i: "valid"):
+        return [{"store_key": t["store_key"], "state": state_of(i),
+                 "units": fixtures.units_for(i, [(i + shift + k) % 6 for k in range(6)]) if state_of(i) == "valid" else []}
+                for i, t in enumerate(tab_rows)]
+    fail1 = lambda i: "technical_failure" if i == 1 else "valid"  # noqa: E731
+    stage = {"A0": arm(0), "L-sem": arm(1), "L-raw": arm(2), "F1": arm(3)}
+    u1 = {"U1-hyb": arm(1, fail1), "U1-sem": arm(2, fail1), "U1-raw": arm(3), "U1-D4": arm(1, fail1)}
+    refs = {"M0": arm(1), "M0-off": arm(2), "B-sess": arm(3)}
+    return table, stage, u1, refs
+
+
+def test_u1_report_failures_scored_zero_with_complete_pairs_beside():
+    table, stage, u1, refs = _u1_fixture()
+    rep = analyze.u1_report(table, stage, u1, refs, conforming={"sk0", "sk1", "sk2"})
+    c = rep["contrasts"]["U1-hyb - A0"]
+    assert c["all"]["ndcg_session"]["n"] == 4 and c["complete"]["ndcg_session"]["n"] == 3
+    assert c["conforming"]["ndcg_session"]["n"] == 3 and c["conforming_complete"]["ndcg_session"]["n"] == 2
+    # failure scored zero: the all-500 mean of U1-hyb is the mean of the three valid ones over four
+    assert rep["arms"]["U1-hyb"]["states"] == {"valid": 3, "technical_failure": 1}
+    # U1-raw - L-raw involves no failing search: complete == all
+    r = rep["contrasts"]["(U1-raw - L-raw) - (U1-hyb - A0)"]
+    assert rep["contrasts"]["U1-raw - L-raw"]["complete"]["ndcg_session"]["n"] == 4
+    assert r["complete"]["ndcg_session"]["n"] == 3
+    assert set(rep["trios"]["U1-raw|M0-off"]["all"]) == {"n", "A0-R", "X-A0", "X-R"}
+    assert rep["stability"]["n_questions"] == 4 and rep["stability_complete_pairs"]["n_questions"] == 3
+    assert "included_questions" in rep["stability"] and "questions" not in rep["stability"]
+
+
+def test_u1_four_term_contrast_formula():
+    table, stage, u1, refs = _u1_fixture()
+    sc = {n: {k: {"ndcg_session": v} for k in table} for n, v in (("a", 0.9), ("b", 0.6), ("c", 0.7), ("d", 0.5))}
+    st = analyze.terms_stats([(1, "a"), (-1, "b"), (-1, "c"), (1, "d")], sc, list(table), "ndcg_session")
+    assert st["diff"] == pytest.approx((0.9 - 0.6) - (0.7 - 0.5))
+
+
+def test_conforming_from_gates():
+    g = {"per_question": {"a": {"zero": 0, "two_plus": 0}, "b": {"zero": 0, "two_plus": 1}, "c": {"zero": 1, "two_plus": 0}}}
+    assert analyze.conforming_from_gates(g) == {"a"}
+
+
+def test_u1raw_parity_and_export_gate(tmp_path):
+    a = [{"rank": 1, "unit_id": "5", "session_key": "s", "score": 0.1234567890123456, "match_type": "raw_l2"}]
+    assert stage_d.parity_compare(a, json.loads(json.dumps(a)))
+    b = [dict(a[0], score=0.1234567890123457)]
+    assert not stage_d.parity_compare(a, b)
+    (tmp_path / "u1raw").mkdir()
+    (tmp_path / "plan.json").write_text("{}")
+    (tmp_path / "u1raw" / "parity.json").write_text(json.dumps({"pass": False}))
+    assert stage_d.main(["u1export", "--out", str(tmp_path)]) == 1
+    assert not (tmp_path / "arms").exists()
+
+
+def test_u1_records_states(tmp_path):
+    out = tmp_path
+    plan = {"k1": {}, "k2": {}}
+    for arm, st in (("U1-hyb", {"k1": "valid", "k2": "technical_failure"}),):
+        for sk, s in st.items():
+            d = out / "att" / sk
+            d.mkdir(parents=True)
+            if s == "valid":
+                (d / "result.json").write_text(json.dumps({"units": [{"unit_id": "1"}], "legs": {}}))
+                (d / "offline.json").write_text(json.dumps({"arms": {"L-sem": [{"unit_id": "9"}], "L-raw": [{"unit_id": "7"}]}}))
+            (out / "state" / arm).mkdir(parents=True, exist_ok=True)
+            (out / "state" / arm / f"{sk}.json").write_text(json.dumps({"state": s, "dir": str(d), "attempts": [{}]}))
+    for sk in plan:
+        d = out / "u1raw" / "attempts" / sk
+        d.mkdir(parents=True)
+        (d / "u1raw.json").write_text(json.dumps({"valid": True, "units": [{"unit_id": "7"}]}))
+        (out / "u1raw" / "state").mkdir(parents=True, exist_ok=True)
+        (out / "u1raw" / "state" / f"{sk}.json").write_text(json.dumps({"state": "valid", "dir": str(d)}))
+    recs = stage_d.u1_records(out, plan)
+    states = lambda arm: [r["state"] for r in recs[arm]]  # noqa: E731
+    assert states("U1-hyb") == ["valid", "technical_failure"]
+    assert states("U1-sem") == ["valid", "technical_failure"]  # inherits U1-hyb (amendment 1a)
+    assert states("U1-raw") == ["valid", "valid"]  # own state (amendment 1b)
+    assert recs["U1-sem"][0]["units"] == [{"unit_id": "9"}]

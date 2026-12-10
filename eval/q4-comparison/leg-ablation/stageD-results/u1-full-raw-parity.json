@@ -1,0 +1,10 @@
+{
+ "compared": 372,
+ "differences": [],
+ "identical": 372,
+ "pass": true,
+ "u1raw_states": {
+  "valid": 500
+ },
+ "without_offline_json": 128
+}

@@ -236,12 +236,14 @@ def interaction(f1xd: dict, dall: dict, f1: dict, a0: dict, table: dict[str, dic
 
 
 def stability(scored: dict[str, dict], table: dict[str, dict], metric: str = "ndcg_session",
-              resamples: int = scorer.RESAMPLES, seed: int = scorer.SEED) -> dict:
+              resamples: int = scorer.RESAMPLES, seed: int = scorer.SEED, restrict: set | None = None) -> dict:
     """Family resamples (base ids), the same draws for every arm; in each, the arm(s) with the highest mean get
     the credit, split equally on exact ties. Arms with at least one executed question, on their common
     intersection (§5, §6)."""
     arms = [a for a, s in scored.items() if any(v is not None for v in s.values())]
     keys = common_keys(table, *(scored[a] for a in arms))
+    if restrict is not None:
+        keys = [k for k in keys if k in restrict]
     if not arms or not keys:
         return {"computable": False, "arms": arms, "n_questions": len(keys)}
     fams = sorted({table[k]["base_id"] for k in keys})
@@ -306,6 +308,91 @@ def stage_d_report(table: dict[str, dict], stage_d: dict[str, list[dict]], refs:
     stab_arms = {n: s for n, s in scored.items() if n != "NEG"}
     out["stability"] = stability(stab_arms, table)
     return out
+
+
+
+# --- U1 arms (PROTOCOL §4-§6, amendment 1) ---------------------------------------------------------------------
+
+U1_ARMS = ("U1-hyb", "U1-sem", "U1-raw", "U1-D4")
+U1_FAILING = ("U1-hyb", "U1-sem", "U1-D4")  # searches that can be technical failures (vec0 k limit, amendment 1)
+# (label, [(sign, arm), ...]) per question; contrasts with four terms are `(a - b) - (c - d)`
+U1_CONTRASTS = (
+    ("U1-hyb - A0", [(1, "U1-hyb"), (-1, "A0")]),
+    ("U1-sem - L-sem", [(1, "U1-sem"), (-1, "L-sem")]),
+    ("U1-raw - L-raw", [(1, "U1-raw"), (-1, "L-raw")]),
+    ("(U1-raw - L-raw) - (U1-hyb - A0)", [(1, "U1-raw"), (-1, "L-raw"), (-1, "U1-hyb"), (1, "A0")]),
+    ("U1-D4 - U1-hyb", [(1, "U1-D4"), (-1, "U1-hyb")]),
+)
+
+
+def diff_vector(terms: list, scored: dict, keys: list[str], metric: str) -> np.ndarray:
+    return np.array([sum(sg * scored[a][k][metric] for sg, a in terms) for k in keys], dtype=float)
+
+
+def terms_stats(terms: list, scored: dict, keys: list[str], metric: str) -> dict:
+    """Paired mean, interval (scorer.bootstrap, seed 42, 10,000), paired SD, decision on `keys`."""
+    if not keys:
+        return {"computed": False, "n": 0}
+    d = diff_vector(terms, scored, keys, metric)
+    lo, hi = scorer.bootstrap(d)
+    return {"computed": True, "n": len(keys), "diff": float(d.mean()), "ci95": [lo, hi],
+            "paired_sd": float(d.std(ddof=1)) if len(d) > 1 else None, **scorer.decide(lo, hi)}
+
+
+def key_sets(table: dict, recs: dict, scored: dict, arms: list[str], conforming: set | None) -> dict[str, list[str]]:
+    """`all`: common executed (technical failures scored zero); `complete`: also every U1 search among `arms` valid;
+    `conforming*`: restricted to the questions where every turn is exactly one chunk (U-unit)."""
+    base = common_keys(table, *(scored[a] for a in arms))
+    comp = [k for k in base if all(recs[a][k]["state"] == "valid" for a in arms if a in U1_FAILING)]
+    out = {"all": base, "complete": comp}
+    if conforming is not None:
+        out["conforming"] = [k for k in base if k in conforming]
+        out["conforming_complete"] = [k for k in comp if k in conforming]
+    return out
+
+
+def u1_report(table: dict, stage_d: dict, u1: dict, refs: dict, conforming: set | None) -> dict:
+    recs = {n: validate_new_arm(n, r, table) for n, r in {**stage_d, **u1}.items()}
+    scored = {n: score_arm(r, table) for n, r in recs.items()}
+    rrec = {n: validate_arm(n, r, table) for n, r in refs.items()}
+    rscored = {n: score_arm(r, table) for n, r in rrec.items()}
+    out: dict = {"n_questions": len(table), "conforming_questions": None if conforming is None else len(conforming),
+                 "arms": {n: arm_summary(n, recs[n], scored[n], table) for n in u1}, "contrasts": {}, "trios": {}}
+    for label, terms in U1_CONTRASTS:
+        arms = [a for _, a in terms]
+        ks = key_sets(table, recs, scored, arms, conforming)
+        out["contrasts"][label] = {sub: {m: terms_stats(terms, scored, k, m) for m in METRICS} for sub, k in ks.items()}
+    for x in U1_ARMS:
+        for r, rs in rscored.items():
+            sc = {**scored, "_ref": rs}
+            ks = key_sets(table, recs, sc, ["A0", x, "_ref"], conforming)
+            entry = {}
+            for sub, k in ks.items():
+                entry[sub] = {"n": len(k),
+                              **{lab: terms_stats(t, sc, k, "ndcg_session")
+                                 for lab, t in (("A0-R", [(1, "A0"), (-1, "_ref")]), ("X-A0", [(1, x), (-1, "A0")]),
+                                                ("X-R", [(1, x), (-1, "_ref")]))}}
+            out["trios"][f"{x}|{r}"] = entry
+    stab_arms = {n: s for n, s in scored.items() if n != "NEG"}
+    comp = {k for k in ordered_keys(table) if all(recs[a][k]["state"] == "valid" for a in U1_FAILING)}
+    out["stability"] = _stability_pub(stability(stab_arms, table))
+    out["stability_complete_pairs"] = _stability_pub(stability(stab_arms, table, restrict=comp))
+    return out
+
+
+def _stability_pub(st: dict) -> dict:
+    """Publishable form: the population is listed (arms, questions, families) under names the collector keeps."""
+    if not st.get("computable"):
+        return st
+    st = dict(st)
+    st["included_questions"] = st.pop("questions")
+    st["included_families"] = st.pop("families")
+    return st
+
+
+def conforming_from_gates(gates: dict) -> set:
+    """U-unit: questions where every turn file holds exactly one chunk (no file with zero or 2+ chunks)."""
+    return {sk for sk, g in gates["per_question"].items() if g["zero"] == 0 and g["two_plus"] == 0}
 
 
 # --- gold displacement with the step, from traces (host side: needs the traces and the stores) --------------
@@ -396,10 +483,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--committed-report", type=Path, help="committed copy of report.json (optional second target)")
     ap.add_argument("--stage-d", type=Path, help="stage D work dir (arms/, gates-all.json); stage 0 step 1 runs first")
     ap.add_argument("--displacement-out", type=Path, help="with --stage-d: per-question displacement (host only)")
+    ap.add_argument("--u1", type=Path, help="with --stage-d: U1 search dir (arms/, gates from --u1-gates) -> U1 report")
+    ap.add_argument("--u1-gates", type=Path, help="U1 ingest gates.json (U-unit per-question counts)")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
     if not a.reproduce and not a.stage_d:
         ap.error("nothing to do: pass --reproduce and/or --stage-d")
+    if a.u1 and not (a.stage_d and a.u1_gates):
+        ap.error("--u1 needs --stage-d and --u1-gates")
     res = reproduce(a.work, a.committed_report)
     if a.stage_d and res["ok"]:
         table = load_table(a.work)
@@ -407,6 +498,18 @@ def main(argv: list[str] | None = None) -> int:
         arms = {n: load_jsonl(a.stage_d / "arms" / f"{n}.jsonl") for n in STAGE_D_PACKAGE + STAGE_D_OFFLINE
                 if (a.stage_d / "arms" / f"{n}.jsonl").exists()}
         refs = {n: load_arms_file(a.work, n) for n in REFERENCES + ("N-3.11.3",)}
+        if a.u1:
+            u1arms = {n: load_jsonl(a.u1 / "arms" / f"{n}.jsonl") for n in U1_ARMS}
+            conf = conforming_from_gates(json.loads(a.u1_gates.read_text()))
+            if not gates["offline_parity"]["pass"]:
+                arms = {n: r for n, r in arms.items() if n not in PARITY_DEPENDENT}
+            res = {"ok": True, "stage0_step1": {"ok": True}, "u1": u1_report(table, arms, u1arms, {n: refs[n] for n in REFERENCES}, conf)}
+            text = json.dumps(res, indent=2, sort_keys=True)
+            if a.out:
+                a.out.parent.mkdir(parents=True, exist_ok=True)
+                a.out.write_text(text + "\n")
+            print(json.dumps({"ok": True}))
+            return 0
         rep = stage_d_report(table, arms, refs, gates["offline_parity"]["pass"])
         summ, per_q = displacement(table, a.stage_d, a.work)
         rep["displacement"] = summ

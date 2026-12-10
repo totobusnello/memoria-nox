@@ -392,6 +392,150 @@ def cmd_u1plan(a) -> int:
     return 0
 
 
+# --- U1-raw offline (amendment 1b), parity gate, U1 export ------------------------------------------------
+
+def u1raw_one(out: Path, sk: str, p: dict, pkg: str, node: str) -> dict:
+    sfile = out / "u1raw" / "state" / f"{sk}.json"
+    if sfile.exists():
+        st = json.loads(sfile.read_text())
+        if st["state"] in ("valid", "technical_failure", "integrity"):
+            return st
+    attempts, st = [], {"state": "technical_failure", "attempts": []}
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": "/root", "LANG": "C.UTF-8", "GEMINI_API_KEY": DUMMY_KEY}
+    for i in range(1, ATTEMPTS + 1):
+        att = out / "u1raw" / "attempts" / sk / f"att{i}"
+        if att.exists():
+            for f in att.iterdir():
+                f.unlink()
+            att.rmdir()
+        cmd = ["unshare", "-n", node, str(DRIVER), "u1-raw", "--pkg", pkg, "--store", p["store"], "--out", str(att),
+               "--vector-from", p["historical_result"], "--vector-sha256", p["query_vector_sha256"],
+               "--snapshot-sha256", p["snapshot_sha256"], "--n-units", str(p["n_units"])]
+        try:
+            r = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=TIMEOUT_S)
+            code, err = r.returncode, r.stderr[-600:]
+        except subprocess.TimeoutExpired:
+            code, err = -9, "timeout"
+        attempts.append({"attempt": i, "exit": code, "dir": str(att), "stderr_tail": err if code != 0 else ""})
+        if code == 0:
+            st = {"state": "valid", "scored_attempt": i, "dir": str(att), "attempts": attempts}
+            break
+        if code in (2, 4):  # integrity / deterministic scan failure: retrying cannot change it
+            st = {"state": "integrity" if code == 2 else "technical_failure", "dir": str(att), "attempts": attempts}
+            break
+        time.sleep(1)
+    else:
+        st = {"state": "technical_failure", "attempts": attempts}
+    jdump(sfile, st)
+    return st
+
+
+def cmd_u1raw(a) -> int:
+    out = Path(a.out).resolve()
+    plan = json.loads((out / "plan.json").read_text())
+    keys = a.questions.split(",") if a.questions else list(plan)
+    with ThreadPoolExecutor(max_workers=a.workers) as ex:
+        res = list(ex.map(lambda sk: u1raw_one(out, sk, plan[sk], a.pkg3115, a.node), keys))
+    counts: dict = {}
+    for r in res:
+        counts[r["state"]] = counts.get(r["state"], 0) + 1
+    print(json.dumps({"arm": "U1-raw", "counts": counts}))
+    return 0
+
+
+def u1raw_units(out: Path, sk: str) -> list | None:
+    f = out / "u1raw" / "state" / f"{sk}.json"
+    if not f.exists():
+        return None
+    st = json.loads(f.read_text())
+    if st["state"] != "valid":
+        return None
+    r = json.loads((Path(st["dir"]) / "u1raw.json").read_text())
+    return r["units"] if r.get("valid") else None
+
+
+def parity_compare(offline_units, raw_units) -> bool:
+    """The in-process U1-raw list (offline.json, L-raw of the U1-hyb search) and the offline recomputation must be
+    the same JSON: ids, order, sessions, distances to the last digit, match type."""
+    return json.dumps(offline_units, sort_keys=True) == json.dumps(raw_units, sort_keys=True)
+
+
+def cmd_u1parity(a) -> int:
+    out = Path(a.out).resolve()
+    plan = json.loads((out / "plan.json").read_text())
+    compared, identical, diffs, no_offline, raw_states = 0, 0, [], 0, {}
+    for sk in plan:
+        raw = u1raw_units(out, sk)
+        raw_states["valid" if raw is not None else "not_valid"] = raw_states.get("valid" if raw is not None else "not_valid", 0) + 1
+        st, _ = result_of(out, "U1-hyb", sk)
+        off = None
+        if st["state"] == "valid":
+            f = Path(st["dir"]) / "offline.json"
+            off = json.loads(f.read_text()) if f.exists() else None
+        if off is None:
+            no_offline += 1
+            continue
+        compared += 1
+        if raw is not None and parity_compare(off["arms"].get("L-raw"), raw):
+            identical += 1
+        else:
+            diffs.append(sk)
+    res = {"compared": compared, "identical": identical, "without_offline_json": no_offline, "u1raw_states": raw_states,
+           "differences": diffs, "pass": bool(compared) and identical == compared and raw_states.get("not_valid", 0) == 0}
+    jdump(out / "u1raw" / "parity.json", res)
+    print(json.dumps(res))
+    return 0 if res["pass"] else 1
+
+
+def u1_records(out: Path, plan: dict) -> dict[str, list[dict]]:
+    """U1-hyb and U1-D4 as exported by `cmd_export`; U1-sem inherits U1-hyb's state (amendment 1a); U1-raw has its
+    own state (amendment 1b)."""
+    recs: dict[str, list[dict]] = {}
+    for arm in ("U1-hyb", "U1-D4"):
+        rows = []
+        for sk in plan:
+            st, res = result_of(out, arm, sk)
+            s = "technical_failure" if st["state"] == "integrity" else st["state"]
+            rows.append({"store_key": sk, "state": s, "units": res["units"] if s == "valid" and res else [],
+                         "attempts": len(st.get("attempts", [])), "legs": res.get("legs") if res else None})
+        recs[arm] = rows
+    rows = []
+    for sk in plan:
+        st, _ = result_of(out, "U1-hyb", sk)
+        off = None
+        if st["state"] == "valid" and (Path(st["dir"]) / "offline.json").exists():
+            off = json.loads((Path(st["dir"]) / "offline.json").read_text())
+        if off is None:
+            rows.append({"store_key": sk, "state": "not_executed" if st["state"] == "not_executed" else "technical_failure", "units": []})
+        else:
+            rows.append({"store_key": sk, "state": "valid", "units": off["arms"]["L-sem"], "legs": {"source": "inherited"}})
+    recs["U1-sem"] = rows
+    rows = []
+    for sk in plan:
+        u = u1raw_units(out, sk)
+        rows.append({"store_key": sk, "state": "valid", "units": u} if u is not None else
+                    {"store_key": sk, "state": "technical_failure", "units": []})
+    recs["U1-raw"] = rows
+    return recs
+
+
+def cmd_u1export(a) -> int:
+    out = Path(a.out).resolve()
+    par = json.loads((out / "u1raw" / "parity.json").read_text())
+    if not par.get("pass"):
+        print("U1-raw parity gate has not passed; nothing exported", file=sys.stderr)
+        return 1
+    plan = json.loads((out / "plan.json").read_text())
+    recs = u1_records(out, plan)
+    (out / "arms").mkdir(parents=True, exist_ok=True)
+    for arm, rows in recs.items():
+        with open(out / "arms" / f"{arm}.jsonl", "w") as f:
+            for r in rows:
+                f.write(json.dumps(r, sort_keys=True) + "\n")
+    print(json.dumps({arm: len(r) for arm, r in recs.items()}))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -403,8 +547,13 @@ def main(argv=None) -> int:
     p = sub.add_parser("u1plan"); p.add_argument("--out", required=True); p.add_argument("--main-plan", required=True); p.add_argument("--u1", required=True)
     p = sub.add_parser("gates"); p.add_argument("--out", required=True); p.add_argument("--restore", required=True); p.add_argument("--phase", default="h0", choices=["h0", "all"])
     p = sub.add_parser("export"); p.add_argument("--out", required=True)
+    p = sub.add_parser("u1raw"); p.add_argument("--out", required=True); p.add_argument("--pkg3115", required=True)
+    p.add_argument("--workers", type=int, default=6); p.add_argument("--questions"); p.add_argument("--node", default="node")
+    p = sub.add_parser("u1parity"); p.add_argument("--out", required=True)
+    p = sub.add_parser("u1export"); p.add_argument("--out", required=True)
     a = ap.parse_args(argv)
-    return {"plan": cmd_plan, "run": cmd_run, "gates": cmd_gates, "export": cmd_export, "u1plan": cmd_u1plan}[a.cmd](a)
+    return {"plan": cmd_plan, "run": cmd_run, "gates": cmd_gates, "export": cmd_export, "u1plan": cmd_u1plan,
+            "u1raw": cmd_u1raw, "u1parity": cmd_u1parity, "u1export": cmd_u1export}[a.cmd](a)
 
 
 if __name__ == "__main__":
