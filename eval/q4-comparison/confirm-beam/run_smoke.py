@@ -1,7 +1,8 @@
 """Operational smoke of the BEAM confirmation study (PROTOCOL.md v2.1 §6). Computes NO score.
 
   python3 run_smoke.py --root ROOT --pkg P --out DIR [--ledger L] [--fixture] [--workers N]
-      ROOT was written by prepare.py (--part smoke). Steps, each a gate that stops the run on failure:
+      ROOT was written by prepare.py (--part smoke). Steps, each a gate that stops the run on failure
+      (--ingest-workers stores are ingested in parallel, one process each, as the LME_S U1 ingest):
         preflight   package pin (version; integrity and tarball sha1 given by --pack-sha1/--pack-integrity
                     when not --fixture), disk floor, ledger initialised (cap US$ 35), G0 (a); the redaction
                     gate of §12 Amendment 1, recomputed from the store files and scorer tables with the
@@ -139,27 +140,34 @@ def run(a, rep: dict) -> dict:
     if not rep["gates"]["redaction"]["pass"]:
         raise Stop("redaction gate")
 
-    # ---- ingest
-    ing = {}
-    for ck, e in index.items():
-        for arm, sk in e["stores"].items():
-            env = base_env(a.fixture, key=True)
-            if a.ledger:
-                env["LME_LEDGER"] = str(a.ledger)
-                env["LME_PHASE"] = "smoke"
-            t0 = time.monotonic()
-            p = node(["ingest", "--pkg", a.pkg, "--store", str(root / "stores" / sk)] + (["--fixture"] if a.fixture else []), env)
-            r = json.loads((root / "stores" / sk / "ingest-report.json").read_text()) if (root / "stores" / sk / "ingest-report.json").exists() else {}
-            ing[sk] = {"rc": p.returncode, "wall_s": round(time.monotonic() - t0, 3), "stderr": p.stderr[-800:], "chunks": r.get("chunks"),
-                       "files": r.get("files"), "measure": r.get("measure"), "inline": r.get("inline"), "vectorize": r.get("vectorize"),
-                       "snapshot_bytes": r.get("snapshot_bytes"), "redactions": sum(v.get("redactions", 0) for v in r.get("per_file", {}).values()),
-                       "chunks_per_file_hist": _hist(r.get("chunks_per_file", {}))}
-            if p.returncode != 0:
-                rep["gates"]["ingest"] = {"pass": False, "store": sk, "stderr": p.stderr[-800:]}
-                rep["measure"]["ingest"] = ing
-                raise Stop("ingest integrity")
-    rep["gates"]["ingest"] = {"pass": True, "stores": len(ing)}
+    # ---- ingest: one process per store, stores in parallel (--ingest-workers; files inside a store stay in
+    # order, in one process). Largest stores first.
+    def ingest_one(sk):
+        env = base_env(a.fixture, key=True)
+        if a.ledger:
+            env["LME_LEDGER"] = str(a.ledger)
+            env["LME_PHASE"] = "smoke"
+        t0 = time.monotonic()
+        p = node(["ingest", "--pkg", a.pkg, "--store", str(root / "stores" / sk)] + (["--fixture"] if a.fixture else []), env)
+        r = json.loads((root / "stores" / sk / "ingest-report.json").read_text()) if (root / "stores" / sk / "ingest-report.json").exists() else {}
+        return sk, {"rc": p.returncode, "wall_s": round(time.monotonic() - t0, 3), "stderr": p.stderr[-800:], "chunks": r.get("chunks"),
+                    "files": r.get("files"), "measure": r.get("measure"), "inline": r.get("inline"), "vectorize": r.get("vectorize"),
+                    "snapshot_bytes": r.get("snapshot_bytes"), "redactions": sum(v.get("redactions", 0) for v in r.get("per_file", {}).values()),
+                    "chunks_per_file_hist": _hist(r.get("chunks_per_file", {}))}
+
+    sks = [sk for e in index.values() for sk in e["stores"].values()]
+    sks.sort(key=lambda sk: -len(json.loads((root / "stores" / sk / "store.json").read_text())["order"]))
+    t0 = time.monotonic()
+    with cf.ThreadPoolExecutor(max_workers=a.ingest_workers) as ex:
+        ing = dict(ex.map(ingest_one, sks))
     rep["measure"]["ingest"] = ing
+    rep["measure"]["ingest_wall_s"] = round(time.monotonic() - t0, 3)
+    rep["measure"]["ingest_workers"] = a.ingest_workers
+    bad_ing = [sk for sk, v in ing.items() if v["rc"] != 0]
+    if bad_ing:
+        rep["gates"]["ingest"] = {"pass": False, "stores": bad_ing, "stderr": {sk: ing[sk]["stderr"] for sk in bad_ing}}
+        raise Stop("ingest integrity")
+    rep["gates"]["ingest"] = {"pass": True, "stores": len(ing)}
 
     # ---- origin maps, coverage, G5 bijection
     maps = {}
@@ -292,7 +300,8 @@ def main() -> int:
     ap.add_argument("--pack-sha1")
     ap.add_argument("--pack-integrity")
     ap.add_argument("--fixture", action="store_true")
-    ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--workers", type=int, default=4, help="parallel search processes")
+    ap.add_argument("--ingest-workers", type=int, default=4, help="stores ingested in parallel")
     a = ap.parse_args()
     rep: dict = {}
     try:
