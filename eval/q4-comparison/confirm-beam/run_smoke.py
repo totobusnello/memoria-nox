@@ -3,7 +3,9 @@
   python3 run_smoke.py --root ROOT --pkg P --out DIR [--ledger L] [--fixture] [--workers N]
       ROOT was written by prepare.py (--part smoke). Steps, each a gate that stops the run on failure:
         preflight   package pin (version; integrity and tarball sha1 given by --pack-sha1/--pack-integrity
-                    when not --fixture), disk floor, ledger initialised (cap US$ 35), G0 (a) and (b)
+                    when not --fixture), disk floor, ledger initialised (cap US$ 35), G0 (a); the redaction
+                    gate of §12 Amendment 1, recomputed from the store files and scorer tables with the
+                    package's own redact() (any mismatch stops before any ingest or search)
         ingest      every store (B and C), beam_arm.mjs ingest; integrity per store (prepared content vs
                     persisted chunks, one finite vector per chunk, >20-chunk files completed by vectorize())
         map         origin map of every store built from the snapshot and validated against chunk_text
@@ -30,7 +32,9 @@ from pathlib import Path
 
 import beam_core as bc
 import gates as gt
+import redaction as rd
 import scorer as sc
+import stores as st
 
 HERE = Path(__file__).resolve().parent
 ARMS = {"B": "B", "C-k10": "C", "C-dense": "C", "C-default": "C", "B-k10id": "B"}
@@ -75,7 +79,9 @@ def snapshot_chunks(store: Path) -> dict[str, list[tuple[int, str]]]:
 def check_map(root: Path, sk: str, contents: dict[int, str]) -> dict:
     table = json.loads((root / "scorer" / f"{sk}.json").read_text())
     store = root / "stores" / sk
-    texts = {f["key"]: (store / "ws" / "corpus" / f"{f['key']}.md").read_text(encoding="utf-8") for f in table["files"]}
+    # §12 Amendment 1: the map is built on the eligible text (the file layout over the redacted contents),
+    # which is what the package persists; the store files hold the unredacted lines.
+    texts = {f["key"]: st.eligible_file_text(table, f) for f in table["files"]}
     chunks = snapshot_chunks(store)
     res = {"store_key": sk, "arm_store": table["arm_store"], "files": len(table["files"]), "chunks": sum(len(v) for v in chunks.values())}
     try:
@@ -118,6 +124,20 @@ def run(a, rep: dict) -> dict:
         raise Stop("preflight")
     if not a.fixture and not (a.ledger and (Path(a.ledger) / "total.json").exists()):
         raise Stop("ledger not initialised")
+    redactor = rd.PackageRedactor(a.pkg)
+    rg = {}
+    for ck, e in index.items():
+        tables, texts = {}, {}
+        for arm, sk in e["stores"].items():
+            tables[arm] = json.loads((root / "scorer" / f"{sk}.json").read_text())
+            corpus = root / "stores" / sk / "ws" / "corpus"
+            texts[arm] = {f["key"]: (corpus / f"{f['key']}.md").read_text(encoding="utf-8") for f in tables[arm]["files"]}
+        rg[ck] = rd.gate(tables, texts, redactor)
+    rep["gates"]["redaction"] = {"pass": all(g["pass"] for g in rg.values()),
+                                 "failures": {ck: g["mismatches"] for ck, g in rg.items() if not g["pass"]},
+                                 "counts": {ck: g["counts"] for ck, g in rg.items()}}
+    if not rep["gates"]["redaction"]["pass"]:
+        raise Stop("redaction gate")
 
     # ---- ingest
     ing = {}
@@ -251,14 +271,8 @@ def _hist(cpf: dict) -> dict:
 
 
 def _contents(root: Path, sk_b: str, table: dict) -> dict[int, str]:
-    """Eligible content per message position, read back from the B store files through the layout."""
-    store = root / "stores" / sk_b
-    out = {}
-    for f in table["files"]:
-        text = (store / "ws" / "corpus" / f"{f['key']}.md").read_text(encoding="utf-8")
-        for l in f["layout"]:
-            out[l["pos"]] = text[l["start"]:l["start"] + l["length"]]
-    return out
+    """Eligible content per message position (redacted, §12 Amendment 1), from the scorer table."""
+    return {m["pos"]: m["content"] for m in table["messages"]}
 
 
 def _du(p: Path) -> int:

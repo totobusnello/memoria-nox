@@ -68,7 +68,8 @@ def _conv():
     qs = {"abstention": [{"question": "q?", "rubric": []}],
           "information_extraction": [{"question": "q1", "source_chat_ids": [0]}, {"question": "q2", "source_chat_ids": []}],
           "event_ordering": [{"question": "q3", "source_chat_ids": [9]}, {"question": "q4", "source_chat_ids": [4]}],
-          "summarization": [{"question": "q5", "source_chat_ids": [3]}, {"question": "q6"}],
+          "summarization": [{"question": "q5", "source_chat_ids": [3]}, {"question": "q6"},
+                            {"question": "q8", "source_chat_ids": None}],
           "knowledge_update": [{"question": "q7", "source_chat_ids": {"original_info": [0], "updated_info": [2, 0]}}]}
     return row(chat, qs)
 
@@ -81,12 +82,14 @@ def test_parse_conversation_reasons():
     assert st_["100K:1:event_ordering:0"] == "missing_gold_id"
     assert st_["100K:1:event_ordering:1"] == "ambiguous_gold_id"
     assert st_["100K:1:summarization:0"] == "empty_gold_content"
-    assert st_["100K:1:summarization:1"] == "review"
+    assert st_["100K:1:summarization:1"] == "missing_gold_field"  # §12 Amendment 1: excluded, no stop
+    assert st_["100K:1:summarization:2"] == "review"  # any other unknown shape still stops the build
     assert st_["100K:1:knowledge_update:0"] == "eligible"
     ku = [q for q in qs if q["qid"] == "100K:1:knowledge_update:0"][0]
     assert ku["gold"] == [0, 2] and ku["gold_pos"] == [0, 2]
     assert not any(q["type"] == "abstention" for q in qs)
-    assert [r["qid"] for r in review] == ["100K:1:summarization:1"]
+    assert [r["qid"] for r in review] == ["100K:1:summarization:2"]
+    assert "gold" not in [q for q in qs if q["qid"] == "100K:1:summarization:1"][0]
     assert counts["marker_own"] == 1 and counts["anchor_blocks_absent"] == 0
 
 
@@ -95,7 +98,8 @@ def test_parse_rows_decision():
     rows["100K"] = [_conv()]
     res = pg.parse_rows(rows)
     assert res["decision"] == "structural_failure"  # counts differ from the protocol's 20/35/35
-    assert res["review"][0]["reason"] == "source_chat_ids absent"
+    assert res["review"][0]["reason"] == "value of type NoneType"
+    assert res["counts"]["by_status"]["missing_gold_field"] == 1
 
 
 # ---- canonical stream and layouts ----
@@ -111,8 +115,9 @@ def test_stream_and_files():
     fb = bc.files_for(s, "B", "seed", "store")
     assert [f["text"] for f in fb] == ["user: hello\nassistant: line1\nline2\n", "user: next\n"]
     for f in fb:
+        assert f["eligible_text"] == f["text"]  # no redactor: eligible = raw
         for l in f["layout"]:
-            assert f["text"][l["start"]:l["start"] + l["length"]] == s.messages[l["pos"]].content
+            assert f["eligible_text"][l["start"]:l["start"] + l["length"]] == s.messages[l["pos"]].content
     fc = bc.files_for(s, "C", "seed", "store")
     assert len(fc) == 3 and fc[1]["text"] == "assistant: line1\nline2\n"
     assert len({f["key"] for f in fb + fc}) == 5 and all(len(f["key"]) == 12 for f in fb + fc)

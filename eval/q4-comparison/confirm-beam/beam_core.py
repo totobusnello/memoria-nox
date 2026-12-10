@@ -128,11 +128,14 @@ class Message:
     order: int  # position inside the block
     pos: int  # position in the whole stream
     role: str
-    content: str  # eligible content (sanitized, line endings normalized)
+    content: str  # eligible content: redact(sanitized, line-normalized content) (§4, §12 Amendment 1)
     # scorer-only fields (never written into a store):
     msg_id: int | None = None
     index: str | None = None
     marker: str | None = None
+    raw: str | None = None  # sanitized, line-normalized content before redaction (what the files carry)
+    redactions: int = 0  # replacements made by the package's redact() on `raw`
+    kinds: tuple = ()
 
 
 @dataclass
@@ -141,9 +144,13 @@ class Stream:
     counts: dict = field(default_factory=dict)
 
 
-def canonical_stream(chat: list[list[dict]]) -> Stream:
+def canonical_stream(chat: list[list[dict]], redactor=None) -> Stream:
     """One stream per conversation: block index, order, role, eligible content. Counts marker removals
-    by kind and the `time_anchor` structure (not ingested in either arm)."""
+    by kind and the `time_anchor` structure (not ingested in either arm).
+
+    `redactor` (redaction.PackageRedactor of the pinned package) makes each message's eligible content
+    redact(sanitized, line-normalized content), §12 Amendment 1; `raw` keeps the unredacted text that the
+    store files carry. Without a redactor, eligible content = raw (tests; the independence audit)."""
     msgs: list[Message] = []
     c = {"marker_own": 0, "marker_divergent": 0, "anchor_blocks_absent": 0, "anchor_blocks_multiple": 0,
          "anchor_blocks_divergent": 0, "messages": 0, "blocks": len(chat)}
@@ -166,6 +173,13 @@ def canonical_stream(chat: list[list[dict]]) -> Stream:
         if len(set(anchors)) > 1:
             c["anchor_blocks_divergent"] += 1
     c["messages"] = len(msgs)
+    for m in msgs:
+        m.raw = m.content
+    if redactor is not None:
+        for m, r in zip(msgs, redactor([m.raw for m in msgs]), strict=True):
+            m.content, m.redactions, m.kinds = r["text"], r["count"], tuple(r["kinds"])
+    c["redacted_messages"] = sum(1 for m in msgs if m.redactions)
+    c["redaction_markers"] = sum(m.redactions for m in msgs)
     return Stream(msgs, c)
 
 
@@ -178,13 +192,21 @@ def opaque_key(seed: str, *parts) -> str:
 
 
 def line(m: Message) -> str:
+    """The line the store file carries: role and the UNREDACTED content (the package redacts at ingest)."""
+    return f"{m.role}: {m.raw if m.raw is not None else m.content}"
+
+
+def eligible_line(m: Message) -> str:
+    """The same line in eligible-content coordinates (redacted content)."""
     return f"{m.role}: {m.content}"
 
 
 def files_for(stream: Stream, arm_store: str, seed: str, store_key: str) -> list[dict]:
-    """The files of a store, in ingest order. Each: key, text, and the layout (message pos -> offset of
-    its eligible content inside the file text). arm_store "B": one file per block, the block's lines
-    joined by \\n; "C": one file per message. Every file ends with \\n."""
+    """The files of a store, in ingest order. Each: key, text (what the ingest receives: unredacted lines),
+    eligible_text (the same layout rebuilt from the redacted contents, which the package must persist,
+    §12 Amendment 1) and the layout (message pos -> offset of its eligible content inside eligible_text).
+    arm_store "B": one file per block, the block's lines joined by \\n; "C": one file per message. Every
+    file ends with \\n."""
     groups: list[list[Message]] = []
     if arm_store == "B":
         cur: list[Message] = []
@@ -203,13 +225,15 @@ def files_for(stream: Stream, arm_store: str, seed: str, store_key: str) -> list
         raise ValueError(arm_store)
     out = []
     for i, g in enumerate(groups):
-        parts, layout, off = [], [], 0
+        parts, eparts, layout, off = [], [], [], 0
         for m in g:
-            ln = line(m)
+            el = eligible_line(m)
             layout.append({"pos": m.pos, "start": off + len(m.role) + 2, "length": len(m.content)})
-            parts.append(ln)
-            off += len(ln) + 1
-        out.append({"key": opaque_key(seed, store_key, arm_store, i), "text": "\n".join(parts) + "\n", "layout": layout})
+            parts.append(line(m))
+            eparts.append(el)
+            off += len(el) + 1
+        out.append({"key": opaque_key(seed, store_key, arm_store, i), "text": "\n".join(parts) + "\n",
+                    "eligible_text": "\n".join(eparts) + "\n", "layout": layout})
     return out
 
 

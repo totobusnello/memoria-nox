@@ -20,7 +20,9 @@ sys.path.insert(0, str(HERE))
 import beam_core as bc  # noqa: E402
 import parse_gold as pg  # noqa: E402
 import prepare as pr  # noqa: E402
+import redaction as rd  # noqa: E402
 import run_smoke as rs  # noqa: E402
+import scorer as sc  # noqa: E402
 
 PKG = os.environ.get("BEAM_PKG")
 pytestmark = pytest.mark.skipif(not PKG or not shutil.which("node"), reason="BEAM_PKG (nox-mem 3.11.6) or node not available")
@@ -55,14 +57,19 @@ def conversation(cid, salt):
 def test_smoke_pipeline_offline(tmp_path):
     root = tmp_path / "root"
     rows = {"100K": [conversation("1", "alpha")], "1M": [conversation("2", "omega")]}
+    # one secret-shaped line inside a message (not its first line): redacted in both arms, the map holds
+    rows["1M"][0]["chat"][0][1]["content"] += "\nDB_PASSWORD=" + "".join(chr(97 + i % 26) for i in range(12))
     index = {}
+    red = rd.PackageRedactor(PKG)
     for split, rs_ in rows.items():
         for r in rs_:
-            qs, review, _ = pg.parse_conversation(split, r)
+            qs, review, _ = pg.parse_conversation(split, r, red)
             assert not review
             elig = {q["qid"] for q in qs if q["status"] == "eligible"}
             gold = {q["qid"]: q for q in qs}
-            index[f"{split}:{r['conversation_id']}"] = pr.prepare_conversation(root, "test-seed", split, r, elig, gold, "smoke")
+            e = pr.prepare_conversation(root, "test-seed", split, r, elig, gold, "smoke", red)
+            assert e.pop("redaction_gate")["pass"]
+            index[f"{split}:{r['conversation_id']}"] = e
     (root / "index.json").write_text(json.dumps(index))
     out = tmp_path / "out"
     p = subprocess.run([sys.executable, str(HERE / "run_smoke.py"), "--root", str(root), "--pkg", PKG, "--out", str(out), "--fixture", "--workers", "4"],
@@ -70,6 +77,7 @@ def test_smoke_pipeline_offline(tmp_path):
     rep = json.loads((out / "smoke-report.json").read_text())
     assert p.returncode == 0, (rep.get("result"), json.dumps(rep.get("gates"))[:3000], p.stderr[-2000:])
     g = rep["gates"]
+    assert g["redaction"]["pass"] and g["redaction"]["counts"]["1M:2"]["redacted_messages"] == 1
     assert g["ingest"]["pass"] and g["origin_map"]["pass"] and g["embed"]["pass"] and g["search"]["pass"]
     assert g["search"]["states"] == {"valid": 2 * 4 * 5 * 2}
     ing = rep["measure"]["ingest"]
@@ -80,24 +88,79 @@ def test_smoke_pipeline_offline(tmp_path):
     assert "EC@4k" not in json.dumps(rep) and "nDCG" not in json.dumps(rep)
 
 
-def test_redaction_breaks_the_origin_map(tmp_path):
-    """nox-mem's privacy filter rewrites secrets before chunking; the §4 origin map then fails (objection)."""
+def _fake(prefix, n):
+    """A secret-shaped value built at run time (no secret-shaped literal in git)."""
+    return prefix + "".join(chr(97 + i % 26) for i in range(n))
+
+
+def _ingest_c(tmp_path, r):
+    """Parse and prepare one conversation with the real redact(), ingest its C store with fixture vectors,
+    and return (entry, gate, map check, C table, chunks by file)."""
     root = tmp_path / "root"
-    r = conversation("3", "beta")
-    fake = "sk-" + "proj-" + "".join(chr(97 + i % 26) for i in range(40))  # built at run time: no secret-shaped literal in git
-    r["chat"][0][1]["content"] = "Set it like this:\nOPENAI_API_KEY=" + fake + "\nthen restart"
-    qs, _, _ = pg.parse_conversation("100K", r)
+    red = rd.PackageRedactor(PKG)
+    qs, _, _ = pg.parse_conversation("100K", r, red)
     elig = {q["qid"] for q in qs if q["status"] == "eligible"}
-    entry = pr.prepare_conversation(root, "seed", "100K", r, elig, {q["qid"]: q for q in qs}, "smoke")
-    env = rs.base_env(True, key=True)
+    entry = pr.prepare_conversation(root, "seed", "100K", r, elig, {q["qid"]: q for q in qs}, "smoke", red)
+    gate = entry.pop("redaction_gate")
     sk = entry["stores"]["C"]
-    p = rs.node(["ingest", "--pkg", PKG, "--store", str(root / "stores" / sk), "--fixture"], env)
+    p = rs.node(["ingest", "--pkg", PKG, "--store", str(root / "stores" / sk), "--fixture"], rs.base_env(True, key=True))
     assert p.returncode == 0, p.stderr
-    rep = json.loads((root / "stores" / sk / "ingest-report.json").read_text())
-    assert sum(v["redactions"] for v in rep["per_file"].values()) >= 1
     table = json.loads((root / "scorer" / f"{sk}.json").read_text())
-    res = rs.check_map(root, sk, rs._contents(root, entry["stores"]["B"], json.loads((root / "scorer" / f"{entry['stores']['B']}.json").read_text())))
-    assert "integrity" in res and table["arm_store"] == "C"
+    res = rs.check_map(root, sk, rs._contents(root, entry["stores"]["B"], table))
+    return entry, gate, res, table, rs.snapshot_chunks(root / "stores" / sk), root
+
+
+def test_amendment1_secret_inside_one_message(tmp_path):
+    """Fixture 1 (real package): a secret inside one message is redacted in its eligible content, the gate
+    passes, and the origin map validates against the persisted chunk_text."""
+    r = conversation("3", "beta")
+    r["chat"][0][1]["content"] = "My key is " + _fake("sk-proj-", 40) + " for now."
+    _, gate, res, table, _, _ = _ingest_c(tmp_path, r)
+    assert gate["pass"] and gate["counts"]["redacted_messages"] == 1
+    assert "integrity" not in res and res["uncovered_non_ws_chars"] == 0 and res["bijection"]
+    m1 = [m for m in table["messages"] if m["pos"] == 1][0]
+    assert m1["content"] == "My key is [REDACTED:openai-key] for now." and m1["redactions"] == 1
+
+
+def test_amendment1_secret_at_the_start_of_a_content_line(tmp_path):
+    """Fixture 2 (real package): env-secret is a line-start pattern. On a later content line both arms
+    redact it and the gate passes; on the first content line the role prefix hides it from the C and B
+    files, and the gate stops."""
+    r = conversation("4", "gamma")
+    r["chat"][0][1]["content"] = "Set it like this:\nDB_PASSWORD=" + _fake("", 12) + "\nthen restart"
+    _, gate, res, table, _, _ = _ingest_c(tmp_path / "a", r)
+    assert gate["pass"] and "integrity" not in res
+    assert [m for m in table["messages"] if m["pos"] == 1][0]["content"] == "Set it like this:\n[REDACTED:env-secret]\nthen restart"
+    r = conversation("5", "delta")
+    r["chat"][0][1]["content"] = "DB_PASSWORD=" + _fake("", 12) + "\nthen restart"
+    red = rd.PackageRedactor(PKG)
+    qs, _, _ = pg.parse_conversation("100K", r, red)
+    e = pr.prepare_conversation(tmp_path / "b", "seed", "100K", r, set(), {}, "smoke", red)
+    g = e["redaction_gate"]
+    assert not g["pass"] and g["mismatches"]["C_line"] and g["mismatches"]["B_file"]
+
+
+def test_amendment1_redacted_gold_delivered_whole(tmp_path):
+    """Fixture 3 (real package): a gold message with a redacted span, delivered whole by its persisted
+    chunks, scores EC = ER = 1 at 4k (the marker is eligible content of its message)."""
+    r = conversation("6", "eps")
+    r["chat"][0][1]["content"] = "Use " + _fake("sk-proj-", 40) + " here."
+    entry, gate, res, table, chunks, root = _ingest_c(tmp_path, r)
+    assert gate["pass"] and "integrity" not in res
+    f = [f for f in table["files"] if f["layout"][0]["pos"] == 1][0]
+    rows = chunks[f["key"]]
+    m = sc.store_map(table, {x["key"]: rd_text(table, x) for x in table["files"]}, chunks, rs._contents(root, entry["stores"]["B"], table))
+    units = [t for _, t in rows]
+    ivs = [m[cid] for cid, _ in rows]
+    L = [x for x in table["messages"] if x["pos"] == 1][0]["length"]
+    q = sc.question_metrics([1], {1: L}, ivs, units)
+    assert q["EC@4k"] == 1.0 and q["ER@4k"] == 1.0
+    assert "[REDACTED:openai-key]" in "".join(units)
+
+
+def rd_text(table, f):
+    import stores as st  # noqa: PLC0415
+    return st.eligible_file_text(table, f)
 
 
 def test_switch_fixtures(tmp_path):
