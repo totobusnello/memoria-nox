@@ -1,3 +1,19 @@
+## ▶ Quarta 09/12, ~23h BRT — estudo leg-ablation FECHADO (etapas 0, D e U1; emenda 1)
+
+- **Resultado** (exploratório, só as 500 do LME_S, `eval/q4-comparison/leg-ablation/STAGE-D.md`): o nox-mem perde no
+  LME_S por **unidade + fusão**, não pelas pernas. Perna densa sozinha +0,037 sobre o 3.11.3 (A0); RRF k=10 +0,032; FTS
+  sem teto −0,037; dedupe e boosts 0. **U1-raw (densa exata sobre turnos) − M0-off = +0,002 n.d.**; U1-raw − M0 +0,037;
+  U1-raw − L-raw +0,015 (turno ajuda a perna densa). Chave de fusão `source_file::50 chars` soma 2 termos de RRF quando
+  junta chunks distintos (leitura de código, 118/130).
+- **Achados de produto:** (1) vec0 recusa k > 4096 ⇒ busca com `limit` > 512 perde a perna densa EM SILÊNCIO (128 de 500
+  stores U1; emenda 1, #806); (2) chave de fusão que funde chunks distintos; (3) híbrido < densa no LME_S.
+- Gates: H0/T/paridade offline 500/500; U1 ingest 500/500 (US$ 11,80 no livro-caixa, teto 50); deriva 0 (cosseno 1,0);
+  paridade U1-raw 372/372.
+- **Próximo (decisão do Toto):** protocolo de CONFIRMAÇÃO (§10) em conversa inglesa independente — candidato: densa ou
+  k=10 + conserto da chave de fusão + unidade por turno; e/ou consertar os achados (1) e (2) no nox-mem.
+- Host de pesquisa: `/root/leg-ablation/` (restore ~81 GB + stores U1 ~14 GB; disco ~91%). Preservação §8 (2ª cópia de
+  traces e stores) ainda não feita.
+
 ## ▶ Terça 08/12, ~16h BRT — estudo leg-ablation: protocolo v2.1 CONGELADO, etapa 0 feita, nox-mem 3.11.5 publicado, etapa D rodando
 
 - **Protocolo** `eval/q4-comparison/leg-ablation/PROTOCOL.md` v2.1 congelado (#800, `ae3d7853`), 3 rodadas Codex+Kimi
