@@ -1,0 +1,6544 @@
+{
+ "counts": {
+  "by_split_status": {
+   "100K|eligible": 355,
+   "100K|empty_gold": 5,
+   "1M|ambiguous_gold_id": 41,
+   "1M|eligible": 584,
+   "1M|empty_gold": 1,
+   "1M|missing_gold_field": 4,
+   "500K|eligible": 629,
+   "500K|missing_gold_field": 1
+  },
+  "by_status": {
+   "ambiguous_gold_id": 41,
+   "eligible": 1568,
+   "empty_gold": 6,
+   "missing_gold_field": 5
+  },
+  "by_type_status": {
+   "contradiction_resolution|ambiguous_gold_id": 3,
+   "contradiction_resolution|eligible": 177,
+   "event_ordering|ambiguous_gold_id": 8,
+   "event_ordering|eligible": 172,
+   "information_extraction|ambiguous_gold_id": 6,
+   "information_extraction|eligible": 174,
+   "instruction_following|ambiguous_gold_id": 2,
+   "instruction_following|eligible": 178,
+   "knowledge_update|ambiguous_gold_id": 1,
+   "knowledge_update|eligible": 178,
+   "knowledge_update|missing_gold_field": 1,
+   "multi_session_reasoning|ambiguous_gold_id": 7,
+   "multi_session_reasoning|eligible": 173,
+   "preference_following|ambiguous_gold_id": 3,
+   "preference_following|eligible": 175,
+   "preference_following|empty_gold": 2,
+   "summarization|ambiguous_gold_id": 8,
+   "summarization|eligible": 164,
+   "summarization|empty_gold": 4,
+   "summarization|missing_gold_field": 4,
+   "temporal_reasoning|ambiguous_gold_id": 3,
+   "temporal_reasoning|eligible": 177
+  },
+  "questions": 1620
+ },
+ "decision": "pass",
+ "questions": [
+  {
+   "qid": "100K:1:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:1:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:2:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:3:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:4:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:5:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:6:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:7:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:8:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:preference_following:1",
+   "status": "empty_gold"
+  },
+  {
+   "qid": "100K:9:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:9:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:10:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:11:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:12:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:13:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:14:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:15:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:16:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:17:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:summarization:0",
+   "status": "empty_gold"
+  },
+  {
+   "qid": "100K:18:summarization:1",
+   "status": "empty_gold"
+  },
+  {
+   "qid": "100K:18:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:18:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:19:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:summarization:0",
+   "status": "empty_gold"
+  },
+  {
+   "qid": "100K:20:summarization:1",
+   "status": "empty_gold"
+  },
+  {
+   "qid": "100K:20:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "100K:20:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:knowledge_update:0",
+   "status": "missing_gold_field"
+  },
+  {
+   "qid": "500K:1:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:1:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:2:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:3:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:4:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:5:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:6:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:7:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:8:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:9:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:10:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:11:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:12:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:13:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:14:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:15:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:16:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:17:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:18:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:19:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:20:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:21:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:22:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:23:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:24:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:25:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:26:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:27:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:28:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:29:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:30:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:31:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:32:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:33:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:34:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "500K:35:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:1:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:2:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:preference_following:1",
+   "status": "empty_gold"
+  },
+  {
+   "qid": "1M:3:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:3:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:4:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:5:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:5:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:5:event_ordering:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:5:event_ordering:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:5:information_extraction:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:5:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:5:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:5:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:5:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:5:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:5:multi_session_reasoning:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:5:multi_session_reasoning:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:5:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:5:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:5:summarization:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:5:summarization:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:5:temporal_reasoning:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:5:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:6:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:7:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:summarization:1",
+   "status": "missing_gold_field"
+  },
+  {
+   "qid": "1M:8:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:8:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:9:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:10:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:11:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:12:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:13:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:14:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:15:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:summarization:0",
+   "status": "missing_gold_field"
+  },
+  {
+   "qid": "1M:16:summarization:1",
+   "status": "missing_gold_field"
+  },
+  {
+   "qid": "1M:16:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:16:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:17:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:18:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:19:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:summarization:1",
+   "status": "missing_gold_field"
+  },
+  {
+   "qid": "1M:20:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:20:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:21:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:22:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:23:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:24:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:25:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:26:contradiction_resolution:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:26:event_ordering:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:event_ordering:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:information_extraction:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:information_extraction:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:26:instruction_following:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:26:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:26:multi_session_reasoning:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:multi_session_reasoning:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:preference_following:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:26:summarization:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:summarization:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:26:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:26:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:27:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:28:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:29:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:30:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:31:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:32:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:event_ordering:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:33:event_ordering:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:33:information_extraction:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:33:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:multi_session_reasoning:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:33:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:summarization:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:33:summarization:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:33:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:33:temporal_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:34:contradiction_resolution:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:contradiction_resolution:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:event_ordering:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:event_ordering:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:information_extraction:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:information_extraction:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:instruction_following:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:34:knowledge_update:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:34:multi_session_reasoning:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:multi_session_reasoning:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:preference_following:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:preference_following:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:summarization:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:summarization:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:temporal_reasoning:0",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:34:temporal_reasoning:1",
+   "status": "ambiguous_gold_id"
+  },
+  {
+   "qid": "1M:35:contradiction_resolution:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:contradiction_resolution:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:event_ordering:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:event_ordering:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:information_extraction:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:information_extraction:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:instruction_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:instruction_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:knowledge_update:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:knowledge_update:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:multi_session_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:multi_session_reasoning:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:preference_following:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:preference_following:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:summarization:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:summarization:1",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:temporal_reasoning:0",
+   "status": "eligible"
+  },
+  {
+   "qid": "1M:35:temporal_reasoning:1",
+   "status": "eligible"
+  }
+ ],
+ "redactor": {
+  "package_version": "3.11.6"
+ },
+ "review": [],
+ "stream_counts_total": {
+  "anchor_blocks_absent": 0,
+  "anchor_blocks_divergent": 0,
+  "anchor_blocks_multiple": 0,
+  "blocks": 790,
+  "marker_divergent": 189,
+  "marker_own": 45484,
+  "messages": 118420,
+  "redacted_messages": 165,
+  "redaction_markers": 292
+ },
+ "structural": []
+}
