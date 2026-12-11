@@ -1,3 +1,20 @@
+## ▶ Sexta 11/12, ~10h30 BRT — confirmação BEAM: protocolo congelado, smoke passou, corrida completa sendo disparada
+
+- **Protocolo** `eval/q4-comparison/confirm-beam/PROTOCOL.md` v2.1 CONGELADO 10/12 12:06 (#809), 3 rodadas Codex+Kimi
+  (pareceres em `~/Backups/prereg-confirm-beam-2026-12-09/`). C-k10 (arquivo por mensagem + `NOX_RRF_K=10` +
+  `NOX_FUSION_KEY=id`) × B (padrão 3.11.6, arquivo por bloco) em BEAM 100K/500K/1M; primária EC@4k (cobertura
+  proporcional, mapa de origem); bootstrap por conversa estratificado por split; 3 braços exploratórios só-busca
+  (C-dense, C-default, B-k10id); teto US$ 35.
+- **Emenda 1** (10/12 14:28, #811): `missing_gold_field` exclui; conteúdo elegível = texto já redigido pelo
+  `redact()` do pacote (o nox-mem redige 165 mensagens do BEAM), com gate de igualdade B×C.
+- **Código + smoke** (#810, `89a9c584`): todos os gates passaram, US$ 1,51, nenhuma nota. Primário 83 conversas /
+  1.443 perguntas (1M:22 removida pela auditoria; 41 `ambiguous_gold_id`). Projeção: **US$ 20,64, ~13 h, ~38 GB**.
+  Grade de poder em `SMOKE.md` §9.
+- **Em curso:** agente `beam-smoke-2` escreve `run_full` + análise (PR a mergear), depois dispara a corrida completa no
+  tmux `beam` da Pesquisa a partir da `main`. Ao terminar: rodar a análise e levar o resultado ao Toto; se C-k10
+  ganhar, mudar o default num 3.12 (regra 5: `tune(search):`).
+- README atualizado com o resultado do LME_S e o 3.11.6 (#812).
+
 ## ▶ Quarta 09/12, ~23h BRT — estudo leg-ablation FECHADO (etapas 0, D e U1; emenda 1)
 
 - **Resultado** (exploratório, só as 500 do LME_S, `eval/q4-comparison/leg-ablation/STAGE-D.md`): o nox-mem perde no
