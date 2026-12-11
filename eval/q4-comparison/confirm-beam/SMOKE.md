@@ -204,6 +204,8 @@ Planning information, not a stopping rule. At δ = 0.03 the power is 2.5% by con
 | `gates.py`, `pre_smoke_gates.py` | G0 (a)/(b) and leak scan, smoke draw, attempt policy, disk floor |
 | `run_smoke.py` | smoke orchestrator (no score; parallel ingest; `--resume`) |
 | `measure_payload.mjs`, `project.py` | §7 payloads and projection (scaled from the smoke), §5 grid |
+| `run_full.py` | full-run orchestrator (added after the smoke, before the full run): primary manifest check, every §6 gate (G0 (b) on every conversation, switch fixtures, redaction gate), one ledger with cap US$ 35 that starts from the smoke's US$ 1.5051 (carry line), query embeddings, parallel ingest with origin map and G5 per store, five arms with trace parity, attempt policy, journals and `--resume`, `not_executed` counts; no score |
+| `score_full.py` | scoring entry point: refuses unless every primary pair is executed; §4 scorer on the trace-on results; §5 primary interval and decision, wild and question bootstraps, complete pairs, exploratory arms unadjusted, strata, gold lengths, ER ceiling |
 
 ## 11. Readings taken where the protocol is silent, and deviations
 

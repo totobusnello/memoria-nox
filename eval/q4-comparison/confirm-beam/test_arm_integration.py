@@ -208,3 +208,147 @@ def test_identity_reidentify_and_resume(tmp_path):
     shutil.copy(sdir / "snapshot.db", tmp_path / "x.db")
     p = rs.node(["ingest", "--pkg", PKG, "--store", str(s2), "--fixture"], env)
     assert p.returncode != 0
+
+
+def _primary_root(tmp_path):
+    """Two synthetic conversations prepared as the primary part, and their manifest."""
+    root = tmp_path / "root"
+    rows = {"100K": [conversation("1", "alpha")], "1M": [conversation("2", "omega")]}
+    rows["1M"][0]["chat"][0][1]["content"] += "\nDB_PASSWORD=" + "".join(chr(97 + i % 26) for i in range(12))
+    index, mrows = {}, []
+    red = rd.PackageRedactor(PKG)
+    for split, rs_ in rows.items():
+        for r in rs_:
+            qs, review, _ = pg.parse_conversation(split, r, red)
+            assert not review
+            elig = {q["qid"] for q in qs if q["status"] == "eligible"}
+            e = pr.prepare_conversation(root, "test-seed", split, r, elig, {q["qid"]: q for q in qs}, "primary", red)
+            assert e.pop("redaction_gate")["pass"]
+            index[f"{split}:{r['conversation_id']}"] = e
+            mrows += [{"conversation": f"{split}:{r['conversation_id']}", "qid": q["qid"], "part": "primary", "status": q["status"]} for q in qs]
+    (root / "index.json").write_text(json.dumps(index))
+    (tmp_path / "manifest.json").write_text(json.dumps({"rows": mrows}))
+    return root, index
+
+
+def _run_full(tmp_path, *extra):
+    p = subprocess.run([sys.executable, str(HERE / "run_full.py"), "--root", "root", "--pkg", PKG, "--out", "out", "--manifest", "manifest.json",
+                        "--fixture", "--workers", "4", "--ingest-workers", "2", "--heartbeat-s", "1", *extra],
+                       capture_output=True, text=True, timeout=900, cwd=tmp_path)
+    return p, json.loads((tmp_path / "out" / "full-report.json").read_text())
+
+
+def _score(tmp_path):
+    return subprocess.run([sys.executable, str(HERE / "score_full.py"), "--root", "root", "--run", "out", "--results", "res.json",
+                           "--per-question", "pq.jsonl", "--workers", "2"], capture_output=True, text=True, timeout=600, cwd=tmp_path)
+
+
+def test_full_run_offline_resume_and_scoring(tmp_path):
+    root, index = _primary_root(tmp_path)
+    n_q = sum(e["questions"] for e in index.values())
+    # scoring before any search is refused
+    (tmp_path / "out").mkdir()
+    s = _score(tmp_path)
+    assert s.returncode == 3 and "REFUSED" in s.stderr
+    p, rep = _run_full(tmp_path)
+    assert p.returncode == 0, (rep.get("result"), json.dumps(rep.get("gates"))[:3000], p.stderr[-2000:])
+    g = rep["gates"]
+    assert g["preflight"]["manifest"]["pass"] and g["switch_fixtures"]["pass"] and g["redaction"]["pass"]
+    assert g["ingest"]["pass"] and g["origin_map"]["pass"] and g["embed"]["pass"] and g["search"]["pass"]
+    assert g["search"]["states"]["primary_pairs"] == {"executed": n_q, "not_executed": 0}
+    assert all(v == {"valid": n_q} for v in g["search"]["states"]["scored"].values())
+    assert "EC@4k" not in json.dumps(rep)
+    assert (tmp_path / "out" / "progress.json").exists()
+    # no disposable copy left behind
+    assert not list((tmp_path / "out" / "attempts").rglob("nox.db"))
+    lines = (tmp_path / "out" / "search-states.jsonl").read_text().splitlines()
+    assert len(lines) == n_q * 5 * 2
+
+    # a run without --resume on a used root refuses before touching anything
+    p2, rep2 = _run_full(tmp_path)
+    assert p2.returncode == 1 and "use --resume" in rep2["result"]
+
+    # interruption: three final lines lost (their attempt dirs stay): --resume re-runs exactly those, reuses the stores
+    kept = lines[:-3]
+    (tmp_path / "out" / "search-states.jsonl").write_text("\n".join(kept) + "\n")
+    p3, rep3 = _run_full(tmp_path, "--resume")
+    assert p3.returncode == 0, (rep3.get("result"), p3.stderr[-2000:])
+    assert rep3["measure"]["interrupted_attempt_dirs_moved"] == 3
+    assert all(v["how"] == "reused" for v in rep3["measure"]["ingest"].values())
+    assert rep3["measure"]["embed"] == {}
+    after = (tmp_path / "out" / "search-states.jsonl").read_text().splitlines()
+    assert len(after) == len(lines) and after[:-3] == kept
+
+    s = _score(tmp_path)
+    assert s.returncode == 0, s.stderr[-2000:]
+    res = json.loads((tmp_path / "res.json").read_text())
+    assert res["n_questions"] == n_q and res["n_conversations"] == 2
+    assert res["primary"]["decision"]["call"] in ("C-k10 better", "C-k10 worse", "no difference shown")
+    assert res["completeness"]["primary_not_executed"] == 0
+    pq = [json.loads(l) for l in (tmp_path / "pq.jsonl").read_text().splitlines()]
+    assert len(pq) == n_q and all(set(r["metrics"]) == {"B", "C-k10", "C-dense", "C-default", "B-k10id"} for r in pq)
+    assert all(0.0 <= r["metrics"][a]["EC@4k"] <= 1.0 for r in pq for a in r["metrics"])
+    assert any(r["metrics"]["B"]["EC@4k"] > 0 for r in pq)
+
+    # a primary line removed: scoring refuses again
+    (tmp_path / "out" / "search-states.jsonl").write_text("\n".join(l for l in after if not ('"arm": "C-k10"' in l and '"trace": true' in l)) + "\n")
+    s = _score(tmp_path)
+    assert s.returncode == 3 and "not executed" in s.stderr
+
+
+def test_partial_store_is_resumed_or_set_aside(tmp_path):
+    """A store whose package ingest had completed is finished by ingest --resume (no provider call); a store cut
+    inside the package's ingest is moved to discarded-1/ and ingested again."""
+    root, index = _primary_root(tmp_path)
+    e = index["100K:1"]
+    env = rs.base_env(True, key=True)
+    sk_done, sk_cut = e["stores"]["B"], e["stores"]["C"]
+    p = rs.node(["ingest", "--pkg", PKG, "--store", str(root / "stores" / sk_done), "--fixture"], env)
+    assert p.returncode == 0, p.stderr
+    # the package's ingest finished, the driver died before its snapshot: the database is still nox.db
+    (root / "stores" / sk_done / "snapshot.db").rename(root / "stores" / sk_done / "nox.db")
+    (root / "stores" / sk_done / "ingest-report.json").unlink()
+    p = rs.node(["ingest", "--pkg", PKG, "--store", str(root / "stores" / sk_cut), "--fixture"], env)
+    assert p.returncode == 0, p.stderr
+    import sqlite3
+    (root / "stores" / sk_cut / "snapshot.db").rename(root / "stores" / sk_cut / "nox.db")
+    (root / "stores" / sk_cut / "ingest-report.json").unlink()
+    assert (root / "stores" / sk_cut / "nox.db").stat().st_size > 0
+    con = sqlite3.connect(f"file:{root / 'stores' / sk_cut / 'nox.db'}?mode=rw", uri=True)
+    con.execute("UPDATE chunks SET chunk_text = chunk_text || ' cut' WHERE id = (SELECT max(id) FROM chunks)")
+    con.commit()
+    con.close()
+    p, rep = _run_full(tmp_path, "--resume")
+    assert p.returncode == 0, (rep.get("result"), json.dumps(rep.get("gates"))[:2000], p.stderr[-2000:])
+    ing = rep["measure"]["ingest"]
+    assert ing[sk_done]["how"] == "resumed"
+    dd = root / "stores" / sk_cut / "discarded-1"
+    assert ing[sk_cut]["how"] == "ingest" and (dd / "snapshot.db").exists() and "exit 2" in (dd / "note.txt").read_text()
+    assert ing[sk_cut]["state"] == ing[sk_done]["state"] == "valid"
+
+
+def test_missing_vectors_after_vectorize_are_retried_not_stopped(tmp_path):
+    """An attempt that ends with chunks still without a vector (provider failure inside vectorize()) is a
+    technical failure of the attempt: the next one puts the database back and completes it by ingest --resume."""
+    import sqlite3
+    root, index = _primary_root(tmp_path)
+    sk = index["100K:1"]["stores"]["B"]
+    sdir = root / "stores" / sk
+    p = rs.node(["ingest", "--pkg", PKG, "--store", str(sdir), "--fixture"], rs.base_env(True, key=True))
+    assert p.returncode == 0, p.stderr
+    con = sqlite3.connect(f"file:{sdir / 'snapshot.db'}?mode=rw", uri=True)
+    cid = con.execute("SELECT max(chunk_id) FROM vec_chunk_map").fetchone()[0]
+    try:
+        con.execute("DELETE FROM vec_chunk_map WHERE chunk_id = ?", (cid,))
+    except sqlite3.OperationalError as e:
+        pytest.skip(f"vec_chunk_map not writable without vec0: {e}")
+    con.commit()
+    con.close()
+    r = json.loads((sdir / "ingest-report.json").read_text())
+    r["g3"] = [f"x: chunk {cid} has no vector"]
+    (sdir / "ingest-report.json").write_text(json.dumps(r))
+    p, rep = _run_full(tmp_path, "--resume")
+    assert p.returncode == 0, (rep.get("result"), json.dumps(rep.get("gates"))[:2000], p.stderr[-2000:])
+    ing = rep["measure"]["ingest"][sk]
+    assert ing["how"] == "resumed-vectorize" and ing["state"] == "valid" and ing["vectorize"]["embedded"] == 1
+    assert (sdir / "ingest-report.missing-vectors.1.json").exists()
