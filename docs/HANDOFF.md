@@ -13,6 +13,9 @@
 - **Em curso:** agente `beam-smoke-2` escreve `run_full` + análise (PR a mergear), depois dispara a corrida completa no
   tmux `beam` da Pesquisa a partir da `main`. Ao terminar: rodar a análise e levar o resultado ao Toto; se C-k10
   ganhar, mudar o default num 3.12 (regra 5: `tune(search):`).
+  - 11/12 10:54 BRT: corrida completa disparada do merge `0fe5ac4e` (#813) em `/root/confirm-beam/full-0fe5ac4e/`
+    (tmux `beam`, janela `full`; log `full.log`, estado em `out/progress.json`); gates pré-corrida todos verdes, ledger
+    US$ 1,64 às 11:10, ~12 chamadas/s; ETA ~00h BRT de 12/12 (±1,5 h). Depois: `score_full.py` (recusa se faltar par).
 - README atualizado com o resultado do LME_S e o 3.11.6 (#812).
 
 ## ▶ Quarta 09/12, ~23h BRT — estudo leg-ablation FECHADO (etapas 0, D e U1; emenda 1)
