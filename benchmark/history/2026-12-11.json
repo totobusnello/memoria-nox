@@ -1,9 +1,9 @@
 {
   "version": "1.0.0-wave-j",
   "baseline_timestamp": "2026-05-18T00:00:00.000Z",
-  "run_timestamp": "2026-11-10T03:01:44.942Z",
+  "run_timestamp": "2026-12-11T03:01:55.237Z",
   "host": "macos-m-series",
-  "node_version": "v22.23.4",
+  "node_version": "v22.23.5",
   "drift_threshold_pct": 25,
   "dry_run": false,
   "total_metrics": 29,
@@ -134,8 +134,8 @@
     {
       "metric_key": "A2.export.plain.500chunks_3072d.archive_mb",
       "baseline": 5.4,
-      "measured": 5.357963562011719,
-      "drift_pct": -0.7784525553385482,
+      "measured": 5.35794734954834,
+      "drift_pct": -0.7787527861418613,
       "status": "PASS",
       "source_pr": 41,
       "unit": "MB"
@@ -173,8 +173,8 @@
     {
       "metric_key": "A2.export.encrypted.500chunks_3072d.archive_mb",
       "baseline": 6.3,
-      "measured": 6.30356502532959,
-      "drift_pct": 0.05658770364428606,
+      "measured": 6.303544998168945,
+      "drift_pct": 0.056269812205483966,
       "status": "PASS",
       "source_pr": 41,
       "unit": "MB"
@@ -336,8 +336,8 @@
       "notes": "28 metrics across 7 subsystems: pipeline, search, answer(P1), provider(A3), hooks(P2), viewer(P5), system+runtime."
     }
   ],
-  "nightly_date": "2026-11-10",
-  "github_run_id": "42746649801",
-  "github_sha": "88fddbb32a68d587a79244b503176478cd34003a",
+  "nightly_date": "2026-12-11",
+  "github_run_id": "48702662860",
+  "github_sha": "50acc0296244960bb3936d175f3b3519c18c0bbb",
   "nightly_threshold_pct": 25
 }

@@ -1,10 +1,9 @@
 # Benchmark History — Timeseries
 
-_Updated: 2026-12-10 | Rolling 30-day window_
+_Updated: 2026-12-11 | Rolling 30-day window_
 
 | Date | Overall | Pass | Fail | A2.export.encrypted.500chunks_3072d.archive_mb | A2.export.plain.500chunks_3072d.archive_mb |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 2026-11-10 | PASS | 2 | 0 | 6.30356502532959 | 5.357963562011719 |
 | 2026-11-11 | PASS | 2 | 0 | 6.3035430908203125 | 5.357964515686035 |
 | 2026-11-12 | PASS | 2 | 0 | 6.303557395935059 | 5.35794734954834 |
 | 2026-11-13 | PASS | 2 | 0 | 6.3035478591918945 | 5.357962608337402 |
@@ -35,5 +34,6 @@ _Updated: 2026-12-10 | Rolling 30-day window_
 | 2026-12-08 | PASS | 2 | 0 | 6.303554534912109 | 5.357949256896973 |
 | 2026-12-09 | PASS | 2 | 0 | 6.303544998168945 | 5.3579511642456055 |
 | 2026-12-10 | PASS | 2 | 0 | 6.303544998168945 | 5.357946395874023 |
+| 2026-12-11 | PASS | 2 | 0 | 6.303544998168945 | 5.35794734954834 |
 
 > Full metric details in per-day `.json` files. Chart data in `timeseries.json`.
