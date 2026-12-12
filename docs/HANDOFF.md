@@ -1,3 +1,19 @@
+## ▶ Sábado 12/12, ~13h BRT — confirmação BEAM FECHADA: C-k10 − B = +0,26 EC@4k; o ganho é da unidade de ingestão
+
+- **Corrida completa** 11/12 10:54 → 23:07 BRT (`0fe5ac4e`, #813), todos os gates passaram, 1.443/1.443 pares,
+  **US$ 22,14** de 35. Resultados (#814, `70bbb47a`): `eval/q4-comparison/confirm-beam/RESULTS.md`.
+- **Primário (EC@4k, 83 conversas):** B 0,1431 × C-k10 0,4032; **C-k10 − B = +0,2601 [0,2407; 0,2797]** ⇒ C-k10 melhor e
+  praticamente importante (limiar 0,03); sensibilidades e secundárias concordam.
+- **Exploratório (sem regra de decisão):** C-default − C-k10 −0,0037 [−0,0087; 0,0014]; B-k10id − B +0,0305 [0,0230;
+  0,0382]; C-dense − C-k10 −0,0297. ⇒ o ganho vem da **unidade** (arquivo por mensagem × por bloco), não dos switches
+  de busca. Ganho concentrado em gold ≤ 2k chars (+0,2731); 2k–4k +0,0126; > 4k +0,0077.
+- **Preservação §8:** Pesquisa `/var/backups/nox-mem/confirm-beam-full-2026-12-11/` (6 tar.zst + manifesto) e Mac
+  `~/Backups/memoria-nox-confirm-beam-2026-12-11/` (8,3 GB, verificado por sha256, 0 divergentes).
+- **Próximo (decisão do Toto):** os defaults de BUSCA do nox-mem não mudam por este resultado (k10/id dão ~+0,03 só em
+  unidade grande). A alavanca é a granularidade da ingestão de conversas (chunk menor / arquivo por turno) — pede
+  desenho e protocolo próprios antes de qualquer default novo (regra 5). Texto para a próxima revisão do Paper 1 pode
+  citar o resultado como pré-registrado. README: #815.
+
 ## ▶ Sexta 11/12, ~10h30 BRT — confirmação BEAM: protocolo congelado, smoke passou, corrida completa sendo disparada
 
 - **Protocolo** `eval/q4-comparison/confirm-beam/PROTOCOL.md` v2.1 CONGELADO 10/12 12:06 (#809), 3 rodadas Codex+Kimi
