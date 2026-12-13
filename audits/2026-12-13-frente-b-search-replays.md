@@ -124,7 +124,8 @@ difference under 0.0005 keeps `prefix`.
   the fusion `min(F, 2L)` (at L = 10 a larger F only changes which 20 survive the boost re-sort); pre-dedupe cut `3L`.
 - **Confound, measured**: dedupe layer L3 caps one `chunk_type` at `ceil(0.6 L)` results (6, 12, 24), so a larger L
   also relaxes L3 inside the first 10; the other layers are greedy in rank order and commute with the cut. Reported:
-  queries whose first 10 at L = 10 lost an id to L3 (from the dedupe trace).
+  the queries whose first 10 at L = 10 change when L3 alone is skipped (`NOX_DEDUP_SKIP=L3`, one extra cell per key),
+  and that cell's metrics, as the size of the confound.
 - Metrics: nDCG@10 strict, hit delivered (BEAM 4k), recall@10, p50/p95 latency of `searchHybrid` (query vector served
   frozen, so no network: FTS, KNN, fusion, dedupe), and every search where a leg did not run (trace state other than
   `ran`).
