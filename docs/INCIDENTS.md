@@ -2,6 +2,49 @@
 
 > Histórico de incidents do **nox-mem core** (chunks, vectorize, reindex, schema migration, semantic layer) e **graph-memory plugin** (KG extract/recall, plugin custom v1.5.8). Incidents de plataforma OpenClaw (gateway, fratricide, RelayPlane, credentials) ficam em `~/Claude/Projetos/openclaw-vps/infra/docs/INCIDENTS.md`.
 
+## ≤ 2026-11-25 → 2026-12-13 — as `instructions` T2 do MCP sumiram da produção num rebuild a partir do `src`
+
+### Severity: yellow — busca intacta; as sessões do Claude Code perderam o texto que diz quando consultar a memória (a intervenção medida no eval da skill: +0,46 na taxa de acerto)
+
+### TL;DR
+- **Causa.** O deploy de 08/11 (nox-mem 3.9, texto T2) mexeu só no `dist/` servido:
+  `dist/mcp-server.js` `850dbf8d…→c2ebcf50…` e um `dist/mcp-instructions.js` novo. O `src` do fork
+  (nox-workspace) nunca recebeu o módulo. Um rebuild completo posterior (`tsc`) regenerou
+  `dist/mcp-server.js` a partir do `src`: em 13/12 o arquivo servido era `850dbf8d…`, **byte a byte o
+  de antes de 08/11**, e `dist/mcp-instructions.js` ficou órfão no disco.
+- **Desde quando.** No mais tardar 25/11 11:31 UTC: o cache de handshake do shim do Mac, gravado
+  nessa hora, já não tem o campo. O `src` do fork mudou em 13, 14, 15, 16 e 22/11; qual rebuild
+  derrubou o texto não está estabelecido. O rebuild de 30/11 (#86), hipótese de partida, foi o
+  último a reproduzir a perda, não o primeiro.
+- **Impacto.** Sessões do Claude Code iniciadas entre a perda e 13/12 sem o texto T2. Agentes do
+  gateway não afetados: seguem com `NOX_MEM_INSTRUCTIONS=off` no `openclaw.json` (decisão de 08/11).
+  A medição de uso real de 15/11 (P 0,053) pode ter incluído sessões sem o texto; não verificado.
+
+### Por que nenhum instrumento viu
+- O teste byte a byte do texto vivia só no pacote npm, não no repo que é buildado para produção.
+  O rebuild saía verde e reproduzia fielmente um `dist` sem o campo.
+- O shim responde `initialize` do **cache** e só o regrava quando sobe um remoto num `tools/call`.
+  Sem o texto as sessões quase não buscam, então o cache sem o campo ficou 18 dias sem ser regravado.
+
+### Fix (13/12)
+- nox-workspace#88 (`8998a92c`): `src/mcp-instructions.ts` idêntico ao v3.11.6, fiação no
+  `initialize` e os testes byte a byte dos textos T2 e T. O build de `origin/main` reproduz os 788
+  arquivos servidos byte a byte; com o fix, só `mcp-server.js` e `mcp-instructions.js` mudam.
+- Deploy 14:34:57 UTC só desses dois arquivos (`30df262b…`, `98645236…`), com backups
+  `*.bak-2026-12-13` (`850dbf8d…`, `b53697af…`) no `dist/`. Sem restart, sem git no host: o `src`
+  chega lá pelo merge de `origin/main` que o `git-backup.sh` faz às 02:00 UTC.
+- Verificado com spawn igual ao do shim: `instructions` presente, 1.750 chars, sha256 igual ao
+  esperado (literal medido + escopo de produção, calculado sem o JS deployado); `tools/list` idêntico
+  (21 tools); com `off`, sem o campo. Cache do shim regravado (backup `handshake.json.bak-2026-12-13`)
+  e conferido por um shim novo.
+
+### Aprendizados
+- Patch só no `dist` se perde no próximo build a partir do `src`. Em fork, o PR no `src` vem
+  primeiro, mesmo quando o deploy copia só o `dist`.
+- Comportamento medido precisa de teste no repo que gera o artefato de produção, não só no upstream.
+- Com cache entre servidor e cliente, conferir no cliente: servidor certo não prova que o cliente
+  recebe.
+
 ## 2026-09-29 — três vigias calados: um nunca rodou, um rodava sem função, um testava uma query deformada
 
 ### Severity: yellow — nenhuma degradação de serviço; o custo é que dois guardas ficaram meses sem cobrir nada, e um terceiro quebrou por causa de um conserto nosso
