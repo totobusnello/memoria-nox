@@ -1,0 +1,39 @@
+name: Memory utility protocol
+
+on:
+  pull_request:
+    paths:
+      - 'eval/memory-utility/**'
+      - '.github/workflows/memory-utility.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'eval/memory-utility/**'
+      - '.github/workflows/memory-utility.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  f0-extractor:
+    name: "F0 extractor: sentinel, schema and lock tests; planning reproducible"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Extractor tests (fixtures only, no real data)
+        run: python3 -I -m unittest discover -s eval/memory-utility/tests -v
+
+      - name: Planning numbers reproduce the committed JSON
+        run: |
+          python3 -I eval/memory-utility/f0_planning.py > /tmp/f0-planning.json
+          diff /tmp/f0-planning.json eval/memory-utility/f0-planning-2026-12-13.json
