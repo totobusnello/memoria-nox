@@ -1,7 +1,10 @@
 # Protocol: how often does the agent search nox-mem in real use once the client verifiably receives the MCP text, and what does the brief cost?
 
-Status: **v2.2, ready to freeze pending the owner's approval; nothing run except the F4-v1 extraction under lock
-(§9.2).** Scope: F0 (field reading, need census, MCP limit arm) and V-shadow. No provider call, agent run or
+Status: **v2.2, FROZEN. Approved by the owner on 2026-12-13 at 15:38 BRT ("Ok pode seguir", answering "Congelo o
+v2.2 e mantenho a lista Bash como está?"); nothing run except the F4-v1 extraction under lock (§9.2). Any later
+change is a conformity correction (§3) or a dated amendment (§9.2).** Owner's decision on the one round-3 conflict:
+the Bash list of `f0_rules.json` stays as is (Grok, Kimi), its known misses pinned in the tests and declared in §4
+(Codex 10, last clause, not applied). Scope: F0 (field reading, need census, MCP limit arm) and V-shadow. No provider call, agent run or
 production change was made to write it; §9 lists what the drafting agents saw on the owner's Mac (counts only). v2.2
 applies the union of the changes required by voice round 3 on v2.1 (Codex, Grok, Kimi: all "freeze after the listed
 changes"); v2.1 applied round 2's and the owner's decisions of 2026-12-13 14:04 BRT ("aceita td pode seguir como
@@ -13,7 +16,7 @@ future protocol. Harness, sources, cost: [`FEASIBILITY.md`](FEASIBILITY.md). Num
 [`f0_rules.json`](f0_rules.json), tests [`tests/test_f0_extract.py`](tests/test_f0_extract.py); the F4-v1 files
 that ran on 2026-12-13 are kept byte for byte in [`f4-v1/`](f4-v1/) (§9.2). `skill-eval-PROTOCOL.md` is
 `../../note-unconsulted-memory/skill-eval-PROTOCOL.md`; `nox-mem/src/...` is the nox-mem package at 3.11.6, commit
-`07e8f90` (separate repository). Open decisions: **[OWNER]**, §11.
+`07e8f90` (separate repository). Owner decisions: §11 (all decided).
 
 ## 0. Why
 
