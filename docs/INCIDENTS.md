@@ -2,7 +2,7 @@
 
 > Histórico de incidents do **nox-mem core** (chunks, vectorize, reindex, schema migration, semantic layer) e **graph-memory plugin** (KG extract/recall, plugin custom v1.5.8). Incidents de plataforma OpenClaw (gateway, fratricide, RelayPlane, credentials) ficam em `~/Claude/Projetos/openclaw-vps/infra/docs/INCIDENTS.md`.
 
-## ≤ 2026-11-25 → 2026-12-13 — as `instructions` T2 do MCP sumiram da produção num rebuild a partir do `src`
+## 2026-11-17 → 2026-12-13 — as `instructions` T2 do MCP sumiram da produção num rebuild a partir do `src`
 
 ### Severity: yellow — busca intacta; as sessões do Claude Code perderam o texto que diz quando consultar a memória (a intervenção medida no eval da skill: +0,46 na taxa de acerto)
 
@@ -12,13 +12,18 @@
   (nox-workspace) nunca recebeu o módulo. Um rebuild completo posterior (`tsc`) regenerou
   `dist/mcp-server.js` a partir do `src`: em 13/12 o arquivo servido era `850dbf8d…`, **byte a byte o
   de antes de 08/11**, e `dist/mcp-instructions.js` ficou órfão no disco.
-- **Desde quando.** No mais tardar 25/11 11:31 UTC: o cache de handshake do shim do Mac, gravado
-  nessa hora, já não tem o campo. O `src` do fork mudou em 13, 14, 15, 16 e 22/11; qual rebuild
+- **Desde quando.** **2026-11-17 14:24 UTC** (correção do mesmo dia, pelos transcripts do Mac: o bloco
+  `mcp_instructions_delta`, 1.761 caracteres, aparece na última sessão iniciada às 14:24 UTC de 17/11 e em
+  nenhuma iniciada depois até 12/12; `eval/memory-utility/PROTOCOL.md` v2 §9, PR #817). A primeira versão
+  desta entrada dizia «no mais tardar 25/11 11:31 UTC», a hora em que o cache de handshake do shim do Mac
+  foi gravado já sem o campo. O `src` do fork mudou em 13, 14, 15, 16 e 22/11; qual rebuild
   derrubou o texto não está estabelecido. O rebuild de 30/11 (#86), hipótese de partida, foi o
   último a reproduzir a perda, não o primeiro.
 - **Impacto.** Sessões do Claude Code iniciadas entre a perda e 13/12 sem o texto T2. Agentes do
   gateway não afetados: seguem com `NOX_MEM_INSTRUCTIONS=off` no `openclaw.json` (decisão de 08/11).
-  A medição de uso real de 15/11 (P 0,053) pode ter incluído sessões sem o texto; não verificado.
+  A medição de uso real de 15/11 (P 0,053) **não** foi afetada: as 18 sessões da janela dela ainda em
+  disco tinham o texto (a perda é posterior, 17/11). Entre 17/11 e 13/12, sem o texto, o dono buscou em
+  1 de 88 sessões e os workers em 0 de 334 (mesmo §9, predicados ad hoc).
 
 ### Por que nenhum instrumento viu
 - O teste byte a byte do texto vivia só no pacote npm, não no repo que é buildado para produção.
