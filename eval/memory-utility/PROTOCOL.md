@@ -313,6 +313,6 @@ the value of the brief beyond the guardrails V measures.
 
 | version | change |
 |---|---|
-| v0 → v1 | 2026-12-13: owner's decisions O1–O13 recorded (the drafting agent's recommendations, accepted 11:25 BRT); [OWNER] markers removed; Stage 0 and G7 amended with the missing-`initialize.instructions` finding. |
+| v0 → v1 | 2026-12-13: owner's decisions O1–O13 recorded (the drafting agent's recommendations, accepted 11:25 BRT); owner-decision markers removed; Stage 0 and G7 amended with the missing-`initialize.instructions` finding. |
 
 A reviewed v1 is frozen on `main` before any smoke.
