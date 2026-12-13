@@ -1,7 +1,8 @@
 # Protocol: does nox-mem change what the agent decides? A memory-utility experiment, a brief withdrawal test and query-free telemetry
 
-Status: **draft v0, not approved, nothing run.** No provider call, agent run or production change was made to
-write it. Decisions that belong to the owner are marked **[OWNER]** and collected in §12 with a recommendation each.
+Status: **v1, draft for review, not approved, nothing run.** Owner's decisions O1–O13: the drafting agent's
+recommendations ("segue suas recomendacoes", 2026-12-13 11:25 BRT), recorded in §12. No provider call, agent run or
+production change was made to write it.
 Requested by the owner on 2026-12-13 at 11:07 BRT ("faz o que sugeriu e comeca pela A e B em paralelo"; this file
 is front A). The design merges three external reviews of 2026-12-13 (Codex, Kimi, Grok; full text and receipts
 outside the repository, `~/Backups/vozes-ganhos-noxmem-2026-12-13/`); where they differ, §11 lays out the options.
@@ -48,20 +49,20 @@ searched (0.053). That transfer is stage F (§9), not a consequence of U. V can 
 the brief saved X tokens and did not move the guardrails"; at the measured traffic it cannot support non-inferiority
 of task success (§6). T supports prevalence statements about one user's sessions.
 
-## 2. Surface, store and population [OWNER]
+## 2. Surface, store and population
 
 - **Surface.** Claude Code on the owner's Mac, through the nox-mem MCP server: the only surface where searching has
   a measured positive effect (§0) and the one stage F can deploy to. The VPS agents do not search on their own (the
   only searches since September came from one scripted sweep, §0), and their standing memory channel is the brief,
   which V covers. A four-arm U on the agents' scaffold is possible with the 7b harness
-  (`FEASIBILITY.md` §1) and is listed as an option, not recommended first. **[OWNER] O1.**
+  (`FEASIBILITY.md` §1) and is listed as an option, not recommended first. (decision O1).
 - **Store.** A frozen copy of a production snapshot (`daily-main`, the 03:00 UTC daily copy, retained 6 days,
   `../../CLAUDE.md` rule 6, "Mapa das cópias"), 66,207 chunks on 2026-12-13
   (`../../audits/2026-12-13-notes-chunking-diagnostic.md` L113). One fresh disposable copy per run (`NOX_DB_PATH`),
   never the production database: MCP search records access counts that feed salience (`nox-mem/src/mcp-server.ts`
   L314 passes `true` as the `trackAccess` argument of `searchHybrid`, `nox-mem/src/search.ts` L856-859), and a run
   must not leak into the next one or into production
-  (`skill-eval-PROTOCOL.md` §3). The public eval DB of the skill eval (1,382 chunks, `skill-eval-PROTOCOL.md` header) is for the smoke only. **[OWNER] O3.**
+  (`skill-eval-PROTOCOL.md` §3). The public eval DB of the skill eval (1,382 chunks, `skill-eval-PROTOCOL.md` header) is for the smoke only. (decision O3).
 - **Task strata.** **M** (memory-dependent): the right answer or first action depends on a fact the store holds and
   the prompt does not name. **G** (control): memory is not needed, including requests close to the memory's scope;
   G measures harm and false triggers. Within M, sub-strata by the kind of the gold item (decision, lesson or
@@ -69,15 +70,15 @@ of task success (§6). T supports prevalence statements about one user's session
   store holds an older and a newer value (the case that failed every arm in the skill-eval smoke,
   `skill-eval-PROTOCOL.md` §8a). Personal documents and OCR are 41.0% and 16.3% of chunks
   (`../../audits/2026-12-13-notes-chunking-diagnostic.md` L150-151) and have no gold in any current ruler, so the
-  stratum weights are an owner decision. **[OWNER] O2.**
+  stratum weights are an owner decision. (decision O2).
 - **Task source.** The hardest part; inventory, counts, gold, storage and contamination per source in
   `FEASIBILITY.md` §2. Recommended: a synthetic bank over the frozen store for the confirmation, a small
   owner-anchored bank from his own recent sessions, reported separately, and the skill-eval bank for the smoke only
-  (it selected T2, so it is post-selection for arm B). **[OWNER] O2.**
+  (it selected T2, so it is post-selection for arm B). (decision O2).
 - **Task form.** Answer-with-action: each task is a request whose first relevant decision is observable either in
   the reply or in a call to a stubbed tool that records and denies it (the 7b deny hook,
   `../../eval/brief-action-probe/runtime/deny_hook.py`). No sandbox workspace is mutated. Full action tasks in a
-  sandbox repository are more realistic and cost a fixture per task. **[OWNER] O4.**
+  sandbox repository are more realistic and cost a fixture per task. (decision O4).
 
 ## 3. Arms (study U)
 
@@ -98,7 +99,7 @@ The C checkpoint copies the one mechanism that changed behaviour in use (the Sto
 keeps G tasks answerable without a search. D uses the user turn, not the system prompt: a fact appended to the
 system prompt moved the first action in 3 of 28 runs (§0), so a system-prompt D would measure the channel, not the
 value of the evidence. With C′, D − C′ isolates retrieval loss with the channel and formatter held fixed (only
-which chunks are delivered differs). The C mechanism and the D channel are owner decisions. **[OWNER] O5, O6.**
+which chunks are delivered differs). The C mechanism and the D channel are owner decisions. (decision O5, O6).
 
 **Contrasts** (Codex §5). Each is a conditional effect of these arms on this population; they are not assumed to add
 up outside the experiment.
@@ -127,7 +128,7 @@ is `grader_invalid` and counts as neither. A blind human sample (§7) checks it.
   L38-39); scoring the literal first message would score tool loading. Success is primary, not first action, because
   the first-message primaries of 7b were invalidated by A/A noise: `pilot_aa` 0.636 (cron stratum) and 0.665
   (authored stratum) against a `ceiling` of 0.5, `valid` false for both
-  (`../../eval/brief-action-probe/frozen/params.json`). **[OWNER] O7.**
+  (`../../eval/brief-action-probe/frozen/params.json`). (decision O7).
 - **Harm on G:** success on G (criterion fixed per task), false-trigger rate (any memory call on a G run), token and
   wall-time overhead per run.
 - **Mechanics:** search rate; search before the first relevant action; skip rate (C); number of searches, results and
@@ -149,7 +150,7 @@ is `grader_invalid` and counts as neither. A blind human sample (§7) checks it.
      "No difference shown" if the interval contains 0, never "equivalent".
 - **Without a decision, with intervals:** B − A, D − C, the C′ contrasts, every contrast by M sub-stratum and on the
   owner-anchored bank, which is reported apart from the synthetic bank and never pooled into the primary.
-- **Thresholds [OWNER] O8.** Recommended: practical threshold 0.10 for both decisions (Codex §3 item 1); G-success
+- **Thresholds (O8).** Decided: practical threshold 0.10 for both decisions (Codex §3 item 1); G-success
   non-inferiority margin 0.10 (a 0.05 margin needs 157-628 pairs, table below); median token overhead ≤ 15% and
   false triggers ≤ +15 pp, both from the skill-eval precedent (`skill-eval-PROTOCOL.md` §8), with the +5 pp line
   Codex proposed reported alongside.
@@ -172,7 +173,7 @@ With one run per arm (McNemar), pairs needed at discordance 0.20: 155 for 10 pp,
 3 pp line is Codex's point that a few hundred tasks cannot certify small effects (§4.1 of his review). These are
 planning numbers; they assume the skill-eval variance transfers, which the pilot checks.
 
-- **Pilot, then confirmation [OWNER] O9.** Pilot: 40 M + 20 G tasks, 4 arms (5 with C′), 2 replicas, plus a separate
+- **Pilot, then confirmation (O9).** Pilot: 40 M + 20 G tasks, 4 arms (5 with C′), 2 replicas, plus a separate
   A-screen pass (2 runs per task) used only to exclude leaked tasks (§7). The pilot estimates the SD and discordance
   on the new bank, exercises the gates and fixes nothing else; its tasks never enter the confirmation. Confirmation:
   the number of M tasks is set from the pilot SD with the table above for δ = 0.10 (100-160 M tasks if the SD lands
@@ -195,7 +196,7 @@ outcome of a live cron run.
 
 Recommended: V-live, with the decision "withdraw if input tokens fall and no guardrail moves beyond its pre-set
 limit". V-replay only if the owner wants a success claim. Per-class arms (keep only the content class responsible for a
-benefit, Codex §3 item 5) are descriptive at any affordable size. **[OWNER] O11.**
+benefit, Codex §3 item 5) are descriptive at any affordable size. (decision O11).
 
 ## 7. Gates (checked before any primary is read)
 
@@ -207,7 +208,7 @@ benefit, Codex §3 item 5) are descriptive at any affordable size. **[OWNER] O11
 | G4 model | every run served the pinned model id |
 | G5 failures | ≤ 5% per arm, reported per arm (an arm-dependent failure is a result) |
 | G6 isolation | fresh store copy per run; the production database never opened; no network path to production |
-| G7 arm fidelity | B's `initialize` instructions equal, by sha256, what the owner's client receives (text never printed); C's hook message and D's and C′'s context present in each stream, by sha256 |
+| G7 arm fidelity | B's `initialize` instructions equal, by sha256, what the owner's client receives, shim cache included (text never printed; checked on the client side, not only on the server, see Stage 0); C's hook message and D's and C′'s context present in each stream, by sha256 |
 | G8 human agreement | a blind human sample of M replies (20% in the pilot; stratified, capped at 100 in the confirmation), Cohen's kappa ≥ 0.6 (skill eval: 0.89, `skill-eval-PROTOCOL.md` §8e) |
 | G9 privacy | §10 checks pass before any commit |
 
@@ -233,7 +234,7 @@ never enabled on real traffic (Codex §5).
 local script over the Mac transcripts, like the real-use check (`skill-eval-PROTOCOL.md` §8j), printing only the
 fields above.
 
-**Need census [OWNER] O12.** The owner labels a seeded random sample of 60 of his recent sessions: did the task need
+**Need census (O12).** The owner labels a seeded random sample of 60 of his recent sessions: did the task need
 memory (yes / no / unsure), and, if yes, did the agent search before acting. Labels are stored as counts. 60 sessions
 give the prevalence of need within ±13 pp at worst (normal approximation at p = 0.5), enough to tell whether 5% search is close to the need or far from it
 (Codex §5: 5% could be nearly perfect or a serious failure, depending on the share that needed memory).
@@ -241,8 +242,16 @@ give the prevalence of need within ±13 pp at worst (normal approximation at p =
 ## 9. Sequence
 
 1. **Stage 0, no model calls.** Owner decisions (§12); configuration checks (does the owner's client receive the T2
-   text with scope, is the brief cron running); harness pieces of `FEASIBILITY.md` §1, each on `main` with tests;
+   text with scope, is the brief cron running; see the 2026-12-13 finding below); harness pieces of `FEASIBILITY.md` §1, each on `main` with tests;
    need census (§8); bank built and frozen.
+
+   **Finding of 2026-12-13 that Stage 0 and G7 must account for.** The production MCP server had stopped sending
+   `initialize.instructions`: a rebuild of the production fork's dist from src between 2026-11-13 and 2026-11-22
+   dropped the T2 wiring added to dist on 2026-11-08, and the Mac shim answers `initialize` from a cache
+   (`~/.cache/nox-mem-mcp-shim/handshake.json`) last written 2026-11-25 without it. Restored 2026-12-13 14:34 UTC
+   (nox-workspace#88; `../../docs/INCIDENTS.md`, commit 16bb900a). Consequences: (1) G7 must check what the CLIENT
+   receives, shim cache included, never only what the server can send; (2) the 2026-11-15 real-use reading (search in
+   2 of 38 sessions, §0) may include sessions without the T2 text, so it is not a clean measure of T2 in the field.
 2. **Smoke** on tasks outside the bank: mechanics only (hooks fire, gates compute, cost per run measured), no score.
    The owner approves the pilot budget from the measured cost.
 3. **Pilot** (§5). Gates, SD, discordance. The owner approves the confirmation size and budget.
@@ -263,7 +272,7 @@ V (§6) runs in parallel from stage 0; it does not depend on U.
   research host, sha256 checked at the destination (as `../../CLAUDE.md` rule 13 does for the paper's artifacts).
 - Providers: the agent under test receives chunk text in arms B, C, C′ and D, as it does in real use. Task generation
   and grading go to Gemini, which already receives every chunk for embedding; no new provider sees the corpus unless
-  the owner decides otherwise. **[OWNER] O10.**
+  the owner decides otherwise. (decision O10).
 - Before each commit: a check that no study file under the data directory is staged, and the schema test of §8.
 
 ## 11. Where the reviewers differ
@@ -276,7 +285,7 @@ V (§6) runs in parallel from stage 0; it does not depend on U.
 | C mechanism | a contextual rule before the first relevant decision | enforcement at the decision point with an explicit skip | a hook that cites the item, or blocking replies without a search | the checkpoint of §3, with C′ as the automatic variant |
 | telemetry | opaque ids, intent class, need, arm, search timing, tokens, outcome; local classification | opaque ids, exposed and cited ids, action class, outcome | kind of the returned chunk fits hash + ids | §8, without any query hash |
 
-## 12. Owner decisions [OWNER], with the recommendation
+## 12. Owner decisions (accepted 2026-12-13 11:25 BRT: the recommendation of each row)
 
 | id | decision | recommended |
 |---|---|---|
@@ -302,4 +311,8 @@ the value of the brief beyond the guardrails V measures.
 
 ## 14. Changes and amendments
 
-None yet. v0 is a draft for the owner's decisions; after them, a reviewed v1 is frozen on `main` before any smoke.
+| version | change |
+|---|---|
+| v0 → v1 | 2026-12-13: owner's decisions O1–O13 recorded (the drafting agent's recommendations, accepted 11:25 BRT); [OWNER] markers removed; Stage 0 and G7 amended with the missing-`initialize.instructions` finding. |
+
+A reviewed v1 is frozen on `main` before any smoke.
