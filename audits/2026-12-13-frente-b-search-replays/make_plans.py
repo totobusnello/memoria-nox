@@ -1,5 +1,8 @@
-"""Front B: the search cells of each engine. Usage: python3 -I make_plans.py <plan-3116.json> <plan-prod.json>
-Cell 0 of each plan is the engine's default (no research switch set)."""
+"""Front B: the search cells of each engine.
+Usage: python3 -I make_plans.py <plan-3116.json> <plan-prod.json> [<plan-salience.json> [<plan-mech.json>]]
+Cell 0 of each plan is the engine's default (no research switch set; salience at production's `active`).
+The salience plan (add-on arm, requested after the main run) runs on the 3.11.6 copy: default vs NOX_SALIENCE_MODE=shadow
+(computed, not applied), at limit 10 and at the MCP's limit 5."""
 import json, sys
 
 p3116 = [
@@ -29,3 +32,18 @@ assert len(names) == len(set(names))
 json.dump(p3116, open(sys.argv[1], "w"), indent=1)
 json.dump(pprod, open(sys.argv[2], "w"), indent=1)
 print(f"{len(p3116)} cells (3.11.6), {len(pprod)} cells (prod)")
+if len(sys.argv) > 3:
+    psal = [{"name": "P60", "limit": 10, "env": {}}, {"name": "S60", "limit": 10, "env": {"NOX_SALIENCE_MODE": "shadow"}},
+            {"name": "P60_L5", "limit": 5, "env": {}}, {"name": "S60_L5", "limit": 5, "env": {"NOX_SALIENCE_MODE": "shadow"}}]
+    json.dump(psal, open(sys.argv[3], "w"), indent=1)
+    print(f"{len(psal)} cells (salience arm, 3.11.6)")
+if len(sys.argv) > 4:
+    # mechanism check (post hoc, after the salience arm): is the loss of a deeper FTS SQL pool the boost re-sort with
+    # salience? The same depth cells with salience shadow; and depth L20 with salience shadow.
+    sh = {"NOX_SALIENCE_MODE": "shadow"}
+    pmech = [{"name": "P60", "limit": 10, "env": {}},
+             {"name": "S_F40_L10", "limit": 10, "env": {**sh, "NOX_FTS_CANDIDATES": "40"}},
+             {"name": "S_F80_L10", "limit": 10, "env": {**sh, "NOX_FTS_CANDIDATES": "80"}},
+             {"name": "S_F20_L20", "limit": 20, "env": dict(sh)}]
+    json.dump(pmech, open(sys.argv[4], "w"), indent=1)
+    print(f"{len(pmech)} cells (mechanism check, 3.11.6)")

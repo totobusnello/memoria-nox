@@ -1,11 +1,15 @@
 """Front B: every metric of steps 0-4 from the two engines' run files.
 Usage: python3 -I fb_analyze.py <db> <ruler.jsonl> <resolve.json> <out-3116.json> <out-prod.json> <diag-out-k10.json>
                                 <emb-3116.json> <emb-prod.json> <key-census.json> <private.json> <agg.json>
+                                [<out-salience.json> [<out-prod-sal.json> [<out-mech.json>]]]
 Opens the DB read-only and immutable. The query text is used in memory only (evidence windows). <private.json> (ids,
 per-query values) stays on the research host; <agg.json> carries counts, means, medians and query_ids only."""
 import collections, json, math, os, re, sqlite3, statistics, sys, unicodedata
 
 (db, ruler_p, resolve_p, o3116_p, oprod_p, diag_p, e3116_p, eprod_p, census_p, priv_out, agg_out) = sys.argv[1:12]
+osal_p = sys.argv[12] if len(sys.argv) > 12 else None
+oprodsal_p = sys.argv[13] if len(sys.argv) > 13 else None
+omech_p = sys.argv[14] if len(sys.argv) > 14 else None
 if not os.path.isfile(db):
     sys.exit(f"no such file: {db}")
 con = sqlite3.connect(f"file:{db}?mode=ro&immutable=1", uri=True)
@@ -335,7 +339,7 @@ for q in qids:
             s1["collisions_whose_key_is_in_final_top10"] += 1
         for g in gold[q]:
             if g in k["ids"] and k["rep"] != g:
-                s1["gold_absorbed"].append(q)
+                s1["gold_absorbed"].append(q)  # one entry per absorbed gold id
     if n:
         s1["queries_with_collision"].append(q)
 eff = {"top1_differs": [], "top5_ordered_differs": [], "top10_ordered_differs": [], "top10_set_differs": [],
@@ -349,6 +353,11 @@ for q in qids:
     if a[:10] != b[:10] and q not in s1["queries_with_collision"]: eff["lists_differ_without_collision"].append(q)
 s1["effect_prefix_vs_id_k60_limit10"] = eff
 s1["n_queries_with_collision"] = len(s1["queries_with_collision"])
+s1["n_gold_ids_absorbed"] = len(s1["gold_absorbed"])
+s1["gold_absorbed_qids"] = sorted(set(s1["gold_absorbed"]))
+s1["collision_sizes_hist"] = dict(sorted(collections.Counter(
+    min(len(k["ids"]), 5) for q in qids for k in R3["P60"][q]["trace"]["keys"] if len(k["ids"]) >= 2).items()))
+s1["fused_keys_per_query_median"] = statistics.median(len(R3["P60"][q]["trace"]["keys"]) for q in qids)
 agg["step1_queries"] = s1
 
 # ---------------------------------------------------------------- step 2: factorial
@@ -368,13 +377,13 @@ s3 = {}
 step3_cells = ["P60_L5", "P60"]
 if best_key == "id":
     step3_cells += ["I60_L5", "I60"]
-for c in step3_cells:
+def delivery_row(by, c, tag):
     row = {}
     for mode, budget in (("in_list", None), ("mcp", 24000), ("full", 4000), ("full", 24000), ("window", 4000), ("window", 24000)):
         label = mode if budget is None else f"{mode}_{budget // 1000}k"
         ents, hitq = 0, {}
         for q in qids:
-            r = R3[c][q]
+            r = by[c][q]
             d = delivered_entries(q, r["ids"], mode, budget, r["mcp_delivered_utf16"])
             ents += len(d)
             hitq[q] = bool(d)
@@ -382,13 +391,17 @@ for c in step3_cells:
                       "queries_hit_strict": sum(hitq[q] for q in strict_q),
                       "queries_hit_with_marginal": sum(hitq.values())}
         for q in qids:
-            priv["per_query"][q].setdefault("step3", {}).setdefault(c, {})[label] = hitq[q]
-    rlen = [R3[c][q]["mcp_text_len"] for q in qids]
+            priv["per_query"][q].setdefault("step3", {}).setdefault(tag, {})[label] = hitq[q]
+    rlen = [by[c][q]["mcp_text_len"] for q in qids]
     row["mcp_rendered_chars_median"] = statistics.median(rlen)
     row["mcp_rendered_chars_p90"] = pct(rlen, 0.9)
-    row["results_returned_median"] = statistics.median(len(R3[c][q]["ids"]) for q in qids)
-    row["mcp_results_cut"] = sum(1 for q in qids for d, n in zip(R3[c][q]["mcp_delivered_utf16"], R3[c][q]["lens_utf16"]) if d < n)
-    s3[c] = row
+    row["results_returned_median"] = statistics.median(len(by[c][q]["ids"]) for q in qids)
+    row["mcp_results_cut"] = sum(1 for q in qids for d, n in zip(by[c][q]["mcp_delivered_utf16"], by[c][q]["lens_utf16"]) if d < n)
+    return row
+
+
+for c in step3_cells:
+    s3[c] = delivery_row(R3, c, c)
 # window vs full, query level, at the same budget (default cells)
 recov = {}
 for c in step3_cells:
@@ -435,6 +448,153 @@ agg["step4_other_key"] = {"key": "id" if kp == "p" else "prefix", "grid": other}
 for c in (f"{obase}_noL3",):
     if c in R3:
         agg["step4_other_key"]["l3_confound"] = cell_metrics(R3, c, ref=obase)[0]
+
+# ---------------------------------------------------------------- parity is poor: what E-prod can run, for both engines
+prod = {"cells": {}, "delivery": {}}
+for cp, c3 in (("P60", "P60"), ("P60_L5", "P60_L5"), ("P60_L20", "Gp_F20_L20"), ("P60_L40", "Gp_F20_L40")):
+    mp_, _, _ = cell_metrics(RP, cp, ref=None if cp == "P60" else "P60")
+    m3_, _, _ = cell_metrics(R3, c3, ref=None if c3 == "P60" else "P60")
+    prod["cells"][cp] = {"prod": mp_, "3116": m3_, "3116_cell": c3}
+for c in ("P60_L5", "P60"):
+    prod["delivery"][c] = {"prod": delivery_row(RP, c, "prod_" + c), "3116": s3[c]}
+agg["prod_and_3116_on_prod_cells"] = prod
+
+# ---------------------------------------------------------------- add-on arm: salience active (production) vs shadow
+if osal_p:
+    osal, RS = load(osal_p)
+    sal = {"modes_seen": {c: sorted({str(RS[c][q].get("salience_mode")) for q in qids}) for c in RS}}
+    sal["P60_equal_to_main_run"] = sum(1 for q in qids if RS["P60"][q]["ids"] == R3["P60"][q]["ids"])
+    sal["P60_L5_equal_to_main_run"] = sum(1 for q in qids if RS["P60_L5"][q]["ids"] == R3["P60_L5"][q]["ids"])
+    for c, ref in (("P60", None), ("S60", "P60"), ("P60_L5", None), ("S60_L5", "P60_L5")):
+        m, nd, hit = cell_metrics(RS, c, ref=ref)
+        a_, b_ = (RS[c], RS[ref]) if ref else (None, None)
+        if ref:
+            m["top1_differs"] = sum(1 for q in qids if RS[c][q]["ids"][:1] != RS[ref][q]["ids"][:1])
+            m["top10_set_differs"] = sum(1 for q in qids if set(RS[c][q]["ids"][:10]) != set(RS[ref][q]["ids"][:10]))
+            m["top10_ordered_differs"] = len(qids) - m["vs_" + ref]["top10_ordered_identical"]
+        mcp_e, mcp_q = 0, {}
+        for q in qids:
+            d = delivered_entries(q, RS[c][q]["ids"], "mcp", 24000, RS[c][q]["mcp_delivered_utf16"])
+            mcp_e += len(d); mcp_q[q] = bool(d)
+        m["mcp_24k_entries_delivered"] = mcp_e
+        m["mcp_24k_queries_hit_strict"] = sum(mcp_q[q] for q in strict_q)
+        m["mcp_24k_queries_hit_with_marginal"] = sum(mcp_q.values())
+        sal[c] = m
+        for q in qids:
+            priv["per_query"][q]["sal_" + c] = {"ndcg": round(nd[q][0], 4), "hit4k": hit[q], "mcp24k": mcp_q[q]}
+    rc = {r["query_id"]: r["ids"] for r in osal["recheck"]}
+    sal["run"] = {"searches": len(osal["runs"]), "errors": sum(1 for r in osal["runs"] if r["error"]),
+                  "seam_misses": osal["seam_misses"], "recheck_identical": sum(1 for q in qids if rc[q] == RS["P60"][q]["ids"]),
+                  "mcp_rebuild_mismatches": sum(1 for r in osal["runs"] if not r["mcp_rebuild_equal"]), "wall_s": osal["wall_s"]}
+    if oprodsal_p:  # the same arm on the production engine; shadow lists are compared across engines
+        ops, RPS = load(oprodsal_p)
+        psal = {"modes_seen": {c: sorted({str(RPS[c][q].get("salience_mode")) for q in qids}) for c in RPS}}
+        psal["shadow_identical_prod_vs_3116"] = {c: sum(1 for q in qids if RPS[c][q]["ids"] == RS[c][q]["ids"]) for c in RPS}
+        for c, ref in (("S60", "P60"), ("S60_L5", "P60_L5")):
+            both = {c: RPS[c], ref: RP[ref]}
+            m, _, _ = cell_metrics(both, c, ref=ref)
+            m["top10_ordered_differs"] = len(qids) - m["vs_" + ref]["top10_ordered_identical"]
+            m["top10_set_differs"] = sum(1 for q in qids if set(RPS[c][q]["ids"][:10]) != set(RP[ref][q]["ids"][:10]))
+            m["top1_differs"] = sum(1 for q in qids if RPS[c][q]["ids"][:1] != RP[ref][q]["ids"][:1])
+            mcp_e, mcp_q = 0, {}
+            for q in qids:
+                d = delivered_entries(q, RPS[c][q]["ids"], "mcp", 24000, RPS[c][q]["mcp_delivered_utf16"])
+                mcp_e += len(d); mcp_q[q] = bool(d)
+            m["mcp_24k_entries_delivered"] = mcp_e
+            m["mcp_24k_queries_hit_strict"] = sum(mcp_q[q] for q in strict_q)
+            psal[c] = m
+        for c in ("P60", "P60_L5"):
+            mcp_e = sum(len(delivered_entries(q, RP[c][q]["ids"], "mcp", 24000, RP[c][q]["mcp_delivered_utf16"])) for q in qids)
+            psal[c + "_mcp_24k_entries_delivered"] = mcp_e
+        psal["run"] = {"searches": len(ops["runs"]), "errors": sum(1 for r in ops["runs"] if r["error"]),
+                       "seam_misses": ops["seam_misses"],
+                       "mcp_rebuild_mismatches": sum(1 for r in ops["runs"] if not r["mcp_rebuild_equal"])}
+        sal["prod_engine"] = psal
+    agg["salience_arm"] = sal
+
+# ---------------------------------------------------------------- mechanism check (post hoc): FTS depth with salience shadow
+if omech_p:
+    omech, RM = load(omech_p)
+    mech = {"P60_equal_to_main_run": sum(1 for q in qids if RM["P60"][q]["ids"] == R3["P60"][q]["ids"]),
+            "modes_seen": {c: sorted({str(RM[c][q].get("salience_mode")) for q in qids}) for c in RM},
+            "run": {"searches": len(omech["runs"]), "errors": sum(1 for r in omech["runs"] if r["error"]),
+                    "seam_misses": omech["seam_misses"]}}
+    shadow_ref = agg["salience_arm"]["S60"] if "salience_arm" in agg else None
+    for c in ("S_F40_L10", "S_F80_L10", "S_F20_L20"):
+        both = {c: RM[c], "S60": RS["S60"], "P60": R3["P60"]} if osal_p else {c: RM[c], "P60": R3["P60"]}
+        m, _, _ = cell_metrics(both, c, ref="S60" if osal_p else "P60")
+        m["vs_P60_d_ndcg"] = round(m["ndcg10_strict"] - s2["P60"]["ndcg10_strict"], 4)
+        mech[c] = m
+    agg["mechanism_check"] = mech
+
+
+# ---------------------------------------------------------------- step 5: the screening rule fixed in the definitions
+def screen(m, base_m):
+    d_nd = m["ndcg10_strict"] - base_m["ndcg10_strict"]
+    d_hit = m["hit_delivered_4k_strict"] - base_m["hit_delivered_4k_strict"]
+    d_rec = m["recall10_strict"] - base_m["recall10_strict"]
+    p95 = m["latency_p95_ms"] / base_m["latency_p95_ms"] - 1 if base_m["latency_p95_ms"] else None
+    gain = d_nd >= 0.02 or d_hit >= 2
+    guard = d_hit >= -1 and d_rec >= -0.01 and (p95 is None or p95 <= 0.20)
+    if gain and guard:
+        verdict = "merits_confirmation"
+    elif d_nd <= 0 and d_hit <= 0:
+        verdict = "looks_dead"
+    else:
+        verdict = "inconclusive"
+    return {"d_ndcg10_strict": round(d_nd, 4), "d_hit_delivered_4k_strict": d_hit, "d_recall10_strict": round(d_rec, 4),
+            "p95_latency_vs_base": None if p95 is None else round(p95, 3), "verdict": verdict}
+
+
+# every challenger at output 10 against the default cell P60 of the same run (the rule as fixed)
+s5 = {"ranking_vs_P60": {}, "delivery_window": {}, "outside_the_rule": {}}
+for c in ("P10", "I60", "I10", "D"):
+    s5["ranking_vs_P60"][c] = screen(s2[c], s2["P60"])
+for grid in (agg["step4"], agg["step4_other_key"]):
+    for k, m in grid["grid"].items():
+        if m["cell"] not in ("P60", "I60"):
+            s5["ranking_vs_P60"][m["cell"]] = screen(m, s2["P60"])
+for c in ("P60_noL3", "I60_noL3"):
+    if c in R3:
+        s5["ranking_vs_P60"][c] = screen(cell_metrics(R3, c)[0], s2["P60"])
+for c in step3_cells:
+    for b in ("4k", "24k"):
+        rv = s3["window_vs_full_query_level"][f"{c}_{b}"]
+        rec_, lost_ = len(rv["window_only"]), len(rv["full_only"])
+        s5["delivery_window"][f"{c}_{b}"] = {"recovered_queries": rec_, "lost_queries": lost_,
+                                              "verdict": "merits_confirmation" if rec_ >= 2 and lost_ == 0 else
+                                              ("looks_dead" if rec_ <= lost_ else "inconclusive")}
+# outside the rule (post hoc): the salience arm (added after the rule was fixed) and the MCP's limit 5 -> 10
+if "salience_arm" in agg:
+    sa = agg["salience_arm"]
+    s5["outside_the_rule"]["salience_shadow_L10_3116"] = screen(sa["S60"], sa["P60"])
+    s5["outside_the_rule"]["salience_shadow_L5_3116"] = screen(sa["S60_L5"], sa["P60_L5"])
+    if "prod_engine" in sa:
+        mP5 = cell_metrics(RP, "P60_L5")[0]
+        s5["outside_the_rule"]["salience_shadow_L10_prod"] = screen(sa["prod_engine"]["S60"], mP)
+        s5["outside_the_rule"]["salience_shadow_L5_prod"] = screen(sa["prod_engine"]["S60_L5"], mP5)
+
+
+def gl(tagA, tagB, label):
+    A = {q: priv["per_query"][q]["step3"][tagA][label] for q in qids}
+    B = {q: priv["per_query"][q]["step3"][tagB][label] for q in qids}
+    return {"A_strict": sum(A[q] for q in strict_q), "B_strict": sum(B[q] for q in strict_q),
+            "gained_strict": sum(1 for q in strict_q if B[q] and not A[q]),
+            "lost_strict": sum(1 for q in strict_q if A[q] and not B[q])}
+
+
+s5["outside_the_rule"]["mcp_limit_5_to_10"] = {
+    "3116": {lab: gl("P60_L5", "P60", lab) for lab in ("mcp_24k", "full_4k")},
+    "prod": {lab: gl("prod_P60_L5", "prod_P60", lab) for lab in ("mcp_24k", "full_4k")}}
+if "salience_arm" in agg:
+    def glsal(a, b, key):
+        A = {q: priv["per_query"][q]["sal_" + a][key] for q in qids}
+        B = {q: priv["per_query"][q]["sal_" + b][key] for q in qids}
+        return {"active_strict": sum(A[q] for q in strict_q), "shadow_strict": sum(B[q] for q in strict_q),
+                "gained_strict": sum(1 for q in strict_q if B[q] and not A[q]),
+                "lost_strict": sum(1 for q in strict_q if A[q] and not B[q])}
+    s5["outside_the_rule"]["salience_mcp24k_3116"] = {"L10": glsal("P60", "S60", "mcp24k"), "L5": glsal("P60_L5", "S60_L5", "mcp24k")}
+agg["step5_screen"] = s5
 
 json.dump(priv, open(priv_out, "w"), indent=1, default=list)
 json.dump(agg, open(agg_out, "w"), indent=1, default=list)

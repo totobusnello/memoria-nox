@@ -22,7 +22,13 @@ if (!process.env.NOX_DB_PATH || !process.env.OPENCLAW_WORKSPACE) {
 }
 const TRACE = process.env.FB_TRACE || null;
 const SWITCHES = ["NOX_FUSION_KEY", "NOX_RRF_K", "NOX_RRF_W_FTS", "NOX_RRF_W_SEM", "NOX_FTS_CANDIDATES",
-  "NOX_DEDUP_SKIP", "NOX_SEARCH_TRACE"];
+  "NOX_DEDUP_SKIP", "NOX_SEARCH_TRACE", "NOX_SALIENCE_MODE"];
+// Each switch is restored to its value at process start before every cell (NOX_SALIENCE_MODE starts at production's
+// `active`; the research switches start unset, so for them this is the same as deleting them).
+const BASE = Object.fromEntries(SWITCHES.map((k) => [k, process.env[k]]));
+const restoreBase = () => {
+  for (const k of SWITCHES) { if (BASE[k] === undefined) delete process.env[k]; else process.env[k] = BASE[k]; }
+};
 
 const { searchHybrid, formatResultsForAgent } = await import(`${DIST}/search.js`);
 const embed = await import(`${DIST}/embed.js`);
@@ -93,9 +99,10 @@ function sanitize(rec) {
 }
 
 async function one(cell, r) {
-  for (const k of SWITCHES) delete process.env[k];
+  restoreBase();
   for (const [k, v] of Object.entries(cell.env || {})) process.env[k] = String(v);
   if (TRACE) { process.env.NOX_SEARCH_TRACE = TRACE; if (existsSync(TRACE)) truncateSync(TRACE, 0); }
+  const salienceMode = process.env.NOX_SALIENCE_MODE ?? null;
   const s0 = seamCalls, m0 = seamMisses;
   const t0 = performance.now();
   let results = [], error = null;
@@ -113,7 +120,7 @@ async function one(cell, r) {
   const mcp = mcpDelivered(results);
   const engineText = formatResultsForAgent(results);
   return {
-    cell: cell.name, query_id: r.query_id, ids: results.map((x) => x.id), match_types: results.map((x) => x.match_type),
+    cell: cell.name, query_id: r.query_id, salience_mode: salienceMode, ids: results.map((x) => x.id), match_types: results.map((x) => x.match_type),
     lens_utf16: results.map((x) => x.chunk_text.length), latency_ms: +latency.toFixed(2), error,
     seam_calls: seamCalls - s0, seam_misses: seamMisses - m0,
     mcp_delivered_utf16: mcp.delivered, mcp_rebuild_equal: mcp.text === engineText, mcp_text_len: engineText.length,
@@ -137,7 +144,7 @@ for (const r of rows) {
 }
 for (const r of rows) { const rec = await one(plan[0], r); rec.trace = null; out.recheck.push(rec); }
 if (TRACE && existsSync(TRACE)) unlinkSync(TRACE);
-for (const k of SWITCHES) delete process.env[k];
+restoreBase();
 out.seam_calls = seamCalls; out.seam_misses = seamMisses; out.wall_s = Math.round((Date.now() - t0) / 1000);
 writeFileSync(OUT, JSON.stringify(out));
 const errs = out.runs.filter((x) => x.error).length;
