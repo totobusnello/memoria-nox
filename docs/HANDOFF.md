@@ -1,3 +1,19 @@
+## ▶ Domingo 13/12, ~12h30 BRT — frente B fechada, T2 religado, frente A reorganizada
+
+- **T2 do MCP religado em produção** (nox-workspace#88, deploy 14:34 UTC, INCIDENTS `16bb900a`): tinha sumido entre
+  13 e 22/11 (rebuild do dist a partir do src) e o shim servia `initialize` de cache de 25/11. A leitura de uso real
+  de 15/11 (2/38) não é medida limpa do T2.
+- **Checagens:** `access_count` sobe para todo candidato das duas pernas ANTES da fusão (top 1% = 53,5% dos acessos);
+  frescor/deletes OK no fork. Correção = `tune(search):` medida antes.
+- **Frente B** (#818, `6dae01bb`, exploratório n=57): MCP `limit` 5 → 10 entrega a evidência em 29 → 44 de 56;
+  saliência `shadow` +0,03 nDCG com limit 5; pool denso maior +0,036; mortos: k=10, só densa, FTS fundo, janelas
+  com 24k. Candidatos a confirmar: limit 10, pool denso, saliência corrigida.
+- **Frente A:** vozes (Codex, Kimi, Grok) não congelam o v1 (contrastes prometem mais do que medem; juiz; vazamento;
+  tamanho; privacidade do harness; brief sem regra). Toto 12:24 «concordo coma reorganizacao»: v2 = **F0** (uso real
+  só após o T2 religado, exposição verificada por sessão, censo de necessidade, MCP limit 5×10 randomizado por sessão)
+  + **V em sombra**; laboratório **U** vira notas para protocolo futuro, depois do censo. Agente `frente-a-v2`
+  reescreve o #817; depois, rodada 2 das mesmas vozes.
+
 ## ▶ Domingo 13/12, ~11h BRT — diagnóstico de notas, 3 vozes sobre ganhos, frentes A e B em paralelo
 
 - **Diagnóstico** (#816, `97b59f9e`, `audits/2026-12-13-notes-chunking-diagnostic.md`): o mecanismo do BEAM aparece só
