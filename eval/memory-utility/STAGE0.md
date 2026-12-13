@@ -1,0 +1,51 @@
+# Stage 0 tools (FEASIBILITY §4; PROTOCOL v2.2 §3, §5, §8)
+
+Implementation of the stage-0 checks of the frozen protocol. Nothing here changes the protocol, the F4-v2
+extractor, its schema or its rules (their sha256s are unchanged and still pinned by `RegistrationLockTest`).
+Results live only in the private data directory (`~/memory-utility-data/stage0/`, 0700/0600) and its
+verified second copy; this repository holds code and synthetic fixtures only.
+
+| item | check | tool | needs the owner |
+|---|---|---|---|
+| 1 | strata classifier (§2.2) vs the owner, 20 sessions, ≥ 19 agree | `stage0_pilot.py strata` | yes, in his own terminal |
+| 2 | `CLAUDE_CODE_SESSION_ID` the shim receives = transcript `sessionId`: reconnected, resumed, worker | `stage0_checks.py session-id` | yes, to create the reconnected and resumed cases |
+| 3 | expected digest re-derived from pre-loss records = frozen; equal in ≥ 1 window session | `stage0_checks.py digest` | no |
+| 4 | trace preflight: variable unset in the launch environment, no reader in the served build, no trace file | `trace_preflight.py` | no |
+| 5 | `cleanupPeriodDays` absent or ≥ 30 | `stage0_checks.py retention` | no |
+| 6 | index decision (§4) vs the owner's first mutating action, 20 sessions, ≥ 19 agree | `stage0_pilot.py index` | yes, in his own terminal |
+| 7 | production host, read-only: brief freshness, per-run system-prompt record, archive copying, `brief_log` and `search_telemetry` oldest rows and pruning, gateway schedule | `stage0_checks.py vps` | no |
+
+`stage0_checks.py status --require-pass` exits 1 unless the latest result of all seven items is pass; it
+gates every F4-v2 run. `stage0_checks.py backup` writes the second copy (§8).
+
+## Owner's checks (items 1 and 6)
+
+- **Where:** only an interactive terminal; the viewer refuses when stdin or stdout is not a TTY or when
+  `CLAUDECODE`, `CLAUDE_CODE_SESSION_ID` or `CI` is set. It strips control sequences, clears the screen and
+  the scrollback before each screen and at exit, and never writes rendered text. Labels are locked screen by
+  screen.
+- **Viewer and exporter are separate processes.** `stage0_pilot_export.py` receives only session ids
+  (UUIDs, for `pilot-ids.txt`) and enum labels (for the counts file); anything else is refused before a byte
+  is written, and the refusal names a schema field, never a value.
+- **Pool:** sessions started in the comparator period, horizon closed, still on disk, classified by the
+  frozen F4-v2 code (`f0_extract.Session.record`). Neither the window (the primary readings and the census)
+  nor the pre-comparator days (being pruned) are used.
+- **Draw:** ranked by HMAC-SHA256(pilot seed, session id); the seed is 32 random bytes in the data directory
+  (0600, never overwritten; its sha256 is in the pull request that added these tools). Item 1: the 10
+  lowest-ranked owner sessions and the 10 lowest-ranked of the rest, shown in a second HMAC order. Item 6:
+  the 20 lowest-ranked owner sessions (item 1's 10 and the next 10): every reading that uses the index
+  decision is on the owner stratum, and the overlap keeps the pilot at 20 owner sessions instead of 30.
+- **Shown:** item 1, start time, working directory and the first two user messages, never the classifier's
+  fields; item 6, the session's own tool calls within the 24 h horizon, numbered, nox-mem calls omitted (they
+  never count, §4), with the full command on request. Agreement in item 6 is on the decision's position in
+  the total order (§4: timestamp, file, line), so two calls of one message are the same position.
+- **Pilot:** every drawn id goes to `pilot-ids.txt` before the first screen; those sessions are excluded
+  from every main reading and counted (§3).
+
+## Tests
+
+`tests/test_stage0_tools.py` (fixtures only): the viewer end to end in a pseudo-terminal with the sentinel
+in prompts, commands, paths and working directories (every written file and the exporter output scanned;
+a deliberate leak was confirmed to fail it), refusals, control-sequence stripping, the draw, the exporter's
+closed format, the trace preflight per check and for an unreadable state, the receipts' closed format and
+the absence of any host name.
