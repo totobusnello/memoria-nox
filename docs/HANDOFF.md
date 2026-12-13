@@ -1,3 +1,17 @@
+## ▶ Domingo 13/12, ~15h40 BRT — protocolo F0 + V-shadow CONGELADO; stage 0 em preparo
+
+- **Protocolo** `eval/memory-utility/PROTOCOL.md` v2.2 CONGELADO 15:38 BRT («Ok pode seguir»), #817 `386dc14a`; 3 rodadas
+  Codex+Kimi+Grok (pareceres em `~/Backups/prereg-memory-utility-2026-12-13/voices-v1|v2|v21/`). F0 = uso real só
+  após o T2 religado (exposição por sessão no cliente), censo de necessidade (dono rotula, só contagens), MCP limit 5×10
+  por sessão; V-shadow = observador só leitura do brief. Decisões: F7 não, F8 fora, F4 com trava, lista Bash mantida.
+- **Correção de data:** o T2 sumiu do cliente em **17/11 14:24 UTC**; a leitura de 15/11 (2/38) TINHA o T2 (INCIDENTS
+  `52ca5370`). Sem T2: dono 1/88 sessões, workers 0/334.
+- **F4:** F4-v1 extraída sob trava (880 registros, sem agregados) e anulada pela correção de 2 bugs do extrator (rodada
+  3); F4-v2 registrada por hash e roda DEPOIS do stage 0, às cegas. Cada dia após ~17/12 perde ~1 dia de comparador.
+- **Em curso:** agente `stage0-f0` roda as checagens automáticas do stage 0 e prepara as 2 telas de rótulo do dono
+  (20 sessões de estrato + 20 de decisão índice, ≥ 19/20), a rodar no Terminal do Toto, fora do Claude Code;
+  instruções em `~/memory-utility-data/STAGE0-OWNER.md`. Leitura principal: 2027-01-11.
+
 ## ▶ Domingo 13/12, ~12h30 BRT — frente B fechada, T2 religado, frente A reorganizada
 
 - **T2 do MCP religado em produção** (nox-workspace#88, deploy 14:34 UTC, INCIDENTS `16bb900a`): tinha sumido entre
