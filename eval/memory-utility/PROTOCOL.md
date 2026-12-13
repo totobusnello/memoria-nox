@@ -411,6 +411,14 @@ here by sha256 before extraction, in a commit pushed before the run:
 - every session started in the comparator period gets a record (all strata and exposure classes, lost ones
   included), so the count of records is not an outcome.
 
+**Run receipt, 2026-12-13.** Registration commit `676a346e` pushed before the run. `freeze-digest` found exactly one
+block of 1,761 characters in the pre-loss client records and wrote its digest to the data directory (value not
+printed). `extract --period comparator` at 17:24:55 UTC, with the three registered files unchanged: **880 records
+written**, records file sha256 `a55c2f892b144d4d9fd7298e7af45a8f0bea313a7de6fcb923f4ba4d30f2c0f5`, manifest beside it;
+records, manifest and digest file copied to the second location and verified by sha256 at the destination (§8).
+Nothing else was printed, and the records were not opened. Sessions started after 2026-12-12 17:24:55 UTC had not
+finished their 24 h horizon; the 2026-12-20 run completes them (§3).
+
 ## 10. What this cannot show, and what it feeds
 
 **Cannot show:** that a search changes a decision (U's question); that T2 causes any rate (before/after, no
