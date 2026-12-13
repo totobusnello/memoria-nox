@@ -1,45 +1,44 @@
-# Feasibility of protocol v2: F0 field reading, need census, MCP limit arm, V-shadow
+# Feasibility of protocol v2.1: F0 field reading, need census, MCP limit arm, V-shadow
 
-Status: **companion of [`PROTOCOL.md`](PROTOCOL.md) v2; draft; nothing run.** Inventory taken on 2026-12-13 by local
-reads on the owner's Mac (counts and field names only) and by reading files of this repository; no provider call,
-agent run or host write. The feasibility of the lab study U (v1 §1-§3 of this file) is condensed in
-[`U-DESIGN-NOTES.md`](U-DESIGN-NOTES.md) §1; the full v1 text is at commit `4248b333` of this branch. Decisions are
-the **[OWNER]** ids of PROTOCOL §11.
+Status: **companion of [`PROTOCOL.md`](PROTOCOL.md) v2.1; draft; nothing run except F4 under its lock (PROTOCOL
+§9.2).** Inventory taken on 2026-12-13 by local reads on the owner's Mac (counts and field names only) and by reading
+files of this repository; no provider call, agent run or host write. The feasibility of the lab study U (v1 §1-§3 of
+this file) is condensed in [`U-DESIGN-NOTES.md`](U-DESIGN-NOTES.md) §1; the full v1 text is at commit `4248b333` of
+this branch. Decisions are the **[OWNER]** ids of PROTOCOL §11 (recorded 2026-12-13 14:04 BRT).
 
 ## 1. Data sources and retention
 
 | source | where | gives | holds text? | retention |
 |---|---|---|---|---|
-| Mac transcripts | `~/.claude/projects/*/<session>.jsonl` (top level) | session start; stratum fields (`promptSource`, `turnOrigin`, `agentName`, `entrypoint`, `scheduledTaskId`, `isSidechain`, `cwd`); tool calls and results with timestamps; usage; `mcp_instructions_delta` attachments; client `version` | yes: prompts, queries, results, replies (read in memory only) | deleted 30 days after the last change (PROTOCOL §9 item 4) |
-| MCP connection logs | `~/Library/Caches/claude-cli-nodejs/*/mcp-logs-nox-mem/*.jsonl` | `sessionId`, connection and tool-call timestamps, tool names, durations | no arguments; a tool error line can carry an error message, and `cwd` is a path: only closed patterns are read | none seen: files since 2026-06-11 |
-| shim handshake cache | `~/.cache/nox-mem-mcp-shim/handshake.json` | `saved_at`, `initialize` (the T2 text), `tools`: the expected digest's source | the T2 text with the production scope sentence | rewritten at every remote spawn |
-| shim arm log (to build) | data directory | UTC time, session id, arm, event | no | deleted after the §6 reading |
+| Mac transcripts | `~/.claude/projects/*/<session>.jsonl` (top level; the only root on the Mac) | session start; stratum fields (`promptSource`, `turnOrigin`, `agentName`, `entrypoint`, `scheduledTaskId`, `isSidechain`, `cwd`); tool calls and results with timestamps; usage; `mcp_instructions_delta` attachments; client `version` | yes: prompts, queries, results, replies (read in memory only) | deleted 30 days after the last change (PROTOCOL §9.1 item 4) |
+| MCP connection logs | `~/Library/Caches/claude-cli-nodejs/*/mcp-logs-nox-mem/*.jsonl` | `sessionId`, timestamps, connection events (`debug` lines), `cwd` | a `debug` or `error` line can carry text and `cwd` is a path: only closed prefixes are matched and only the `cwd` class is written | none seen: files since 2026-06-11 |
+| shim handshake cache | `~/.cache/nox-mem-mcp-shim/handshake.json` | `saved_at`, `initialize` (the T2 text), `tools` | the T2 text with the production scope sentence | rewritten at every remote spawn; **not read by the extractor** (the expected digest comes from pre-loss client records, PROTOCOL §2.5) |
+| shim arm log (to build) | data directory | UTC time, session id, arm, event, integer limit sent | no | deleted after the §6 reading |
 | VPS brief files | `agents/<p>/brief/MEMORY.md` on the production host | the brief each run receives | yes: memory items | rewritten every 15 minutes (`../../specs/2026-10-14-7b-brief-action-probe-design.md` §1) |
-| `brief_log` | nox-mem database on the host | brief ids and item ids over time | ids only | not checked for this draft (stage 0) |
-| VPS agent transcripts | three roots on the host; one live root pruned at 7 days, an archive keeps copies | per-run usage (input, cache creation, cache read, output) | yes (host only) | `../../audits/2026-10-14-brief-usage.md` § "2026-10-22 — rerun" |
+| `brief_log` | nox-mem database on the host | brief ids and item ids over time | ids only | stage 0 |
+| VPS agent transcripts | three roots on the host; one live root pruned at 7 days, an archive keeps copies | per-run usage (input, cache creation, cache read, output); per-run system prompt or prompt snapshot, if recorded | yes (host only) | `../../audits/2026-10-14-brief-usage.md` § "2026-10-22 — rerun" |
+| `search_telemetry` | production nox-mem database | `query_hash` per search (pre-existing; PROTOCOL §8) | a hash of the query | stage 0 (oldest row, pruning job) |
 
 Per-session exposure needs no stored text: the digest of the nox-mem block is computed in memory and only the class
-(verified, absent, unknown) is written. The census is feasible inside the Mac's 30-day retention with weekly batches;
-the 7-day pruning concerns one VPS root and only affects V-shadow, whose per-run extractor runs daily and also reads
-the archive.
+is written. The census fits inside the Mac's 30-day retention with weekly batches; the 7-day pruning concerns one VPS
+root and only affects V-shadow, whose per-run extractor runs daily and also reads the archive.
 
 ## 2. Pieces: what exists and what must be built
 
-Each built piece lands on `main` with tests before it touches real data. Estimates are the drafting agent's.
+Each built piece lands with tests before it touches real data.
 
 | piece | content | status | estimate |
 |---|---|---|---|
-| F0 extractor | transcripts + MCP logs → closed-schema per-session record: stratum, exclusion reason, 2026-11-08 population flag, exposure class, index decision kind, search, get and other read counts, timely search, subagent searches, explicit-limit share, delivered characters and results per search, tokens; idempotent weekly runs; tests: schema, sentinels, the 2026-11-08 predicates on fixtures, index-decision fixtures, a refusal to write any field outside the schema | to build (`measure.py` is not reused: it kept raw queries, PROTOCOL §8) | 1-1.5 days |
-| census tool | HMAC sampler; terminal screen with nox-mem calls, results and later assistant text removed; label lock; reveal; counts file; queue deletion at close; sentinel tests | to build | 0.5-1 day |
-| shim limit arm | HMAC arm from the client's session id; `limit: 10` added to default-limit `nox_mem_search` calls in L10; text-free log; refusal when `NOX_SEARCH_TRACE` is set; tests; PR in the workspace repository | to build; the shim exists (`~/Claude/scripts/nox-mem-mcp-shim.mjs`) | 0.5 day |
-| F0 report | aggregates, Wilson and exact intervals, the 2026-11-08 rule, census tables, limit-arm medians | to build; interval code exists (`f0_planning.py`) | 0.5 day |
-| V-shadow observer | read-only job on the host at each refresh: brief characters, bytes, items, changed-since-previous (digest kept on the host) **[OWNER] F6** | to build | 0.5 day |
-| V-shadow per-run extractor | per-run usage from the three roots, collected daily; presence class; closed-schema record on the host | to build; trace detectors of `../../audits/2026-10-14-brief-usage.py` show the roots | 0.5-1 day |
-| token calibration | ≤ 20 briefs through the token-counting endpoint **[OWNER] F7** | to build | 0.1 day |
-| critical-rule inventory | item kinds from nox-mem, normalized substring match against the agents' always-loaded files; counts out, list stays on the host | to build | 0.5 day |
-| attach switch and rollback exercise | default-on switch scoped to a fictitious agent, PR in the platform repository **[OWNER] F8**; three off/on cycles | to build | 0.5-1 day |
+| F0 extractor | `f0_extract.py` + `f0_record.schema.json` + `f0_rules.json`: transcripts + MCP logs → closed-schema per-session record (stratum, exclusion, 2026-11-08 unit, exposure at the index decision and over the horizon, index-decision kind, search levels, timely levels, gets, other nox-mem calls, subagent searches, result lines and characters, tokens, horizon completeness, lost sessions); digest freeze; private storage and verified copy; `tests/test_f0_extract.py` (sentinels, schema closure, sanitized errors, exposure, index decision, eligibility, dedup, periods, horizon, permissions, registration lock) | **built 2026-12-13**; registered by sha256 (PROTOCOL §9.2); F4 run under the lock | done |
+| census tool | HMAC sampler (4 bytes); terminal-only viewer (refuses outside a TTY, under Claude Code or CI; strips control sequences; clears screen and scrollback); three screens with staged locks; fixed-length placeholder and decoy; reveal; separate counts exporter with complementary suppression; queue deletion at close; sentinel tests | to build | 0.5-1 day |
+| shim limit arm | HMAC arm from the client's session id; new-session rule; `limit: 10` added to default-limit `nox_mem_search` calls in L10; closed text-free log with the limit sent; refusal when `NOX_SEARCH_TRACE` is set or unreadable; tests including revert; PR in the workspace repository | to build; the shim exists (`~/Claude/scripts/nox-mem-mcp-shim.mjs`) | 0.5 day |
+| F0 report | aggregates, Wilson and one-sided exact bounds, §10 regions, the 2026-11-08 rule's two readings, unknown bounds, census tables, limit-arm medians | to build; interval code exists (`f0_planning.py`) | 0.5 day |
+| V-shadow observer | read-only job on the host at each refresh (`mode=ro` + `query_only`, or a backup-API copy): brief characters, bytes, items, two change indicators (digests kept on the host) **[OWNER] F6** | to build | 0.5 day |
+| V-shadow per-run extractor | per-run usage and presence class from the three roots, deduplicated by run key, collected daily; expected-run denominator from the gateway schedule; closed-schema record on the host | to build; trace detectors of `../../audits/2026-10-14-brief-usage.py` show the roots | 0.5-1 day |
+| critical-rule inventory | item kinds from nox-mem; normalized substring match against the agents' always-loaded files; resolved, unresolved, ambiguous, colliding; counts out, list stays on the host | to build | 0.5 day |
 
-Total: about **4.5-7 days** of agent sessions, against 6.5-11.5 for v1's U plus V-live (v1 §1.2 of this file).
+Removed in v2.1: token calibration through a counting endpoint (F7 = no) and the attach switch with its rollback
+exercise (F8 removed from this protocol). Total left: about **3-4.5 days** of agent sessions.
 
 ## 3. Cost and calendar
 
@@ -47,32 +46,37 @@ Total: about **4.5-7 days** of agent sessions, against 6.5-11.5 for v1's U plus 
   rendered medians are 11,657 against 5,982 characters per search at limits 10 and 5 (3.11.6 engine; 11,541 against
   6,212 for the production engine; `../../audits/2026-12-13-frente-b-search-replays.md` L272-277), about +5.5k
   characters, roughly +1.4k tokens at 4 characters per token (an approximation), per default-limit search in L10,
-  on the subscription allowance. V-shadow: up to 20 token-counting calls, no generation.
-- **Owner time:** stage-0 checks about 0.5 h; census about 1 h a week for 4 weeks (about 59 sessions,
-  `f0-planning-2026-12-13.json` `sampling`); critical-rule review about 1 h; four approvals (F4, F6, F7, F8). About
-  5-6 h over 4-6 weeks.
+  on the subscription allowance. V-shadow: no provider call (F7 = no).
+- **Owner time:** stage-0 checks about 1 h (strata and index-decision samples); census about 1 h a week for 4 weeks
+  (about 60 sessions, `f0-planning-2026-12-13.json` `sampling`); review of items without a normalized copy about 1 h.
+  About 6 h over 4-6 weeks.
 
 | when | F0 | V-shadow |
 |---|---|---|
-| week of 2026-12-14 | stage 0; extractor and tests; comparator extraction (F4) from about 2026-12-17; shim arm PR; census tool; review and freeze of v2 | observer (after F6); per-run extractor |
-| 2026-12-20, 12-27, 2027-01-03, 01-04 | weekly extractions; census batches | 14-day collection from the observer's start |
-| 2027-01-10 | last census batch | reading within 7 days of the window's end; rollback exercise after the observer |
+| 2026-12-13 | extractor, schema, rules and tests registered by sha256; expected digest frozen; F4 comparator run (records and sha256 only) | |
+| week of 2026-12-14 | stage 0 (fail-closed); census tool; shim arm PR; round 3 of the voices and freeze of v2.1 | stage 0 on the host; observer (after F6); per-run extractor |
+| 2026-12-20, 12-27, 2027-01-03, 01-04 | window extractions (12-20 also completes comparator horizons); census batches | 14-day collection from the observer's start |
+| 2027-01-10, 01-17, 01-18 | last census batch (01-10); extension extractions if used | reading within 7 days of the window's end |
 | 2027-01-11 (01-25 with the extension) | F0 reading | |
 
-## 4. Preconditions to check in stage 0 (read-only)
+## 4. Preconditions to check in stage 0 (read-only; any failure blocks real data, F4 included)
 
-1. **Strata:** the classifier of PROTOCOL §2 against the owner's judgement on 20 random sessions; at least 19 agree,
-   else it is fixed before any extraction.
-2. **Session id:** the `CLAUDE_CODE_SESSION_ID` the shim receives equals the transcript's `sessionId` (3 sessions).
-3. **Digest:** the expected digest computed from the shim cache equals the injected block of at least one session
-   started after 2026-12-13 14:36 UTC.
-4. **Trace:** by name only, the served build has no `NOX_SEARCH_TRACE` reader or it is unset in the server's launch
-   environment.
-5. **Retention:** the Mac client's retention not lowered (no `cleanupPeriodDays` below 30).
-6. **Index decision:** the classifier on 20 sessions checked by hand (the drafting agent's fixtures plus an owner
-   sample of 5).
-7. **VPS:** the brief cron runs and the files are fresh; whether a per-run presence signal exists; the archive root
-   still copies; how long `brief_log` keeps its rows.
+1. **Strata:** the classifier of PROTOCOL §2.2 against the owner's judgement on 20 sessions drawn 10 from those
+   classified owner and 10 from the rest; at least 19 agree, else it is fixed before any reading. The 20 become pilot
+   sessions (`pilot-ids.txt`).
+2. **Session id:** the `CLAUDE_CODE_SESSION_ID` the shim receives equals the transcript's `sessionId` (3 sessions,
+   one of them reconnected or resumed, one a worker).
+3. **Digest:** frozen by `f0_extract.py freeze-digest` from pre-loss client records (one distinct digest, 1,761
+   characters); it equals the injected block of at least one session started after 2026-12-13 14:37 UTC (checked by
+   digest equality only).
+4. **Trace:** fails if `NOX_SEARCH_TRACE` is set in the server's launch environment, if the served build has a
+   reader, or if any trace file exists.
+5. **Retention:** `cleanupPeriodDays` absent or ≥ 30 (the extractor also refuses otherwise).
+6. **Index decision:** the classifier on 20 sessions checked by hand against the timestamp of the first mutating
+   action; at least 19 agree, else the predicate is fixed before any reading. Pilot sessions as in item 1.
+7. **VPS:** the brief cron runs and the files are fresh; whether a per-run record of the system prompt exists (the
+   presence classes depend on it); the archive root still copies; how long `brief_log` keeps its rows; the gateway
+   schedule is readable; `search_telemetry`'s oldest row and whether a job prunes it.
 
 ## 5. Risks
 
@@ -80,16 +84,17 @@ Total: about **4.5-7 days** of agent sessions, against 6.5-11.5 for v1's U plus 
 2. **The exposure record is a client-internal attachment** (`mcp_instructions_delta`) that a client update could
    rename or drop: such sessions fall into "unknown", the client version is recorded, and the weekly extraction
    flags a week with no delta records.
-3. **One labeller who built the memory:** the census screen hides searches and results and locks the labels before
-   the reveal, "unsure" is allowed, and there is no second labeller to measure agreement (nobody else knows the
-   context); the report says so.
-4. **Private text everywhere in the sources:** in-memory reads, closed schemas, sentinel tests, aggregates only
-   (PROTOCOL §8).
-5. **A job on the production host:** read-only, approved (F6), no change to delivery; the attach switch is scoped to a
-   fictitious agent (F8).
+3. **One labeller who built the memory:** the census hides searches behind a fixed placeholder (with a decoy when
+   there was none), locks labels screen by screen, allows "unsure", and reports that there is no second labeller and
+   that the placeholder's bias is unmeasured.
+4. **Private text everywhere in the sources:** in-memory reads, closed schemas, sentinel tests, sanitized errors,
+   aggregates only (PROTOCOL §8).
+5. **A job on the production host:** read-only enforced, approved (F6), no change to delivery.
+6. **F4 predicate found wrong in stage 0:** the affected fields are void; sessions still on disk are extracted again,
+   the rest are reported lost (PROTOCOL §3).
 
 ## 6. Feasible as stated?
 
-Yes. Exposure per session is decidable without storing text, and the census fits inside the Mac's 30-day retention
-with weekly batches. Two dates matter: the comparator loses about a day of sessions to pruning for each day of
-delay from about 2026-12-17 (F4), and the census must label each batch before its oldest session reaches day 25.
+Yes. Exposure per session is decidable without storing text, the census fits inside the Mac's 30-day retention with
+weekly batches, and F4 preserves the comparator before pruning without reading any of its outcomes. The census must
+label each batch before its oldest session reaches day 25.

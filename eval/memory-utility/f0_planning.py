@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Planning numbers for protocol v2 (F0 field reading, need census, V-shadow inputs).
+"""Planning numbers for protocol v2.1 (F0 field reading, need census, V-shadow inputs).
 
 Standard library only, no data read: every input is a constant below, with its source in
 PROTOCOL.md. Prints JSON; `--json PATH` also writes it.
@@ -16,9 +16,12 @@ Z = 1.959963984540054  # two-sided 95%
 
 # Inputs (sources in PROTOCOL.md).
 CENSUS_N = 60                      # owner's census size (v1 O12, kept in v2)
-INCLUSION_P = 0.85                 # Bernoulli inclusion probability of an eligible owner session
-OWNER_SESSIONS_ABSENT_PERIOD = 88  # drafting count, 2026-11-17 -> 2026-12-13 14:34 UTC (PROTOCOL §9)
-ABSENT_PERIOD_DAYS = 26.6          # 2026-11-17 00:00 -> 2026-12-13 14:34 UTC
+INCLUSION_THRESHOLD = 3650722201  # floor(0.85 * 2**32): first 4 bytes of the HMAC, big-endian, below it
+INCLUSION_P = INCLUSION_THRESHOLD / 2**32  # effective inclusion probability (v2 used one byte: 218/256)
+OWNER_SESSIONS_ABSENT_PERIOD = 88  # drafting count, 2026-11-17 14:24 -> 2026-12-13 14:34 UTC (PROTOCOL §9);
+                                   # >= 3 assistant messages, no sidechain: a lower bound for v2.1's
+                                   # prospective owner stratum, which drops both cuts
+ABSENT_PERIOD_DAYS = 26 + 10 / 1440  # 2026-11-17 14:24 -> 2026-12-13 14:34 UTC (Grok v2: was 26.6 from 00:00)
 WINDOW_DAYS = 21                   # F0 window, PROTOCOL §3
 PREVALENCES = (0.05, 0.10, 0.20, 0.30)
 
@@ -66,6 +69,19 @@ def r(v: float, d: int = 3) -> float:
     return round(v, d)
 
 
+def one_sided(x: int, n: int) -> tuple[float, float]:
+    """One-sided 95% exact bounds (each side of the two-sided 90% Clopper-Pearson interval)."""
+    return clopper_pearson(x, n, alpha=0.10)
+
+
+def regions(n: int, line: float) -> dict:
+    """Counts out of n whose one-sided 95% bound falls wholly on one side of `line` (PROTOCOL §10)."""
+    below = [x for x in range(n + 1) if one_sided(x, n)[1] < line]
+    above = [x for x in range(n + 1) if one_sided(x, n)[0] >= line]
+    return {"below_if_x_at_most": max(below) if below else None,
+            "above_if_x_at_least": min(above) if above else None}
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json")
@@ -76,7 +92,7 @@ def main() -> int:
     out: dict = {
         "census": {
             "n": CENSUS_N,
-            "prevalence_halfwidth_normal_p05": r(Z * math.sqrt(0.25 / CENSUS_N)),
+            "prevalence_halfwidth_normal_p50": r(Z * math.sqrt(0.25 / CENSUS_N)),
             "prevalence_wilson_examples": {
                 f"{x}/{CENSUS_N}": [r(a) for a in wilson(x, CENSUS_N)] for x in (3, 6, 12, 18, 30)
             },
@@ -89,13 +105,20 @@ def main() -> int:
         "sampling": {
             "owner_sessions_per_day_absent_period": r(rate, 2),
             "expected_eligible_owner_sessions_in_window": r(expected_eligible, 1),
-            "inclusion_p": INCLUSION_P,
+            "inclusion_threshold_uint32": INCLUSION_THRESHOLD,
+            "inclusion_p_effective": r(INCLUSION_P, 9),
             "expected_census_size": r(INCLUSION_P * expected_eligible, 1),
         },
         "rule_2026_11_08": {
             "search_share_wilson_examples": {
                 f"{x}/{n}": [r(a) for a in wilson(x, n)] for x, n in ((4, 20), (8, 40), (2, 40), (0, 40), (12, 60))
             },
+        },
+        "decision_regions_one_sided_95": {
+            "need_at_first_index_decision_line_0.10": {str(n): regions(n, 0.10) for n in (40, 50, 60, 70)},
+            "timely_among_needed_line_0.333": {str(m): regions(m, 1 / 3) for m in (3, 6, 9, 12, 18, 24)},
+            "adoption_p_any_line_0.20": {str(n): regions(n, 0.20) for n in (20, 40, 70)},
+            "excess_p_any_line_0.80": {str(n): regions(n, 0.80) for n in (20, 40, 70)},
         },
         "v_inputs": {
             "one_sided_95_upper_bound_0_of_7": r(1 - 0.05 ** (1 / 7)),

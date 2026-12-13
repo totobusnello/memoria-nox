@@ -29,7 +29,7 @@
       "0.3": 18.0
     },
     "n": 60,
-    "prevalence_halfwidth_normal_p05": 0.127,
+    "prevalence_halfwidth_normal_p50": 0.127,
     "prevalence_wilson_examples": {
       "12/60": [
         0.118,
@@ -51,6 +51,80 @@
         0.047,
         0.201
       ]
+    }
+  },
+  "decision_regions_one_sided_95": {
+    "adoption_p_any_line_0.20": {
+      "20": {
+        "above_if_x_at_least": 8,
+        "below_if_x_at_most": 0
+      },
+      "40": {
+        "above_if_x_at_least": 13,
+        "below_if_x_at_most": 3
+      },
+      "70": {
+        "above_if_x_at_least": 21,
+        "below_if_x_at_most": 8
+      }
+    },
+    "excess_p_any_line_0.80": {
+      "20": {
+        "above_if_x_at_least": 20,
+        "below_if_x_at_most": 12
+      },
+      "40": {
+        "above_if_x_at_least": 37,
+        "below_if_x_at_most": 27
+      },
+      "70": {
+        "above_if_x_at_least": 62,
+        "below_if_x_at_most": 49
+      }
+    },
+    "need_at_first_index_decision_line_0.10": {
+      "40": {
+        "above_if_x_at_least": 8,
+        "below_if_x_at_most": 0
+      },
+      "50": {
+        "above_if_x_at_least": 10,
+        "below_if_x_at_most": 1
+      },
+      "60": {
+        "above_if_x_at_least": 11,
+        "below_if_x_at_most": 1
+      },
+      "70": {
+        "above_if_x_at_least": 12,
+        "below_if_x_at_most": 2
+      }
+    },
+    "timely_among_needed_line_0.333": {
+      "12": {
+        "above_if_x_at_least": 8,
+        "below_if_x_at_most": 0
+      },
+      "18": {
+        "above_if_x_at_least": 10,
+        "below_if_x_at_most": 2
+      },
+      "24": {
+        "above_if_x_at_least": 13,
+        "below_if_x_at_most": 3
+      },
+      "3": {
+        "above_if_x_at_least": 3,
+        "below_if_x_at_most": null
+      },
+      "6": {
+        "above_if_x_at_least": 5,
+        "below_if_x_at_most": null
+      },
+      "9": {
+        "above_if_x_at_least": 6,
+        "below_if_x_at_most": 0
+      }
     }
   },
   "rule_2026_11_08": {
@@ -78,10 +152,11 @@
     }
   },
   "sampling": {
-    "expected_census_size": 59.1,
-    "expected_eligible_owner_sessions_in_window": 69.5,
-    "inclusion_p": 0.85,
-    "owner_sessions_per_day_absent_period": 3.31
+    "expected_census_size": 60.4,
+    "expected_eligible_owner_sessions_in_window": 71.1,
+    "inclusion_p_effective": 0.85,
+    "inclusion_threshold_uint32": 3650722201,
+    "owner_sessions_per_day_absent_period": 3.38
   },
   "u_inputs": {
     "break_even_M_share_plus15_minus2": 0.1176,
