@@ -1,5 +1,5 @@
 {
-  "$id": "f0-record.v1",
+  "$id": "f0-record.v2",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -121,6 +121,13 @@
         "null"
       ]
     },
+    "instruction_deltas": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
     "nox_other_calls": {
       "minimum": 0,
       "type": [
@@ -179,9 +186,57 @@
     },
     "schema_version": {
       "enum": [
-        "f0-record.v1"
+        "f0-record.v2"
       ],
       "type": "string"
+    },
+    "search_calls": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "chars": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "limit": {
+            "enum": [
+              "default",
+              "explicit"
+            ],
+            "type": "string"
+          },
+          "lines": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "no_result",
+              "error",
+              "executed_unparsed",
+              "executed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "chars",
+          "limit",
+          "lines",
+          "state"
+        ],
+        "type": "object"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
     },
     "search_result_chars": {
       "items": {
@@ -332,6 +387,7 @@
     "gets",
     "horizon_complete",
     "index_kind",
+    "instruction_deltas",
     "nox_other_calls",
     "period",
     "pop_2026_11_08",
@@ -341,6 +397,7 @@
     "rule1108_searches",
     "rule1108_sidechain",
     "schema_version",
+    "search_calls",
     "search_result_chars",
     "search_result_counts",
     "searches_attempted",
@@ -361,6 +418,6 @@
     "tokens_input",
     "tokens_output"
   ],
-  "title": "F0 per-session record (PROTOCOL.md v2.1 \u00a74, \u00a78): no text field exists",
+  "title": "F0 per-session record F4-v2 (PROTOCOL.md v2.2 \u00a74, \u00a76, \u00a78): no text field exists",
   "type": "object"
 }

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""F0 per-session extractor, PROTOCOL.md v2.1 §2-§4 and §8. Standard library only.
+"""F0 per-session extractor F4-v2, PROTOCOL.md v2.2 §2-§4, §6 and §8. Standard library only.
 
+F4-v2 is the conformity correction of F4-v1 (frozen, byte for byte, in `f4-v1/`; PROTOCOL §9.2).
 Reads Claude Code transcripts and nox-mem MCP connection logs IN MEMORY and writes one
 closed-schema record per session started in one period. No field of the record can hold
 text from the sources: every field is an enum, integer, boolean, UUID or UTC second, and
@@ -10,7 +11,8 @@ Nothing aggregate is computed or printed. stdout carries exactly:
     records written: <N>
     sha256: <hex of the records file>
     copy: verified                       (only with --copy-to)
-Errors print `error: <ExceptionClass> at <stage>` on stderr, never a message or a value.
+Errors print `error: <ExceptionClass> at <stage>` on stderr, never a message or a value; a
+schema error adds `: <field path>: <rule>`, both built from schema names, never from data.
 
     f0_extract.py freeze-digest --data-dir DIR
     f0_extract.py extract --period comparator --data-dir DIR [--copy-to DIR2]
@@ -24,7 +26,6 @@ import hashlib
 import json
 import os
 import re
-import shutil
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -87,15 +88,51 @@ def ensure_private_dir(path: str) -> None:
     os.chmod(path, 0o700)
 
 
-def write_private(path: str, data: bytes) -> None:
-    tmp = path + ".tmp"
+def _write_temp(tmp: str, data: bytes) -> None:
+    """Write every byte to a new 0600 file, fsync, and check its size; remove it on any failure."""
     fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     try:
-        os.write(fd, data)
-    finally:
+        view, done = memoryview(data), 0
+        while done < len(data):
+            n = os.write(fd, view[done:])
+            if n <= 0:
+                raise OSError("short write")
+            done += n
+        os.fsync(fd)
+        if os.fstat(fd).st_size != len(data):
+            raise OSError("size mismatch")
+    except BaseException:
         os.close(fd)
+        try:
+            os.unlink(tmp)
+        except OSError:
+            pass
+        raise
+    os.close(fd)
     os.chmod(tmp, 0o600)
+
+
+def write_private(path: str, data: bytes) -> None:
+    """Full write to a temporary name, then rename: an abrupt stop leaves nothing under `path`."""
+    tmp = path + ".tmp"
+    _write_temp(tmp, data)
     os.replace(tmp, path)
+
+
+def copy_verified(src: str, dst: str) -> None:
+    """Second copy (PROTOCOL §8): temporary 0600 file in the destination, sha256 recomputed there
+    and compared with the source before the rename; a mismatch leaves no file under either name."""
+    if os.path.exists(dst):
+        raise Refusal("copy target already exists")
+    with open(src, "rb") as fh:
+        data = fh.read()
+    want = sha256_file(src)
+    tmp = dst + ".tmp"
+    _write_temp(tmp, data)
+    if sha256_file(tmp) != want:
+        os.unlink(tmp)
+        raise Refusal("copy differs from the source")
+    os.replace(tmp, dst)
 
 
 # ── closed-schema validation (the subset the schema uses) ────────────────────────────────
@@ -156,6 +193,8 @@ def iter_lines(path: str):
 
 
 def first_own_timestamp(path: str, stem: str) -> datetime | None:
+    """First timestamped own line of one file; used only by freeze-digest, which ran once under
+    F4-v1 and refuses to overwrite (PROTOCOL v2.2 §2.5). `extract` uses Session.start."""
     for rec in iter_lines(path):
         if rec is None:
             continue
@@ -318,27 +357,36 @@ class Session:
         self.bad_lines = 0
         self.events = []  # (ts, file_idx, line_idx, rec)
         self.rule1108 = {"asst": 0, "side": False, "cwd": None, "searches": 0, "chars": 0}
-        seen_uuids = set()
+        self.seen_uuids = set()
         nox_ids_1108 = set()
         for fi, path in enumerate(sorted(paths)):
             for li, rec in enumerate(iter_lines(path)):
                 if rec is None:
                     self.bad_lines += 1
                     continue
-                self._rule1108(rec, nox_ids_1108)
                 sid = rec.get("sessionId")
                 if sid is not None and sid != stem:
                     continue  # carried-over history of another session
                 uid = rec.get("uuid")
                 if isinstance(uid, str):
-                    if uid in seen_uuids:
+                    if uid in self.seen_uuids:
                         continue
-                    seen_uuids.add(uid)
+                    self.seen_uuids.add(uid)
+                # F4-v2: the 2026-11-08 unit reads the session's own, deduplicated records
+                # (F4-v1 ran this before both filters; PROTOCOL v2.2 §2.2, Kimi round 3)
+                self._rule1108(rec, nox_ids_1108)
                 ts = parse_ts(rec.get("timestamp"))
                 if ts is not None:
                     self.events.append((ts, fi, li, rec))
         self.events.sort(key=lambda e: (e[0], e[1], e[2]))
-        self.start = self.events[0][0] if self.events else None
+        # F4-v2: start = earliest timestamp among the session's own records outside sidechains
+        # (PROTOCOL v2.2 §2.1, Codex round 3, 2); only a session with no such record falls back
+        # to its earliest own record, and it has no prompt, so it is excluded either way.
+        main = [e[0] for e in self.events if not e[3].get("isSidechain")]
+        if main:
+            self.start = min(main)
+        else:
+            self.start = self.events[0][0] if self.events else None
 
     def _rule1108(self, rec: dict, nox_ids: set) -> None:
         r = self.rule1108
@@ -395,7 +443,7 @@ class Session:
         return bisect.bisect_left(self._dkeys, key)
 
     def exposure_at(self, key) -> str:
-        """Class of what the client had injected just before `key` (PROTOCOL v2.1 §2)."""
+        """Class of what the client had injected just before `key` (PROTOCOL v2.2 §2.4)."""
         if not any(c <= key[0] for c in self.conns):
             return "unknown"
         n = self.deltas_before(key)
@@ -411,16 +459,21 @@ class Session:
         in_h = [e for e in self.events if e[0] < horizon_end]
         own = [e for e in in_h if not e[3].get("isSidechain")]
 
-        first = next((e[3] for e in self.events), {})
-        version = first.get("version") if isinstance(first.get("version"), str) else None
+        # F4-v2: prospective eligibility reads only the session's own initial metadata: its
+        # non-sidechain records up to and including the first prompt (up to the horizon's end
+        # when there is no prompt). A later record can never move a session in or out
+        # (PROTOCOL v2.2 §2.2, Codex round 3, 2).
+        p_idx = next((i for i, e in enumerate(own) if is_prompt(e[3])), None)
+        meta = own[: p_idx + 1] if p_idx is not None else own
+        version = next((e[3]["version"] for e in meta if isinstance(e[3].get("version"), str)), None)
         if version is not None and not re.match(r"^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$", version):
             version = None
-        ep = next((e[3]["entrypoint"] for e in self.events if isinstance(e[3].get("entrypoint"), str)), None)
+        ep = next((e[3]["entrypoint"] for e in meta if isinstance(e[3].get("entrypoint"), str)), None)
         ep_class = "missing" if ep is None else (ep if ep in R["known_entrypoints"] else "other")
-        cwd = next((e[3]["cwd"] for e in self.events if isinstance(e[3].get("cwd"), str) and e[3]["cwd"]), None)
+        cwd = next((e[3]["cwd"] for e in meta if isinstance(e[3].get("cwd"), str) and e[3]["cwd"]), None)
         cwd_class = self.rules.cwd_class(cwd)
 
-        prompt = next((e[3] for e in own if is_prompt(e[3])), None)
+        prompt = own[p_idx][3] if p_idx is not None else None
         if prompt is not None:
             prompt = {k: v for k, v in prompt.items() if isinstance(v, (str, bool, int, float, type(None)))}
         exclusion, stratum = "none", None
@@ -483,6 +536,7 @@ class Session:
 
         s = {"att": 0, "exe": 0, "err": 0, "del": 0, "unp": 0, "lim": 0}
         counts, chars = [], []
+        calls = []  # F4-v2: one closed entry per attempted search, so a size stays tied to its call (§6)
         timely = {"att": False, "exe": False, "del": False}
         gets = others = 0
         for key, b in uses:
@@ -496,8 +550,12 @@ class Session:
                 others += 1
                 continue
             s["att"] += 1
-            if isinstance(b.get("input"), dict) and "limit" in b["input"]:
+            explicit = isinstance(b.get("input"), dict) and "limit" in b["input"]
+            if explicit:
                 s["lim"] += 1
+            call = {"limit": "explicit" if explicit else "default", "state": "no_result",
+                    "chars": None, "lines": None}
+            calls.append(call)
             if index_key is not None and key < index_key:
                 timely["att"] = True
             res = results.get(b.get("id"))
@@ -506,15 +564,20 @@ class Session:
             rkey, rb = res
             if rb.get("is_error"):
                 s["err"] += 1
+                call["state"] = "error"
                 continue
             s["exe"] += 1
             text = result_text(rb.get("content"))
             chars.append(len(text))
+            call["chars"] = len(text)
             n = len(self.rules.result_line.findall(text))
             if n == 0 and text.strip() != R["empty_result_text"]:
                 s["unp"] += 1
+                call["state"] = "executed_unparsed"
             else:
                 counts.append(n)
+                call["state"] = "executed"
+                call["lines"] = n
             before = index_key is not None and rkey < index_key
             if before:
                 timely["exe"] = True
@@ -524,11 +587,15 @@ class Session:
                     timely["del"] = True
 
         tokens = [sum(row[i] for row in per_msg.values()) for i in range(4)]
+        # F4-v2: subagent searches counted once per record uuid across the transcript's sidechain
+        # records and the subagent files, and once per tool-use id (PROTOCOL v2.2 §2.1, Grok round 3)
+        sub_uuids: set = set()
+        sub_tools: set = set()
         sub = 0
         search_name = R["nox_tool_prefix"] + R["nox_search_tool"]
         for ts, fi, li, rec in in_h:
             if rec.get("isSidechain"):
-                sub += _count_search_uses(rec, search_name)
+                sub += _count_search_uses(rec, search_name, sub_uuids, sub_tools)
         for path in self.paths:
             for spath in subagent_files(path, self.stem):
                 for rec in iter_lines(spath):
@@ -536,7 +603,11 @@ class Session:
                         continue
                     ts = parse_ts(rec.get("timestamp"))
                     if ts is not None and ts < horizon_end:
-                        sub += _count_search_uses(rec, search_name)
+                        sub += _count_search_uses(rec, search_name, sub_uuids, sub_tools)
+
+        deltas_h = sum(1 for e in own if e[3].get("type") == "attachment"
+                       and isinstance(e[3].get("attachment"), dict)
+                       and e[3]["attachment"].get("type") == "mcp_instructions_delta")
 
         # exposure at the index decision and over the horizon (acting moments)
         if index_key is None:
@@ -547,9 +618,9 @@ class Session:
         if not conns_h or self.deltas_before((horizon_end, -1, -1)) == 0:
             exp_h = "unknown"
         else:
+            # F4-v2: no acting moment, no class. F4-v1 substituted the state at the horizon's end
+            # here, which §2.4 never allowed (Codex 1, Grok 1, Kimi 1, round 3).
             classes = {self.exposure_at(key) for key, _ in uses if key[0] >= conns_h[0]}
-            if not classes:
-                classes = {self.exposure_at((horizon_end, -1, -1))}
             classes.discard("unknown")
             if "other_digest" in classes:
                 exp_h = "other_digest"
@@ -567,7 +638,7 @@ class Session:
                and R["rule1108_exclude_cwd_substring"] not in (r1108["cwd"] or ""))
         timely_out = {k: (v if index_key is not None else None) for k, v in timely.items()}
         return {
-            "schema_version": "f0-record.v1",
+            "schema_version": "f0-record.v2",
             "record_kind": "session",
             "session_id": self.stem,
             "period": period,
@@ -596,6 +667,8 @@ class Session:
             "searches_explicit_limit": s["lim"],
             "search_result_counts": counts,
             "search_result_chars": chars,
+            "search_calls": calls,
+            "instruction_deltas": deltas_h,
             "timely_attempted": timely_out["att"],
             "timely_executed": timely_out["exe"],
             "timely_delivered": timely_out["del"],
@@ -610,18 +683,31 @@ class Session:
         }
 
 
-def _count_search_uses(rec: dict, search_name: str) -> int:
+def _count_search_uses(rec: dict, search_name: str, seen_uuids: set, seen_tools: set) -> int:
+    uid = rec.get("uuid")
+    if isinstance(uid, str):
+        if uid in seen_uuids:
+            return 0
+        seen_uuids.add(uid)
     msg = rec.get("message")
     if rec.get("type") != "assistant" or not isinstance(msg, dict) or not isinstance(msg.get("content"), list):
         return 0
-    return sum(1 for b in msg["content"] if isinstance(b, dict) and b.get("type") == "tool_use"
-               and b.get("name") == search_name)
+    n = 0
+    for b in msg["content"]:
+        if isinstance(b, dict) and b.get("type") == "tool_use" and b.get("name") == search_name:
+            tid = b.get("id")
+            if isinstance(tid, str):
+                if tid in seen_tools:
+                    continue
+                seen_tools.add(tid)
+            n += 1
+    return n
 
 
 def lost_record(sid: str, period: str, first: datetime, cwd_class: str) -> dict:
     rec = {k: None for k in load_schema_cached()["required"]}
     rec.update({
-        "schema_version": "f0-record.v1", "record_kind": "lost", "session_id": sid, "period": period,
+        "schema_version": "f0-record.v2", "record_kind": "lost", "session_id": sid, "period": period,
         "start_utc": fmt_ts(first), "files_merged": 0, "cwd_class": cwd_class,
     })
     return rec
@@ -702,13 +788,12 @@ def cmd_extract(args, rules: Rules) -> int:
     records = []
     groups = top_level_files(args.projects_root)
     for stem, paths in sorted(groups.items()):
-        live = [p for p in paths if (mtime_utc(p) or lo - timedelta(days=1)) >= lo]
-        if not live:
+        # F4-v2: the mtime shortcut decides whether the GROUP is a candidate; a candidate keeps
+        # every file of its session id, so an older file still sets the start, and the period
+        # comes from the earliest own timestamp, never from a file's first line (Codex round 3, 2)
+        if not any((mtime_utc(p) or lo - timedelta(days=1)) >= lo for p in paths):
             continue
-        starts = [t for t in (first_own_timestamp(p, stem) for p in live) if t is not None]
-        if not starts or not (lo <= min(starts) < hi):
-            continue
-        sess = Session(stem, live, rules, expected, (conns.get(stem) or {}).get("conn", []), run_time)
+        sess = Session(stem, paths, rules, expected, (conns.get(stem) or {}).get("conn", []), run_time)
         if sess.start is None or not (lo <= sess.start < hi):
             continue
         rec = sess.record(period)
@@ -732,7 +817,8 @@ def cmd_extract(args, rules: Rules) -> int:
     write_private(rec_path, body.encode("utf-8"))
     digest = sha256_file(rec_path)
     manifest = {
-        "manifest_version": "f0-manifest.v1",
+        "manifest_version": "f0-manifest.v2",
+        "release": "F4-v2",
         "period": period,
         "run_utc": fmt_ts(run_time),
         "records_written": len(records),
@@ -749,15 +835,12 @@ def cmd_extract(args, rules: Rules) -> int:
     if args.copy_to:
         ensure_private_dir(args.copy_to)
         for src in (rec_path, man_path):
-            dst = os.path.join(args.copy_to, os.path.basename(src))
-            if os.path.exists(dst):
-                raise Refusal("copy target already exists")
-            shutil.copyfile(src, dst)
-            os.chmod(dst, 0o600)
-            if sha256_file(dst) != sha256_file(src):
-                raise Refusal("copy differs from the source")
+            copy_verified(src, os.path.join(args.copy_to, os.path.basename(src)))
         print("copy: verified")
     return 0
+
+
+_SCHEMA_MSG = re.compile(r"^record(?:\.[a-z0-9_]+|\[[0-9]+\])*: [A-Za-z]+$")
 
 
 def main(argv=None) -> int:
@@ -783,6 +866,12 @@ def main(argv=None) -> int:
     except Refusal as exc:
         print(f"refused: {exc}", file=sys.stderr)
         return 3
+    except SchemaError as exc:  # field path and rule, both schema names (PROTOCOL §8); never the value
+        detail = str(exc)
+        if not _SCHEMA_MSG.match(detail):
+            detail = "unnamed"
+        print(f"error: SchemaError at {stage}: {detail}", file=sys.stderr)
+        return 2
     except Exception as exc:  # sanitized: class name and stage only, never a message or a value
         print(f"error: {type(exc).__name__} at {stage}", file=sys.stderr)
         return 2
