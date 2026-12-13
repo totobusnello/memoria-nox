@@ -1,0 +1,609 @@
+"""Tests for the stage-0 tools (FEASIBILITY §4; PROTOCOL §3, §5 "Where", §8). Standard library only.
+
+Every fixture carries the sentinel in prompts, commands, file paths, working directories, instruction
+blocks, MCP log lines and host names. Every file a tool writes, its stdout and its stderr are scanned:
+a tool that writes text from a source fails here. The viewer runs end to end inside a pseudo-terminal.
+
+    python3 -m unittest discover -s eval/memory-utility/tests -v
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import os
+import select
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+from datetime import datetime, timedelta, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+PKG = os.path.dirname(HERE)
+sys.path.insert(0, PKG)
+import f0_extract  # noqa: E402
+import stage0_checks  # noqa: E402
+import stage0_pilot  # noqa: E402
+import stage0_pilot_export  # noqa: E402
+import trace_preflight  # noqa: E402
+
+PILOT = os.path.join(PKG, "stage0_pilot.py")
+EXPORT = os.path.join(PKG, "stage0_pilot_export.py")
+PREFLIGHT = os.path.join(PKG, "trace_preflight.py")
+CHECKS = os.path.join(PKG, "stage0_checks.py")
+
+SENTINEL = "SENTINEL-5d1e88b0"
+T2_BLOCK = "## nox-mem\n" + (SENTINEL + " ") * 97 + "y" * (1750 - 18 * 97)
+assert len(T2_BLOCK) == 1761
+T2_DIGEST = hashlib.sha256(T2_BLOCK.encode()).hexdigest()
+COMP = datetime(2026, 11, 20, 12, 0, 0, tzinfo=timezone.utc)   # comparator period
+PRELOSS = datetime(2026, 11, 10, 12, 0, 0, tzinfo=timezone.utc)  # digest source window
+WINDOW = datetime(2026, 12, 13, 15, 0, 0, tzinfo=timezone.utc)   # window
+RULES = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
+CLEAN_ENV = {k: v for k, v in os.environ.items()
+             if k not in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CI", "CLAUDE_CODE_ENTRYPOINT")}
+
+
+def iso(dt: datetime) -> str:
+    return dt.strftime("%Y-%m-%dT%H:%M:%S.") + f"{dt.microsecond // 1000:03d}Z"
+
+
+def sid(n: int) -> str:
+    return f"{n:08x}-0000-4000-8000-000000000000"
+
+
+class Transcript:
+    def __init__(self, session: str, start: datetime, cwd: str = f"/Users/x/{SENTINEL}/repo"):
+        self.session, self.start, self.cwd, self.lines, self.n = session, start, cwd, [], 0
+
+    def rec(self, minute: float, kind: str, **extra) -> dict:
+        self.n += 1
+        r = {"type": kind, "sessionId": self.session, "uuid": f"{self.session}-{self.n}",
+             "timestamp": iso(self.start + timedelta(minutes=minute)), "cwd": self.cwd,
+             "entrypoint": "cli", "version": "2.9.1", "isSidechain": False}
+        r.update(extra)
+        self.lines.append(r)
+        return r
+
+    def prompt(self, m, text=f"please {SENTINEL}", **kw):
+        return self.rec(m, "user", message={"role": "user", "content": text}, **kw)
+
+    def use(self, m, tool_id, name, tool_input):
+        return self.rec(m, "assistant", message={"id": f"msg-{tool_id}", "role": "assistant", "content": [
+            {"type": "tool_use", "id": tool_id, "name": name, "input": tool_input}]})
+
+    def delta(self, m, block):
+        return self.rec(m, "attachment", attachment={"type": "mcp_instructions_delta", "addedNames": ["nox-mem"],
+                                                     "addedBlocks": [block], "removedNames": []})
+
+    def write(self, root: str) -> str:
+        d = os.path.join(root, "-Users-x-repo")
+        os.makedirs(d, exist_ok=True)
+        path = os.path.join(d, self.session + ".jsonl")
+        with open(path, "w") as fh:
+            for r in self.lines:
+                fh.write(json.dumps(r) + "\n")
+        return path
+
+
+def owner_session(n: int, root: str, start: datetime = COMP, mutate_at: int | None = 3) -> str:
+    t = Transcript(sid(n), start + timedelta(minutes=n))
+    t.prompt(0, f"\x1b]0;{SENTINEL}\x07typed {SENTINEL} \x1b[31mred\x1b[0m", promptSource="typed")
+    t.use(1, f"r{n}", "Read", {"file_path": f"/Users/x/{SENTINEL}.md"})
+    t.use(2, f"s{n}", "mcp__nox-mem__nox_mem_search", {"query": SENTINEL})
+    if mutate_at is not None:
+        t.use(mutate_at, f"b{n}", "Bash", {"command": f"git commit -m {SENTINEL}"})
+    t.use(5, f"e{n}", "Edit", {"file_path": f"/Users/x/{SENTINEL}.py", "old_string": SENTINEL, "new_string": "x"})
+    t.write(root)
+    return sid(n)
+
+
+def worker_session(n: int, root: str) -> str:
+    t = Transcript(sid(n), COMP + timedelta(minutes=n))
+    t.prompt(0, f"<teammate-message>{SENTINEL}</teammate-message>", agentName="w", promptSource="sdk")
+    t.use(1, f"b{n}", "Bash", {"command": f"rm /tmp/{SENTINEL}"})
+    t.write(root)
+    return sid(n)
+
+
+def read_json(path: str):
+    with open(path) as fh:
+        return json.load(fh)
+
+
+def read_text(path: str) -> str:
+    with open(path) as fh:
+        return fh.read()
+
+
+def scan_tree(root: str) -> list:
+    hits = []
+    for d, _dirs, files in os.walk(root):
+        for f in files:
+            with open(os.path.join(d, f), "rb") as fh:
+                if SENTINEL.encode() in fh.read():
+                    hits.append(os.path.join(d, f))
+    return hits
+
+
+def modes_private(test, root: str) -> None:
+    for d, dirs, files in os.walk(root):
+        test.assertEqual(stat.S_IMODE(os.stat(d).st_mode), 0o700, d)
+        for f in files:
+            test.assertEqual(stat.S_IMODE(os.stat(os.path.join(d, f)).st_mode), 0o600, f)
+
+
+def run_in_pty(argv: list, answers: str, env: dict, timeout: float = 120) -> tuple:
+    """Run argv with stdin/stdout/stderr on a pseudo-terminal; type `answers`; return (rc, screen bytes)."""
+    import pty
+    master, slave = pty.openpty()
+    proc = subprocess.Popen(argv, stdin=slave, stdout=slave, stderr=slave, env=env, close_fds=True)
+    os.close(slave)
+    out, sent, deadline = b"", False, time.time() + timeout
+    while time.time() < deadline:
+        r, _, _ = select.select([master], [], [], 0.2)
+        if r:
+            try:
+                chunk = os.read(master, 65536)
+            except OSError:
+                break
+            if not chunk:
+                break
+            out += chunk
+            if not sent and b"Resposta" in out:
+                os.write(master, answers.encode())
+                sent = True
+        elif proc.poll() is not None:
+            break
+    proc.wait(timeout=10)
+    os.close(master)
+    return proc.returncode, out
+
+
+# ── exporter ─────────────────────────────────────────────────────────────────────────────
+
+class ExporterTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.data = os.path.join(self.tmp.name, "data")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def run_export(self, cmd, lines):
+        payload = "".join((x if isinstance(x, str) else json.dumps(x)) + "\n" for x in lines)
+        return subprocess.run([sys.executable, "-I", EXPORT, cmd, "--data-dir", self.data],
+                              input=payload, capture_output=True, text=True)
+
+    def strata_payload(self, agree=20, label_value=None):
+        header = {"kind": "header", "check": "strata", "run_utc": "2026-12-14T12:00:00Z", "pool_total": 50,
+                  "pool_owner": 30, "pool_rest": 20, "drawn": 20}
+        labels = []
+        for i in range(20):
+            c = "owner" if i < 10 else "worker"
+            lab = c if i < agree else ("unsure" if c == "owner" else "owner")
+            labels.append({"kind": "label", "classifier": c, "label": label_value or lab})
+        return [header] + labels + [{"kind": "end", "labelled": 20}]
+
+    def test_pilot_ids_union_sorted_private(self):
+        p = self.run_export("pilot-ids", [{"session_id": sid(3)}, {"session_id": sid(1)}])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        p = self.run_export("pilot-ids", [{"session_id": sid(2)}, {"session_id": sid(1)}])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        with open(os.path.join(self.data, "pilot-ids.txt")) as fh:
+            self.assertEqual(fh.read().split(), [sid(1), sid(2), sid(3)])
+        modes_private(self, self.data)
+
+    def test_pilot_ids_refuse_text(self):
+        p = self.run_export("pilot-ids", [{"session_id": SENTINEL}])
+        self.assertEqual(p.returncode, 3)
+        self.assertNotIn(SENTINEL, p.stdout + p.stderr)
+        self.assertFalse(os.path.exists(self.data))
+
+    def test_counts_pass_and_fail(self):
+        for agree, want in ((20, "pass"), (19, "pass"), (18, "fail")):
+            p = self.run_export("counts", self.strata_payload(agree))
+            self.assertEqual(p.returncode, 0, p.stderr)
+            files = sorted(os.listdir(os.path.join(self.data, "stage0")))
+            with open(os.path.join(self.data, "stage0", files[-1])) as fh:
+                out = json.load(fh)
+            self.assertEqual((out["agree"], out["result"]), (agree, want))
+            os.remove(os.path.join(self.data, "stage0", files[-1]))
+        modes_private(self, self.data)
+
+    def test_counts_refuse_text_extra_key_incomplete(self):
+        bad_label = self.strata_payload(label_value=SENTINEL)
+        extra = self.strata_payload()
+        extra[3]["note"] = SENTINEL
+        short = self.strata_payload()
+        del short[5]
+        short[-1]["labelled"] = 19
+        raw = self.strata_payload()
+        raw[2] = SENTINEL
+        for payload in (bad_label, extra, short, raw):
+            p = self.run_export("counts", payload)
+            self.assertEqual(p.returncode, 3)
+            self.assertNotIn(SENTINEL, p.stdout + p.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.data, "stage0")))
+
+    def test_index_counts(self):
+        header = {"kind": "header", "check": "index", "run_utc": "2026-12-14T12:00:00Z", "pool_total": 50,
+                  "pool_owner": 40, "pool_rest": 10, "drawn": 20}
+        rels = ["same"] * 15 + ["both_none"] * 3 + ["owner_earlier", "unsure"]
+        labels = [{"kind": "label", "classifier_kind": "edit", "relation": r} for r in rels]
+        p = self.run_export("counts", [header] + labels + [{"kind": "end", "labelled": 20}])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        f = os.listdir(os.path.join(self.data, "stage0"))[0]
+        with open(os.path.join(self.data, "stage0", f)) as fh:
+            out = json.load(fh)
+        self.assertEqual((out["item"], out["agree"], out["unsure"], out["result"]), (6, 18, 1, "fail"))
+
+
+# ── viewer ───────────────────────────────────────────────────────────────────────────────
+
+class ViewerUnitTests(unittest.TestCase):
+    def test_refuses_claude_code_ci_and_non_tty(self):
+        tty = type("T", (), {"isatty": lambda self: True})()
+        for name in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CI"):
+            self.assertIsNotNone(stage0_pilot.refuse_reason({name: "1"}, tty, tty))
+        self.assertIsNone(stage0_pilot.refuse_reason({}, tty, tty))
+        self.assertIsNotNone(stage0_pilot.refuse_reason({}, io.StringIO(), tty))
+        self.assertIsNotNone(stage0_pilot.refuse_reason({}, tty, io.StringIO()))
+
+    def test_clean_strips_control_sequences(self):
+        raw = f"a\x1b[2J\x1b]0;{SENTINEL}\x07b\x1bPq\x1b\\c\x9b31m\x07‮d\x1b[3Je\x00f\tg"
+        out = stage0_pilot.clean(raw)
+        self.assertNotIn("\x1b", out)
+        self.assertNotIn(SENTINEL, out)  # OSC title payload dropped with its sequence
+        self.assertFalse(any(ord(ch) < 32 and ch not in "\n" for ch in out))
+        self.assertFalse(any(0x80 <= ord(ch) <= 0x9f for ch in out))
+        self.assertNotIn("‮", out)
+        self.assertTrue(out.startswith("abc") and out.endswith("f    g"))
+        self.assertTrue(stage0_pilot.clean("x" * 50, 10).endswith("…[cortado]"))
+
+    def test_clear_includes_scrollback(self):
+        self.assertIn("\x1b[3J", stage0_pilot.CLEAR)
+        self.assertIn("\x1b[2J", stage0_pilot.CLEAR)
+
+    def test_index_relation(self):
+        k = lambda m: (COMP + timedelta(minutes=m), 0, m)  # noqa: E731
+        v = {"index_key": k(3), "shown": [(k(1), {}), (k(3), {}), (k(3), {}), (k(5), {})]}
+        rel = stage0_pilot.index_relation
+        self.assertEqual(rel(2, v), "same")
+        self.assertEqual(rel(3, v), "same")           # same message, same position in the total order
+        self.assertEqual(rel(1, v), "owner_earlier")
+        self.assertEqual(rel(4, v), "owner_later")
+        self.assertEqual(rel(0, v), "owner_none_classifier_some")
+        self.assertEqual(rel(None, v), "unsure")
+        v["index_key"] = None
+        self.assertEqual(rel(0, v), "both_none")
+        self.assertEqual(rel(1, v), "owner_some_classifier_none")
+
+    def test_draw_deterministic_stratified_overlapping(self):
+        pool = [(sid(i), [], "owner" if i < 40 else ("worker" if i < 48 else "excluded"), "none", "edit")
+                for i in range(55)]
+        seed = b"k" * 32
+        a = stage0_pilot.draw(pool, seed, "strata")
+        self.assertEqual(a, stage0_pilot.draw(list(reversed(pool)), seed, "strata"))
+        self.assertEqual(sum(1 for p in a if p[2] == "owner"), 10)
+        self.assertEqual(len(a), 20)
+        b = stage0_pilot.draw(pool, seed, "index")
+        self.assertEqual(len(b), 20)
+        self.assertTrue(all(p[2] == "owner" for p in b))
+        # item 6 reuses item 1's 10 owner sessions and adds the next 10: 20 owner pilot sessions, not 30
+        self.assertEqual({p[0] for p in a if p[2] == "owner"}, {p[0] for p in a} & {p[0] for p in b})
+        self.assertEqual(len({p[0] for p in a} | {p[0] for p in b}), 30)
+        self.assertNotEqual([p[2] for p in a], sorted(p[2] for p in a))  # order does not group the classes
+        with self.assertRaises(stage0_pilot.Refusal):
+            stage0_pilot.draw(pool[:19], seed, "index")
+
+
+class ViewerEndToEndTests(unittest.TestCase):
+    """The viewer in a pseudo-terminal on a fixture: every written file and the exporter output are
+    scanned for the sentinel the screens showed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root = os.path.join(cls.tmp.name, "projects")
+        for n in range(1, 36):
+            owner_session(n, cls.root, mutate_at=None if n % 7 == 0 else 3)
+        for n in range(100, 112):
+            worker_session(n, cls.root)
+        t = Transcript(sid(200), COMP, cwd=f"/tmp/{SENTINEL}")  # excluded: tmp cwd
+        t.prompt(0, f"eval {SENTINEL}", promptSource="typed")
+        t.write(cls.root)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def setUp(self):
+        self.data = tempfile.mkdtemp(dir=self.tmp.name)
+        os.chmod(self.data, 0o700)
+        p = subprocess.run([sys.executable, "-I", PILOT, "init-seed", "--data-dir", self.data],
+                           capture_output=True, text=True, env=CLEAN_ENV)
+        self.assertEqual(p.returncode, 0, p.stderr)
+
+    def argv(self, check):
+        return [sys.executable, "-I", PILOT, check, "--data-dir", self.data, "--projects-root", self.root]
+
+    def test_seed_never_overwritten(self):
+        p = subprocess.run([sys.executable, "-I", PILOT, "init-seed", "--data-dir", self.data],
+                           capture_output=True, text=True, env=CLEAN_ENV)
+        self.assertEqual(p.returncode, 3)
+
+    def test_refuses_without_terminal_or_under_claude_code(self):
+        p = subprocess.run(self.argv("strata"), capture_output=True, text=True, env=CLEAN_ENV, input="")
+        self.assertEqual(p.returncode, 3)
+        for name in ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CI"):
+            rc, screen = run_in_pty(self.argv("strata"), "", dict(CLEAN_ENV, **{name: "1"}), timeout=30)
+            self.assertEqual(rc, 3)
+            self.assertNotIn(SENTINEL.encode(), screen)
+        self.assertEqual(sorted(os.listdir(self.data)), ["pilot-seed.bin"])
+
+    def test_dry_run_prints_counts_only(self):
+        p = subprocess.run(self.argv("strata") + ["--dry-run"], capture_output=True, text=True, env=CLEAN_ENV)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn(SENTINEL, p.stdout + p.stderr)
+        self.assertIn("pool: 48 (owner 35, rest 13); drawn: 20", p.stdout)
+        self.assertEqual(sorted(os.listdir(self.data)), ["pilot-seed.bin"])
+
+    def test_strata_end_to_end(self):
+        rc, screen = run_in_pty(self.argv("strata"), "x\n" + "1\n" * 20, CLEAN_ENV)
+        self.assertEqual(rc, 0, screen[-400:])
+        self.assertIn(b"\x1b[3J", screen)
+        self.assertIn(SENTINEL.encode(), screen)             # shown on screen...
+        self.assertNotIn(b"\x1b]0;" + SENTINEL.encode(), screen)  # ...without its control sequences
+        self.assertEqual(scan_tree(self.data), [])           # ...and never written
+        modes_private(self, self.data)
+        with open(os.path.join(self.data, "pilot-ids.txt")) as fh:
+            self.assertEqual(len(fh.read().split()), 20)
+        out = read_json((os.path.join(self.data, "stage0", os.listdir(os.path.join(self.data, "stage0"))[0])))
+        self.assertEqual((out["labelled"], out["agree"], out["result"]), (20, 10, "fail"))
+        self.assertEqual(out["confusion"]["owner__owner"], 10)
+
+    def test_index_end_to_end_and_abort(self):
+        # action 2 is the first mutating one in every fixture session (Bash commit, or Edit when there
+        # is no commit); action 1 is a Read; nox-mem calls are not listed
+        rc, screen = run_in_pty(self.argv("index"), "n\np\nv 1\n99\n" + "2\n" * 20, CLEAN_ENV)
+        self.assertEqual(rc, 0, screen[-400:])
+        self.assertNotIn(b"nox_mem_search", screen)
+        self.assertEqual(scan_tree(self.data), [])
+        out = read_json((os.path.join(self.data, "stage0", os.listdir(os.path.join(self.data, "stage0"))[0])))
+        self.assertEqual((out["labelled"], out["relations"]["same"], out["result"]), (20, 20, "pass"))
+        self.assertEqual(out["classifier_kind"]["bash_mutating"] + out["classifier_kind"]["edit"], 20)
+        # abort mid-way: ids stay, no counts are added
+        before = sorted(os.listdir(os.path.join(self.data, "stage0")))
+        rc, _ = run_in_pty(self.argv("index"), "1\n1\n\x04", CLEAN_ENV, timeout=60)
+        self.assertNotEqual(rc, 0)
+        self.assertEqual(sorted(os.listdir(os.path.join(self.data, "stage0"))), before)
+        self.assertEqual(scan_tree(self.data), [])
+
+
+# ── trace preflight ──────────────────────────────────────────────────────────────────────
+
+GOOD = {k: 0 for k in trace_preflight.KEYS}
+GOOD.update(dist_present=1, dist_files=120, live_procs_checked=3)
+
+
+def remote_out(values: dict) -> str:
+    return "".join(f"{k}={v}\n" for k, v in values.items())
+
+
+class TracePreflightTests(unittest.TestCase):
+    def test_parse(self):
+        self.assertEqual(trace_preflight.parse(remote_out(GOOD)), GOOD)
+        missing = dict(GOOD)
+        del missing["reader_files"]
+        self.assertIsNone(trace_preflight.parse(remote_out(missing)))
+        self.assertIsNone(trace_preflight.parse(remote_out(GOOD) + "reader_files=0\n"))
+        self.assertIsNone(trace_preflight.parse(remote_out(dict(GOOD, env_file=SENTINEL))))
+
+    def test_each_check_fails_alone(self):
+        self.assertEqual(trace_preflight.evaluate(GOOD), ("pass", []))
+        cases = {"env_launch": "env_set", "env_file": "env_set", "env_systemd": "env_set",
+                 "env_live_procs": "env_set", "reader_files": "reader_in_build",
+                 "trace_named_paths": "trace_file", "trace_signature_files": "trace_file",
+                 "trace_name_files": "trace_file", "read_errors": "unreadable"}
+        for key, name in cases.items():
+            self.assertEqual(trace_preflight.evaluate(dict(GOOD, **{key: 1})), ("fail", [name]), key)
+        self.assertEqual(trace_preflight.evaluate(dict(GOOD, dist_present=0)), ("fail", ["unreadable_build"]))
+        self.assertEqual(trace_preflight.evaluate(None), ("fail", ["unreadable"]))
+
+    def fake_ssh(self, tmp, body: str, rc: int = 0) -> str:
+        path = os.path.join(tmp, "fake-ssh")
+        with open(path, "w") as fh:
+            fh.write(f"#!/bin/sh\ncat >/dev/null\ncat <<'EOF'\n{body}EOF\nexit {rc}\n")
+        os.chmod(path, 0o755)
+        return path
+
+    def test_receipts_closed_and_without_host(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = os.path.join(tmp, "data")
+            host = f"root@{SENTINEL}.example"
+            for body, rc, want_rc, want in ((remote_out(GOOD), 0, 0, "pass"),
+                                            (remote_out(dict(GOOD, reader_files=2)), 0, 1, "fail"),
+                                            (remote_out(GOOD), 255, 1, "fail"),
+                                            ("garbage " + SENTINEL + "\n", 0, 1, "fail")):
+                ssh = self.fake_ssh(tmp, body, rc)
+                p = subprocess.run([sys.executable, "-I", PREFLIGHT, "--data-dir", data, "--host", host,
+                                    "--ssh", ssh], capture_output=True, text=True)
+                self.assertEqual(p.returncode, want_rc, p.stderr)
+                self.assertIn(f"trace preflight: {want}", p.stdout)
+                self.assertNotIn(SENTINEL, p.stdout + p.stderr)
+                time.sleep(1.05)  # one receipt per second stamp
+            self.assertEqual(scan_tree(data), [])
+            modes_private(self, data)
+            receipts = sorted(os.listdir(os.path.join(data, "stage0")))
+            self.assertEqual(len(receipts), 4)
+            for r in receipts:
+                rec = read_json((os.path.join(data, "stage0", r)))
+                stage0_checks._closed(rec)
+
+    def test_refuses_without_host(self):
+        env = {k: v for k, v in CLEAN_ENV.items() if k != "NOX_PREFLIGHT_HOST"}
+        p = subprocess.run([sys.executable, "-I", PREFLIGHT, "--data-dir", "/nonexistent-x"],
+                           capture_output=True, text=True, env=env)
+        self.assertEqual(p.returncode, 3)
+        self.assertFalse(os.path.exists("/nonexistent-x"))
+
+    def test_remote_script_is_read_only(self):
+        """No write verb in the remote script: no redirection into a file, no rm/mv/cp/tee/sed -i,
+        no systemctl verb other than show/list-units, no sqlite3."""
+        import re
+        script = trace_preflight.REMOTE
+        self.assertIsNone(re.search(r">\s*[/~$\w]", script.replace(">/dev/null", "").replace("2>/dev/null", "")))
+        for verb in (r"\brm\b", r"\bmv\b", r"\bcp\b", r"\btee\b", r"sed\s+-i", r"\bsqlite3\b", r"\bkill\b",
+                     r"systemctl\s+(?!show|list-units)\w+", r"\btouch\b", r"\bmkdir\b"):
+            self.assertIsNone(re.search(verb, script), verb)
+
+
+# ── stage-0 checks ───────────────────────────────────────────────────────────────────────
+
+class ChecksTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = os.path.join(self.tmp.name, "projects")
+        self.data = os.path.join(self.tmp.name, "data")
+        self.mcp = os.path.join(self.tmp.name, "mcp")
+        os.makedirs(self.root)
+        os.makedirs(self.mcp)
+        os.makedirs(self.data, mode=0o700)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def freeze(self, digest=T2_DIGEST):
+        with open(os.path.join(self.data, "expected-t2.sha256"), "w") as fh:
+            fh.write(digest + "\n")
+
+    def test_closed_receipt_refuses_text(self):
+        stage0_checks._closed({"a": 1, "b": "pass", "c": [True, None], "d": "2026-12-13T14:37:00Z",
+                               "schema": "stage0-receipt.v1"})
+        for bad in ({"a": SENTINEL}, {"a": "/Users/x"}, {SENTINEL: 1}, {"a": 1.5},
+                    {"a": "Has Space"}, {"schema": SENTINEL}, {"schema": "a/b.v1"}):
+            with self.assertRaises(stage0_checks.Refusal):
+                stage0_checks._closed(bad)
+
+    def test_retention(self):
+        p = os.path.join(self.tmp.name, "settings.json")
+        cases = (({"theme": SENTINEL}, "pass"), ({"cleanupPeriodDays": 30}, "pass"),
+                 ({"cleanupPeriodDays": 29}, "fail"), ({"cleanupPeriodDays": "x"}, "fail"))
+        for content, want in cases:
+            with open(p, "w") as fh:
+                json.dump(content, fh)
+            self.assertEqual(stage0_checks.check_retention([p, p + ".missing"], 30)["result"], want, content)
+
+    def digest_fixture(self, window_block=T2_BLOCK):
+        t = Transcript(sid(1), PRELOSS)
+        t.prompt(0, promptSource="typed")
+        t.delta(0.5, T2_BLOCK)
+        t.write(self.root)
+        w = Transcript(sid(2), WINDOW)
+        w.prompt(0, promptSource="typed")
+        if window_block:
+            w.delta(0.5, window_block)
+        w.write(self.root)
+
+    def test_digest_pass(self):
+        self.digest_fixture()
+        self.freeze()
+        out = stage0_checks.check_digest(self.root, self.data, RULES)
+        self.assertEqual((out["result"], out["window_equal"], out["preloss_distinct"]), ("pass", 1, 1))
+        stage0_checks._closed(out)
+
+    def test_digest_fails_without_window_equality_or_with_other_frozen(self):
+        self.digest_fixture(window_block="## nox-mem\n" + SENTINEL)
+        self.freeze()
+        self.assertEqual(stage0_checks.check_digest(self.root, self.data, RULES)["result"], "fail")
+        self.freeze("ab" * 32)
+        out = stage0_checks.check_digest(self.root, self.data, RULES)
+        self.assertEqual((out["result"], out["rederived_equals_frozen"]), ("fail", False))
+
+    def mcp_log(self, session, when):
+        with open(os.path.join(self.mcp, "log.jsonl"), "a") as fh:
+            fh.write(json.dumps({"debug": "Connection established with capabilities", "timestamp": iso(when),
+                                 "sessionId": session, "cwd": f"/Users/x/{SENTINEL}"}) + "\n")
+
+    def test_session_id_cases(self):
+        now = datetime.now(timezone.utc)
+        w = Transcript(sid(10), now - timedelta(minutes=30))
+        w.prompt(0, agentName="w", promptSource="sdk")
+        w.prompt(25)
+        w.write(self.root)
+        self.mcp_log(sid(10), now - timedelta(minutes=30))
+        glob_ = os.path.join(self.mcp, "*.jsonl")
+        shim = (1, 2, 30 * 60, 30 * 60 + 2, sid(10), {"--agent-name"})
+        out = stage0_checks.check_session_id(self.root, glob_, RULES, now, shims=[shim])
+        self.assertEqual(out["case_status"], {"reconnected": "pending", "resumed": "pending", "worker": "pass"})
+        self.assertEqual(out["result"], "pending")
+        # a shim that received another session's id fails its case
+        wrong = (3, 4, 30 * 60, 30 * 60 + 2, sid(11), {"--agent-name"})
+        out = stage0_checks.check_session_id(self.root, glob_, RULES, now, shims=[shim, wrong])
+        self.assertEqual((out["case_status"]["worker"], out["result"]), ("fail", "fail"))
+        # reconnected (shim younger than its parent) and resumed (flag), both equal
+        o = Transcript(sid(12), now - timedelta(hours=2))
+        o.prompt(0, promptSource="typed")
+        o.prompt(115)
+        o.write(self.root)
+        self.mcp_log(sid(12), now - timedelta(minutes=10))
+        rec = (5, 6, 10 * 60, 2 * 3600, sid(12), set())
+        res = (7, 8, 10 * 60, 10 * 60 + 1, sid(12), {"--resume"})
+        out = stage0_checks.check_session_id(self.root, glob_, RULES, now, shims=[shim, rec, res])
+        self.assertEqual(out["result"], "pass", out)
+        stage0_checks._closed(out)
+
+    def test_vps_parse_and_evaluate(self):
+        good = {k: 1 for k in stage0_checks.VPS_INT_KEYS}
+        good.update(read_errors=0, brief_max_age_min=9, archive_checked=91, archive_copied=91,
+                    gateway_jobs=43, gateway_jobs_parsed=43, brief_log_prune_refs=0, telemetry_prune_refs=0)
+        times = {k: "2026-06-04T17:51:26Z" for k in stage0_checks.VPS_TIME_KEYS}
+        text = "".join(f"{k}={v}\n" for k, v in {**good, **times}.items())
+        v = stage0_checks.parse_vps(text)
+        self.assertEqual(stage0_checks.evaluate_vps(v)["result"], "pass")
+        stage0_checks._closed(stage0_checks.evaluate_vps(v))
+        self.assertIsNone(stage0_checks.parse_vps(text + f"brief_files={SENTINEL}\n"))
+        self.assertIsNone(stage0_checks.parse_vps(text.replace("2026-06-04T17:51:26Z", SENTINEL, 1)))
+        for change, name in (({"brief_max_age_min": 45}, "brief_not_fresh"),
+                             ({"archive_copied": 90}, "archive_not_copying"),
+                             ({"gateway_jobs_parsed": 42}, "gateway_schedule_unreadable"),
+                             ({"read_errors": 1}, "unreadable")):
+            self.assertEqual(stage0_checks.evaluate_vps(dict(v, **change))["failed"], [name])
+        self.assertEqual(stage0_checks.evaluate_vps(None)["result"], "fail")
+
+    def test_cli_receipt_closed_private_no_sentinel(self):
+        self.digest_fixture()
+        self.freeze()
+        p = subprocess.run([sys.executable, "-I", CHECKS, "digest", "--data-dir", self.data,
+                            "--projects-root", self.root], capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn(SENTINEL, p.stdout + p.stderr)
+        self.assertNotIn(T2_DIGEST, p.stdout + p.stderr + "".join(
+            read_text(os.path.join(d, f)) for d, _, fs in os.walk(os.path.join(self.data, "stage0")) for f in fs))
+        self.assertEqual(scan_tree(os.path.join(self.data, "stage0")), [])
+        modes_private(self, os.path.join(self.data, "stage0"))
+        p = subprocess.run([sys.executable, "-I", CHECKS, "status", "--data-dir", self.data],
+                           capture_output=True, text=True)
+        self.assertIn("item 3: pass", p.stdout)
+        self.assertIn("item 1: pending", p.stdout)
+        self.assertEqual(p.returncode, 0)
+        p = subprocess.run([sys.executable, "-I", CHECKS, "status", "--data-dir", self.data, "--require-pass"],
+                           capture_output=True, text=True)
+        self.assertEqual(p.returncode, 1)
+        self.assertIn("stage 0: not passed", p.stdout)
+        copy = os.path.join(self.tmp.name, "copy")
+        for want in ("copied: 1", "copied: 0"):
+            p = subprocess.run([sys.executable, "-I", CHECKS, "backup", "--data-dir", self.data, "--copy-to", copy],
+                               capture_output=True, text=True)
+            self.assertEqual(p.returncode, 0, p.stderr)
+            self.assertIn(want, p.stdout)
+        modes_private(self, copy)
+        self.assertEqual(scan_tree(copy), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
