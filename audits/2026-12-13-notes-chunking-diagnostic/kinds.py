@@ -65,12 +65,12 @@ def kind_of(source_file, section, chunk_type):
 
 
 if __name__ == "__main__":
-    assert kind_of("memory/2026-04-05.md", None, "daily") == "daily-note"
-    assert kind_of("agents/nox/memory/2026-04-05-x.md", None, "daily") == "daily-note"
-    assert kind_of("memory/lessons.md", None, "lesson") == "lesson"
-    assert kind_of("memory/projects.md", None, "project") == "typed-memory"
-    assert kind_of("memory/entities/decisions/x.md", "compiled", "other") == "entity-compiled"
+    assert kind_of("memory/2099-01-01.md", None, "daily") == "daily-note"
+    assert kind_of("agents/a/memory/2099-01-01-x.md", None, "daily") == "daily-note"
+    assert kind_of("memory/example-l.md", None, "lesson") == "lesson"
+    assert kind_of("memory/example-t.md", None, "project") == "typed-memory"
+    assert kind_of("memory/entities/t/x.md", "compiled", "other") == "entity-compiled"
     assert kind_of("memory/reports/x.md", None, "other") == "report-digest"
-    assert kind_of("events/mac/repo/x.jsonl", None, "daily") == "event-log"
+    assert kind_of("events/h/r/x.jsonl", None, "daily") == "event-log"
     assert kind_of("x.md", None, "graph_node") == "graph-node"
     print("kinds selftest ok")
