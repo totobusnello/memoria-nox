@@ -1,0 +1,93 @@
+{
+  "census": {
+    "coverage_clopper_pearson_examples": {
+      "0/3": [
+        0.0,
+        0.708
+      ],
+      "1/3": [
+        0.008,
+        0.906
+      ],
+      "3/6": [
+        0.118,
+        0.882
+      ],
+      "6/12": [
+        0.211,
+        0.789
+      ],
+      "9/18": [
+        0.26,
+        0.74
+      ]
+    },
+    "expected_needed_sessions": {
+      "0.05": 3.0,
+      "0.1": 6.0,
+      "0.2": 12.0,
+      "0.3": 18.0
+    },
+    "n": 60,
+    "prevalence_halfwidth_normal_p05": 0.127,
+    "prevalence_wilson_examples": {
+      "12/60": [
+        0.118,
+        0.318
+      ],
+      "18/60": [
+        0.199,
+        0.425
+      ],
+      "3/60": [
+        0.017,
+        0.137
+      ],
+      "30/60": [
+        0.377,
+        0.623
+      ],
+      "6/60": [
+        0.047,
+        0.201
+      ]
+    }
+  },
+  "rule_2026_11_08": {
+    "search_share_wilson_examples": {
+      "0/40": [
+        0.0,
+        0.088
+      ],
+      "12/60": [
+        0.118,
+        0.318
+      ],
+      "2/40": [
+        0.014,
+        0.165
+      ],
+      "4/20": [
+        0.081,
+        0.416
+      ],
+      "8/40": [
+        0.105,
+        0.348
+      ]
+    }
+  },
+  "sampling": {
+    "expected_census_size": 59.1,
+    "expected_eligible_owner_sessions_in_window": 69.5,
+    "inclusion_p": 0.85,
+    "owner_sessions_per_day_absent_period": 3.31
+  },
+  "u_inputs": {
+    "break_even_M_share_plus15_minus2": 0.1176,
+    "net_effect_example_5pct_M_plus15_minus2": -0.0115
+  },
+  "v_inputs": {
+    "one_sided_95_upper_bound_0_of_7": 0.348
+  }
+}
