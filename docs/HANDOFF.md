@@ -1,3 +1,14 @@
+## ▶ Segunda 14/12, ~08h45 BRT — stage 0 PASSOU; comparador re-extraído (F4-v4)
+
+- **Stage 0:** 7/7 pass (item 6 na rodada 2, 19/20, 11:33 UTC). Caminho: item 6 falhou 1/20 (F4-v2) e 2/20 (F4-v3,
+  dono só contou Edit/Write/Agent) → decisão do Toto «B» (00:30 de 14/12) → **Emenda 2** (#825 `00e017df`): decisão
+  índice principal = 1º Edit/Write/Agent; a ampla vira sensibilidade; protocolo **v2.3** recongelado; vozes
+  Codex+Kimi+Grok aprovaram com mudanças (`~/Backups/prereg-memory-utility-2026-12-13/voices-emenda2/`).
+- **F4-v4 do comparador:** 880 registros, sha256 `b32b4aca…`, cópia verificada (14/12 ~11:40 UTC). Sem agregados lidos.
+- **No ar:** braço limit 5×10 no shim (Claude#221, desde 13/12 23:59 UTC); observador V-shadow (launchd, até 28/12).
+- **Em curso:** agente `f0-agenda` agenda as corridas do calendário (20/12, 27/12, 03/01, 04/01 ≥ 14:34 UTC, extensão
+  se §3 mandar). Censo do dono: lotes semanais (~1 h) a partir de ~20/12, último até 10/01. Leitura: 2027-01-11.
+
 ## ▶ Domingo 13/12, ~15h40 BRT — protocolo F0 + V-shadow CONGELADO; stage 0 em preparo
 
 - **Protocolo** `eval/memory-utility/PROTOCOL.md` v2.2 CONGELADO 15:38 BRT («Ok pode seguir»), #817 `386dc14a`; 3 rodadas
