@@ -1,0 +1,116 @@
+{
+ "allocation": {
+  "confirm": {
+   "import": 69,
+   "notes-entities": 66,
+   "ocr-cache": 72,
+   "other": 47,
+   "personal-doc": 97,
+   "session": 69
+  },
+  "dev": {
+   "import": 30,
+   "notes-entities": 28,
+   "ocr-cache": 31,
+   "other": 21,
+   "personal-doc": 40,
+   "session": 30
+  }
+ },
+ "check_codex_p20_d10": 155,
+ "front_b_v3_readings": {
+  "limit_5_to_10": {
+   "d": 0.2679,
+   "gained": 16,
+   "lost": 1,
+   "n": 56,
+   "n_needed": 45,
+   "p_d": 0.3036
+  },
+  "salience_shadow_at_limit_5": {
+   "d": 0.0714,
+   "gained": 7,
+   "lost": 3,
+   "n": 56,
+   "n_needed": 388,
+   "p_d": 0.1786
+  }
+ },
+ "generate_candidates": 858,
+ "inputs": {
+  "attrition_planned": 0.3,
+  "confirm_n": 420,
+  "dev_n": 180,
+  "floor": {
+   "confirm": 30,
+   "dev": 15
+  },
+  "shares": {
+   "import": 0.1414,
+   "notes-entities": 0.1168,
+   "ocr-cache": 0.1632,
+   "other": 0.0276,
+   "personal-doc": 0.4103,
+   "session": 0.1407
+  }
+ },
+ "mcnemar_n_two_sided_05_power_80": {
+  "pd10_d03": 870,
+  "pd10_d05": 312,
+  "pd10_d07": 158,
+  "pd10_d10": 77,
+  "pd10_d15": 33,
+  "pd10_d25": 10,
+  "pd20_d03": 1742,
+  "pd20_d05": 626,
+  "pd20_d07": 318,
+  "pd20_d10": 155,
+  "pd20_d15": 68,
+  "pd20_d25": 23,
+  "pd30_d03": 2614,
+  "pd30_d05": 940,
+  "pd30_d07": 479,
+  "pd30_d10": 234,
+  "pd30_d15": 103,
+  "pd30_d25": 36
+ },
+ "mdd_at_confirm": {
+  "pd10": {
+   "alpha_0125_holm_first": 0.0514,
+   "alpha_05": 0.0431
+  },
+  "pd20": {
+   "alpha_0125_holm_first": 0.0726,
+   "alpha_05": 0.061
+  },
+  "pd30": {
+   "alpha_0125_holm_first": 0.0889,
+   "alpha_05": 0.0747
+  }
+ },
+ "ni_margin_at_confirm_one_sided_025": {
+  "pd10": 0.0432,
+  "pd15": 0.0529,
+  "pd20": 0.0611
+ },
+ "owner_minutes": {
+  "decisions_table": 15,
+  "freeze_approval": 10,
+  "judge_calibration_50_items": 38,
+  "owner_written_queries_12_optional": 24,
+  "pilot_validity_audit_40_items": 30,
+  "total": 117,
+  "total_without_optional": 93
+ },
+ "spend_ceiling_usd": 25,
+ "tokens_planned": {
+  "closed_book_in": 171600,
+  "closed_book_out": 51480,
+  "generation_in": 2145000,
+  "generation_out": 128700,
+  "judge_in": 19800000,
+  "judge_out": 540000,
+  "verifier_in": 2316600,
+  "verifier_out": 68640
+ }
+}
