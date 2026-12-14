@@ -74,7 +74,8 @@ are not in the table.
 
 ## Not covered here
 
-The census batches (§5) are the owner's, in his own terminal; the reading (2027-01-11, or 2027-01-25 with the
+The census batches (§5) are the owner's, in his own terminal (`census.py batch … --arm-log
+~/memory-utility-data/shim-arm`, [`CENSUS.md`](CENSUS.md)); the reading (2027-01-11, or 2027-01-25 with the
 extension), including "horizon incomplete" and lost sessions, is the main session's; a second closing run if a
 closing run starts before 14:34 UTC cannot arise here (due from 15:00).
 

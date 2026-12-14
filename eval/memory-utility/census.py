@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """F0-b need census viewer (PROTOCOL.md v2.3 §5, §8; Amendments 1 and 2 in §12). Standard library only.
 
-    census.py batch --data-dir DIR --copy-to DIR2 [--n2-copies DIR3] [--arm-log FILE]
+    census.py batch --data-dir DIR --copy-to DIR2 [--n2-copies DIR3] [--arm-log DATA_DIR/shim-arm]
 
 One weekly batch. Runs only in the owner's own interactive terminal (refuses when stdin or stdout is not a
 terminal, or when CLAUDECODE, CLAUDE_CODE_SESSION_ID or CI is set), strips terminal control sequences from
@@ -37,6 +37,7 @@ import os
 import re
 import signal
 import sqlite3
+import stat
 import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
@@ -46,7 +47,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import f0_extract  # noqa: E402
-from f0_extract import Rules, Session, is_prompt, load_json, mtime_utc, result_text, top_level_files  # noqa: E402
+from f0_extract import (Rules, Session, UUID_RE, is_prompt, load_json, mtime_utc, parse_ts,  # noqa: E402
+                        result_text, top_level_files)
 from stage0_pilot import CLEAR, Screen, clean, home_rel, one_line, prompt_text, refuse_reason  # noqa: E402
 
 EXPORTER = os.path.join(HERE, "census_export.py")
@@ -171,36 +173,109 @@ def scan(projects_root: str, rules: Rules, expected: str, conns: dict, pilot: se
     return chosen, snap
 
 
-def arm_of(arm_lines: list | None, sid: str) -> str:
-    """§6 arm from the shim log (JSON lines: session_id, arm L5|L10, event); not_live without a log."""
-    if arm_lines is None:
+def arm_of(events: list | None, sid: str, start: datetime | None = None, live_at: datetime | None = None) -> str:
+    """§6 arm of one session from the shim's event log (`read_arm_log`); `not_live` when no log is read.
+    L5 or L10 from the session's own events (both: contaminated); else `pre_live` when the shim logged it
+    or the session started at or before the go-live instant (the shim's own rule: an older session gets no
+    arm, and logs `pre_live` only if it reconnects); else `refused_trace`; else `no_log` (a new session with
+    no log line, e.g. after `/clear`, §12 departure 2: unknown fidelity)."""
+    if events is None:
         return "not_live"
-    mine = [x for x in arm_lines if x.get("session_id") == sid]
-    arms = {x.get("arm") for x in mine if x.get("arm") in ("L5", "L10")}
+    mine = [x for x in events if x["session"] == sid]
+    arms = {x["arm"] for x in mine if x["arm"] in ("L5", "L10")}
     if len(arms) == 2:
         return "contaminated"
     if arms:
         return arms.pop()
-    if any(x.get("event") == "pre_live" for x in mine):
+    if any(x["event"] == "pre_live" for x in mine):
         return "pre_live"
+    if start is not None and live_at is not None and start <= live_at:
+        return "pre_live"
+    if any(x["event"] == "refused_trace" for x in mine):
+        return "refused_trace"
     return "no_log"
 
 
+# The shim's arm log (`~/Claude/scripts/nox-mem-mcp-shim.mjs`, class ArmLog; PROTOCOL §6): a 0700 directory
+# with ONE 0600 file per event, `<t without - and :>-<pid>-<6-digit seq>.json`, holding one JSON line with
+# exactly the keys t, session, arm, event, limit (its `validArmLine`). In-flight writes are hidden
+# `.<base>.tmp` files and are skipped; anything else in the directory refuses the batch.
+ARM_FILE_RE = re.compile(r"^(\d{8}T\d{6}Z)-\d{1,10}-\d{6}\.json$")
+ARM_TMP_RE = re.compile(r"^\.\d{8}T\d{6}Z-\d{1,10}-\d{6}\.tmp$")
+ARM_UTC_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
+ARM_KEYS = ("arm", "event", "limit", "session", "t")
+ARM_EVENT_ARMS = {"spawn": ("L5", "L10"), "default_injected": ("L10",), "default_l5": ("L5",),
+                  "explicit_passthrough": ("L5", "L10"), "pre_live": ("none",), "refused_trace": ("none",)}
+ARM_FILE_MAX = 512
+ARM_DEPLOY = "limit-arm-deploy.json"
+
+
 def read_arm_log(path: str | None) -> list | None:
+    """Every event of the shim's log directory, as {session, arm, event}; None without `--arm-log`.
+    Fail-closed: a missing or open directory, a file that is not the shim's (name, mode, size, one JSON
+    line, keys, enums, patterns, the limit each event writes, the name's time equal to `t`) refuses."""
     if not path:
         return None
-    if not os.path.exists(path):
-        return None
+    try:
+        st = os.lstat(path)
+    except OSError:
+        raise Refusal("arm log: --arm-log is not the shim's log directory")
+    if not stat.S_ISDIR(st.st_mode) or st.st_mode & 0o077:
+        raise Refusal("arm log: the directory must be a 0700 directory")
     out = []
-    with open(path, encoding="utf-8", errors="replace") as fh:
-        for line in fh:
-            try:
-                x = json.loads(line)
-            except ValueError:
-                continue
-            if isinstance(x, dict):
-                out.append({k: x.get(k) for k in ("session_id", "arm", "event")})
+    for name in sorted(os.listdir(path)):
+        if ARM_TMP_RE.match(name):
+            continue
+        m = ARM_FILE_RE.match(name)
+        if not m:
+            raise Refusal("arm log: a file name outside the shim's pattern")
+        full = os.path.join(path, name)
+        fst = os.lstat(full)
+        if not stat.S_ISREG(fst.st_mode) or fst.st_mode & 0o077 or fst.st_size > ARM_FILE_MAX:
+            raise Refusal("arm log: a file that is not a 0600 event file")
+        with open(full, "rb") as fh:
+            raw = fh.read(ARM_FILE_MAX + 1)
+        try:
+            text = raw.decode("ascii")
+        except UnicodeDecodeError:
+            raise Refusal("arm log: a file that is not ASCII")
+        if not text.endswith("\n") or "\n" in text[:-1]:
+            raise Refusal("arm log: a file that is not exactly one line")
+        try:
+            x = json.loads(text)
+        except ValueError:
+            raise Refusal("arm log: a line that is not JSON")
+        if not isinstance(x, dict) or tuple(sorted(x)) != ARM_KEYS:
+            raise Refusal("arm log: keys other than t, session, arm, event, limit")
+        if not isinstance(x["t"], str) or not ARM_UTC_RE.match(x["t"]):
+            raise Refusal("arm log: t outside its pattern")
+        if x["t"].replace("-", "").replace(":", "") != m.group(1):
+            raise Refusal("arm log: t differs from the file name")
+        if not isinstance(x["session"], str) or not UUID_RE.fullmatch(x["session"]):
+            raise Refusal("arm log: session outside its pattern")
+        if x["event"] not in ARM_EVENT_ARMS or x["arm"] not in ARM_EVENT_ARMS[x["event"]]:
+            raise Refusal("arm log: arm or event outside the shim's enums")
+        lim = x["limit"]
+        lim_ok = lim is None or (isinstance(lim, int) and not isinstance(lim, bool) and 0 <= lim <= 1000)
+        if x["event"] == "default_injected":
+            lim_ok = lim == 10 and not isinstance(lim, bool)
+        elif x["event"] != "explicit_passthrough":
+            lim_ok = lim is None
+        if not lim_ok:
+            raise Refusal("arm log: limit outside what its event writes")
+        out.append({"session": x["session"], "arm": x["arm"], "event": x["event"]})
     return out
+
+
+def read_live_at(data_dir: str) -> datetime:
+    """The go-live instant of the limit arm, from the deploy receipt in the data directory."""
+    try:
+        value = load_json(os.path.join(data_dir, ARM_DEPLOY)).get("live_at")
+    except (OSError, ValueError, AttributeError):
+        raise Refusal("arm log: the deploy receipt (limit-arm-deploy.json) cannot be read")
+    if not isinstance(value, str) or not ARM_UTC_RE.match(value) or parse_ts(value) is None:
+        raise Refusal("arm log: live_at outside its pattern in limit-arm-deploy.json")
+    return parse_ts(value)
 
 
 # ── the session as screens (built in memory, printed, never stored) ──────────────────────
@@ -514,6 +589,14 @@ def cmd_batch(args) -> int:
     if any(row[1] != "pass" for row in stage0_checks.status_table(args.data_dir)):
         raise Refusal("stage 0 has not passed: no real data is read")
     expected = f0_extract.read_expected(args.data_dir)
+    # §6 arm, read before anything is written: once the arm is deployed (its receipt is in the data
+    # directory) a batch without the shim's log would store every session as not_live, so it refuses
+    if args.arm_log:
+        arm_events, live_at = read_arm_log(args.arm_log), read_live_at(args.data_dir)
+    elif os.path.exists(os.path.join(args.data_dir, ARM_DEPLOY)):
+        raise Refusal("the limit arm is live (limit-arm-deploy.json): pass --arm-log DATA_DIR/shim-arm")
+    else:
+        arm_events, live_at = None, None
     now = datetime.now(timezone.utc)
     sys.stdout.write(CLEAR + "Lendo as sessões da janela (só em memória)…\n")
     sys.stdout.flush()
@@ -528,13 +611,12 @@ def cmd_batch(args) -> int:
            + [{"kind": "lost", "session_id": s} for s in lost])
     todo = {sid for sid, st in queue.items() if st == "pending" and sid in chosen} | set(new)
     todo = sorted(todo, key=lambda s: order_key(seed, s))  # HMAC order: no session order to learn from
-    arm_lines = read_arm_log(args.arm_log)
     screen = Screen()
     done = 0
     for i, sid in enumerate(todo, 1):
         paths, rec = chosen[sid]
         base = {"kind": "commit", "batch_utc": batch_utc, "session_id": sid}
-        fl = flags(rec, arm_of(arm_lines, sid))
+        fl = flags(rec, arm_of(arm_events, sid, parse_ts(rec["start_utc"]), live_at))
         if rec["index_kind"] == "none":
             export("commit", args.data_dir, [dict(base, n1="not_applicable_no_index", n3="not_asked", n2b="not_asked",
                                                   x="not_asked", q="not_asked", n2="not_asked", **fl)])
