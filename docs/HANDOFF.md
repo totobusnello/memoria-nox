@@ -1,3 +1,15 @@
+## ▶ Segunda 14/12, ~16h30 BRT — nota da unidade de ingestão: RASCUNHO no Zenodo, DOI reservado 10.5281/zenodo.25206370
+
+- Toto, 14/12 15:14 BRT: «sim vamos assim!» (passe rápido do Grok, depois o depósito pelo caminho da nota #723).
+- Grok rodada 2: 12 de 13 achados resolvidos; N1 (128/500 falhas técnicas, −0.2198 em todas as 500), N2 (−0.0037 e
+  +0.0305 são contrastes distintos), N3 (+0.0365 não é mudança de fusão) e o #13 (8 claims novas + `line` em toda claim)
+  aplicados em `0bfb3c2a`. #829 mergeado (squash `3515be24`); script de depósito e descrição #831 (squash `90622b6e`).
+- **Rascunho 25206370**, doi:10.5281/zenodo.25206370, data 2026-12-14, software link `90622b6e`, título «Ingestion unit and
+  search settings in three retrieval studies of one memory system». `--readback` sem divergência; SHA256SUMS confere; os
+  45 arquivos do zip são idênticos a `90622b6e`. **NÃO publicado**: publicar é do Toto (o script recusa, como nas notas
+  anteriores). Depois de publicar: concept DOI no README (`note-ingestion-unit/`), aqui e no card do labf.bio (preview antes do merge).
+- Status do rascunho no README: #832.
+
 ## ▶ Segunda 14/12, ~14h20 BRT — lastros dos papers: CÓPIA ÚNICA na VPS de Pesquisa (decisão do Toto)
 
 - Toto, 14/12 14:09 BRT: «pode deixar copia unica na vps». Apagados do Mac (46 GB): `~/Backups/memoria-nox-lme-s-full-2026-12-08`,
