@@ -357,7 +357,9 @@ for ranking and the counter fix still ships as a correctness change with `tune(s
 5. Development runs and judge calibration (G3, owner, 38 min); arm registration PR.
 6. After the F0 reading: confirmation run, one pass; report.
 
-## 11. Open owner decisions
+## 11. Owner decisions
+
+All ten decided by the owner on 2026-12-14 at 15:20 BRT ("aceito todas"): each as recommended below.
 
 | id | decision | options | recommendation |
 |---|---|---|---|
@@ -375,3 +377,4 @@ for ranking and the counter fix still ships as a correctness change with `tune(s
 ## 12. Change log
 
 - v0, 2026-12-14: first draft, not approved.
+- v0.1, 2026-12-14: owner's decisions D1–D10 recorded (all as recommended, 15:20 BRT); still a draft, to be reviewed by voices before freezing.
