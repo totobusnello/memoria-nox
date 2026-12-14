@@ -1,5 +1,10 @@
 # Ruler v4: feasibility (2026-12-14)
 
+> **Read with protocol v1.** This note was written for protocol v0 (an adoption ruler for C1–C4). Its measurements
+> (§1, §3, §4, §5) stand. Its section pointers in §2, the owner-time table in §6 and the C1/C4 rows in §7 refer to v0;
+> v1 is an engineering diagnostic of dense pool depth × salience only, with C1 decided by F0 and C4 fixed as a bug
+> (`PROTOCOL.md` §0, §8, §9).
+
 Companion to [`PROTOCOL.md`](PROTOCOL.md) (v0, draft). Every number here comes from the repository, from the audits it
 cites, or from two read-only aggregate scripts run on an existing frozen copy. Whatever needs the live database or
 private text is marked **to measure in stage 0**. No provider was called and nothing was labelled.

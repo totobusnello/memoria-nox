@@ -120,17 +120,39 @@ class OnFixture(unittest.TestCase):
 
 class Sizing(unittest.TestCase):
     def test_check_value(self):
-        self.assertEqual(ps.mcnemar_n(0.20, 0.10, 0.05, 0.80), 155)
+        # 1.959964 * sqrt(0.20 / 240) = 0.05658
+        self.assertEqual(ps.paired_halfwidth(240, 0.20), 0.0566)
 
-    def test_allocation_sums_and_floor(self):
-        for kind, total in (("confirm", ps.CONFIRM_N), ("dev", ps.DEV_N)):
-            a = ps.allocate(total, ps.FLOOR[kind])
-            self.assertEqual(sum(a.values()), total)
-            self.assertTrue(all(v >= ps.FLOOR[kind] for v in a.values()))
+    def test_allocation_is_equal_and_covers_every_stratum(self):
+        a = ps.allocate(ps.PER_STRATUM)
+        self.assertEqual(set(a), set(fc.STRATA))
+        self.assertEqual(set(a.values()), {ps.PER_STRATUM})
 
-    def test_confirm_size_powers_the_smallest_front_b_lead(self):
-        p_d, d = 10 / 56, 4 / 56
-        self.assertLessEqual(ps.mcnemar_n(p_d, d, 0.0125, 0.80), ps.CONFIRM_N)
+    def test_protocol_numbers_come_from_the_formula(self):
+        # PROTOCOL.md §4 and §8 quote these; a change to the inputs must change the text too.
+        n = ps.PER_STRATUM * len(ps.STRATA)
+        self.assertEqual(n, 360)
+        self.assertEqual(ps.paired_halfwidth(n, 0.20), 0.0462)
+        self.assertEqual(ps.paired_halfwidth(ps.PER_STRATUM, 0.20), 0.1132)
+        protocol = open(os.path.join(PKG, "PROTOCOL.md"), encoding="utf-8").read()
+        for quoted in ("±0.046 pooled", "±0.113 per stratum", "360 items, 60 per stratum", "~515 generated",
+                       "**67**", "US$ 10"):
+            self.assertIn(quoted, protocol)
+
+    def test_no_decision_machinery_left(self):
+        # v1 is descriptive: the sizing must not reintroduce a test size or a multiplicity step.
+        # Checked on defined names, not on text: the docstring may say what was removed.
+        for gone in ("mcnemar_n", "mdd", "ni_margin"):
+            self.assertFalse(hasattr(ps, gone), gone)
+
+    def test_spend_estimate_under_the_ceiling(self):
+        import io, contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            ps.main()
+        d = json.loads(buf.getvalue())
+        self.assertLess(d["spend_estimate_usd_assumed_prices"], d["spend_ceiling_usd"])
+        self.assertLessEqual(d["spend_ceiling_usd"], 25)  # D10
 
 
 if __name__ == "__main__":

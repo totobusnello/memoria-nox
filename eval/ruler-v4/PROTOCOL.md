@@ -1,380 +1,278 @@
-# Ruler v4: span-keyed retrieval and delivery ruler, protocol v0
+# Ruler v4, engineering diagnostic: dense pool depth × salience on span-anchored gold, protocol v1
 
-> **Status: DRAFT v0, NOT APPROVED, NOT FROZEN.** Nothing in this directory has been generated, labelled or run on a
-> real query. The owner approved *designing* it on 2026-12-14 14:39 BRT («vamos seguir com os 2», answering a proposal
-> whose item 2 was this ruler). Every number below that is not from [`FEASIBILITY.md`](FEASIBILITY.md) or
-> `sizing-2026-12-14.json` is a planned value. Changes after approval go by numbered amendment, as in
-> `eval/memory-utility/PROTOCOL.md`.
+> **Status: DRAFT v1, NOT APPROVED.** Nothing in this directory has been generated, labelled or run on a real query.
+> v1 replaces v0.1 (an adoption ruler for four candidates) after three external reviews (§9) and the owner's decision
+> of 2026-12-14 15:38 BRT («sim segue», answering the proposal to turn the ruler into a smaller engineering diagnostic,
+> decide the MCP limit by F0, and fix `access_count` separately with tests). Numbers that are not from
+> [`FEASIBILITY.md`](FEASIBILITY.md) or `sizing-2026-12-14.json` are planned values.
 
-## 0. Purpose and scope
+## 0. Purpose and what this can and cannot decide
 
-**Decides**, with a confirmation set frozen before any candidate is measured on it:
+**Purpose.** Describe, with intervals, how two ranking levers move the delivery of a known piece of evidence on a frozen
+copy of the corpus, alone and together, by stratum and by lexical distance, and say *why* (which step lost or gained
+the evidence). The two levers come from Front B (`audits/2026-12-13-frente-b-search-replays.md`):
 
-| id | candidate | origin |
+| factor | levels | Front B reading on v3 |
 |---|---|---|
-| C1 | MCP `limit` 5 → 10 (delivery, not ranking) | Front B: 29 → 44 of 56 v3 queries with evidence in the MCP text |
-| C2 | dense pool depth: engine `limit = 2 × L`, output cut to `L` (KNN and pre-dedupe pools doubled) | Front B: the one ranking lever, +0.0365 nDCG@10 on v3 |
-| C3 | salience `shadow` (salience out of the ranking) against `active` | Front B: +0.03 nDCG and 29 → 33 queries at limit 5 |
-| C4 | the `access_count` correction: count once, after fusion, only delivered ids, with the contaminated history reset | read-only check of 2026-12-13: bumped per leg before fusion |
+| **P**, dense pool depth | `P0` production; `P1` engine `limit = 2L`, output cut to `L` | +0.0365 nDCG@10 at L = 10, delivery ±0 |
+| **S**, salience | `S0` `active` (production); `S1` `shadow` (salience out of the ranking) | +0.03 nDCG and 29 → 33 delivered at L = 5; a wash at L = 10 |
 
-**Does not decide**: whether the agent *uses* delivered evidence (that is F0 / memory-utility, `eval/memory-utility/`);
-abstention (its own ruler); multi-span or temporal reasoning (deferred, §9); chunkers (v4 can compare them, §2.4, but
-no chunker is a candidate here).
+**It can:** estimate each cell of the 2 × 2 factorial and the interaction, at L = 5 and L = 10, with 95% intervals;
+split every change in delivery into *not in the list* vs *in the list but cut by the renderer*; show where the effect
+lives (stratum × lexical level); measure latency with repetitions; point the future adoption ruler (§7) at what is worth
+testing there.
 
-**Never touches production.** Every run is offline, on a frozen copy, on the research host (§7). No production change of
-any kind follows from this ruler before the F0 window closes (2027-01-03 14:34 UTC, or 2027-01-17 if F0 is extended).
+**It cannot:** adopt anything. There is **no adoption rule and no hypothesis test that gates a change**. No production
+change follows from this diagnostic, whatever it shows. It cannot speak for real demand (its questions are synthetic,
+written from sampled passages), nor for whether the agent *uses* delivered evidence (that is F0).
 
-## 1. Why a v4
+**Out of this protocol, with pointers:**
 
-From [`FEASIBILITY.md`](FEASIBILITY.md) §1–§4:
-
-- v3 (57 real queries, 85 anchors) has **no gold in personal documents or OCR** (57.3% of the chunks), while real MCP
-  searches returned personal documents in 42% of their slots (86 searches, 2026-10-23 → 11-17).
-- v3's gold was **drawn from the legs' own top 40**, so pool depth and other fusion keys are scored against unjudged
-  chunks.
-- v3's anchors are **bound to one named file and to one chunk**; 43% of personal-document spans and 61% of OCR spans
-  occur in more than one place, and a re-chunker that splits an anchor makes it unresolvable.
-- v3 has been **used for development**: Front B screened its challengers on it.
-
-## 2. Gold by span
-
-### 2.1 Unit
-
-A **gold span** is a passage of the corpus, stored privately as (all fields private, §8):
-
-| field | content |
-|---|---|
-| `span_id` | opaque, `sha256(seed ‖ span_norm)[:12]`; the only identifier that may appear in the repository |
-| `span_norm` | the passage in the resolver's normalisation (NFKD, no combining marks, collapsed whitespace, lowercase; `eval/resolve-gold-anchors.py`) |
-| `span_raw` | the same passage as it appears in its origin chunk |
-| `origin` | the chunk and file it was sampled from, with the character offset; the sampling record only, not the gold |
-| `family_id` | the document family of the origin file (§3.7) |
-| `stratum` | the origin chunk's stratum (§3.1) |
-| `context_sha` | sha256 of the 60 normalised characters before and after, to detect a later edit around the span |
-| attributes | origin chunk length, offset decile, span length, occurrences on the frozen copy, number of families containing it, document language (stopword heuristic) |
-
-A query has exactly one gold span in v0 (single-evidence questions).
-
-### 2.2 Sampling, independent of any retrieval
-
-Fixed seed, committed in the freeze PR before generation:
-
-1. **Stratum** by the allocation of §6.4.
-2. **Document family** uniformly within the stratum, without replacement (one span per family in the confirmation set).
-3. **File** uniformly within the family; **chunk** uniformly within the file; **offset** uniformly within the chunk.
-4. **Span**: 120–200 normalised characters from the offset, trimmed to whole tokens. If the chunk is shorter than 240
-   normalised characters (most sessions, `FEASIBILITY.md` §3), the span is the whole chunk.
-5. **Resample** (and count each reason) when the span: occurs in more than 3 families (boilerplate); is mostly digits,
-   punctuation or markup (< 50% letters); matches one of the credential/PII pattern classes v3 was scanned with; or the
-   owner excluded its folder class (decision D2).
-
-No search engine, index or pool is consulted at any step, which removes v3's selection bias by construction.
-
-### 2.3 Resolution and survival
-
-On the corpus under test, the **gold locations** of a span are **every chunk whose normalised text contains
-`span_norm`**, in any file. Copies in other files and in OCR text count: returning any copy delivers the evidence.
-
-- Resolution is recomputed at every run, never cached as ids; ids are never part of the gold.
-- **Unresolved** (no chunk contains the span) is decay. On the frozen copy of record it cannot happen; when the ruler is
-  reused on a later snapshot, unresolved spans are dropped from that run and their count is the first line of the
-  report, as v3's resolver does. A run with more than 10% unresolved stops.
-- `context_sha` mismatches are reported (the surrounding text was edited) but do not drop the span.
-
-### 2.4 Mapping to any chunker
-
-The primary metric (§5.1) reads the **delivered text**, not chunk ids, so it needs no mapping. For the secondary
-id-level metrics a chunk of any chunker is **relevant** to a span when:
-
-- **full**: its normalised text contains `span_norm` (primary rule); or
-- **partial** (sensitivity only): it contains a contiguous run of at least 80% of the span's tokens.
-
-Per chunker, the share of spans that **no single chunk contains in full** is reported as its *reachability ceiling*;
-a chunker that splits evidence pays for it there, visibly, instead of inside an unexplained score.
-
-## 3. Queries
-
-### 3.1 Strata
-
-| stratum | kinds (2026-12-13 rule, `audits/2026-12-13-notes-chunking-diagnostic/kinds.py`) | corpus share | MCP exposure share | confirmation | development |
-|---|---|---|---|---|---|
-| personal-doc | `personal-doc` | 41.0% | 42% | 97 | 40 |
-| ocr-cache | `ocr-cache` | 16.3% | 5% | 72 | 31 |
-| notes-entities | daily-note, event-log, lesson, decision, typed-memory, report-digest, entity-*, shared-other | 11.7% | 25% | 66 | 28 |
-| session | `session` | 14.1% | 24% | 69 | 30 |
-| import | `import` | 14.1% | 3% | 69 | 30 |
-| other | doc, graph-node, other | 2.8% | 1% | 47 | 21 |
-| **total** | | | | **420** | **180** |
-
-Allocation: proportional to the square root of the corpus share above a floor (30 confirmation, 15 development)
-(`plan_sizing.py`). Personal documents and OCR together get 40% of the confirmation set, against 0% in v3.
-
-### 3.2 Sources considered
-
-| source | used? | why |
+| was | now | where |
 |---|---|---|
-| real production queries | **no** | rule 12 forbids storing query text; volume is ~120 searches in 7 weeks (`FEASIBILITY.md` §4); capturing them would change the MCP shim during the F0 window. Their **exposure by stratum** (ids only) is used as a weighting (§5.3) |
-| owner-written queries | **optional, 12, reported apart** | the only natural queries available; gold would need pooled judging, so they are a face-validity check (is generated difficulty close to natural difficulty?), not a decision input. Decision D4 |
-| queries generated from sampled spans, at three lexical distances | **yes: the whole confirmation set** | sampling independent of retrieval; gold by construction; every stratum reachable; no owner labelling of gold |
-| v3 (57 real queries), converted to span gold (its anchors are spans) | **development only** | already used by Front B |
+| C1, MCP `limit` 5 → 10 | decided by F0, which already randomises 5 vs 10 in real sessions; reading 2027-01-11 (2027-01-25 if extended) | `eval/memory-utility/PROTOCOL.md` |
+| C4, `access_count` correction | a bug: fixed with correctness tests in a separate PR on the code production runs (`totobusnello/nox-workspace#89`, `tune(search)`, draft), deploy only after the F0 window closes; **whether to reset the contaminated history is a separate owner decision** | that PR |
 
-### 3.3 Generation
+**Never touches production.** Offline, on a frozen copy, on the research host (§6). No production change of any kind
+before the F0 window closes (2027-01-03 14:34 UTC, or 2027-01-17 if F0 is extended), and none *from* this diagnostic
+after it.
 
-Gemini, model pinned in the freeze PR (default `gemini-2.5-flash-lite`, the production default; `gemini-2.5-flash` if
-the pilot's compliance fails G1). The generator sees **only the origin chunk** with the span marked, never neighbouring
-chunks or the file name, and is asked for one question, in Portuguese, that the owner might put to his memory when he
-needs exactly the marked information, at one **lexical level** assigned by seeded rotation (one third each):
+## 1. Arms
 
-| level | instruction | mechanical check (§3.4) |
-|---|---|---|
-| L0 lexical | may reuse the passage's words | none beyond answerability |
-| L1 paraphrase | must not use the passage's 3 most distinctive terms (IDF on the frozen corpus) nor any 4-word sequence of it | none of the 3 terms; no shared 4-gram |
-| L2 need | describe the need, not the content (what the owner is trying to do or decide) | content-token overlap with the span ≤ 0.25 |
+One engine: nox-mem 3.11.6 from npm (Front B's E-3116; the research switches exist only there). `trackAccess` off in
+every run (no access is recorded, so runs cannot change each other's salience); production search switches otherwise;
+query vectors computed once and frozen; each arm on a fresh working copy, discarded after.
 
-One query per span. A query that fails its level is regenerated once, then dropped (counted).
-
-### 3.4 Mechanical checks
-
-Computed locally, no provider: content tokens (the resolver's normalisation, length ≥ 3, minus the stopword list of
-Front B's `fb_analyze.py`), IDF from the frozen copy, the level checks above, and length bounds (4–40 tokens). The
-generator's own claim about its level is never trusted.
-
-### 3.5 Validity filter (every item)
-
-A second Gemini call with a different prompt, given the question and the **whole origin chunk** (the owner sees the
-same context in §4.3; a reader shown less fabricates disagreement):
-
-1. *sufficient*: the marked span alone answers the question;
-2. *specific*: the question does not equally fit any document of its kind (it names enough to single the evidence out);
-3. *closed-book*: a separate call, with **no** context, tries to answer; if the verifier judges that answer correct, the
-   item is dropped (general knowledge, not memory).
-
-Items failing 1 or 2 are dropped. Drop counts per reason and stratum are reported. Planned attrition 30%
-(`sizing-2026-12-14.json`: 858 candidates for 600 kept); stage 0 measures it.
-
-### 3.6 Pilot and gates (development pool only)
-
-60 items generated first, all in development. Gates, fixed now:
-
-- **G1 compliance**: ≥ 80% of L1/L2 items pass their mechanical check on the first try; else revise the prompt
-  (development only) and re-pilot once.
-- **G2 verifier precision**: the owner audits 40 random items the verifier kept (§4.3); at least 34 of 40 (85%) must be
-  valid (answerable by the span, specific, natural enough to ask). Else revise and re-pilot once; a second failure
-  stops the ruler and goes back to the owner.
-- **G3 judge agreement** (secondary score only): Cohen's κ ≥ 0.6 between the Gemini sufficiency judge and the owner on
-  50 pooled items; else the secondary any-evidence score is reported as unvalidated.
-
-### 3.7 Development / confirmation split
-
-- **Document families**: files linked by near-duplicate text (MinHash over 8-word shingles, Jaccard ≥ 0.5) or sharing
-  a span-length passage, closed transitively. A synced document and its OCR text are one family. Stage 0 measures the
-  family count per stratum.
-- **Split by family**, by `sha256(split_seed ‖ family_id)`: one third development, two thirds confirmation, before any
-  generation. The split seed is the sha256 of the freeze commit, so nobody can choose it after seeing families.
-- The pilot items and v3 are development.
-- **Freeze** (one PR, before any candidate runs on any v4 item): protocol version, seeds, model ids and prompts,
-  stopword list, the sha256 of the private development and confirmation files, per-stratum counts and drop counts.
-  After the freeze the confirmation file is not opened until the arms are registered.
-- **Arm registration** (one PR, after development, before confirmation): the exact arms of §6.1 with every switch, the
-  primary `L` (§6.2), engine sha256s, the analysis script's sha256. Then one confirmation run.
-
-## 4. Labelling, providers and storage
-
-### 4.1 Who does what
-
-| task | who | scale |
-|---|---|---|
-| gold | nobody: the sampled span is the gold | all |
-| generation | Gemini (§3.3) | ~858 |
-| mechanical checks | local script | all |
-| validity filter | Gemini (§3.5) | all |
-| audit of the filter | owner | 40 (pilot) |
-| any-evidence judge, pooled delivered results | Gemini | ~15 results × 600 queries |
-| judge calibration | owner | 50 |
-| owner-written queries (optional) | owner, gold by pooled judging + owner's confirmation | 12 |
-
-### 4.2 Provider rule
-
-Gemini only (`FEASIBILITY.md` §5: it already receives every chunk for embeddings, KG extraction and answers). No other
-provider receives corpus text or generated queries without a new owner decision. Query embeddings are computed once
-with the production embedder (`gemini-embedding-001`) and frozen; arm runs make no provider call. The calls share the
-production API key's quota (CLAUDE.md rule 3), so they are throttled to ≤ 1 request/second and stop on the first
-quota error. Spend ceiling **US$ 25** for the whole ruler, tallied as tokens counted per call × the list price recorded in the
-freeze PR; the run stops when the tally reaches it.
-
-### 4.3 Owner time (budget ≤ 2 h)
-
-| step | when | minutes |
-|---|---|---|
-| decisions table (§11) | before stage 0 | 15 |
-| pilot audit: 40 items, each = question + whole origin chunk with the span marked; three yes/no marks | pilot | 30 |
-| judge calibration: 50 pooled (query, delivered result) pairs; one mark: does this result answer the question? | after the dev run | 38 |
-| owner-written queries (optional): 12 questions about documents the owner remembers; confirm the judged span | pilot | 24 |
-| freeze approval | freeze | 10 |
-| **total** | | **117** (93 without the optional step) |
-
-Items are shown in a local terminal page on the owner's Mac from the private directory; nothing is uploaded for
-labelling. Every audit item is drawn by seed, not chosen.
-
-### 4.4 Private storage
-
-- **`$RULER_V4_DATA`** on the owner's Mac (a directory outside any git tree, mode 0700, files 0600), holding spans,
-  queries, splits, labels and per-query results; a mirror on the research host under a 0700 directory.
-- A `MANIFEST.sha256` is recomputed **at the destination** after every copy (CLAUDE.md rule 13); a mismatch stops.
-- The frozen corpus copy lives only on the research host (decision D6); it is replaceable, because span gold re-resolves
-  on any later snapshot.
-- The repository holds only: this protocol, code, aggregates, opaque `span_id`s and query ids, and the sha256 of the
-  private files.
-
-## 5. Metrics
-
-### 5.1 Primary: evidence delivered at the MCP (`ED@MCP(L)`)
-
-For one query and one arm: run the engine's own `searchHybrid` at limit `L` and render with the engine's own
-`formatResultsForAgent` (24,000-character body budget), as Front B's harness did and verified against the engine's
-output. **Hit** when the normalised `span_norm` lies entirely inside one result's delivered body. `ED@MCP(L)` = share of
-queries with a hit. Binary per query; the unit of analysis is the query (one per family in confirmation).
-
-### 5.2 Secondary
-
-- **span-nDCG@10**: gain 1 at the first rank whose chunk is relevant (§2.4 full) to the query's span, 0 elsewhere,
-  ideal = 1 at rank 1 (the ideal comes from the gold, never from the ranking).
-- **recall@10** and **hit@L** (span relevant anywhere in the list, delivered or not).
-- **ED-any@MCP(L)**: a hit is any delivered result the Gemini judge rates as answering the question, over the pooled
-  delivered results of all arms (judge blind to arm). Reported with G3's κ; not a decision input when G3 fails.
-- **Delivered size**: median and p90 rendered characters.
-- **Latency**: p50/p95 per arm, 5 repetitions per query, arm order rotated, one process per arm, frozen query vectors.
-- **ED under the partial rule** (§2.4) and with a 4,000-character cut (brief-sized surface), descriptive.
-
-### 5.3 Strata and weighting
-
-Every metric per stratum and pooled. **Primary pooled estimate = the confirmation set as drawn** (the allocation of
-§3.1). Pre-declared sensitivities: corpus-weighted (shares of §3.1) and exposure-weighted (the MCP exposure shares,
-recomputed on the stage-0 snapshot). A decision that holds in the primary but flips sign in either sensitivity is
-reported as such and goes to the owner (§6.3).
-
-## 6. Candidates, analysis and decision rules
-
-### 6.1 Arms
-
-All on one engine: nox-mem 3.11.6 from npm (Front B's E-3116; the research switches exist only there), `trackAccess`
-off, the production search switches, frozen query vectors. The production `dist` is run for B0 as a parity check.
-
-| arm | configuration |
-|---|---|
-| B0 | production configuration: `limit = 5`, salience `active`, `access_count` as on the snapshot |
-| B0@10 | B0 at `limit = 10` |
-| C2@L | engine `limit = 2L`, output cut to `L`, else B0@L |
-| C3@L | salience `shadow`, else B0@L |
-| C4@L | on a copy where `access_count = 0` and `last_accessed_at = NULL` for every chunk (what the corrected counter starts from; recency then falls back to `source_date`, `salience.ts` `recencyComponent`), else B0@L |
-
-### 6.2 Primary `L`
-
-C1 compares B0@10 with B0. C2–C4 are tested at **one** `L`, fixed in arm registration: `L = 10` if F0's reading of its
-MCP limit arm (2027-01-11, or 01-25) shows no harm from 10, else `L = 5`. So the confirmation run happens **after** the
-F0 reading; development runs may happen during the window (they are offline).
-
-### 6.3 Tests and rules
-
-Paired comparisons on the same queries. Binary primary: exact McNemar p-value and a 95% interval for the difference in
-proportions from a paired bootstrap of families stratified by stratum (10,000 resamples, seed in arm registration).
-**Holm** across C1–C3 at family-wise 0.05 (superiority); C4 is a non-inferiority test at one-sided 0.025.
-
-| candidate | adopt (eligible for production after F0) | reject | otherwise |
+| cell | P | S | configuration |
 |---|---|---|---|
-| C1 limit 10 | ΔED lower bound > 0 (Holm) **and** point ≥ +0.05, **and** F0's limit arm shows no harm | ΔED upper bound < +0.01 | inconclusive: limit stays 5 |
-| C2 pool depth | ΔED lower bound > 0 (Holm), point ≥ +0.03; span-nDCG@10 Δ lower bound ≥ −0.01; p95 latency ratio ≤ 1.20 | ΔED upper bound < +0.01, or the latency guard fails | inconclusive: off |
-| C3 salience `shadow` | ΔED lower bound > 0 (Holm), point ≥ +0.03; span-nDCG@10 Δ lower bound ≥ −0.01 | ΔED upper bound < +0.01 | inconclusive: `active` stays |
-| C4 counter fix + reset | ED(C4) − ED(B0) one-sided lower bound ≥ −0.06 (non-inferior) | — | not non-inferior: **owner decision** (keeping a counter known to be wrong because the ranking leans on it is a decision, not a default) |
+| `P0S0` | production | `active` | engine `limit = L` (the baseline) |
+| `P1S0` | deep | `active` | engine `limit = 2L`, first `L` returned |
+| `P0S1` | production | `shadow` | `NOX_SALIENCE_MODE=shadow` |
+| `P1S1` | deep | `shadow` | both |
 
-Common to all: a rule that passes in the primary estimate but whose point estimate flips sign under either sensitivity
-weighting (§5.3) is reported and goes to the owner. C3 and C4 are not combined: if both pass, C3 (no salience) moots C4
-for ranking and the counter fix still ships as a correctness change with `tune(search)` scope (CLAUDE.md rule 5).
+Each cell at **L = 5 and L = 10**, reported side by side, never pooled across L (C3 depends on L; F0 decides which L
+production uses).
 
-### 6.4 Sizing (`sizing-2026-12-14.json`)
+**What `P1` changes, stated as a package** (Front B step 4): dense candidates into the fusion `4L → 8L` (KNN k
+`8L → 16L`), pre-dedupe cut `3L → 6L`, and two confounds. Each confound gets one extra cell, so its size is measured
+instead of argued:
 
-- McNemar, two-sided 0.05, power 0.80: 155 pairs detect 10 points at 20% discordance (check value), 626 detect 5 points.
-- At **420** confirmation queries: minimum detectable difference 0.061 at 20% discordance (0.073 for the first Holm
-  step at 0.0125); non-inferiority margin reachable 0.053 at 15% discordance, 0.061 at 20%, hence C4's −0.06 margin.
-  If C4's observed discordance exceeds 20%, its result is reported as underpowered, not as non-inferior.
-- Front B's v3 readings as planning inputs: C1 (16 gained, 1 lost of 56) needs 45 pairs; C3 at limit 5 (7 gained,
-  3 lost) needs **388** at 0.0125: the confirmation size is set by C3.
-- Development 180 (+ v3's 57): enough to debug the harness and pick parameterisations, not to estimate.
+| confound | extra cell |
+|---|---|
+| dedupe layer L3 caps one `chunk_type` at `ceil(0.6 × engine limit)`, so `P1` relaxes it inside the first L | `P0S0` with `NOX_DEDUP_SKIP=L3` |
+| at L = 5, FTS candidates into the fusion are `min(F, 2 × engine limit)`, so `P1` also doubles the FTS pool (10 → 20); at L = 10 the FTS pool is unchanged | `P1S0` at L = 5 with `NOX_FTS_CANDIDATES=10` (keeps 10 FTS candidates; which 10 survive the boost re-sort can still differ, reported) |
 
-## 7. Frozen corpus and isolation
+**Engine parity.** The production `dist` is run at `P0S0` and `P0S1` on the same items. Front B saw identical top-10
+lists in 57/57 queries under `shadow` but only 14/57 under `active` at L = 10. The report states the parity per cell; a
+cell where the two engines disagree is labelled *3.11.6 only*, and its latency is not claimed for production.
 
-- **Corpus of record**: the newest `daily-main` backup at stage 0, copied read-only from the production host's backup
-  directory to the research host (reading a backup file is the only contact with the production host), sha256 of the
-  decompressed file recorded in the freeze PR.
-- **Resolution, sampling and counts** open it with `mode=ro&immutable=1` (no lock, no `-wal`/`-shm`); sha256 checked
-  before and after (`run_feasibility.sh` pattern).
-- **Arm runs** each use a fresh working copy (engines write telemetry rows), discarded after; `env -i`, explicit
-  `NOX_DB_PATH` and `OPENCLAW_WORKSPACE`; `trackAccess` off; a row-count snapshot of every table before and after, as
-  Front B did.
-- **Wall clock**: salience recency reads `Date.now()`; all arms of a run are interleaved in one session and the start
-  and end times are recorded.
-- **F0 is not touched.** F0's arms live in the owner's MCP shim (limit arm), the restored MCP instructions and the
-  V-shadow observer, all on the production side. Ruler runs start no MCP server, read no shim state, write nothing on
-  the production host, change no package, env or cron there, and deploy nothing. The only production-side action is
-  copying a backup file once.
+**Counters on the copy.** The frozen copy carries the `access_count` and `last_accessed_at` history inflated by the
+per-leg bump (read-only check of 2026-12-13). `S0` therefore measures salience as production ran it on that date, not
+salience with a correct counter. Stated in every `S0` row; not corrected here (that is the reset decision, §0).
 
-## 8. Privacy
+## 2. Gold: span-anchored, as a diagnostic
 
-- Rule 12 holds: no real query text is read or stored; telemetry is read by id only (`exposure_counts.py` never names
-  `query_text`, and a test enforces it).
-- Spans, generated queries, labels, judge outputs and per-query results are private (§4.4). Generated queries count as
-  private text: they restate private documents.
-- The repository receives aggregates per stratum and arm, opaque ids and sha256s. In any cross-tabulation finer than
-  stratum × arm (stratum × attribute, per level), cells below 3 are suppressed, so no cell singles out one document.
-  A privacy guard (`assert_aggregate_only`) runs on every committed JSON in CI; a grep for each private span's first 40
-  characters over the diff runs before every push (the pattern of the 2026-12-13 diagnostic's `privacy_grep.py`).
-- No host name, address or home path enters the repository.
+Kept from v0 (§2 there), because it removes v3's selection bias and is chunker-agnostic.
 
-## 9. Threats to validity
+- **Unit.** A gold span is a 120–200 normalised-character passage (the whole chunk when the chunk is shorter than 240),
+  in the resolver's normalisation (NFKD, no combining marks, collapsed whitespace, lowercase;
+  `eval/resolve-gold-anchors.py`). Stored privately (§6); only an opaque `span_id = sha256(seed ‖ span_norm)[:12]` may
+  appear in the repository.
+- **Sampling, independent of any retrieval.** Stratum by the allocation of §4; document family uniformly within the
+  stratum, without replacement; file, chunk and offset uniformly. No search engine, index or pool is consulted.
+- **Resample** (each reason counted) when the span occurs in more than 3 families, is < 50% letters, matches a
+  credential/PII pattern class, or falls in a folder class the owner excluded (D2).
+- **Gold locations** = every chunk whose normalised text contains the span, in any file, recomputed at each run.
+- **Families.** Files linked by near-duplicate text (MinHash over 8-word shingles, Jaccard ≥ 0.5) or by a shared
+  span-length passage, closed transitively; a synced document and its OCR text are one family. Stage 0 reports the
+  family-size distribution; a family holding more than 1% of a stratum's files is reported (boilerplate gluing).
+- **Seed.** One seed, the sha256 of the commit that registers this protocol's approval, which contains no generated or
+  sampled file (so the seed cannot depend on what it selects; v0's freeze-commit seed was circular).
+- **Pilot.** 36 items (6 per stratum) generated first for prompt and harness work; their families are excluded from the
+  diagnostic set. Prompts are fixed after the pilot and not changed again.
 
-| threat | direction | mitigation / what is reported |
-|---|---|---|
-| generated questions are not real demand | unknown | exposure weighting; optional owner-written stratum; v3 alongside in development |
-| generator copies the passage's words, favouring FTS | pro-lexical arms | lexical levels with mechanical checks; results per level |
-| the generator (Gemini) shares a family with the embedder (`gemini-embedding-001`): paraphrases may sit closer in its space | pro-dense arms | per-level results; a level where the dense-only reading jumps is flagged |
-| gold by construction is incomplete: other passages may answer too | against all arms equally in expectation, but more against arms that surface other copies or other documents | ED-any with a calibrated judge, from pooled results |
-| the validity filter and judge are one model family | correlated errors | owner audit (G2) and calibration (G3) on random samples |
-| the snapshot's `access_count` carries every past search's pre-fusion bumps | B0 is production's ranking as of the snapshot, not a clean salience | stated; C4 measures the reset |
-| one span per query, short passages | misses multi-hop and long-form needs | out of scope in v0; reported as a limit |
-| personal documents have almost no dates | temporal behaviour untested there | out of scope |
-| delivered is not used | ED is an upper bound on utility | the agent-level question is F0's |
-| a later snapshot changes the corpus | span gold re-resolves; ids never stored | unresolved count first in every report |
-| research host CPU throttled after hours of sustained load | latency | runs kept short; 5 repetitions; arm order rotated |
-| small owner samples (40, 50) | wide intervals on G2/G3 | intervals reported with the gates |
+## 3. Questions, and the bias controls that still apply
 
-## 10. Stage 0 (after approval, before freeze)
+**Generation.** Gemini (`gemini-2.5-flash-lite`, pinned at approval), shown only the origin chunk with the span marked,
+never neighbouring chunks or the file name; one Portuguese question per span at one **lexical level**:
 
-1. Copy and record the corpus of record (§7).
-2. Measure what `FEASIBILITY.md` §7 lists: families, boilerplate rate, reachability, engine parity, the recency
-   fallback in the production `dist`, latency spread, fresh exposure weights.
-3. Pilot: 60 development items; gates G1, G2 (owner, 30 min); owner-written queries if D4.
-4. Generate, filter, split; freeze PR (owner, 10 min).
-5. Development runs and judge calibration (G3, owner, 38 min); arm registration PR.
-6. After the F0 reading: confirmation run, one pass; report.
-
-## 11. Owner decisions
-
-All ten decided by the owner on 2026-12-14 at 15:20 BRT ("aceito todas"): each as recommended below.
-
-| id | decision | options | recommendation |
+| level | share, declared | instruction | mechanical check (local, the generator's claim is never trusted) |
 |---|---|---|---|
-| D1 | Gemini generation on personal documents and OCR text | yes / no (then those strata get no queries) | **yes**: the same provider and API already receive every chunk for embeddings, KG extraction and answers; no new provider |
-| D2 | folder classes of personal documents to exclude from sampling | none / a list | **none by default**; any class you name is excluded and counted |
-| D3 | owner time as in §4.3 | 93 min core | **yes** |
-| D4 | the 12 owner-written queries | include / skip | **include** (24 min), reported apart as a face-validity check |
-| D5 | primary weighting | as drawn (sqrt allocation) / corpus / exposure | **as drawn**, the other two as pre-declared sensitivities |
-| D6 | where things live | frozen copy on the research host only; private ruler files on the Mac **and** the research host | **as stated**: the copy is replaceable, the ruler files are small and two verified copies cost nothing |
-| D7 | real production queries | exclude / capture | **exclude** (rule 12, tiny volume, F0 freeze); revisit exposure by id after F0 |
-| D8 | C1 adoption tied to F0's limit arm | ruler alone / ruler + F0 | **ruler + F0**: delivery is not use |
-| D9 | C4 if not non-inferior | keep the counter / fix without reset / decide then | **decide then**, with the numbers |
-| D10 | spend ceiling | US$ 25 | **US$ 25**, stop at the ceiling |
+| L0 lexical | 1/3 | may reuse the passage's words | answerability only |
+| L1 paraphrase | 1/3 | none of the passage's distinctive terms nor any 4-word sequence | none of the **origin chunk's** 3 most distinctive terms (IDF on the frozen copy); no 4-gram shared with the **whole chunk** |
+| L2 need | 1/3 | describe the need, not the content | content-token overlap ≤ 0.25 with the span **and** ≤ 0.15 with the **whole origin chunk** |
 
-## 12. Change log
+The checks run against the whole chunk, not only the span: a question that copies the unmarked rest of the chunk is
+still lexical, and FTS would find it (all three reviews). The lexical share is **declared** (one third each) and every
+result is reported **per level**. The headline view is L1 + L2; L0 is reported apart as the lexical upper bound.
+Stage 0 also reports, per level, the BM25 rank of the origin chunk for each question (a lexical-ease score computed
+locally).
 
-- v0, 2026-12-14: first draft, not approved.
-- v0.1, 2026-12-14: owner's decisions D1–D10 recorded (all as recommended, 15:20 BRT); still a draft, to be reviewed by voices before freezing.
+**Validity filter.** A second Gemini call with a different prompt:
+
+1. *sufficient*: judged from the question and **the span alone** (a verifier shown the whole chunk can fill in context
+   the span lacks);
+2. *specific*: judged from the question and the whole chunk (does it single this evidence out?);
+3. *closed-book*: a call with no context tries to answer; an answer the verifier rates correct drops the item.
+
+Drops counted per reason, stratum and level.
+
+**Same-ecosystem risk, stated.** Generator, verifier and judge are Gemini; the embedder is `gemini-embedding-001`.
+Paraphrases may sit closer in that embedder's space, which would favour `P1` (more dense candidates). No other provider
+is allowed without a new owner decision (D1), so this is reported, not removed: per-level results, and the discordant-
+case audit (§5) is human.
+
+## 4. Size and what the intervals will look like
+
+**360 items, 60 per stratum** (equal allocation: the diagnostic reports per stratum, and v0's square-root allocation
+served a pooled decision that no longer exists), after attrition; ~515 generated at the planned 30% attrition.
+
+Paired difference between two cells, 95% half-width at 20% discordant pairs (`plan_sizing.py`): **±0.046 pooled**,
+**±0.113 per stratum**. So a +3 pp effect will not be distinguishable from zero here. This diagnostic sees effects of
+about 5 pp and up pooled, describes direction and mechanism below that, and **says so in the report**; deciding small
+effects is the future adoption ruler's job (§7).
+
+## 5. Metrics and analysis (descriptive)
+
+For each cell and L, run `searchHybrid` and render with the engine's own `formatResultsForAgent` (24,000-character body
+budget).
+
+- **ED@MCP(L)**: hit when the span, in the resolver's normalisation, lies entirely inside one result's delivered body
+  after the **same normalisation is applied to the body**. The cut is in the renderer's own unit (JavaScript string
+  length, UTF-16 code units), taken from the renderer's output, never recomputed. Every query is classified
+  **delivered / in the list but cut / not in the list**; every change between cells is reported in those three states.
+- **Rank of first evidence** (any gold location) and **span-nDCG@10** (gain 1 at the first gold rank, ideal from the
+  gold).
+- **ED-any@MCP(L)**: a delivered result rated by the Gemini judge as answering the question. The judge sees the question,
+  **the reference span** (so it rates evidence, not plausibility) and one delivered body at a time, from the pool of all
+  cells, deduplicated, in random order, **with no arm information**.
+- **Delivered size** (median, p90 characters) and **latency** (p50/p95 over 5 repetitions per query, cell order rotated,
+  one process per cell, frozen query vectors; the research host is throttled under hours of sustained load, so runs
+  are kept short).
+
+**Intervals.** Paired bootstrap over families, stratified by stratum, 10,000 resamples (seed fixed with the protocol);
+95% percentile intervals for each cell, each difference to `P0S0`, and the interaction
+`(P1S1 − P0S1) − (P1S0 − P0S0)`. No p-values, no multiplicity correction (nothing is decided). Pooled estimates are
+given as drawn (equal strata), corpus-weighted and exposure-weighted, side by side.
+
+**Discordant-case audit (owner).** 40 (query, delivered result) pairs drawn by seed from queries where two cells
+disagree on ED or ED-any, half where the exact-span rule and the judge disagree. The owner sees the question, the
+reference span and the delivered body, with no arm, and marks one thing: does this result answer the question? Reported
+as the judge's false-hit and false-miss counts on exactly the cases that separate the arms.
+
+## 6. Data path, storage and privacy
+
+| what | where it comes from | where it lives | leaves? |
+|---|---|---|---|
+| frozen copy of record | the newest `daily-main` backup on the production host (the only production-side action: read one backup file), copied once to the research host | research host only (D6), 0700 directory; sha256 of the decompressed file in the report | never |
+| working copies per cell | the frozen copy | research host, discarded after each cell | never |
+| spans, questions, verifier and judge outputs, per-query results | generated on the research host | research host, 0700 / 0600 | a mirror to the owner's Mac (D6) |
+| audit items (36 pilot + 40 discordant) | the private files | the owner's Mac, shown in a local terminal page, never uploaded | labels go back to the research host |
+| Gemini payloads | from the research host | Google (D1) | yes, see below |
+| repository | aggregates per stratum × level × cell, opaque ids, sha256s | this directory | public |
+
+- **Mac ↔ research host** over the existing SSH access, file copy only; a `MANIFEST.sha256` recomputed **at the
+  destination** after every copy (CLAUDE.md rule 13); a mismatch stops.
+- **Gemini payloads, by step:** generation (origin chunk with the span marked), sufficiency (question + span),
+  specificity (question + chunk), closed-book (question only), query embedding (question), judge (question + span +
+  one delivered body). A **local filter runs on the whole payload** (not only the span) before every call: credential
+  and PII pattern classes, and the excluded folder classes (D2); a blocked payload is not sent, and a blocked judge item
+  is scored by the exact-span rule only (counted). Retention and training terms on the Gemini side were not checked by
+  this protocol; D1 was accepted on the basis that the same API already receives every chunk for embeddings.
+- **Quota.** Calls share the production API key's quota (CLAUDE.md rule 3): ≤ 1 request/second, stop on the first
+  quota error. **Spend ceiling US$ 10** (within D10's US$ 25), tallied per call; the run stops at the ceiling. Planned
+  spend ~US$ 2.2 at assumed, unchecked list prices (`sizing-2026-12-14.json`).
+- **No real query text** is read or stored (rule 12; D7). v3's 57 real queries are **not used** in v1.
+- **Retention.** Working copies are deleted after each cell; the frozen copy of record is deleted when the report
+  merges (span gold re-resolves on any later snapshot, so it is replaceable). The private ruler files stay, 0600, until
+  the owner decides at the report.
+- **Repository.** Only this protocol, code, aggregates, opaque ids and sha256s. Before the first committed result, the
+  privacy guard becomes a **closed schema** (allowed keys and value types listed, per-item ids rejected), cells below 3
+  are suppressed in any cross-tabulation finer than stratum × cell, and a grep for every private span's first 40
+  characters runs over the diff before every push. No host name, address or home path.
+
+## 7. Future adoption ruler (not designed here)
+
+A change to production ranking needs a ruler built on **natural queries**. The plan, to be designed after F0:
+
+- accumulate natural searches **by id only** from F0's end: `search_telemetry` already writes `query_hash` and
+  `top_chunk_ids`; the text is never stored (rule 12);
+- design it when the volume allows (86 MCP searches with ids in 26 days of October–November; `FEASIBILITY.md` §4), with
+  gold adjudicated by the owner and the sample size set by the smallest effect worth adopting;
+- the candidates it tests are the ones this diagnostic shows worth testing, on the engine that would be deployed.
+
+Nothing in this section is a commitment to a date or a design.
+
+## 8. Owner time and steps
+
+| step | minutes |
+|---|---|
+| approve this protocol | 10 |
+| pilot audit: 36 items (6 per stratum, 24 the filter kept and 12 it dropped), question + chunk with the span marked; three yes/no marks | 27 |
+| discordant-case audit: 40 pairs (§5) | 30 |
+| **total** | **67** (v0.1: 117) |
+
+Steps: (1) approval commit → seed; (2) stage 0: copy of record, families, lexical-ease score, parity, payload filter
+counts, spend tally; (3) pilot, prompts fixed, pilot audit; (4) generate, filter, embed; (5) run the cells; (6) judge,
+discordant-case audit; (7) report (aggregates only) in this directory. Runs may happen during the F0 window: they are
+offline and touch nothing F0 reads.
+
+## 9. Review findings: applied, moot under this scope, or deferred
+
+Reviews of v0.1 (2026-12-14, private): Codex (REDESENHAR), Kimi (redesenhar), Grok (freeze after 10 changes).
+
+| finding | voice(s) | status | where |
+|---|---|---|---|
+| synthetic targets are not demand; adoption on them is the wrong estimand | Kimi, Codex | **applied**: no adoption; natural-query ruler later | §0, §7 |
+| C1 limit also changes pools and ranking; F0 already measures it | Codex, Kimi, Grok | **moot**: C1 out, decided by F0 | §0 |
+| C4 as designed tests only zeroing history, not the fix; separate fix from reset | Codex, Kimi, Grok | **moot here**: fix in nox-workspace#89 with tests; reset is the owner's | §0 |
+| C2 picked by nDCG, underpowered for a +3 pp delivery bar | Kimi, Grok, Codex | **applied**: no bar; rank of first evidence and nDCG reported; intervals stated up front | §4, §5 |
+| C2 is a package (FTS pool at L = 5, L3 cap) | Codex, Grok, Kimi | **applied**: named a package, one confound cell each | §1 |
+| C3 depends on L | Grok, Codex, Kimi | **applied**: both L, never pooled | §1 |
+| no combined C2 + C3 arm | Kimi, Codex | **applied**: 2 × 2 with interaction | §1, §5 |
+| baseline on 3.11.6 differs from production under `active` (14/57) | Grok, Kimi, Codex | **applied**: parity per cell, non-transferable cells labelled | §1 |
+| lexical bias: L0 a third; L1/L2 checked only against the span | Codex, Kimi, Grok | **applied**: share declared, per-level results, L1 + L2 headline, checks against the whole chunk, lexical-ease score | §3 |
+| generator/verifier/judge/embedder same ecosystem | Kimi, Grok, Codex | **applied as disclosure**: no new provider (D1); per-level results; human discordant audit | §3, §5 |
+| verifier sees the whole chunk, fills in missing context | Codex | **applied**: sufficiency judged on the span alone | §3 |
+| judge without a reference rates plausibility; κ on 50 pairs does not test the cases that separate arms | Kimi, Codex | **applied**: judge sees the reference span, blind to arm; audit drawn from discordant cases | §5 |
+| exact-span ED misses alternative evidence | Kimi, Codex | **applied**: ED-any reported beside ED; neither decides anything | §5 |
+| ED match not specified (normalisation, cut unit, truncation) | Grok | **applied** | §5 |
+| G2 audit not stratified; only accepted items audited | Grok, Kimi | **applied**: 6 per stratum, kept and dropped | §8 |
+| seed = hash of the freeze commit that contains the split: circular | Grok, Codex | **applied**: seed from an approval commit with no generated file | §2 |
+| split before generation vs "generate, filter, split"; quotas across the split | Codex, Kimi, Grok | **moot**: no dev/confirmation split; pilot families excluded | §2 |
+| family clustering may glue boilerplate into giant families | Codex, Grok | **applied**: family-size distribution and > 1% families reported in stage 0 | §2 |
+| Holm over 3 tests, script used 4 (0.0125) | Codex, Kimi, Grok | **moot**: no tests | §5 |
+| C4 non-inferiority margin set by power, not acceptable loss | Codex, Kimi, Grok | **moot**: C4 out | §0 |
+| "lower bound > 0 (Holm)" is not a statistic; joint rule power unknown | Grok, Kimi | **moot**: no decision rule | §5 |
+| weighting divergence went to the owner by discretion | Kimi, Grok | **moot**: all three weightings shown side by side, descriptive | §5 |
+| v3 real queries in dev vs "no real query text" | Codex | **applied**: v3 queries not used in v1 | §6 |
+| PII filter only on the span; judge payloads unfiltered | Codex, Kimi | **applied**: filter on the whole payload of every call | §6 |
+| Gemini retention/training terms not documented | Kimi, Grok | **deferred**: stated as not checked; D1 stands | §6 |
+| Mac → research host path undocumented; mirror without retention | Grok, Kimi | **applied** | §6 |
+| quota shared with production | Codex | **applied** (throttle, stop on quota error, smaller volume); isolation not proven | §6 |
+| `assert_aggregate_only` too permissive; grep misses paraphrase | Codex, Kimi | **deferred**: closed schema required before the first committed result | §6 |
+| "F0 shows no harm" undefined | Kimi, Codex | **moot**: F0 decides C1 under its own protocol | §0 |
+| freeze before stage 0 | Grok | **applied**: nothing is frozen; stage 0 runs after approval | §8 |
+
+## 10. Owner decisions D1–D10 (recorded 2026-12-14 15:20 BRT): which still apply
+
+| id | decision | v1 |
+|---|---|---|
+| D1 | Gemini generation on personal documents and OCR | **applies** (smaller volume; judge payloads now carry the reference span) |
+| D2 | folder classes to exclude: none by default | **applies**, now also to judge payloads |
+| D3 | owner time 93 min core | **superseded** by 67 min (§8), within D3 |
+| D4 | 12 owner-written queries | **dropped**: belongs to the future adoption ruler |
+| D5 | primary weighting | **dropped**: no primary; three weightings shown |
+| D6 | frozen copy on the research host only; private files on the Mac and the research host | **applies** |
+| D7 | exclude real production queries | **applies** |
+| D8 | C1 tied to F0 | **dropped**: C1 is F0's |
+| D9 | C4 if not non-inferior | **dropped**: C4 is a bug fix; reset decided separately |
+| D10 | spend ceiling US$ 25 | **applies** as the upper bound; this protocol stops at US$ 10 |
+
+## 11. Change log
+
+- v0, 2026-12-14: first draft, an adoption ruler for C1–C4.
+- v0.1, 2026-12-14: owner's D1–D10 recorded.
+- v1, 2026-12-14: rewritten as an engineering diagnostic after the reviews (§9) and the owner's decision (15:38 BRT):
+  C1 → F0, C4 → bug fix PR, C2 × C3 factorial at two L with confound cells, no adoption rule, 360 items, 67 owner
+  minutes, US$ 10.
