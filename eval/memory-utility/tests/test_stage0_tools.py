@@ -439,12 +439,13 @@ class ViewerUnitTests(unittest.TestCase):
                 ("Glob", {"pattern": "*.py"}), ("Agent", {"description": "d"}), ("Task", {"description": "d"}),
                 ("Skill", {"skill": "s"}), ("ToolSearch", {"query": "q"}), ("WebSearch", {"query": "q"}),
                 ("WebFetch", {"url": "u"}), ("Bash", {"command": "zz1"}), ("mcp__github__create_issue", {"title": "zz2"}),
-                ("mcp__plugin_context-mode_context-mode__ctx_execute", {"code": "zz3"}), ("Mystery", {"path": "zz4"})]
+                ("mcp__plugin_context-mode_context-mode__ctx_execute", {"code": "zz3"}), ("Mystery", {"path": "zz4"}),
+                ("TodoWrite", {"todos": []}), ("NotebookEdit", {"notebook_path": "/x/n"})]
         v = {"start": COMP, "cwd": "/x", "prompts": [],
              "shown": [(k(m), {"name": n, "input": i}) for m, (n, i) in enumerate(rows)]}
         screen = stage0_pilot.index_screen(1, 20, v, 0)
-        self.assertIn("Olhe a coluna do TIPO de ação, não o arquivo: o mesmo arquivo pode aparecer lido antes e "
-                      "editado depois.", screen)
+        self.assertIn("Olhe o TIPO da ação, não o arquivo: o mesmo arquivo pode aparecer lido antes e editado depois.",
+                      screen)
         self.assertIn("TIPO DE AÇÃO", screen)
         shown_as = {n: stage0_pilot.display_name(n) for n, _ in rows}
         self.assertEqual(shown_as["mcp__plugin_context-mode_context-mode__ctx_execute"], "context-mode/ctx_execute")
@@ -453,7 +454,8 @@ class ViewerUnitTests(unittest.TestCase):
         want = {"Read": "lê arquivo", "Edit": "edita arquivo", "Write": "escreve arquivo", "MultiEdit": "edita arquivo",
                 "Grep": "busca texto", "Glob": "lista arquivos", "Agent": "lança agente", "Task": "lança agente",
                 "Skill": "carrega skill", "ToolSearch": "carrega ferramenta", "WebSearch": "busca/abre web",
-                "WebFetch": "busca/abre web", "Bash": "comando", "Mystery": "outra ferramenta"}
+                "WebFetch": "busca/abre web", "Bash": "comando", "Mystery": "outra ferramenta",
+                "TodoWrite": "lista de tarefas", "NotebookEdit": "edita arquivo"}
         for name, desc in want.items():
             self.assertIn(desc, lines[name], name)
         # the type comes before the tool name, so it is read first
@@ -619,7 +621,13 @@ class ViewerEndToEndTests(unittest.TestCase):
         rc, screen = run_in_pty(self.argv("index"), "n\np\nv 1\n99\n" + "2\n" * 20, CLEAN_ENV)
         self.assertEqual(rc, 0, screen[-400:])
         self.assertNotIn(b"nox_mem_search", screen)
-        self.assertEqual(scan_tree(self.data), [])
+        text = screen.decode("utf-8", "replace")
+        self.assertIn("Olhe o TIPO da ação, não o arquivo", text)
+        self.assertRegex(text, r"lê arquivo\s+Read ")
+        self.assertRegex(text, r"edita arquivo\s+Edit ")
+        self.assertRegex(text, r"comando\s+Bash ")
+        self.assertIn(SENTINEL, text)                        # the sentinel is on screen...
+        self.assertEqual(scan_tree(self.data), [])           # ...and never in a written file
         [out] = self.counts_files()
         self.assertEqual((out["labelled"], out["relations"]["same"], out["result"]), (20, 20, "pass"))
         self.assertEqual(out["classifier_kind"]["bash_mutating"] + out["classifier_kind"]["edit"], 20)
