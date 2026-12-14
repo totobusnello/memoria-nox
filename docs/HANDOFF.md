@@ -1,3 +1,10 @@
+## ▶ Segunda 14/12, ~16h55 BRT — nota da unidade de ingestão PUBLICADA no Zenodo (doi:10.5281/zenodo.25206370)
+
+- Publicada pelo Toto em 14/12; concept doi:10.5281/zenodo.25206369; md5 dos 4 arquivos do registro = build local.
+- Vozes: Grok 2 rodadas, Kimi 2, DeepSeek 2 (todas «publicar» na última). DeepSeek registrado como voz leve (memória).
+- **Próximo:** card da nota no labf.bio (preview antes do merge). Em curso: régua v4 → diagnóstico enxuto (#830) +
+  conserto do access_count em PR separado (deploy só depois da janela do F0); effort do DeepSeek no helper das vozes.
+
 ## ▶ Segunda 14/12, ~16h30 BRT — nota da unidade de ingestão: RASCUNHO no Zenodo, DOI reservado 10.5281/zenodo.25206370
 
 - Toto, 14/12 15:14 BRT: «sim vamos assim!» (passe rápido do Grok, depois o depósito pelo caminho da nota #723).
