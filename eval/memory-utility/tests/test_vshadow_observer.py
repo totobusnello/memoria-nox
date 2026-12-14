@@ -128,7 +128,8 @@ class Fixture:
                 while a and a[0] == "-o":
                     a = a[2:]
                 host, cmd = a[0], a[1]
-                cmd = cmd.replace("python3 -I -", {sys.executable!r} + " -I -B -")
+                assert "python3 -I -B -" in cmd, "the host python must run with -B"
+                cmd = cmd.replace("python3 -I -B -", {sys.executable!r} + " -I -B -")
                 sys.exit(subprocess.run(["sh", "-c", cmd], stdin=sys.stdin).returncode)
                 """))
         os.chmod(self.fake_ssh, 0o755)
@@ -389,6 +390,7 @@ class ObserverEndToEnd(unittest.TestCase):
         with open(plist, "rb") as fh:
             pl = plistlib.load(fh)
         self.assertEqual(pl["StartInterval"], 900)
+        self.assertEqual(pl["Umask"], 0o077)
         self.assertEqual(pl["EnvironmentVariables"]["PATH"], "/usr/bin:/bin:/usr/sbin:/sbin")
         self.assertEqual(pl["ProgramArguments"][:4], ["/usr/bin/python3", "-I", "-B", os.path.join(self.fx.data, "vshadow", "bin", "vshadow_observer.py")])
         self.assertEqual(vo.sha256_file(pl["ProgramArguments"][3]), vo.sha256_file(SCRIPT))

@@ -7,9 +7,9 @@ change to delivery). Code: [`vshadow_observer.py`](vshadow_observer.py); tests:
 ## How it runs
 
 - **From the owner's Mac, not on the production host.** A launchd job (`com.toto.memory-utility.vshadow`, every
-  15 minutes, `/usr/bin/python3 -I -B`, `PATH=/usr/bin:/bin:/usr/sbin:/sbin`) runs a frozen copy of the observer
+  15 minutes, `/usr/bin/python3 -I -B`, `PATH=/usr/bin:/bin:/usr/sbin:/sbin`, umask 077) runs a frozen copy of the observer
   kept beside the data (`vshadow/bin/`, sha256 printed at install). Each tick sends a short read-only Python program
-  on the ssh stdin (`nice -n 19 python3 -I -`). Nothing is installed, written, restarted or checked out on the host:
+  on the ssh stdin (`nice -n 19 python3 -I -B -`: no bytecode written on the host, even as root). Nothing is installed, written, restarted or checked out on the host:
   the program opens files with `O_RDONLY` only, opens no SQLite database, calls no nox-mem API, MCP or CLI (no access
   count, salience or telemetry moves) and prints integers, booleans, enums and sha256 digests. Brief text, prompts
   and transcripts are read in memory on the host and never cross the link. The ssh time limit is Python's
