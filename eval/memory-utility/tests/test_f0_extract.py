@@ -118,6 +118,38 @@ class Builder:
 HIT = f"#1 [0.9] memory/{SENTINEL}.md · chunk 7\n{SENTINEL} body\n\n---\n\n#2 [0.8] b.md\n{SENTINEL}"
 
 
+def write_stage0_pass(data: str, pkg: str = PKG, trace_day: datetime | None = None, item6: dict | None = None):
+    """Synthetic stage-0 receipts that pass every item (PROTOCOL §3), the item-6 one under the release
+    registered in `pkg`'s PROTOCOL.md (Amendment 2: a re-check of round 2, 20 labels, >= 19), and a
+    trace-preflight pass receipt from `trace_day` (default: now), as `f0_extract.py extract` requires."""
+    st = os.path.join(data, "stage0")
+    os.makedirs(st, mode=0o700, exist_ok=True)
+    os.chmod(data, 0o700)
+    os.chmod(st, 0o700)
+    now = datetime.now(timezone.utc)
+
+    def put(name, body):
+        path = os.path.join(st, name)
+        with open(path, "w") as fh:
+            json.dump(body, fh)
+        os.chmod(path, 0o600)
+    ok = {"result": "pass", "run_utc": "2026-12-14T12:00:00Z"}
+    for name in ("pilot-strata-1.json", "receipt-item3-1.json", "receipt-item5-1.json", "receipt-item7-1.json"):
+        put(name, ok)
+    put("receipt-item2-1.json", {"case_status": {"reconnected": "pass", "resumed": "pass", "worker": "pass"}})
+    when = trace_day or now
+    put(f"trace-preflight-{when.strftime('%Y%m%dT%H%M%SZ')}.json",
+        {"result": "pass", "run_utc": when.strftime("%Y-%m-%dT%H:%M:%SZ")})
+    sha = lambda f: hashlib.sha256(open(os.path.join(pkg, f), "rb").read()).hexdigest()  # noqa: E731
+    release = re.findall(r"^\*\*(F4-v[0-9]+)\*\*", open(os.path.join(pkg, "PROTOCOL.md"), encoding="utf-8").read(),
+                         re.MULTILINE)
+    body = {"result": "pass", "run_utc": "2026-12-14T12:00:00Z", "draw": "recheck", "round": 2, "labelled": 20,
+            "agree": 20, "release": release[-1] if release else None, "extractor_sha256": sha("f0_extract.py"),
+            "rules_sha256": sha("f0_rules.json"), "schema_sha256": sha("f0_record.schema.json")}
+    body.update(item6 or {})
+    put("pilot-index-20261214T120000Z.json", body)
+
+
 class Env:
     def __init__(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -132,8 +164,10 @@ class Env:
             json.dump({"theme": SENTINEL}, fh)
         self.mcp_lines = []
 
-    def freeze(self, digest=T2_DIGEST):
+    def freeze(self, digest=T2_DIGEST, stage0=True):
         os.makedirs(self.data, exist_ok=True)
+        if stage0:
+            write_stage0_pass(self.data)
         path = os.path.join(self.data, "expected-t2.sha256")
         with open(path, "w") as fh:
             fh.write(digest + "\n")
@@ -186,9 +220,10 @@ class Env:
         chunks = [proc.stdout, proc.stderr]
         for d in (self.data, self.copy):
             if os.path.isdir(d):
-                for name in os.listdir(d):
-                    with open(os.path.join(d, name), errors="replace") as fh:
-                        chunks.append(fh.read())
+                for top, _dirs, names in os.walk(d):  # stage0/ receipts included
+                    for name in names:
+                        with open(os.path.join(top, name), errors="replace") as fh:
+                            chunks.append(fh.read())
         return "\n".join(chunks)
 
 
@@ -280,7 +315,9 @@ class PrivacyTests(unittest.TestCase):
         for d in (self.env.data, self.env.copy):
             self.assertEqual(stat.S_IMODE(os.stat(d).st_mode), 0o700)
             for name in os.listdir(d):
-                self.assertEqual(stat.S_IMODE(os.stat(os.path.join(d, name)).st_mode), 0o600, name)
+                path = os.path.join(d, name)
+                want = 0o700 if os.path.isdir(path) else 0o600  # stage0/ holds the gate's receipts
+                self.assertEqual(stat.S_IMODE(os.stat(path).st_mode), want, name)
 
     def test_retention_below_minimum_refuses(self):
         with open(self.env.settings, "w") as fh:
@@ -304,7 +341,10 @@ class DigestTests(unittest.TestCase):
 
     def test_missing_empty_and_malformed_digest_refuse(self):
         standard_session(self.env, 1).write(self.env.root)
-        self.assertEqual(self.env.run().returncode, 3)  # missing
+        write_stage0_pass(self.env.data)  # past the stage-0 gate, so the refusal is the digest's
+        proc = self.env.run()
+        self.assertEqual(proc.returncode, 3)  # missing
+        self.assertNotIn("stage 0", proc.stderr)
         for value in ("", "abc", SENTINEL):
             self.env.freeze(value)
             proc = self.env.run()
@@ -358,6 +398,76 @@ class DigestTests(unittest.TestCase):
         proc = self._freeze_run()
         self.assertEqual(proc.returncode, 3)
         self.assertFalse(os.path.exists(os.path.join(self.env.data, "expected-t2.sha256")))
+
+
+class StageZeroGateTests(unittest.TestCase):
+    """Codex 1, Kimi B4: `extract` itself refuses, before opening any source, unless every stage-0 item
+    passes (item 6 only through a re-check of round 2 or later with 20 labels, >= 19 agreements and the
+    hashes of the release registered last) and a trace-preflight pass receipt exists from this UTC day."""
+
+    def setUp(self):
+        self.env = Env()
+        self.env.freeze(stage0=False)
+        standard_session(self.env, 1).write(self.env.root)
+
+    def tearDown(self):
+        self.env.tmp.cleanup()
+
+    def refused(self, reason):
+        proc = self.env.run()
+        self.assertEqual(proc.returncode, 3, proc.stderr)
+        self.assertIn(reason, proc.stderr)
+        self.assertNotIn(SENTINEL, proc.stdout + proc.stderr)
+        self.assertEqual([f for f in os.listdir(self.env.data) if f.endswith(".jsonl")], [])
+
+    def stage0(self, **kw):
+        st = os.path.join(self.env.data, "stage0")
+        if os.path.isdir(st):
+            for f in os.listdir(st):
+                os.unlink(os.path.join(st, f))
+        write_stage0_pass(self.env.data, **kw)
+
+    def test_no_stage0_receipts(self):
+        self.refused("stage 0 has not passed")
+
+    def test_item6_round_pending(self):
+        self.stage0(item6={"round": 1})  # the round-1 receipt (F4-v3) is history, never item 6's pass
+        self.refused("stage 0 has not passed")
+        os.unlink(os.path.join(self.env.data, "stage0", "pilot-index-20261214T120000Z.json"))
+        self.refused("stage 0 has not passed")
+
+    def test_item6_hash_mismatch_or_short_count(self):
+        for bad in ({"extractor_sha256": "0" * 64}, {"rules_sha256": "0" * 64}, {"schema_sha256": "0" * 64},
+                    {"release": "F4-v3"}, {"agree": 18}, {"labelled": 19}, {"result": "fail"}):
+            self.stage0(item6=bad)
+            self.refused("stage 0 has not passed")
+
+    def test_trace_receipt_must_be_from_this_utc_day(self):
+        self.stage0(trace_day=datetime.now(timezone.utc) - timedelta(days=1))
+        self.refused("trace-preflight")
+        later_fail = datetime.now(timezone.utc).replace(microsecond=0)
+        self.stage0(trace_day=later_fail - timedelta(seconds=5))
+        with open(os.path.join(self.env.data, "stage0",
+                               f"trace-preflight-{later_fail.strftime('%Y%m%dT%H%M%SZ')}.json"), "w") as fh:
+            json.dump({"result": "fail", "run_utc": later_fail.strftime("%Y-%m-%dT%H:%M:%SZ")}, fh)
+        self.refused("stage 0 has not passed")  # today's latest receipt is a fail: item 4 itself fails
+
+    def test_passes_when_every_gate_holds(self):
+        self.stage0()
+        proc = self.env.run()
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+        self.assertIn(sid(1), self.env.records())
+
+    def test_gate_runs_before_any_source(self):
+        with mock.patch.object(f0_extract, "top_level_files", side_effect=AssertionError("opened")), \
+                mock.patch.object(f0_extract, "load_mcp_connections", side_effect=AssertionError("opened")), \
+                mock.patch.object(f0_extract, "read_expected", side_effect=AssertionError("opened")):
+            with self.assertRaises(f0_extract.Refusal):
+                f0_extract.cmd_extract(type("A", (), {"data_dir": self.env.data, "settings": self.env.settings,
+                                                      "period": "comparator", "run_time": RUN,
+                                                      "mcp_glob": "", "projects_root": self.env.root,
+                                                      "copy_to": None})(),
+                                       f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH)))
 
 
 class ClassificationTests(unittest.TestCase):
@@ -1238,6 +1348,11 @@ V3_REGISTERED = {  # PROTOCOL v2.2 §9.2 (F4-v3 table), registered at the packag
     "f0_record.schema.json": "70aff9b11db6bb5250d2051273969d4b18d040a21b0588754efe8d856717755b",
     "f0_rules.json": "d2d19030313a4a72f2a3d2e406ae77a60dd04a399c83a2538fb271ebfddb3b49",
 }
+V4_REGISTERED = {  # PROTOCOL v2.3 §9.2 (F4-v4 table, Amendment 2): pinned here so table and files cannot move together
+    "f0_extract.py": "e64c4dae528c9690031cad62f5f150622ca152cba9fed2eb3a80c16294473707",
+    "f0_record.schema.json": "1966570d4e66a82b1254799625a911eb539c0d8fdf44bd5dead86b93fd013fa1",
+    "f0_rules.json": "d2d19030313a4a72f2a3d2e406ae77a60dd04a399c83a2538fb271ebfddb3b49",
+}
 V2_MARKER = "**F4-v2**, the conformity correction of F4-v1"
 V3_MARKER = "**F4-v3**, the conformity correction of F4-v2"
 V4_MARKER = "**F4-v4**, the extractor of Amendment 2"
@@ -1292,10 +1407,11 @@ class RegistrationLockTest(unittest.TestCase):
         self.assertNotEqual(rows["f0_rules.json"], V2_REGISTERED["f0_rules.json"])
 
     def test_f4_v4_registered_hashes_match_files(self):
+        """Anchored: the table, the pinned hashes and the package files must all agree (Kimi B4)."""
         rows = self.table_after(V4_MARKER)
-        self.assertEqual(set(rows), set(V3_REGISTERED))
-        for name, digest in rows.items():
-            self.assertEqual(digest, f0_extract.sha256_file(os.path.join(PKG, name)), name)
+        self.assertEqual(rows, V4_REGISTERED)
+        for name, digest in V4_REGISTERED.items():
+            self.assertEqual(f0_extract.sha256_file(os.path.join(PKG, name)), digest, name)
         # declared in §9.2: against F4-v3 the rules are unchanged; the extractor and the schema changed
         self.assertEqual(rows["f0_rules.json"], V3_REGISTERED["f0_rules.json"])
         self.assertNotEqual(rows["f0_extract.py"], V3_REGISTERED["f0_extract.py"])

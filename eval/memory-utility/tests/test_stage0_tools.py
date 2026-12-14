@@ -286,16 +286,30 @@ class ExporterTests(unittest.TestCase):
             out = json.load(fh)
         self.assertEqual((out["item"], out["agree"], out["unsure"], out["result"]), (6, 18, 1, "fail"))
         self.assertEqual((out["schema"], out["draw"], out["round"], out["release"]),
-                         ("stage0-pilot-counts.v2", "recheck", 1, "F4-v3"))
-        self.assertEqual(out["owner_pick"], {"bash:git_pull": 18, "tool:Edit": 1, "unsure": 1})
+                         ("stage0-pilot-counts.v3", "recheck", 1, "F4-v3"))
+        # counts privacy: no pick margin or joint cell below 3 is written; relations and kinds stay exact
+        self.assertEqual(out["owner_pick"], {"bash:git_pull": 18, "tool:Edit": "<3", "unsure": "<3"})
         self.assertEqual(out["classifier_pick"], {"mcp:ctx_execute": 20})
         self.assertEqual(out["owner_pick_kind"]["bash_mutating"], 18)
-        self.assertEqual(sum(out["pairs"].values()), 20)
-        self.assertEqual(out["pairs"]["owner_earlier | bash:git_pull | bash_mutating | bash_rule_00 | "
-                                      "mcp:ctx_execute | mcp_token"], 1)
+        self.assertEqual(out["relations"]["owner_earlier"], 1)
+        self.assertTrue(all(v >= 3 for v in out["pairs"].values()))
+        self.assertEqual(sum(out["pairs"].values()) + out["pairs_suppressed_sessions"], 20)
+        self.assertNotIn("owner_earlier | bash:git_pull | bash_mutating | bash_rule_00 | mcp:ctx_execute | mcp_token",
+                         out["pairs"])
         self.assertEqual((out["drawn_from"], out["comparator_owner_remaining"]),
                          ({"no_reading": 3, "comparator": 17}, 3))
         modes_private(self, self.data)
+
+    def test_index_counts_v4_keep_mcp_other(self):
+        labels = [self.index_label("same", classifier_kind="edit", owner_pick="tool:Edit", owner_pick_kind="edit",
+                                   owner_pick_rule="tool", classifier_pick="tool:Edit", classifier_rule="tool")
+                  for _ in range(20)]
+        labels[0].update(relation="owner_earlier", owner_pick="mcp:other", owner_pick_kind="not_counted",
+                         owner_pick_rule="none")
+        p = self.run_export("counts", [self.index_header(release="F4-v4", round=2)] + labels
+                            + [{"kind": "end", "labelled": 20}])
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("result: pass", p.stdout)
 
     def test_index_counts_refuse_text_in_categories_and_bad_header(self):
         end = [{"kind": "end", "labelled": 20}]
@@ -318,6 +332,14 @@ class ExporterTests(unittest.TestCase):
         cases.append([old_header] + good + end)
         old_labels = [{"kind": "label", "classifier_kind": "edit", "relation": "same"} for _ in range(20)]
         cases.append([self.index_header()] + old_labels + end)
+        # F4-v4 (Codex 4): a well-formed MCP short name is refused; only `mcp:other` is kept
+        v4 = [self.index_label("same", classifier_kind="edit", owner_pick="tool:Edit", owner_pick_kind="edit",
+                               owner_pick_rule="tool", classifier_pick="tool:Edit", classifier_rule="tool")
+              for _ in range(20)]
+        for field in ("owner_pick", "classifier_pick"):
+            bad = [dict(x) for x in v4]
+            bad[3][field] = "mcp:canary_name_7f3a"
+            cases.append([self.index_header(release="F4-v4", round=2)] + bad + end)
         for payload in cases:
             p = self.run_export("counts", payload)
             self.assertEqual(p.returncode, 3, p.stderr)
@@ -392,8 +414,10 @@ class ViewerUnitTests(unittest.TestCase):
             (use("Read", file_path=f"/x/{SENTINEL}"), "tool:Read"),
             (use("Edit", file_path=f"/x/{SENTINEL}"), "tool:Edit"),
             (use(f"Tool{SENTINEL}"), "tool:other"),
-            (use("mcp__plugin_context-mode_context-mode__ctx_execute", code=SENTINEL), "mcp:ctx_execute"),
-            (use("mcp__claude_ai_Gmail__sendEmail", body=SENTINEL), "mcp:sendemail"),
+            # F4-v4 (Codex 4): no MCP tool name is kept, a canary name included
+            (use("mcp__plugin_context-mode_context-mode__ctx_execute", code=SENTINEL), "mcp:other"),
+            (use("mcp__claude_ai_Gmail__sendEmail", body=SENTINEL), "mcp:other"),
+            (use("mcp__canary__canary_name_7f3a"), "mcp:other"),
             (use("mcp__x__has space!"), "mcp:other"),
             (None, "none"),
         ]
@@ -563,12 +587,66 @@ class ViewerUnitTests(unittest.TestCase):
             stage0_pilot.draw_recheck(pool, seed, 2, pilot | r2_ids, r2_ids | {next(iter(r1_ids))}, r1_ids)
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "stage0"))
-            self.assertEqual(stage0_pilot.read_earlier_round_ids(d, 2), set())
+            with self.assertRaises(stage0_pilot.Refusal):  # fail-closed (Kimi A2): round 1's list is missing
+                stage0_pilot.read_earlier_round_ids(d, 2)
             with open(os.path.join(d, "stage0", "recheck-01-ids.txt"), "w") as fh:
                 fh.write("".join(i + "\n" for i in sorted(r1_ids)))
             self.assertEqual(stage0_pilot.read_earlier_round_ids(d, 1), set())
             self.assertEqual(stage0_pilot.read_earlier_round_ids(d, 2), r1_ids)
-            self.assertEqual(stage0_pilot.read_earlier_round_ids(d, 3), r1_ids)
+            with self.assertRaises(stage0_pilot.Refusal):  # round 2's list is missing for round 3
+                stage0_pilot.read_earlier_round_ids(d, 3)
+
+    def view_of(self, t: "Transcript"):
+        d = tempfile.mkdtemp()
+        self.addCleanup(lambda: __import__("shutil").rmtree(d, ignore_errors=True))
+        path = t.write(d)
+        rules = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
+        now = t.start + timedelta(days=3)
+        v = stage0_pilot.session_view(t.session, [path], rules, now)
+        rec = f0_extract.Session(t.session, [path], rules, stage0_pilot.DUMMY_DIGEST, [], now).record("comparator")
+        return v, rec
+
+    def test_read_and_edit_in_one_message_are_two_positions(self):
+        """Codex 2: a Read and an Edit in ONE assistant message share (timestamp, file, line); picking the
+        Read must not agree with the classifier's Edit. Timeliness keeps the per-message order (§4)."""
+        t = Transcript(sid(700), COMP)
+        t.prompt(0, f"go {SENTINEL}", promptSource="typed")
+        t.rec(1, "assistant", message={"id": "m-both", "role": "assistant", "content": [
+            {"type": "text", "text": f"both {SENTINEL}"},
+            {"type": "tool_use", "id": "r1", "name": "Read", "input": {"file_path": f"/x/{SENTINEL}"}},
+            {"type": "tool_use", "id": "e1", "name": "Edit",
+             "input": {"file_path": f"/x/{SENTINEL}", "old_string": "a", "new_string": "b"}}]})
+        v, rec = self.view_of(t)
+        self.assertEqual([b["name"] for _k, b in v["shown"]], ["Read", "Edit"])
+        self.assertEqual(v["index_block"]["name"], "Edit")
+        self.assertEqual(stage0_pilot.index_relation(1, v), "owner_earlier")
+        self.assertEqual(stage0_pilot.index_relation(2, v), "same")
+        self.assertEqual(stage0_pilot.index_relation(0, v), "owner_none_classifier_some")
+        self.assertEqual((rec["index_kind"], v["index_kind"]), ("edit", "edit"))
+
+    def test_view_applies_the_extractors_filters(self):
+        """Codex 2: horizon, copied history, sidechains and duplicate records come from the extractor's own
+        Session: none of them reaches the screen or the decision."""
+        t = Transcript(sid(701), COMP)
+        t.prompt(0, f"go {SENTINEL}", promptSource="typed")
+        t.rec(0.5, "assistant", isSidechain=True, message={"id": "m-side", "role": "assistant", "content": [
+            {"type": "tool_use", "id": "w-side", "name": "Write", "input": {"file_path": f"/x/{SENTINEL}"}}]})
+        t.rec(0.6, "assistant", sessionId=sid(999), message={"id": "m-copied", "role": "assistant", "content": [
+            {"type": "tool_use", "id": "w-copied", "name": "Write", "input": {"file_path": f"/x/{SENTINEL}"}}]})
+        read = t.use(1, "r1", "Read", {"file_path": f"/x/{SENTINEL}"})
+        t.lines.append(dict(read))  # the same record (same uuid) twice
+        t.use(2, "e1", "Edit", {"file_path": f"/x/{SENTINEL}", "old_string": "a", "new_string": "b"})
+        t.use(25 * 60, "e-late", "Agent", {"prompt": SENTINEL})  # after the 24 h horizon
+        v, rec = self.view_of(t)
+        self.assertEqual([b["name"] for _k, b in v["shown"]], ["Read", "Edit"])
+        self.assertEqual(stage0_pilot.index_relation(2, v), "same")
+        self.assertEqual((rec["index_kind"], v["index_kind"]), ("edit", "edit"))
+        late = Transcript(sid(702), COMP)  # only events after the horizon: no decision on either side
+        late.prompt(0, f"go {SENTINEL}", promptSource="typed")
+        late.use(25 * 60, "e-late", "Edit", {"file_path": f"/x/{SENTINEL}"})
+        v, rec = self.view_of(late)
+        self.assertEqual((v["shown"], v["index_key"], rec["index_kind"]), ([], None, "none"))
+        self.assertEqual(stage0_pilot.index_relation(0, v), "both_none")
 
     def test_draw_deterministic_stratified_overlapping(self):
         pool = [(sid(i), [], "owner" if i < 40 else ("worker" if i < 48 else "excluded"), "none", "edit")
@@ -731,7 +809,7 @@ class ViewerEndToEndTests(unittest.TestCase):
         rc, _ = run_in_pty(self.argv("index-recheck") + ["--round", "1"], "2\n" * 20, CLEAN_ENV, timeout=60)
         self.assertEqual(rc, 3)
         rows = dict((i, r) for i, r, _e in stage0_checks.status_table(self.data))
-        self.assertEqual(rows[6], "pass")
+        self.assertEqual(rows[6], "pending")  # Amendment 2: only a re-check of round 2 or later is item 6
         # round 2 excludes the pilot and round 1: the 8 owner sessions left cannot make 20
         p = subprocess.run(self.argv("index-recheck") + ["--round", "2", "--dry-run"], capture_output=True,
                            text=True, env=CLEAN_ENV)
@@ -852,29 +930,44 @@ class ChecksTests(unittest.TestCase):
         with open(os.path.join(self.data, "expected-t2.sha256"), "w") as fh:
             fh.write(digest + "\n")
 
-    def test_item6_pass_is_stale_once_the_files_change(self):
+    def test_item6_needs_a_round_two_receipt_under_the_registered_release(self):
+        """Codex 1 (Amendment 2): item 6 passes only through a re-check of round 2 or later, with 20 labels,
+        >= 19 agreements, the release registered last in §9.2 and its three hashes."""
         st = os.path.join(self.data, "stage0")
         os.makedirs(st, mode=0o700)
         h = stage0_pilot.package_hashes()
+        release, _rows = stage0_pilot.registered_release()
+        stamps = iter(range(10, 60))
 
-        def put(stamp, result, **kw):
-            body = {"schema": "stage0-pilot-counts.v2", "check": "index", "result": result,
-                    "run_utc": f"2026-12-14T0{stamp}:00:00Z", "extractor_sha256": h["f0_extract.py"],
-                    "rules_sha256": h["f0_rules.json"], "schema_sha256": h["f0_record.schema.json"]}
+        def put(result="pass", **kw):
+            body = {"schema": "stage0-pilot-counts.v3", "check": "index", "result": result, "draw": "recheck",
+                    "round": 2, "labelled": 20, "agree": 20, "release": release, "run_utc": "2026-12-14T12:00:00Z",
+                    "extractor_sha256": h["f0_extract.py"], "rules_sha256": h["f0_rules.json"],
+                    "schema_sha256": h["f0_record.schema.json"]}
             body.update(kw)
-            with open(os.path.join(st, f"pilot-index-20261214T0{stamp}0000Z.json"), "w") as fh:
+            with open(os.path.join(st, f"pilot-index-20261214T12{next(stamps)}00Z.json"), "w") as fh:
                 json.dump(body, fh)
 
         def item6():
             return dict((i, r) for i, r, _e in stage0_checks.status_table(self.data))[6]
 
-        put(1, "fail")
+        self.assertEqual(item6(), "pending")
+        put(draw="pilot", round=0)                 # the pilot check: history
+        put(round=1, release="F4-v3")              # the round-1 re-check: history
+        self.assertEqual(item6(), "pending")       # the pending round
+        put(result="fail", agree=2)
         self.assertEqual(item6(), "fail")
-        put(2, "pass", rules_sha256="0" * 64)  # labelled with other rules
+        put(rules_sha256="0" * 64)                 # labelled with other rules: hash mismatch
         self.assertEqual(item6(), "stale")
-        put(3, "pass", schema="stage0-pilot-counts.v1", extractor_sha256=None)  # the F4-v2 format
+        put(release="F4-v3")                       # an older release than the one registered last
         self.assertEqual(item6(), "stale")
-        put(4, "pass")
+        put(agree=18)                              # a "pass" with fewer than 19 agreements
+        self.assertEqual(item6(), "stale")
+        put(labelled=19)
+        self.assertEqual(item6(), "stale")
+        put()
+        self.assertEqual(item6(), "pass")
+        put(round=3)
         self.assertEqual(item6(), "pass")
 
     def test_closed_receipt_refuses_text(self):

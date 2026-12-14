@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F0 per-session extractor F4-v4, PROTOCOL.md v2.2 §2-§4, §6 and §8, Amendment 2. Standard library only.
+"""F0 per-session extractor F4-v4, PROTOCOL.md v2.3 §2-§4, §6 and §8 (Amendment 2). Standard library only.
 
 F4-v2 is the conformity correction of F4-v1 (frozen, byte for byte, in `f4-v1/`; PROTOCOL §9.2).
 F4-v3 corrects F4-v2's index-decision predicate after stage 0 item 6 failed (1 of 20): context-mode
@@ -10,6 +10,8 @@ PRIMARY index decision is the first own Edit, Write, MultiEdit, NotebookEdit, Ag
 horizon (`index_kind` and its bound fields); F4-v3's predicate, unchanged, is kept as the SECONDARY
 broad index decision (`index_kind_broad` and its `_broad` fields), a sensitivity reading only. Nothing
 else changes (F4-v3 frozen, byte for byte, in `f4-v3/`).
+`extract` refuses before opening any source unless every stage-0 item passes and a trace-preflight
+pass receipt exists from the same UTC day (PROTOCOL §3, §8; `stage0_checks.extraction_gate`).
 Reads Claude Code transcripts and nox-mem MCP connection logs IN MEMORY and writes one
 closed-schema record per session started in one period. No field of the record can hold
 text from the sources: every field is an enum, integer, boolean, UUID or UTC second, and
@@ -827,7 +829,22 @@ def cmd_freeze(args, rules: Rules) -> int:
     return 0
 
 
+def check_gate(data_dir: str, now: datetime) -> None:
+    """PROTOCOL §3 (stage 0 is fail-closed) and §8 (same-day trace preflight), before any source is
+    opened. The check is `stage0_checks.extraction_gate`; if it cannot be loaded, nothing runs."""
+    if HERE not in sys.path:
+        sys.path.insert(0, HERE)
+    try:
+        import stage0_checks
+        reason = stage0_checks.extraction_gate(data_dir, now)
+    except Exception:
+        raise Refusal("stage-0 gate unavailable: nothing runs")
+    if reason:
+        raise Refusal(reason)
+
+
 def cmd_extract(args, rules: Rules) -> int:
+    check_gate(args.data_dir, datetime.now(timezone.utc))
     schema = load_schema_cached()
     check_retention(args.settings, rules.raw["min_retention_days"])
     expected = read_expected(args.data_dir)

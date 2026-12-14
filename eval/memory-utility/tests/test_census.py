@@ -108,14 +108,18 @@ def make_package(dst: str, seed_sha: str) -> str:
     rules["periods"]["window"] = list(TEST_WINDOW)
     with open(os.path.join(pkg, "f0_rules.json"), "w") as fh:
         json.dump(rules, fh)
-    with open(os.path.join(pkg, "PROTOCOL.md"), "w") as fh:
-        fh.write(f"test stub; census seed sha256 `{seed_sha}`\n")
+    sha = lambda f: hashlib.sha256(open(os.path.join(pkg, f), "rb").read()).hexdigest()  # noqa: E731
+    with open(os.path.join(pkg, "PROTOCOL.md"), "w") as fh:  # the seed, and the copy's files as the release
+        fh.write(f"test stub; census seed sha256 `{seed_sha}`\n\n**F4-v4**, test copy\n\n| file | sha256 |\n"
+                 f"|---|---|\n" + "".join(f"| `{f}` | `{sha(f)}` |\n" for f in
+                                           ("f0_extract.py", "f0_record.schema.json", "f0_rules.json")) + "\n")
     return pkg
 
 
 def make_data(dst: str, seed: bytes = TEST_SEED, stage0_pass: bool = True, pkg: str | None = None) -> str:
-    """`pkg`: the package copy whose extractor, rules and schema the item-6 pass was labelled with (F4-v3:
-    `stage0_checks.py status` counts an item-6 pass only with those files)."""
+    """`pkg`: the package copy whose extractor, rules and schema the item-6 pass was labelled with
+    (`stage0_checks.py status` counts an item-6 pass only from a re-check of round 2 or later with 20
+    labels, >= 19 agreements and the files of the release registered last; Amendment 2)."""
     data = os.path.join(dst, "data")
     os.makedirs(os.path.join(data, "stage0"), mode=0o700)
     os.chmod(data, 0o700)
@@ -135,7 +139,8 @@ def make_data(dst: str, seed: bytes = TEST_SEED, stage0_pass: bool = True, pkg: 
             put(os.path.join("stage0", name), ok)
         sha = lambda f: hashlib.sha256(open(os.path.join(pkg or PKG, f), "rb").read()).hexdigest()  # noqa: E731
         put(os.path.join("stage0", "pilot-index-1.json"), json.dumps(
-            {"result": "pass", "run_utc": "2026-12-14T12:00:00Z", "extractor_sha256": sha("f0_extract.py"),
+            {"result": "pass", "run_utc": "2026-12-14T12:00:00Z", "draw": "recheck", "round": 2, "labelled": 20,
+             "agree": 20, "release": "F4-v4", "extractor_sha256": sha("f0_extract.py"),
              "rules_sha256": sha("f0_rules.json"), "schema_sha256": sha("f0_record.schema.json")}).encode())
         put(os.path.join("stage0", "receipt-item2-1.json"), json.dumps(
             {"case_status": {"reconnected": "pass", "resumed": "pass", "worker": "pass"}}).encode())

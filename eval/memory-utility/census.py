@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F0-b need census viewer (PROTOCOL.md v2.2 §5, §8; Amendments 1 and 2 in §12). Standard library only.
+"""F0-b need census viewer (PROTOCOL.md v2.3 §5, §8; Amendments 1 and 2 in §12). Standard library only.
 
     census.py batch --data-dir DIR --copy-to DIR2 [--n2-copies DIR3] [--arm-log FILE]
 

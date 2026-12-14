@@ -187,10 +187,14 @@ def read_pilot_ids(data_dir: str) -> set:
 
 
 def read_earlier_round_ids(data_dir: str, round_no: int) -> set:
-    """Every id of rounds 1 .. round_no - 1 whose list exists."""
+    """Every id of rounds 1 .. round_no - 1. Fail-closed (Kimi A2): a missing earlier list refuses, so a
+    damaged data directory can never let an earlier round's session be drawn again."""
     out: set = set()
     for r in range(1, round_no):
-        out |= read_round_ids(data_dir, r) or set()
+        ids = read_round_ids(data_dir, r)
+        if ids is None:
+            raise Refusal(f"the ids of re-check round {r} are missing: round {round_no} cannot exclude them")
+        out |= ids
     return out
 
 
@@ -342,7 +346,8 @@ def _verb_category(toks: list) -> str:
 
 
 def pick_category(b) -> str:
-    """Closed category of one tool use: never an argument, a path or text."""
+    """Closed category of one tool use: never an argument, a path or text. Since F4-v4 no MCP tool can be
+    an index decision, so every MCP tool is `mcp:other` (Codex 4): no server's own tool name is stored."""
     if not isinstance(b, dict):
         return "none"
     name = b.get("name") if isinstance(b.get("name"), str) else ""
@@ -350,9 +355,7 @@ def pick_category(b) -> str:
         inp = b.get("input") if isinstance(b.get("input"), dict) else {}
         return bash_category(inp.get("command"))
     if name.startswith("mcp__"):
-        parts = name.split("__")
-        short = "__".join(parts[2:]).lower().replace("-", "_") if len(parts) >= 3 else ""
-        return "mcp:" + (short if re.match(r"^[a-z0-9_]{1,48}$", short) else "other")
+        return "mcp:other"
     return "tool:" + (name if name in vocab.BUILTINS else "other")
 
 
@@ -409,13 +412,17 @@ def session_view(stem: str, paths: list, rules: Rules, now: datetime) -> dict:
     own = [e for e in sess.events if e[0] < horizon_end and not e[3].get("isSidechain")]
     prompts = [e for e in own if is_prompt(e[3])]
     cwd = next((e[3]["cwd"] for e in own if isinstance(e[3].get("cwd"), str) and e[3]["cwd"]), None)
-    uses = []  # (key, block), the extractor's `uses` order
+    # (key, block) in the extractor's `uses` order. The key adds the block's position within its message
+    # (Codex 2): two calls of one message share (timestamp, file, line), and the owner's pick must be
+    # compared with the classifier's CALL, not with its record. Timeliness keeps the extractor's
+    # per-message order (§4); only the item-6 comparison uses the block position.
+    uses = []
     for ts, fi, li, rec in own:
         msg = rec.get("message")
         if rec.get("type") == "assistant" and isinstance(msg, dict) and isinstance(msg.get("content"), list):
-            for b in msg["content"]:
+            for bi, b in enumerate(msg["content"]):
                 if isinstance(b, dict) and b.get("type") == "tool_use":
-                    uses.append(((ts, fi, li), b))
+                    uses.append(((ts, fi, li, bi), b))
     index_key, index_kind, index_block = None, "none", None
     for key, b in uses:
         kind = rules.index_kind(b.get("name"), b.get("input"))
@@ -589,7 +596,8 @@ def strata_class(stratum: str) -> str:
 
 
 def index_relation(answer: int | None, v: dict) -> str:
-    """Agreement on the decision's position in the total order (timestamp, file, line), PROTOCOL §4."""
+    """Agreement on the selected call: its position in the total order (timestamp, file, line), PROTOCOL
+    §4, and within one message the block's position, so a Read and an Edit of one message never agree."""
     if answer is None:
         return "unsure"
     ckey = v["index_key"]
