@@ -1,9 +1,11 @@
 # Ingestion unit and search settings in three retrieval studies (data note)
 
-Status: **working draft, not deposited.** Reviewed on 2026-12-14 by three adversarial voices (Kimi, DeepSeek,
-Grok) at the owner's request; their required changes are applied (PR #829). No Zenodo record yet; the deposit
-waits for the owner. `NOTE.md` is the source; a deposit copy would replace its status line with the DOI line, as in
-`note-unconsulted-memory/` and `paper-c-pushed-memory/`.
+Status: **Zenodo draft, DOI reserved, not yet published.** Reviewed on 2026-12-14 by three adversarial voices
+(Kimi, DeepSeek, Grok) at the owner's request, with a second Grok pass; their required changes are applied (#829).
+Draft record 25206370 holds v1.0 with the reserved doi:10.5281/zenodo.25206370, publication date 2026-12-14 and
+software link `90622b6e` (#831); its metadata and the md5 of its four files match the local build (`--readback`,
+no divergence). Publishing is the author's; the concept DOI exists only after it. `NOTE.md` is the source of that
+version; the deposit copy replaces its status line with the DOI line, as in `note-unconsulted-memory/`.
 
 The note reads three studies that ran between 2026-12-05 and 2026-12-12 and states what each can support:
 
