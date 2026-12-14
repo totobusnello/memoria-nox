@@ -1,0 +1,6 @@
+.draft-id-*
+__pycache__/
+*.pdf
+*.zip
+ingestion-unit-and-search-settings-v*.md
+SHA256SUMS
