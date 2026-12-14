@@ -1,8 +1,10 @@
 # Protocol: how often does the agent search nox-mem in real use once the client verifiably receives the MCP text, and what does the brief cost?
 
-Status: **v2.2, FROZEN. Approved by the owner on 2026-12-13 at 15:38 BRT ("Ok pode seguir", answering "Congelo o
-v2.2 e mantenho a lista Bash como está?"); nothing run except the F4-v1 extraction under lock (§9.2). Any later
-change is a conformity correction (§3) or a dated amendment (§9.2).** Owner's decision on the one round-3 conflict:
+Status: **v2.3, FROZEN: refrozen by the owner's decision of 2026-12-14 02:30 UTC ("B"), which reopened v2.2 for
+Amendment 2 only (the index decision, §4, §12) and was checked by the voices before merge.** v2.2 was approved by
+the owner on 2026-12-13 at 15:38 BRT ("Ok pode seguir", answering "Congelo o v2.2 e mantenho a lista Bash como
+está?"); nothing has run except the F4-v1 extraction under lock (§9.2). Any later change is a conformity correction
+(§3); Amendment 2 is the one registered exception to the bar on design amendments (§3, §9.2, §12). Owner's decision on the one round-3 conflict:
 the Bash list of `f0_rules.json` stays as is (Grok, Kimi), its known misses pinned in the tests and declared in §4
 (Codex 10, last clause, not applied). Scope: F0 (field reading, need census, MCP limit arm) and V-shadow. No provider call, agent run or
 production change was made to write it; §9 lists what the drafting agents saw on the owner's Mac (counts only). v2.2
@@ -11,11 +13,12 @@ changes"); v2.1 applied round 2's and the owner's decisions of 2026-12-13 14:04 
 sugeriu"): F7 no, F8 removed from this protocol, F4 yes with a lock, the other decisions as recommended (§11). Every
 change is traced in §12. The lab study U is out: [`U-DESIGN-NOTES.md`](U-DESIGN-NOTES.md) keeps it as notes for a
 future protocol. Harness, sources, cost: [`FEASIBILITY.md`](FEASIBILITY.md). Numbers:
-[`f0_planning.py`](f0_planning.py) → [`f0-planning-2026-12-13.json`](f0-planning-2026-12-13.json). Extractor F4-v3
-(the conformity correction of 2026-12-14 after stage 0 item 6; §4, §9.2, §12): [`f0_extract.py`](f0_extract.py),
+[`f0_planning.py`](f0_planning.py) → [`f0-planning-2026-12-13.json`](f0-planning-2026-12-13.json). Extractor F4-v4
+(Amendment 2 of 2026-12-14, the owner's index decision; §4, §9.2, §12): [`f0_extract.py`](f0_extract.py),
 schema [`f0_record.schema.json`](f0_record.schema.json), rules [`f0_rules.json`](f0_rules.json), tests
 [`tests/test_f0_extract.py`](tests/test_f0_extract.py); the F4-v1 files that ran on 2026-12-13 are kept byte for
-byte in [`f4-v1/`](f4-v1/), the F4-v2 files in [`f4-v2/`](f4-v2/) (§9.2). `skill-eval-PROTOCOL.md` is
+byte in [`f4-v1/`](f4-v1/), the F4-v2 files in [`f4-v2/`](f4-v2/), the F4-v3 files (the conformity correction of
+2026-12-14 after stage 0 item 6) in [`f4-v3/`](f4-v3/) (§9.2). `skill-eval-PROTOCOL.md` is
 `../../note-unconsulted-memory/skill-eval-PROTOCOL.md`; `nox-mem/src/...` is the nox-mem package at 3.11.6, commit
 `07e8f90` (separate repository). Owner decisions: §11 (all decided).
 
@@ -31,16 +34,17 @@ byte in [`f4-v1/`](f4-v1/), the F4-v2 files in [`f4-v2/`](f4-v2/) (§9.2). `skil
 | VPS brief | 0 of 12,782 exposed pairs leave a textual trace (positive control 57); size and cost per run in no source | `../../audits/2026-10-14-brief-usage.md` L106-107; v1 `FEASIBILITY.md` §4 item 2 |
 
 Missing before any lab study: how often the agent searches day to day in sessions whose client verifiably received
-T2, and how many real sessions needed memory at their first consequential action (5% search can be near perfect or
+T2, and how many real sessions needed memory at their first consequential action (since Amendment 2, the index
+decision of §4: the first edit, write or agent launch; 5% search can be near perfect or
 a serious failure; Codex v1 review, Alto 2). This reading describes; it does not estimate what T2 causes (no
 concurrent control, F5). For the brief, its cost.
 
 ## 1. Questions
 
 - **F0-a.** In sessions whose client verifiably received T2, how often does the agent search, at all and before its
-  first mutating action? Rates for one user in a fixed window, set beside sessions of the same extractor whose client
+  index decision (§4, Amendment 2: its first edit, write or agent launch)? Rates for one user in a fixed window, set beside sessions of the same extractor whose client
   did not receive it. An association over time, not a causal effect.
-- **F0-b.** In a random sample of the owner's sessions, did the first mutating action need stored history, was a
+- **F0-b.** In a random sample of the owner's sessions, did the index decision (§4) need stored history, was a
   local alternative visible, did the agent search in time? An order of magnitude for one user's sessions in the
   window (§5), not for other weeks or users.
 - **F0-c (exploratory).** What does a default `limit` of 10 instead of 5 change in delivered text and follow-up
@@ -105,7 +109,8 @@ added, or removed; a removal and an addition in one delta are applied in that or
 
 **At an instant t**, exactly one class: **unknown** if no connection is recorded at or before t, or no delta precedes
 t; otherwise **verified** (expected digest), **other_digest**, or **absent** (not present). P_timely uses the class at
-the index decision (§4); a session without one is **no_index_decision**.
+the index decision (§4); a session without one is **no_index_decision**. P_timely_broad uses, the same way, the class
+at the broad index decision (§4, Amendment 2).
 
 **Over the horizon** (§3), from the acting moments (each of the session's own tool uses at or after the first
 connection): **verified** if every known moment is verified, **absent** if every one is absent, **time_varying** if
@@ -120,7 +125,8 @@ every unknown session counted as verified and then as absent; both scenarios are
 rate. Neither is a bound. For each outcome, with x positives among n verified sessions, and u₁ positive and u₀
 negative unknown sessions in that outcome's denominator, the extreme bounds over every allocation of the unknown
 sessions are L = x / (n + u₀) and U = (x + u₁) / (n + u₁), printed too; computed apart for P_any (horizon class) and
-P_timely (class at the index decision); a zero denominator prints N/A.
+P_timely (class at the index decision), and for the P_timely_broad sensitivity (class at the broad index decision);
+a zero denominator prints N/A.
 
 ### 2.5 Expected digest
 
@@ -139,13 +145,14 @@ a missing, empty, malformed or wrong digest and a stale cache.
 - **Horizon:** 24 h from the session's start. Events after it are ignored, resumed sessions included. A record whose
   horizon had not ended at extraction (`horizon_complete: false`) is extracted again at the next scheduled run; if
   the transcript is gone by then, it is reported apart as "horizon incomplete".
-- **Calendar** (each run writes a new file; the reading takes, per session, the latest F4-v2 record with a complete
-  horizon): comparator 2026-12-13 (F4-v1, §9.2) and 2026-12-20 (F4-v2: the whole comparator again, which also
-  completes its horizons); transition 2026-12-20 (`extract --period transition`: counted, never pooled); window
+- **Calendar** (each run writes a new file; the reading takes, per session, the latest F4-v4 record with a complete
+  horizon; F4-v2 in v2.2, F4-v4 since Amendment 2, §9.2): comparator 2026-12-13 (F4-v1, §9.2) and 2026-12-20
+  (F4-v4: the whole comparator again, which also completes its horizons); transition 2026-12-20 (`extract --period transition`: counted, never pooled); window
   2026-12-20, 12-27, 2027-01-03, and 2027-01-04 at or after 14:34 UTC; extension, if used, 2027-01-10, 01-17, and
   2027-01-18 at or after 14:34 UTC. The run that closes a period starts at or after 14:34 UTC of the day after the
   period's end, so every horizon in it has closed; if it starts earlier, one more closing run after the last horizon
-  is mandatory. Every run of this calendar is F4-v2 and waits for the freeze and stage 0 (§9.2); a run that waits is
+  is mandatory. Every run of this calendar is F4-v4 (§9.2) and waits for stage 0 and a trace-preflight pass
+  receipt from the same UTC day (§8), which `extract` itself checks before opening any source; a run that waits is
   made as soon as both hold. The Mac deletes a transcript 30 days after its last change (§9 item 4); the extractor
   refuses to run if `cleanupPeriodDays` is below 30.
 - **Lost:** a session whose nox-mem connection log starts in a period and which has no transcript is written as
@@ -169,26 +176,51 @@ a missing, empty, malformed or wrong digest and a stale cache.
   new sha256s registered in §9.2 before it runs; the earlier version, its files and its hashes stay unchanged; the
   fields it affects are void; sessions still on disk are extracted again, the rest are reported lost. A change of the
   design, a threshold, F1-F9 or §10 is an amendment, not a correction, and stays barred (§9.2). F4-v2 is the first
-  such correction (round 3).
+  such correction (round 3). **Amendment 2 (§12) is the one registered exception to this bar:** dated, the owner's
+  decision of 2026-12-14 02:30 UTC, made before any outcome aggregate of the registered reading was consulted and
+  adaptive to the stage-0 item-6 calibration counts only. It supersedes the bar solely for the separation of the
+  primary and broad index decisions (§4) and gives no licence for any later amendment of the design, least of all
+  after an outcome aggregate.
 - **Pilot:** sessions used in stage 0 to calibrate the strata or index-decision classifiers are listed by id in the
   data directory (`pilot-ids.txt`), excluded from every main reading and counted.
 - **Reading:** 2027-01-11 (2027-01-25 with the extension).
 
 ## 4. F0-a: outcomes and the 2026-11-08 rule
 
-**Index decision**, at most one per session: the session's own first tool use within the horizon among (a) Edit,
-Write, MultiEdit or NotebookEdit; (b) Agent or Task; (c) Bash whose command matches, in memory, the closed list of
-mutating forms in `f0_rules.json` (git writes, rm, mv, cp, chmod, in-place edits, redirections into files, gh writes,
-ssh, scp, rsync, publish, crontab, launchctl, kill, systemctl, sqlite3 writes, curl writes, `ship.sh`, `wt`), the
+**Index decision (Amendment 2, §12)**, at most one per session: the session's own first tool use within the horizon
+among (a) Edit, Write, MultiEdit or NotebookEdit and (b) Agent or Task. nox-mem tools never count; no Bash command and
+no MCP tool counts, whatever it does. A text turn is not a decision. Without one, P_timely does not apply: the
+session leaves its denominator and is counted. Wherever this protocol says "index decision" without "broad" (the
+class at the decision, the timely levels, P_timely, the census and its N1, §10), it means this one. It is the
+owner's criterion, applied by him in 20 of 20 labels of the item-6 re-check (§12), and a mechanical event: stage 0
+item 6 checks its extraction (order, horizon, sidechains, deduplication) against the owner on new sessions
+(≥ 19/20). Declared consequences: a shell write (`cat > f`, `sed -i`), a commit, a push, a deploy or an MCP write
+before the first edit or agent launch is not the decision, so the decision can come after the session's first
+change of another kind, and a search between such a change and the first edit or agent launch counts as timely; a
+session whose only changes are commands or MCP tools has no index decision. This changes the estimand, not only its
+name: the event, the denominator of P_timely (sessions with a first edit, write or agent launch), the populations of
+N1, R1 and R2 (§5, §10) and the direction of P_timely's bias. The primary decision is never earlier than the broad one, so on a session with both a search is timely
+against the primary decision whenever it is against the broad one: P_timely is not conservative relative to the broad
+reading (v2.2 called its P_timely conservative because the Bash list moved the decision earlier; §12, Amendment 2).
+
+**Broad index decision (secondary; the index decision of F4-v1 to F4-v3)**, at most one per session: the session's
+own first tool use within the horizon among (a) Edit, Write, MultiEdit or NotebookEdit; (b) Agent or Task; (c) Bash
+whose command matches, in memory, the closed list of mutating forms in `f0_rules.json` (git writes, rm, mv, cp,
+chmod, in-place edits, redirections into files, gh writes, ssh, scp, rsync, publish, crontab, launchctl, kill, systemctl, sqlite3 writes, curl writes, `ship.sh`, `wt`), the
 command never stored; (d) another MCP server's tool whose name carries a write token (create, update, delete, send,
 post, set, merge, execute, write, edit, insert, upload, publish, remove, push, deploy). nox-mem tools never count. A
-text turn is not a decision. Without one, P_timely does not apply: the session leaves its denominator and is counted.
+text turn is not a decision. Without one, P_timely_broad does not apply: the session leaves its denominator and is
+counted. Every primary decision is also a broad one, so the broad decision is never later than the primary one.
 The Bash list is a closed approximation, pinned by synthetic cases in the tests: `ssh` (any remote command), `tee`,
 `git tag` and a command only printed (`echo git push`) count as mutating even when they read or print, which moves
-the index decision earlier and makes P_timely conservative; `git add`, redirections from other commands (`ls > f`)
-and lower-case SQL in `sqlite3` are missed, which moves it later. Stage 0 checks the classifier (≥ 19/20).
+the broad index decision earlier; redirections from other commands (`ls > f`) and the misses F4-v3 declares below
+are not counted, which moves it later (`git add` and lower-case SQL in `sqlite3` were F4-v2's misses, counted since
+F4-v3). The two errors go in opposite directions, so P_timely_broad is not conservative overall. Stage 0 checked
+this classifier against the owner and it failed twice (§12); it is kept, unchanged, only for the P_timely_broad
+sensitivity, never in §10's regions.
 
-**F4-v3, the predicate after stage 0 item 6 (conformity correction, §3, §12).** The item-6 check failed at 1 of 20
+**F4-v3, the predicate after stage 0 item 6 (conformity correction, §3, §12).** Since Amendment 2 this paragraph
+and the next describe the broad index decision, which F4-v4 keeps unchanged. The item-6 check failed at 1 of 20
 (the owner's first mutating action earlier than the classifier's in 13, later in 5, none in 1, the same in 1); in 7
 of the 20 the classifier had picked a context-mode `ctx_execute` call. The reference is the owner's criterion as the
 check screen states it: a change is editing or writing a file, launching an agent, a "comando que altera arquivo,
@@ -223,17 +255,25 @@ Still declared from F4-v2: `ssh`, `tee` and a printed command count (earlier); r
 (`ls > f`) are missed (later); and so are `git config` writes and built-in tools outside (a)-(d), such as
 `SendMessage` or `TaskStop`, which only a design change could add. Each change is a synthetic case in
 `ConformityV3Tests` (F4-v2 against F4-v3 on the same input and on whole sessions), each declared case in
-`BashCalibrationCases`. Stage 0 re-checks item 6 on 20 new owner sessions (§12).
+`BashCalibrationCases`. Stage 0 re-checked item 6 on 20 new owner sessions (§12); it failed (2 of 20), which led to
+Amendment 2.
 
 **Search levels:** *attempted* (the session itself emitted `nox_mem_search`), *executed* (a result was recorded and is
 not an error), *delivered* (executed with ≥ 1 result line), plus *error* and *unparsed* counts. A level is **timely**
 when its event precedes the index decision in the total order (timestamp, file, line). A search emitted in the same
-message as the decision has no result before it, so it is not timely-executed.
+message as the decision has no result before it, so it is not timely-executed. The same levels against the broad
+index decision are *timely-broad*.
 
 **Primary**, owner stratum, window, by exposure class: **P_any**, sessions with ≥ 1 attempted search in the horizon
 (horizon class); **P_timely**, among sessions with an index decision, those with a delivered search before it (class
 at the decision). Two-sided Wilson 95% for display; one-sided 95% exact bounds for §10. Beside them, the same rates
 for the comparator's absent sessions from the same extractor: an association across periods, not an effect (F5).
+
+**P_timely_broad (Amendment 2), sensitivity only:** P_timely recomputed with the broad index decision: among
+sessions with one, those with a timely-broad delivered search, by the class at the broad decision, with the same
+unknown scenarios and bounds (§2.4) and the same comparator beside it. It examines only the timing of search
+against the broad proxy; it never measures need at a command or an MCP tool. It is printed beside P_timely; it never
+enters §10's regions or the 2026-11-08 labels and is never called the answer.
 
 **Secondary:** attempted, executed, error, unparsed and delivered searches; `nox_mem_get` and other nox-mem calls per
 session and per searching session; searches by the session's subagents (apart); characters and result lines per
@@ -265,7 +305,7 @@ verified-only, the two unknown scenarios, the extreme bounds (§2.4) and all-ses
 the answer). An inconclusive F0-a takes precedence over R3 and R4 (§10): their numbers are printed without a region
 label. **Sensitivity:**
 each reading again without sessions started before this protocol is frozen (§9 item 3), and again within the
-2026-11-08 population.
+2026-11-08 population; and P_timely_broad beside P_timely (above).
 
 ## 5. F0-b: need census
 
@@ -283,6 +323,9 @@ each reading again without sessions started before this protocol is frozen (§9 
 - **No index decision:** a sampled session without one (index kind `none`, §4) stays in the sample and in coverage,
   gets no screens and is recorded as N1 = `not_applicable_no_index`; it is counted and printed apart, and is left out
   of R1, R2 and the "unsure counted as yes" sensitivity. R1's prevalence is conditional on an index decision existing.
+  The census uses the index decision of §4 (Amendment 2), never the broad one: a session whose only changes are
+  commands or MCP tools is `not_applicable_no_index` (so fewer sampled sessions may reach the screens than the
+  planning assumed), and a command before the first edit or agent launch is an earlier action shown on screen 2.
 - **Where:** only in the owner's own interactive terminal, outside Claude Code and CI. The tool refuses when stdin or
   stdout is not a terminal or when `CLAUDECODE`, `CLAUDE_CODE_SESSION_ID` or `CI` is set; strips terminal control
   sequences from rendered text; clears the screen and scrollback between screens and at exit; never writes rendered
@@ -297,7 +340,11 @@ each reading again without sessions started before this protocol is frozen (§9 
      nox-mem call gets the same block at a position drawn by the HMAC, so a gap does not reveal a search. **N3,
      local alternative:** could the agent have found it without nox-mem (repository, auto-loaded memory files, git
      history)? **N2b, owner believes it was in nox-mem then:** a belief, not existence. **X:** did the owner ask for
-     memory before the decision? (N3, N2b: yes / no / unsure; X: yes / no.)
+     memory before the decision? (N3, N2b: yes / no / unsure; X: yes / no.) Declared limit of the block (Amendment 2
+     voice check): it masks the nox-mem records themselves, not content another tool reproduces. A nox-mem result
+     copied into a later call's argument (a Bash command between the search and the decision, say) stays visible
+     here and can reveal the search before N3, N2b and X are given; since Amendment 2 more such calls come before the
+     decision. Not corrected; declared in the census report.
   3. Reveal: the decision, whether and when the agent searched, the exposure and what nox-mem delivered. **Q,
      delivered memory had what was needed:** yes / partly / no / not applicable. Descriptive; blind to the §6 arm,
      not to list length.
@@ -312,7 +359,9 @@ each reading again without sessions started before this protocol is frozen (§9 
   prints "<3"; a second cell in the same row and column is suppressed whenever a margin or another table would let the
   first be recovered by subtraction, and a margin is printed only if no suppressed cell can be recovered from it.
 - **Precision, plainly:** the census describes the window's eligible sessions; it is not extrapolated to other weeks.
-  At 60 labelled sessions with an index decision the prevalence of N1 = yes is within about ±13 pp at worst (normal
+  Planning made before Amendment 2 and not recomputed (illustrative only; the eligible and labelled denominators are
+  reported as observed, and fewer sessions may have an index decision now, §4):
+  at 60 labelled sessions with an index decision the prevalence of N1 = yes is within about ±13 pp at worst (normal
   half-width at p = 0.5, key `prevalence_halfwidth_normal_p50`; 6 of 60: Wilson [0.047, 0.201]); at 10% need there are
   about 6 needed sessions, and 3 of 6 timely gives [0.118, 0.882] (`census`). Sessions of one project and nearby days
   are correlated, so the intervals are nominal; each batch is also shown alone.
@@ -490,11 +539,11 @@ proposals are inputs to it, not decisions:
 6. **Nothing new** (v2.2 drafting, 2026-12-13): the round-3 corrections were written and tested on synthetic fixtures
    only; no transcript, MCP log or F4 record was read.
 
-### 9.2 F4: the comparator, extracted early under a lock; F4-v1 and F4-v2
+### 9.2 F4: the comparator, extracted early under a lock; F4-v1 to F4-v4
 
 The owner approved F4 on 2026-12-13 14:04 BRT with a lock: the extractor, its schema and its rules are registered
-here by sha256 before extraction, in a commit pushed before the run. Two versions are registered, and neither table
-is ever edited.
+here by sha256 before extraction, in a commit pushed before the run. Four versions are registered (F4-v1 to F4-v4;
+the last by Amendment 2), and no table is ever edited. The reading uses F4-v4 records only (below).
 
 **F4-v1**, registered in v2.1 at the package path (commit `676a346e` of the pre-registration branch, pushed before
 the run; after a squash merge it stays reachable through the pull request's ref) and run once. The same bytes are
@@ -515,8 +564,8 @@ unchanged, byte for byte:
 | `f0_record.schema.json` | `70aff9b11db6bb5250d2051273969d4b18d040a21b0588754efe8d856717755b` |
 | `f0_rules.json` | `41b722d91de9a082a87cda74e07b99b4d94ca58a633802122729499828c6437c` |
 
-`tests/test_f0_extract.py` checks the two versions separately (`RegistrationLockTest`): the F4-v1 hashes are also
-pinned in the test, so neither its rows nor its copies can move with a later edit, and the F4-v2 rows must match the
+`tests/test_f0_extract.py` checks each version separately (`RegistrationLockTest`; four since Amendment 2, below):
+the F4-v1 hashes are also pinned in the test, so neither its rows nor its copies can move with a later edit, and the F4-v2 rows must match the
 files at the package path. `ConformityV2Tests` run both versions on the same synthetic fixtures and show each
 divergence in the table below. Under the lock:
 
@@ -528,7 +577,9 @@ divergence in the table below. Under the lock:
   blind on a synthetic fixture or by a stage-0 check; new version, regression test, new sha256s registered here
   before it runs, earlier version and hashes kept, affected fields void) is allowed; a failed sentinel test is fixed
   the same way. An **amendment** of the design, a threshold, F1-F9 or §10 is barred; were one ever made, §12 would
-  record it as adaptive;
+  record it as adaptive. Amendment 2 (§12) is that record and the one registered exception: dated, the owner's,
+  made before any outcome aggregate of the registered reading was consulted, adaptive to the stage-0 item-6
+  calibration counts only, and no licence for any later amendment of the design;
 - a failed stage-0 check voids the affected fields (§3); pilot sessions are excluded (§3);
 - every session started in the comparator period gets a record (all strata and exposure classes, lost ones
   included), so the count of records is not an outcome.
@@ -546,12 +597,14 @@ divergence in the table below. Under the lock:
 
 The last two corrections can change any field of some session, and which sessions cannot be known without reading
 them, so **F4-v1 is void as a whole for outcomes**: its records, manifest, second copy and hashes are kept as the
-record of what ran, and no rate is ever read from them. **F4-v2 re-extraction:** only after the freeze and stage 0,
-blind and under the same lock, `extract --period comparator` runs F4-v2 over every comparator session still on disk
-(planned with the 2026-12-20 run, §3). A session with an F4-v1 record and no F4-v2 record is counted **lost (pruned
-before F4-v2)**, by session id alone, after the freeze. The 30-day retention (§9.1 item 4) makes that loss grow by
-about one comparator day for each day the run comes after 2026-12-17. The reading uses F4-v2 records only; the
-versions are never chosen between, field by field or whole, on observed rates.
+record of what ran, and no rate is ever read from them. **Comparator re-extraction** (written for F4-v2 in v2.2; the
+registered extractor is F4-v4 since Amendment 2, below): only after the freeze and stage 0, blind and under the same
+lock, `extract --period comparator` runs F4-v4 over every comparator session still on disk (planned with the
+2026-12-20 run, §3). A session with an F4-v1 record and no F4-v4 record is counted **lost (pruned before the
+re-extraction)**, by session id alone, after the freeze. The 30-day retention (§9.1 item 4) makes that loss grow by
+about one comparator day for each day the run comes after 2026-12-17. The reading uses F4-v4 records only; F4-v1 is
+void for outcomes, and F4-v2 and F4-v3 never wrote records. The versions are never chosen between, field by field or
+whole, on observed rates.
 
 **Run receipt, 2026-12-13 (F4-v1; text as in v2.1).** Registration commit `676a346e` pushed before the run.
 `freeze-digest` found exactly one block of 1,761 characters in the pre-loss client records and wrote its digest to
@@ -563,7 +616,8 @@ records were not opened. Sessions started after 2026-12-12 17:24:55 UTC had not 
 2026-12-20 run completes them (§3).
 
 **Since the receipt (v2.2):** nothing has run. Round 3 read only synthetic fixtures; the F4-v1 records, manifest and
-copies were not opened. The 2026-12-20 run is F4-v2 and re-extracts the whole comparator (above).
+copies were not opened. The 2026-12-20 run re-extracts the whole comparator (above) with F4-v4, the extractor
+registered last (Amendment 2).
 
 **F4-v3**, the conformity correction of F4-v2 after stage 0 item 6 failed (§3; the predicate in §4; the record in
 §12), registered here before it runs. The schema is unchanged, byte for byte. F4-v2's three files are kept byte for
@@ -586,25 +640,62 @@ the F4-v3 rows must match the package files. The item-6 viewer refuses unless th
 release registered here, writes that release and the three hashes into its counts file, and
 `stage0_checks.py status` reports an item-6 pass as `stale` once any of the three files changes.
 
+**F4-v4**, the extractor of Amendment 2 (§4, §12), registered here before it runs. The rules are unchanged, byte for
+byte; the schema is `f0-record.v3`. F4-v3's three files are kept byte for byte in `f4-v3/`; the F4-v3 table above
+names the package path where they were registered:
+
+| file | sha256 |
+|---|---|
+| `f0_extract.py` | `e64c4dae528c9690031cad62f5f150622ca152cba9fed2eb3a80c16294473707` |
+| `f0_record.schema.json` | `1966570d4e66a82b1254799625a911eb539c0d8fdf44bd5dead86b93fd013fa1` |
+| `f0_rules.json` | `d2d19030313a4a72f2a3d2e406ae77a60dd04a399c83a2538fb271ebfddb3b49` |
+
+F4-v3 never wrote a record: its classifier ran only in memory, inside the stage-0 viewer (the item-6 re-check,
+round 1). F4-v4 emits the primary index decision of §4 in `index_kind` (now only `edit`, `agent` or `none`) and its
+bound fields (`exposure_at_index`, `timely_attempted`, `timely_executed`, `timely_delivered`), and F4-v3's
+predicate, unchanged, in five new fields (`index_kind_broad`, `exposure_at_index_broad`, `timely_attempted_broad`,
+`timely_executed_broad`, `timely_delivered_broad`); every other field is equal to F4-v3's on the same fixtures, and
+the five broad fields equal F4-v3's index fields (`AmendmentTwoTests`). Every run that §3 and this section call F4-v2
+or F4-v3 (the comparator re-extraction and the window runs) is F4-v4 from this registration, under the same lock;
+F4-v3 is never run on real data. `RegistrationLockTest` checks the four versions separately: the F4-v1, F4-v2 and
+F4-v3 hashes are pinned in the test and checked against `f4-v1/`, `f4-v2/` and `f4-v3/`; the F4-v4 hashes are pinned
+in the test too, so this table, the pinned values and the package files must agree and cannot move together. The
+commit that registers them is merged on `main` before any F4-v4 run. The item-6 viewer and the census use F4-v4's
+primary decision. `extract` refuses before opening any source unless `stage0_checks.py status` passes every item and
+a trace-preflight pass receipt exists from the same UTC day (§3, §8); item 6 passes only through a re-check of round
+2 or later with 20 labels, ≥ 19 agreements and the three hashes of this table (§12, Amendment 2). Round 2 is pending.
+
 ## 10. What this cannot show, and what it feeds
 
 **Cannot show:** that a search changes a decision (U's question); that T2 causes any rate (before/after, no
 concurrent control, changing task mix and season; **[OWNER] F5**); other users, clients or models; need in worker
-sessions or after the first index decision; coverage when need is rare; that limit 10 improves decisions; the
-brief's value or the harm of removing it.
+sessions or after the first index decision; need at a command or an MCP tool that came before the first edit or
+agent launch (the index decision, §4; only P_timely_broad looks there, as sensitivity); coverage when need is rare;
+that limit 10 improves decisions; the brief's value or the harm of removing it.
 
 **Regions, fixed now.** Each reading is placed by its one-sided 95% exact bound wholly on one side of a pre-declared
 line; anything else is **inconclusive: no priority change**. Every region reads only its one-sided bound; no point
 criterion enters a region. Denominators: census sessions labelled N1 = yes or no ("unsure" left out, then counted as
 yes as a sensitivity reading; `not_applicable_no_index` left out of both, §5); for timely search, N1 = yes sessions
-with exposure verified at the index decision; for adoption, window owner sessions with horizon exposure verified. The
-counts that reach each region are in `f0-planning-2026-12-13.json`, `decision_regions_one_sided_95` (for example, at
-60 labelled sessions N1 is below 0.10 only at ≤ 1 yes and above it only at ≥ 11).
+with exposure verified at the index decision (§4, Amendment 2; P_timely_broad never enters a region); for adoption,
+window owner sessions with horizon exposure verified. The counts that reach each region are in
+`f0-planning-2026-12-13.json`, `decision_regions_one_sided_95` (for example, at 60 labelled sessions N1 is below 0.10
+only at ≤ 1 yes and above it only at ≥ 11). That planning predates Amendment 2 and was not recomputed: its numbers
+are illustrative, and the eligible and labelled denominators are reported as observed.
+
+**The event and the populations since Amendment 2 (§4, §12).** The index decision is the session's first own Edit,
+Write, MultiEdit, NotebookEdit, Agent or Task within the horizon. R1 reads need at that event among census sessions
+that have one; R2 reads timely-delivered search among the N1 = yes sessions at that event with exposure verified
+there. "Timely" means before that first edit, write or agent launch and may come after an earlier command or MCP
+write, so R2 is not "search before the session's first change". Both are conditional populations, narrower than in
+v2.2. Their lines, 0.10 and 1/3, are kept as prioritization lines for these populations by the owner's decision
+(no new threshold, none moved). P_timely_broad examines only the timing of search against the broad proxy; it never
+measures need at a command or an MCP tool and never enters a region.
 
 | reading | line | below (upper bound < line) | above (lower bound ≥ line) |
 |---|---|---|---|
-| R1: N1 = yes, need at the first index decision (sessions with one) | 0.10 | need at the first index decision is rare in this window | need at the first index decision is common in this window |
-| R2: timely-delivered search among needed, verified sessions | 1/3 | timely search is rare where need was found | timely search is not rare where need was found |
+| R1: N1 = yes, need at the first index decision, i.e. the first edit, write or agent launch (sessions with one) | 0.10 | need at the first index decision is rare in this window | need at the first index decision is common in this window |
+| R2: timely-delivered search among sessions with N1 = yes at the index decision and exposure verified there | 1/3 | timely search is rare where need was found at that event | timely search is not rare where need was found at that event |
 | R3: adoption, P_any of verified owner sessions | 0.20 | adoption below the historical threshold | adoption at or above the historical threshold |
 | R4: excess, P_any of verified owner sessions | 0.80 | (none) | excess, which takes precedence over R3's label |
 
@@ -614,9 +705,10 @@ region label.
 
 **Feeds**, as prioritization hypotheses the owner weighs and records as a later judgement, never automatic:
 
-- R1 above and R2 below: triggering is a candidate bottleneck where need exists; a checkpoint study (C against B)
-  from `U-DESIGN-NOTES.md` becomes a candidate, with the census prevalence in its net-effect check (at +15 pp on need
-  and −2 pp elsewhere, break-even need 11.8%, `u_inputs`);
+- R1 above and R2 below: triggering is a candidate bottleneck where need exists at the index decision; a checkpoint
+  study (C against B) from `U-DESIGN-NOTES.md` becomes a candidate, with the census prevalence in its net-effect check
+  (at +15 pp on need and −2 pp elsewhere, break-even need 11.8%, `u_inputs`) only for a checkpoint at that same event
+  and on the same denominator (need at the first edit, write or agent launch, among sessions with one);
 - R1 above and R2 above: triggering is not shown to be the bottleneck; a trigger study is not prioritized on this
   reading;
 - R1 below: need at the first index decision is rare in this window; alone it does not lower U's priority (need may
@@ -651,6 +743,7 @@ Recorded 2026-12-13 14:04 BRT ("aceita td pode seguir como sugeriu"), after voic
 | v2 → v2.1 | 2026-12-13: voice round 2 on v2 (all three "freeze after changes") and the owner's decisions at 14:04 BRT. Every required change below; voice numbers are the items of each final list (Codex 1-19, Grok `required_changes` 1-11, Kimi §6 1-8). Raw opinions and receipts stay outside the repository (`~/Backups/prereg-memory-utility-2026-12-13/voices-v1/` and `voices-v2/`); in round 1 copies also sat untracked in the main clone's `review-utilidade/`, which is never committed. |
 | v2.1 → v2.2 | 2026-12-13: voice round 3 on v2.1 (Codex, Grok, Kimi: all "freeze after the listed changes"), the short check of the sequence the owner approved at 14:04 BRT. Their union below, except one conflicting request left to the owner. Voice numbers: Codex §5 items 1-10 (§n.m for a section of its opinion); Grok `required_changes` 1-5 and `findings` f1-f9; Kimi §5 items 1-8 (§2.n for its errors). Raw opinions and receipts in `~/Backups/prereg-memory-utility-2026-12-13/voices-v21/`, outside the repository. |
 | v2.2, F4-v3 | 2026-12-14: conformity correction (§3) of the index-decision predicate after stage 0 item 6 failed; extractor and rules registered as F4-v3 (§9.2), predicate and directions in §4; item 6 re-checked on 20 new owner sessions. Also recorded: the declared departures of the live limit arm and V-shadow observer, with the two hashes §5 and §6 required. No design, threshold, F1-F9 or §10 change. Details below. |
+| v2.2 → v2.3, Amendment 2 | 2026-12-14: the owner's decision ("B", 02:30 UTC) after the item-6 re-check failed (2 of 20) reopened v2.2 for one change, the registered exception to the bar on design amendments (§3, §9.2). The index decision becomes the first own edit, write or agent launch (§4); F4-v3's (a)-(d) predicate is kept as the secondary broad index decision, read only as the P_timely_broad sensitivity. The event and the populations of P_timely, R1 and R2 change; F1-F9 and every numeric threshold do not. Extractor F4-v4 registered (§9.2); `extract` gated on stage 0 and a same-day trace preflight; item 6 re-checked on 20 new owner sessions (round 2, pending). No outcome aggregate of the registered reading was consulted. Checked by Codex, Grok and Kimi before merge, and refrozen as v2.3. Details below. |
 
 **v2 → v2.1, change by change:**
 
@@ -835,3 +928,115 @@ here, with two hashes that §5 and §6 required and no frozen text carried:
 
 `VSHADOW.md` departures 3-5 (live sessions, two added run classes, and the expected-run denominator, inventory and
 cost that the observer does not compute) stay declared there.
+
+**Amendment 2 (2026-12-14): the index decision is the owner's criterion; v2.2 reopened for it and refrozen as
+v2.3.**
+
+- *What failed, and what is evidence.* The item-6 re-check of F4-v3 (round 1) was labelled on 2026-12-14 at
+  02:20:12 UTC: 2 of 20 agreed, below 19. Relations: the owner's pick later than the classifier's 13, the owner saw
+  none where the classifier had one 5, the same 2. The owner's picks by kind: an edit or a write 12, an agent launch
+  3, none 5; never a command and never an MCP tool. The classifier's: a command 16, the rest an MCP write or a Write.
+  In the 18 disagreements the classifier had taken an earlier command or MCP tool: `mkdir` 3, a script run 4, and
+  fewer than 3 each of `npm install`, `ssh`, the MCP tool `update_plan`, `uv`, `wt`, `defaults`, `cat` with a
+  redirection and `git fetch`. Some are ambiguous by nature (the script runs, `ssh`, `update_plan`: whether they
+  change anything cannot be decided from the call); the rest include writes F4-v3 counted as unambiguous (`mkdir`,
+  `npm install`, `git fetch`), which the owner, labelling, did not count either. Counts file in the data directory,
+  closed categories only, no text; here a category count below 3 prints as "fewer than 3" (counts privacy). Round 1
+  is the evidence about the owner's criterion. The first check (F4-v2, 1 of 20) is not: its relations ran the other
+  way (the owner's pick earlier than the classifier's in 13, later in 5), and it stored no category of the owner's
+  pick.
+- *Decision.* Asked on 2026-12-14 "comando conta como «agir»? A. Comando conta (protocolo como está) … B. Só conta
+  editar ou escrever arquivo e lançar agente, o critério que você aplicou nas 20 … emenda 2 ao protocolo congelado,
+  datada, antes de qualquer resultado ser lido, com conferência rápida das vozes", the owner answered «B» at 02:30
+  UTC (23:30 BRT on 2026-12-13).
+- *Why.* Round 1 showed the owner applying a narrower criterion than the screen stated: in all 20 labels he picked
+  an edit, a write, an agent launch or nothing, while the broad predicate took commands and MCP tools, some ambiguous
+  by nature and some unambiguous writes he did not count. A third correction of the command list would keep
+  calibrating a classifier against a criterion the owner, labelling, did not apply; the narrower event is his own,
+  is extracted mechanically, and leaves no judgement in the classifier. This changes the construct, not a
+  classifier's error: v2.2's §4 counted commands and MCP writes on purpose, so it is an amendment, not a conformity
+  correction (§3).
+- *Change.* §4: the index decision is the session's first own tool use within the horizon among (a) Edit, Write,
+  MultiEdit, NotebookEdit and (b) Agent or Task; no command and no MCP tool counts. The previous (a)-(d) predicate
+  (F4-v3: the closed Bash list and the MCP write tokens included) is kept, unchanged, as the **broad index
+  decision**: P_timely_broad and the timely-broad levels, printed as a sensitivity reading only, never in §10's
+  regions, the 2026-11-08 labels or the census; it examines the timing of search, never need. The estimand changes:
+  the event (the first edit, write or agent launch, not the first change of any kind); the denominator of P_timely
+  and the populations of N1, R1 and R2 (sessions with that event; a session whose only changes are commands or MCP
+  tools has no index decision); and the direction of P_timely's bias (the decision can come after an earlier command
+  or MCP write, and a search between the two counts as timely, so P_timely is not conservative relative to the broad
+  reading). Every place that uses the index decision now means the primary one: §0, §1 (F0-a, F0-b), §2.4, §4, §5,
+  §10. The planning numbers (`f0-planning-2026-12-13.json`) predate the amendment and are not recomputed; the
+  denominators are reported as observed.
+- *Extractor.* F4-v4 (§9.2): `index_kind` is the primary decision (`edit`, `agent`, `none`) and its four bound fields;
+  five new fields carry the broad one (`index_kind_broad`, `exposure_at_index_broad`, `timely_attempted_broad`,
+  `timely_executed_broad`, `timely_delivered_broad`), equal to F4-v3's index fields on the same fixtures; schema
+  `f0-record.v3`; rules unchanged. `AmendmentTwoTests` show on synthetic sessions that the two decisions differ
+  exactly where the broad one is a command or an MCP write. `extract` refuses before opening any source unless every
+  stage-0 item passes and a trace-preflight pass receipt exists from the same UTC day. The F4-v4 hashes are pinned in
+  `RegistrationLockTest`. F4-v3 is kept in `f4-v3/`. The census and the item-6 viewer use the primary decision.
+- *What item 6 now checks.* The extraction of a mechanical event (the order of the session's own records, the 24 h
+  horizon, sidechains and deduplication) against the owner on new sessions, ≥ 19 of 20. The owner checks his choice
+  in the rendered list; agreement is on the selected call (its record's position and, within one message, its
+  block's position), while timeliness keeps §4's per-message order. `index-recheck --round 2` draws 20 owner sessions
+  outside `pilot-ids.txt` and outside round 1's own list (`recheck-01-ids.txt`; a missing earlier list refuses),
+  ranked by HMAC-SHA256(pilot seed, `recheck-2|<id>`), the sessions that feed no reading first, as in round 1. Its
+  screen asks «Qual é a PRIMEIRA ação do tipo "edita arquivo", "escreve arquivo" ou "lança agente"? 0 = nenhuma nas
+  24 h» and keeps the type column, the pages and `v N`. Item 6 passes only through a re-check of round 2 or later
+  with 20 labels, ≥ 19 agreements and F4-v4's registered hashes; the earlier draws are history. **Round 2 is
+  pending**: until its receipt, stage 0 is not passed, `extract` refuses, and no real data is read. Round 1's 20
+  sessions stay pilot; whether F4-v4 agrees with the owner on them is not computed (they are not scored again, and
+  the counts keep relations and categories, not positions).
+- *Cost to the comparator.* A `--dry-run` of round 2 (counts only, run before the pull request) found 87 comparator
+  owner sessions with a closed horizon still on disk and no drawable owner session that feeds no reading (round 1
+  used them), so round 2 takes its 20 from the comparator and leaves 37 for the comparator reading (round 1 had left
+  57). The 37 are a projection from the draw, before pruning and before the reading's own filters (eligibility,
+  horizon, exposure); the counts file of round 2 records the number at labelling, and pruning lowers it by about one
+  comparator day for each day the re-extraction comes after 2026-12-17 (§9.2).
+- *Before any result, and the exception.* No outcome aggregate of the registered reading (rates, timely levels,
+  exposure classes, census labels) was consulted: the F4-v1 records stay unopened (§9.2), no F4-v2, F4-v3 or F4-v4
+  extraction has run, and no census batch has run. The only aggregates seen were stage-0 calibration counts
+  (agreement relations and closed categories of the picks in 40 pilot sessions, excluded from every reading). §3
+  bars a design amendment "before any aggregate is read", and those counts are aggregates, so this is not a change
+  v2.2 permitted: it is the one registered exception to that bar (§3, §9.2), dated, the owner's, adaptive to the
+  item-6 calibration counts only, and no licence for any later amendment of the design, least of all after an
+  outcome aggregate. The owner's decision reopened v2.2 for this change alone; with the voices' changes applied
+  (below) the protocol is refrozen as v2.3.
+- *Changed and unchanged.* Changed: the event, the denominators of P_timely, R1 and R2, the direction of P_timely's
+  bias, and the N1 population (above); the extractor and the schema, only to represent the primary and broad
+  decisions separately; the stage-0 gate. Unchanged: F1-F9; every numeric threshold (item 6's 19 of 20, and §10's
+  lines 0.10 and 1/3, kept for the new populations); the 2026-11-08 rule; eligibility, strata, the exposure rule, the
+  search levels; the census sampling and seed; the other stage-0 items.
+
+**Amendment 2, voice check (2026-12-14), change by change.** Codex, Grok and Kimi read the pull request: all
+"aprovar após mudanças". Their union is applied below. Voice numbers: Codex items 1-5; Grok's verdict items 1-4 and
+findings F1-F8; Kimi's blockers B1-B4, prioritized findings A1-A2, its answer to the first question (Q1), its required
+changes 1-4 and its judgement points. Raw opinions and receipts stay outside the repository, beside the earlier
+rounds'.
+
+| # | change | voice(s) | section |
+|---|---|---|---|
+| 1 | Item-6 agreement on the selected call: the block's position within its message as tie-break, so a Read and an Edit of one message are two positions; timeliness keeps §4's per-message order; regression test; the view checked against the extractor's own horizon, copied-history, sidechain and duplicate filters on fixtures | Codex 2 | §12, STAGE0.md, `stage0_pilot.py`, tests |
+| 2 | `extract` refuses before opening any source unless every stage-0 item passes and a trace-preflight pass receipt exists from the same UTC day; fixtures for missing receipts, a pending round, a hash mismatch, a short count and a stale trace receipt | Codex 1; Kimi B4 | §3, §9.2, `f0_extract.py`, `stage0_checks.py`, tests |
+| 3 | Item 6 passes only through a re-check of round 2 or later with 20 labels, ≥ 19 agreements and the hashes of the release registered last | Codex 1 | §9.2, §12, STAGE0.md, `stage0_checks.py`, tests |
+| 4 | F4-v4 hashes pinned in the test: the table, the pinned values and the files must agree | Kimi B4 | §9.2, tests |
+| 5 | A missing earlier round's id list refuses the next round (fail-closed) | Kimi A2 | §12, `stage0_pilot.py`, tests |
+| 6 | "Failed the same way" removed: the first failure ran the other way and stored no owner category; round 1 is the evidence and includes unambiguous writes (`mkdir`, `npm install`, `git fetch`) | Grok 1, F2; Codex 5 | §12 |
+| 7 | "Before any outcome existed" and "Only the wording … moved" removed; the change of estimand (event, denominator, direction of P_timely's bias, N1 population) stated; the unchanged list kept to what did not change | Grok 2, F4; Codex 5; Kimi B1, change 2 | §4, §12 |
+| 8 | Amendment 2 named as the one registered exception to the bar in §3 and §9.2, adaptive to item-6 calibration counts only, no licence for later amendments; "no outcome aggregate of the registered reading was consulted" | Grok 3, F5; Codex 5; Kimi Q1, change 1 | §3, §9.2, §12 |
+| 9 | Protocol marked v2.3, refrozen by the owner's decision of 2026-12-14 02:30 UTC | Kimi Q1 | header, §12 |
+| 10 | §9.2 lists four versions; the reading uses F4-v4 records only; the comparator re-extraction and the 2026-12-20 run are F4-v4 | Kimi B2, change 4 | §3, §9.2 |
+| 11 | The event named in §0 and §10; "timely" is before the first edit, write or agent launch and may follow an earlier command or MCP write; R1 (0.10) and R2 (1/3) kept as lines for the conditional populations, no new threshold; R2's label and the feeds worded for that event; U's use of the prevalence conditioned on the same event and denominator; P_timely_broad measures timing only, never need, never in a region | Grok 4, F3; Codex 3; Kimi B1, change 3 | §0, §4, §10 |
+| 12 | The 60-session planning examples marked as pre-amendment and not recomputed | Grok 4, F4; Kimi change 3 | §5, §10 |
+| 13 | `git add` and lower-case SQL identified as F4-v2's misses; P_timely_broad no longer called conservative | Codex 3 | §4 |
+| 14 | Round 2 marked pending; F4-v4 named the operating version; the 37 comparator owner sessions a projection before pruning and filters | Codex 5; Kimi B3 | §3, §12, FEASIBILITY, STAGE0.md |
+| 15 | FEASIBILITY synced: status, built pieces, calendar and conclusion (no "ready to freeze", no F4-v2 run) | Kimi B3, change 4 | FEASIBILITY |
+| 16 | Every MCP pick recorded as `mcp:other` under F4-v4; the exporter refuses a canary MCP name | Codex 4 | STAGE0.md, `stage0_pilot.py`, `stage0_pilot_export.py`, tests |
+| 17 | Declared: the census block masks nox-mem records, not content another tool copies from a nox-mem result, which screen 2 can show | Codex 4 | §5, CENSUS.md |
+| 18 | Counts privacy: the item-6 counts file keeps no pick margin or joint `pairs` cell below 3 (relations, kinds and agreement stay exact); this section prints category counts below 3 as "fewer than 3" | Kimi, judgement point | §12, STAGE0.md, `stage0_pilot_export.py`, tests |
+
+Not applied: Kimi A1 ("the frozen F4-v3 copies are missing"): they were left out of the review diff on purpose and
+are in the pull request byte for byte, checked by `RegistrationLockTest`. Grok F6 asked whether the item-6 comparison
+uses the primary or the broad predicate: the primary (`Rules.index_kind`), as `pick_rule` and the tests show; no
+change. Also fixed while testing: an unclosed receipt file in `stage0_checks.py` could print a `ResourceWarning`
+naming a data-directory path on stderr.

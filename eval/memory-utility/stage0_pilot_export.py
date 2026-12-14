@@ -15,7 +15,12 @@ refused before anything is written, and the refusal names the schema field, neve
 Item 6 labels also carry closed categories of the owner's pick and of the classifier's pick (PROTOCOL
 §12, F4-v3): a built-in tool name from `BUILTINS`, a Bash verb from the closed lists below (never an
 argument, a path or text), or an MCP tool's short name restricted to `[a-z0-9_]{1,48}`; plus which kind
-F4-v3 gives the owner's pick and which rule fired for each pick. A category outside these is refused.
+the registered release gives the owner's pick and which rule fired for each pick. A category outside these
+is refused. The kind lists are the union over releases: F4-v4 (Amendment 2) gives only `edit`, `agent`
+or none, F4-v3 also gave `bash_mutating` and `mcp_write`. Under F4-v4 or later every MCP pick must be
+`mcp:other` (no server's tool name is kept), and the counts file keeps no cell below 3 of the joint
+`pairs` table nor of the two pick margins (Kimi, counts privacy; the relations, kinds and agreement
+stay exact, being the check's result).
 
 Writes, 0600 under 0700 directories, atomically (temporary name, full write, fsync, rename):
     DIR/pilot-ids.txt                          the union of every pilot id, one per line, sorted
@@ -235,6 +240,13 @@ def counts_strata(labels: list) -> dict:
     return {"agree": agree, "unsure": unsure, "confusion": confusion}
 
 
+SMALL = 3  # cells below this are not written (counts privacy, as the census's small-cell rule)
+
+
+def _small(margin: dict) -> dict:
+    return {k: (v if v >= SMALL else "<3") for k, v in margin.items()}
+
+
 def counts_index(labels: list) -> dict:
     relations = {r: 0 for r in INDEX_RELATIONS}
     kinds = {k: 0 for k in INDEX_KINDS}
@@ -251,11 +263,12 @@ def counts_index(labels: list) -> dict:
         key = " | ".join((o["relation"], o["owner_pick"], o["owner_pick_kind"], o["owner_pick_rule"],
                           o["classifier_pick"], o["classifier_rule"]))
         pairs[key] = pairs.get(key, 0) + 1
+    kept = {k: v for k, v in pairs.items() if v >= SMALL}
     return {"agree": relations["same"] + relations["both_none"], "unsure": relations["unsure"],
             "relations": relations, "classifier_kind": kinds, "owner_pick_kind": owner_kinds,
-            "owner_pick": owner_pick, "classifier_pick": classifier_pick,
+            "owner_pick": _small(owner_pick), "classifier_pick": _small(classifier_pick),
             "pairs_key": "relation | owner_pick | owner_pick_kind | owner_pick_rule | classifier_pick | classifier_rule",
-            "pairs": pairs}
+            "pairs": kept, "pairs_suppressed_sessions": sum(v for v in pairs.values() if v < SMALL)}
 
 
 def cmd_counts(data_dir: str, stream) -> int:
@@ -267,13 +280,18 @@ def cmd_counts(data_dir: str, stream) -> int:
     end = check_line(lines[-1], "end")
     fmt = "label_strata" if header["check"] == "strata" else "label_index"
     labels = [check_line(o, fmt) for o in lines[1:-1]]
+    if is_index and int(header["release"].split("v")[1]) >= 4:
+        for o in labels:  # F4-v4 (Codex 4): an MCP pick is never a decision, and no tool name is kept
+            for key in ("owner_pick", "classifier_pick"):
+                if o[key].startswith("mcp:") and o[key] != "mcp:other":
+                    raise Refusal(f"label_index.{key}: category")
     if end["labelled"] != len(labels):
         raise Refusal("end.labelled: mismatch")
     if header["drawn"] != DRAW or len(labels) != DRAW:
         raise Refusal("labels: incomplete check")
     body = counts_strata(labels) if header["check"] == "strata" else counts_index(labels)
     out = {
-        "schema": "stage0-pilot-counts.v2" if is_index else "stage0-pilot-counts.v1",
+        "schema": "stage0-pilot-counts.v3" if is_index else "stage0-pilot-counts.v1",
         "check": header["check"],
         "item": 1 if header["check"] == "strata" else 6,
         "run_utc": header["run_utc"],

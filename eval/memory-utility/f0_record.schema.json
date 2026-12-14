@@ -1,5 +1,5 @@
 {
-  "$id": "f0-record.v2",
+  "$id": "f0-record.v3",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {
@@ -76,6 +76,20 @@
         "null"
       ]
     },
+    "exposure_at_index_broad": {
+      "enum": [
+        "verified",
+        "absent",
+        "other_digest",
+        "unknown",
+        "no_index_decision",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "exposure_horizon": {
       "enum": [
         "verified",
@@ -108,6 +122,18 @@
       ]
     },
     "index_kind": {
+      "enum": [
+        "edit",
+        "agent",
+        "none",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "index_kind_broad": {
       "enum": [
         "edit",
         "agent",
@@ -186,7 +212,7 @@
     },
     "schema_version": {
       "enum": [
-        "f0-record.v2"
+        "f0-record.v3"
       ],
       "type": "string"
     },
@@ -333,13 +359,31 @@
         "null"
       ]
     },
+    "timely_attempted_broad": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "timely_delivered": {
       "type": [
         "boolean",
         "null"
       ]
     },
+    "timely_delivered_broad": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
     "timely_executed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "timely_executed_broad": {
       "type": [
         "boolean",
         "null"
@@ -382,11 +426,13 @@
     "entrypoint_class",
     "exclusion",
     "exposure_at_index",
+    "exposure_at_index_broad",
     "exposure_horizon",
     "files_merged",
     "gets",
     "horizon_complete",
     "index_kind",
+    "index_kind_broad",
     "instruction_deltas",
     "nox_other_calls",
     "period",
@@ -411,13 +457,16 @@
     "stratum",
     "subagent_searches",
     "timely_attempted",
+    "timely_attempted_broad",
     "timely_delivered",
+    "timely_delivered_broad",
     "timely_executed",
+    "timely_executed_broad",
     "tokens_cache_creation",
     "tokens_cache_read",
     "tokens_input",
     "tokens_output"
   ],
-  "title": "F0 per-session record F4-v2 (PROTOCOL.md v2.2 \u00a74, \u00a76, \u00a78): no text field exists",
+  "title": "F0 per-session record F4-v4 (PROTOCOL.md v2.2 \u00a74, \u00a76, \u00a78, Amendment 2): no text field exists",
   "type": "object"
 }

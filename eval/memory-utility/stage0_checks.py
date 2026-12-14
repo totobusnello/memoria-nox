@@ -11,8 +11,14 @@ stdout carries the check's result and counts only.
     stage0_checks.py vps        --data-dir DIR --host H item 7: production host, read-only (host never written)
     stage0_checks.py status     --data-dir DIR [--require-pass]   latest result of items 1-7; with
                                                         --require-pass, exit 1 unless all seven pass;
-                                                        item 6 is `stale` when its pass was labelled with
-                                                        other extractor, rules or schema files
+                                                        item 6 reads only re-checks of round 2 or later
+                                                        (Amendment 2): `pending` without one, `stale`
+                                                        when its pass lacks 20 labels and >= 19 agreements
+                                                        or was labelled with other files than the release
+                                                        registered in PROTOCOL.md §9.2
+
+`extraction_gate` is what `f0_extract.py extract` calls before opening any source (PROTOCOL §3, §8):
+every item must pass and a trace-preflight pass receipt must exist from the same UTC day.
     stage0_checks.py backup     --data-dir DIR --copy-to DIR2       second copy of the stage-0 files
                                                         (PROTOCOL §8), sha256 recomputed at the destination
 
@@ -465,6 +471,36 @@ def latest(paths: list) -> dict | None:
     return best
 
 
+ITEM6_FIRST_ROUND = 2  # Amendment 2 (PROTOCOL §12): only a re-check of round 2 or later can pass item 6
+ITEM6_LABELS, ITEM6_AGREE = 20, 19
+
+
+def _load_all(paths: list) -> list:
+    out = []
+    for p in sorted(paths):
+        try:
+            with open(p, encoding="ascii") as fh:
+                out.append(json.load(fh))
+        except Exception:
+            continue
+    return out
+
+
+def item6_status(st: str) -> tuple:
+    """(result, run_utc) of item 6 under Amendment 2: the earlier draws (the pilot check under F4-v2 and the
+    round-1 re-check under F4-v3) are history; only the latest re-check of round 2 or later counts."""
+    recs = [r for r in _load_all(glob.glob(os.path.join(st, "pilot-index-*.json")))
+            if isinstance(r, dict) and r.get("draw") == "recheck" and isinstance(r.get("round"), int)
+            and not isinstance(r.get("round"), bool) and r["round"] >= ITEM6_FIRST_ROUND]
+    if not recs:
+        return "pending", ""
+    rec = recs[-1]
+    res = rec.get("result", "fail")
+    if res == "pass" and not index_pass_is_current(rec):
+        res = "stale"
+    return (res if res in ("pass", "fail", "stale") else "fail"), rec.get("run_utc", "")
+
+
 def status_table(data_dir: str) -> list:
     st = os.path.join(data_dir, "stage0")
     rows = []
@@ -475,7 +511,8 @@ def status_table(data_dir: str) -> list:
             seen: dict = {}
             for p in sorted(glob.glob(os.path.join(st, "receipt-item2-*.json"))):
                 try:
-                    cs = json.load(open(p, encoding="ascii")).get("case_status", {})
+                    with open(p, encoding="ascii") as fh:  # closed: no ResourceWarning naming a path on stderr
+                        cs = json.load(fh).get("case_status", {})
                 except Exception:
                     continue
                 for c, s in cs.items():
@@ -487,19 +524,49 @@ def status_table(data_dir: str) -> list:
             res = "fail" if "fail" in cases else ("pending" if "pending" in cases else "pass")
             rows.append((2, res, " ".join(f"{c}={s}" for c, s in zip(("reconnected", "resumed", "worker"), cases))))
             continue
+        if item == 6:
+            res, when = item6_status(st)
+            rows.append((6, res, when))
+            continue
         rec = latest(glob.glob(os.path.join(st, pattern)))
         res = rec.get("result", "fail") if rec else "pending"
-        if item == 6 and res == "pass" and not index_pass_is_current(rec):
-            res = "stale"  # passed under other extractor or rules files than the package's (F4-v3, §12)
         rows.append((item, res, rec.get("run_utc", "") if rec else ""))
     return rows
 
 
 def index_pass_is_current(rec: dict) -> bool:
-    """An item-6 pass counts only for the extractor and rules files it was labelled with."""
-    return (rec.get("extractor_sha256") == f0_extract.sha256_file(os.path.abspath(f0_extract.__file__))
-            and rec.get("rules_sha256") == f0_extract.sha256_file(f0_extract.RULES_PATH)
-            and rec.get("schema_sha256") == f0_extract.sha256_file(f0_extract.SCHEMA_PATH))
+    """An item-6 pass counts only with 20 labels and >= 19 agreements, labelled under the release that
+    PROTOCOL.md §9.2 registers last, whose three hashes are also the package files' (Amendment 2, §12)."""
+    import stage0_pilot  # the §9.2 table reader; imported here to keep this module's import light
+    try:
+        release, rows = stage0_pilot.registered_release()
+    except stage0_pilot.Refusal:
+        return False
+    ints = all(isinstance(rec.get(k), int) and not isinstance(rec.get(k), bool) for k in ("labelled", "agree"))
+    have = {"f0_extract.py": f0_extract.sha256_file(os.path.abspath(f0_extract.__file__)),
+            "f0_record.schema.json": f0_extract.sha256_file(f0_extract.SCHEMA_PATH),
+            "f0_rules.json": f0_extract.sha256_file(f0_extract.RULES_PATH)}
+    got = {"f0_extract.py": rec.get("extractor_sha256"), "f0_record.schema.json": rec.get("schema_sha256"),
+           "f0_rules.json": rec.get("rules_sha256")}
+    return (ints and rec["labelled"] == ITEM6_LABELS and rec["agree"] >= ITEM6_AGREE
+            and rec.get("release") == release and rows == have and got == have)
+
+
+def extraction_gate(data_dir: str, now: datetime) -> str | None:
+    """PROTOCOL §3 (stage 0 is fail-closed) and §8 (trace preflight): the reason an extraction must not
+    run, or None. Every stage-0 item must pass, and the latest trace-preflight receipt of this UTC day
+    must be a pass."""
+    if any(res != "pass" for _i, res, _e in status_table(data_dir)):
+        return "stage 0 has not passed (stage0_checks.py status): no real data is read"
+    today = now.astimezone(timezone.utc).date()
+    todays = []
+    for rec in _load_all(glob.glob(os.path.join(data_dir, "stage0", "trace-preflight-*.json"))):
+        when = parse_ts(rec.get("run_utc")) if isinstance(rec, dict) else None
+        if when is not None and when.date() == today and when <= now:
+            todays.append((when, rec.get("result")))
+    if not todays or max(todays)[1] != "pass":
+        return "no trace-preflight pass receipt from this UTC day (PROTOCOL §8)"
+    return None
 
 
 # ── second copy ──────────────────────────────────────────────────────────────────────────
