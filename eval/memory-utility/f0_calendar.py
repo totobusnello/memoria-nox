@@ -33,8 +33,14 @@ After each window or extension extraction, from that run's records (enums and in
 Once, after the 2027-01-04 window run (§3 "Extension, decided once"): from the F4-v4 window records, per
 session the latest with a complete horizon, pilot ids out, the two counts of §3's minimum (owner sessions
 with horizon exposure verified, >= 40; sessions of the 2026-11-08 population with horizon exposure
-verified, >= 20); either unmet -> extend. Counts and decision go to `runs/extension-decision.json`, never
-overwritten; the notification says only yes or no. Extension entries run only after `extend`; after
+verified, >= 20, counted on L5 or pre-arm sessions only, as §4 reads the 2026-11-08 rule: conformity
+correction of 2026-12-14, §12); either unmet -> extend. The arm of each session is the census's own
+(`census.py` of the frozen package: `read_arm_log` on D/shim-arm, `read_live_at` from the deploy receipt,
+`arm_of` with the record's `start_utc`); L10, contaminated, refused_trace and no_log do not count, and a
+missing or malformed log or receipt fails the decision (fail-closed). Those three functions read only
+second-precision UTC times, so the runner's interpreter gives them the chain's result. Counts (the
+2026-11-08 one also by arm) and decision go to `runs/extension-decision.json`, never overwritten; the
+notification says only yes or no. Extension entries run only after `extend`; after
 `no_extension` they are marked not applicable. When every entry is done or not applicable the runner writes
 `runs/closed.json`, unloads its job and removes its plist.
 
@@ -82,6 +88,13 @@ WEEK = timedelta(days=7)
 MIN_OWNER_VERIFIED = 40  # §3 "Minimum"
 MIN_POP1108_VERIFIED = 20
 CLOSING_WINDOW_RUN = "2027-01-04T14:34:00Z"  # §3: the run that closes the window starts at or after this
+# §3 minimum, 2026-11-08 count: only L5 or pre-arm sessions (§4; conformity correction 2026-12-14, §12).
+# census.arm_of's classes -> the decision's keys; the first two count, the rest are declared and excluded.
+ARM_LOG_DIR = "shim-arm"  # D/shim-arm, the shim's event log (§6), the census's --arm-log
+POP1108_ARMS = {"L5": "l5", "pre_live": "pre_live", "L10": "l10", "contaminated": "contaminated",
+                "refused_trace": "refused_trace", "no_log": "no_log"}
+POP1108_COUNTED = ("l5", "pre_live")
+DECISION_RULE = "owner_verified>=40 and pop_2026_11_08_verified>=20 on l5 or pre_live"
 
 # PROTOCOL §3 "Calendar", closed. (UTC date, period, what the run is for.)
 CALENDAR = (
@@ -226,7 +239,7 @@ def load_json(path: str):
 
 _SAFE_STR = (UTC_RE, DAY_RE, KEY_RE, RECORDS_RE, MANIFEST_RE, SCHEMA_RE, VERSION_RE,
              re.compile(r"^[a-z0-9_]{1,40}$"), re.compile(r"^[0-9a-f]{40}$"),
-             re.compile(r"^owner_verified>=40 and pop_2026_11_08_verified>=20$"))
+             re.compile(r"^owner_verified>=40 and pop_2026_11_08_verified>=20 on l5 or pre_live$"))
 
 
 def closed(obj, path: str = "receipt") -> None:
@@ -270,6 +283,23 @@ def read_pilot(data_dir: str) -> set:
                 raise StepFailed("decision")
             out.add(s)
     return out
+
+
+def load_census(pkg: str):
+    """`census.py` of the frozen package (checked against its manifest at the tick's health check), for §6's
+    reading of the arm: `read_arm_log`, `read_live_at`, `arm_of`. It imports `f0_extract` and `stage0_pilot`
+    from the same package; the path is restored afterwards."""
+    import importlib.util
+    saved = list(sys.path)
+    try:
+        spec = importlib.util.spec_from_file_location("f0_calendar_census", os.path.join(pkg, "census.py"))
+        if spec is None or spec.loader is None:
+            raise ImportError("census.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path[:] = saved
+    return mod
 
 
 def package_files(pkg: str) -> dict:
@@ -483,6 +513,23 @@ class Runner:
                 "delta_flag": with_deltas == 0, "t2_lost_seen": t2}
 
     # §3 extension decision --------------------------------------------------------------------------
+    def read_arms(self):
+        """(arm_of, parse_ts, events, live_at): §6's arm per session as the census reads it (`census.py`
+        cmd_batch: `arm_of(events, sid, parse_ts(record start_utc), live_at)`). Fail-closed: census.py that
+        cannot be loaded, a missing or malformed shim log (D/shim-arm) or deploy receipt fails the decision."""
+        try:
+            census = load_census(self.pkg)
+        except Exception:
+            raise StepFailed("decision")
+        try:
+            events = census.read_arm_log(os.path.join(self.d, ARM_LOG_DIR))
+            live_at = census.read_live_at(self.d)
+        except census.Refusal:
+            raise StepFailed("decision")
+        if events is None:
+            raise StepFailed("decision")
+        return census.arm_of, census.parse_ts, events, live_at
+
     def decide(self) -> dict:
         runs = []
         for p in glob.glob(os.path.join(self.d, "f0-window-*.manifest.json")):
@@ -515,11 +562,26 @@ class Runner:
         pilot = read_pilot(self.d)
         kept = [r for sid, r in latest.items() if sid not in pilot]
         owner_v = sum(1 for r in kept if r.get("stratum") == "owner" and r.get("exposure_horizon") == "verified")
-        pop_v = sum(1 for r in kept if r.get("pop_2026_11_08") is True and r.get("exposure_horizon") == "verified")
+        # 2026-11-08 population: L5 or pre-arm sessions only (§4: the L10 arm changes the delivered size, so the
+        # rule never reads an L10 session); conformity correction of 2026-12-14 (§12), toward extension.
+        arm_of, parse_ts, events, live_at = self.read_arms()
+        by_arm = {k: 0 for k in POP1108_ARMS.values()}
+        for r in kept:
+            if r.get("pop_2026_11_08") is not True or r.get("exposure_horizon") != "verified":
+                continue
+            start = parse_ts(r.get("start_utc"))
+            if start is None:
+                raise StepFailed("decision")
+            arm = arm_of(events, r["session_id"], start, live_at)
+            if arm not in POP1108_ARMS:  # e.g. not_live: the log was read, so this cannot be
+                raise StepFailed("decision")
+            by_arm[POP1108_ARMS[arm]] += 1
+        pop_v = sum(by_arm[k] for k in POP1108_COUNTED)
         met = owner_v >= MIN_OWNER_VERIFIED and pop_v >= MIN_POP1108_VERIFIED
-        return {"schema": "f0-calendar-extension-decision.v1", "decided_utc": fmt(self.now),
-                "rule": "owner_verified>=40 and pop_2026_11_08_verified>=20", "window_runs": len(runs),
+        return {"schema": "f0-calendar-extension-decision.v2", "decided_utc": fmt(self.now),
+                "rule": DECISION_RULE, "window_runs": len(runs),
                 "owner_verified": owner_v, "pop_2026_11_08_verified": pop_v,
+                "pop_2026_11_08_verified_by_arm": by_arm,
                 "decision": "no_extension" if met else "extend"}
 
     # notifications ----------------------------------------------------------------------------------
@@ -824,7 +886,8 @@ def dry_run(args) -> int:
         if period in CHECKED_PERIODS and any(r.status == "due" for r in group):
             print("    then             §8 delta week and §3 T2 check on this run's records (counts, booleans)")
         if any(r.key == DECISION_KEY for r in group):
-            print("    then             §3 extension decision, once (owner_verified >= 40 and pop_2026_11_08_verified >= 20)")
+            print("    then             §3 extension decision, once (owner_verified >= 40 and pop_2026_11_08_verified >= 20,"
+                  " the latter on L5 or pre-arm sessions only, arm read as the census reads it from shim-arm)")
     if not any_due:
         print("  would run: nothing")
     return 0

@@ -66,11 +66,15 @@ are not in the table.
 - **§3 extension decision, once, after the 2027-01-04 run:** from every F4-v4 window run (the latest must start at
   or after 2027-01-04 14:34 UTC), per session the latest record with a complete horizon, pilot ids out:
   `owner_verified` (owner stratum, horizon exposure verified) and `pop_2026_11_08_verified` (2026-11-08
-  population, all strata, horizon exposure verified). The minimum is met when both reach §3's thresholds (40 and
-  20); otherwise `extend`. Declared reading: §3 states the minimum without §4's restriction of the 2026-11-08 rule
-  to L5 or pre-arm sessions, so the count does not apply it; a stricter reading could only lower that count.
-  Counts and decision go to `runs/extension-decision.json` (never rewritten); the notification says only yes or
-  no. After `no_extension` the three extension entries are marked not applicable and the calendar closes.
+  population, all strata, horizon exposure verified, **in arm L5 or started before the arm went live only**, as §4
+  reads the 2026-11-08 rule). The minimum is met when both reach §3's thresholds (40 and 20); otherwise `extend`.
+  The arm is the census's: `census.py` of the frozen package reads `~/memory-utility-data/shim-arm` and
+  `limit-arm-deploy.json` (`read_arm_log`, `read_live_at`) and classifies each session with `arm_of` and the
+  record's `start_utc`; L10, contaminated, `refused_trace` and `no_log` do not count and are listed apart
+  (`pop_2026_11_08_verified_by_arm`); a missing or malformed log or receipt fails the decision, notified, retried
+  next hour. *2026-12-14, conformity correction (PROTOCOL §12, the owner's decision of 10:55 BRT): until then the
+  runner counted every arm; the change can only lower the count, toward the extension.* Counts and decision go to
+  `runs/extension-decision.json` (never rewritten); the notification says only yes or no. After `no_extension` the three extension entries are marked not applicable and the calendar closes.
 
 ## Not covered here
 
@@ -85,7 +89,7 @@ closing run starts before 14:34 UTC cannot arise here (due from 15:00).
 |---|---|
 | `runs/receipt-<UTC>.json` | one per tick that ran, failed or marked something: health, interpreter version, per entry: result, stage, exit code, late, records written, records file, the §8 and §3 checks |
 | `runs/extracted-<date>-<period>.json`, `runs/done-…`, `runs/not-applicable-…` | the exactly-once markers |
-| `runs/extension-decision.json` | the two counts, the rule, the number of window runs read and the decision |
+| `runs/extension-decision.json` | schema v2: the two counts (the 2026-11-08 one on L5 or pre-arm, and by arm), the rule, the number of window runs read and the decision |
 | `runs/last-tick.json` | the last tick's time, health and interpreter (not mirrored) |
 | `calendar/pkg/`, `calendar/pkg-manifest.json`, `calendar/install.json` | the frozen package, its hashes, the install (time, source commit, interpreter) |
 | `calendar/launchd/stdout.log`, `stderr.log` | the runner's own lines (counts, results), never a child's output |

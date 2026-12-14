@@ -91,9 +91,23 @@ sys.exit(0)
 
 def rec(sid_n: int, start: str, stratum="owner", exposure="verified", complete=True, pop=True, deltas=1,
         kind="session") -> dict:
-    return {"session_id": "%08x-0000-4000-8000-000000000000" % sid_n, "start_utc": start, "stratum": stratum,
+    return {"session_id": sid(sid_n), "start_utc": start, "stratum": stratum,
             "exposure_horizon": exposure, "horizon_complete": complete, "pop_2026_11_08": pop,
             "instruction_deltas": deltas, "record_kind": kind}
+
+
+def sid(n: int) -> str:
+    return "%08x-0000-4000-8000-000000000000" % n
+
+
+LIVE_AT = "2026-12-13T23:59:54Z"  # the limit arm's go-live (§6, declared departures in §12); inside the window
+PRE_ARM = "2026-12-13T20:00:00Z"  # a window start before it
+POST_ARM = "2026-12-20T10:00:00Z"
+
+
+def l5_spawns(recs) -> list:
+    """Every record's session spawned in arm L5 (the shim's `spawn` event writes no limit)."""
+    return [(r["session_id"], "L5", "spawn", None) for r in recs]
 
 
 class Env:
@@ -106,10 +120,13 @@ class Env:
         self.pkg = os.path.join(self.root, "pkg")
         self.bin = os.path.join(self.root, "bin")
         self.plists = os.path.join(self.root, "LaunchAgents")
+        self.arm_seq = 0
         for p in (self.d, self.pkg, self.bin, self.plists, os.path.join(self.pkg, "tests")):
             os.makedirs(p)
-        shutil.copy(os.path.join(PKG, "f0_rules.json"), self.pkg)
-        for name in ("f0_extract.py", "stage0_checks.py", "trace_preflight.py", os.path.join("tests", "t.py")):
+        # real: the rules, and census.py with its imports (the decision reads §6's arm through it)
+        for name in ("f0_rules.json", "census.py", "f0_extract.py", "stage0_pilot.py", "stage0_pilot_export.py"):
+            shutil.copy(os.path.join(PKG, name), self.pkg)
+        for name in ("stage0_checks.py", "trace_preflight.py", os.path.join("tests", "t.py")):
             with open(os.path.join(self.pkg, name), "w") as fh:
                 fh.write("# fake\n")
         self.python = self._script("python", FAKE_PY.replace("{exe}", sys.executable))
@@ -184,6 +201,27 @@ class Env:
         with open(os.path.join(self.d, "runs", f"{kind}-{key}.json"), "w") as fh:
             json.dump(body, fh)
 
+    def arm_log(self, events, live_at=LIVE_AT):
+        """The shim's arm log as the shim writes it (§6; the format `census.read_arm_log` reads): a 0700
+        directory D/shim-arm, one 0600 file per (session, arm, event, limit), and the deploy receipt."""
+        d = os.path.join(self.d, "shim-arm")
+        os.makedirs(d, exist_ok=True)
+        os.chmod(d, 0o700)
+        for sid, arm, event, limit in events:  # a sequence across calls, so no call overwrites another's file
+            self.arm_seq += 1
+            seq = self.arm_seq
+            t = "2026-12-20T%02d:%02d:%02dZ" % (seq // 3600 % 24, seq // 60 % 60, seq % 60)
+            p = os.path.join(d, "%s-4242-%06d.json" % (t.replace("-", "").replace(":", ""), seq))
+            with open(p, "w", encoding="ascii") as fh:
+                fh.write(json.dumps({"t": t, "session": sid, "arm": arm, "event": event, "limit": limit},
+                                    separators=(",", ":")) + "\n")
+            os.chmod(p, 0o600)
+        if live_at is not None:
+            with open(os.path.join(self.d, "limit-arm-deploy.json"), "w") as fh:
+                json.dump({"live_at": live_at, "pr": 221, "switch": "fixture"}, fh)
+            os.chmod(os.path.join(self.d, "limit-arm-deploy.json"), 0o600)
+        return d
+
     def all_text(self):
         """Every byte written under the data and copy directories, for sentinel scans."""
         chunks = []
@@ -223,7 +261,9 @@ class CalendarTableTests(unittest.TestCase):
         for phrase in ("comparator 2026-12-13 (F4-v1, §9.2) and 2026-12-20", "transition 2026-12-20",
                        "window 2026-12-20, 12-27, 2027-01-03, and 2027-01-04 at or after 14:34 UTC",
                        "extension, if used, 2027-01-10, 01-17, and 2027-01-18 at or after 14:34 UTC",
-                       "≥ 40 window owner sessions with horizon exposure verified; ≥ 20 verified in the 2026-11-08 population"):
+                       "≥ 40 window owner sessions with horizon exposure verified; ≥ 20 verified in the 2026-11-08 population",
+                       "2026-12-14, conformity correction (§12): the ≥ 20 count only sessions in arm L5 or started "
+                       "before the arm went live, as §4 reads the 2026-11-08 rule"):
             self.assertIn(phrase, text)
 
     def test_closing_runs_start_after_the_last_horizon(self):
@@ -277,6 +317,7 @@ class DryRunTests(Base):
             self.assertIn("$NOX_PREFLIGHT_HOST", out)
             if day == "2027-01-04":
                 self.assertIn("§3 extension decision, once", out)
+                self.assertIn("the latter on L5 or pre-arm sessions only", out)
         self.assertEqual(self.env.calls(), [])
         self.assertEqual(self.env.logged("osascript"), [])
         self.assertEqual(sorted(os.listdir(self.env.d)), before)
@@ -524,8 +565,10 @@ class DecisionTests(Base):
         for d, p, _ in fc.CALENDAR:
             if d < "2027-01-04":
                 self.env.mark("done", f"{d}-{p}")
+        self.env.arm_log([])
 
     def window_records(self, owner_verified, pop_verified):
+        """Every session in arm L5 (the shim log is written here), so the 2026-11-08 count is the old one."""
         recs, n = [], 0
         for _ in range(owner_verified):
             n += 1
@@ -535,7 +578,146 @@ class DecisionTests(Base):
             recs.append(rec(n, "2026-12-20T10:00:00Z", stratum="worker"))
         recs.append(rec(900, "2026-12-21T10:00:00Z", exposure="absent", pop=True))
         recs.append(rec(901, "2027-01-03T10:00:00Z", complete=False))
+        self.env.arm_log(l5_spawns(recs))
         return recs
+
+    def decide_on(self, recs):
+        code, out = self.env.tick("2027-01-04T15:05:00Z", run_utc="2027-01-04T15:05:10Z", records={"window": recs})
+        found = self.env.runs("extension-decision.json")
+        if not found:
+            return code, out, None
+        with open(found[0]) as fh:
+            return code, out, json.load(fh)
+
+    def mixed_arms(self, l5, pre_arm, l10):
+        """40 owner sessions outside the 2026-11-08 population (L5), so only that count decides; then
+        worker sessions of the population, verified: `l5` in arm L5, `pre_arm` started before the go-live
+        (no log line, the shim's rule) and one that logged `pre_live` on a reconnect, `l10` in arm L10 (one
+        with a default call injected at 10), and one each contaminated (L5 and L10), refused_trace, no_log,
+        plus an L10 session in the population with exposure absent (never counted)."""
+        recs, events, n = [], [], 0
+        for _ in range(40):
+            n += 1
+            recs.append(rec(n, POST_ARM, pop=False))
+            events.append((sid(n), "L5", "spawn", None))
+        for _ in range(l5):
+            n += 1
+            recs.append(rec(n, POST_ARM, stratum="worker"))
+            events.append((sid(n), "L5", "spawn", None))
+            events.append((sid(n), "L5", "default_l5", None))
+        for i in range(pre_arm):
+            n += 1
+            recs.append(rec(n, PRE_ARM, stratum="worker"))
+            if i == 0:
+                events.append((sid(n), "none", "pre_live", None))
+        for i in range(l10):
+            n += 1
+            recs.append(rec(n, POST_ARM, stratum="worker"))
+            events.append((sid(n), "L10", "spawn", None))
+            if i == 0:
+                events.append((sid(n), "L10", "default_injected", 10))
+        n += 1
+        recs.append(rec(n, POST_ARM, stratum="worker"))  # contaminated
+        events += [(sid(n), "L5", "spawn", None), (sid(n), "L10", "default_injected", 10)]
+        n += 1
+        recs.append(rec(n, POST_ARM, stratum="worker"))  # refused_trace
+        events.append((sid(n), "none", "refused_trace", None))
+        n += 1
+        recs.append(rec(n, POST_ARM, stratum="worker"))  # no_log: started after the go-live, no line
+        n += 1
+        recs.append(rec(n, POST_ARM, stratum="worker", exposure="absent"))
+        events.append((sid(n), "L10", "spawn", None))
+        self.env.arm_log(events)
+        return recs
+
+    def test_the_2026_11_08_count_is_l5_or_pre_arm_only(self):
+        # 22 verified sessions of the population, all arms: the literal §3 count would say no_extension; on L5
+        # or pre-arm sessions (§4) they are 8 + 6 = 14, so the minimum is unmet (conformity correction, §12)
+        code, out, dec = self.decide_on(self.mixed_arms(l5=8, pre_arm=6, l10=5))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(dec["schema"], "f0-calendar-extension-decision.v2")
+        self.assertEqual(dec["rule"], fc.DECISION_RULE)
+        self.assertEqual(dec["owner_verified"], 40)
+        self.assertEqual(dec["pop_2026_11_08_verified_by_arm"],
+                         {"l5": 8, "pre_live": 6, "l10": 5, "contaminated": 1, "refused_trace": 1, "no_log": 1})
+        self.assertEqual(sum(dec["pop_2026_11_08_verified_by_arm"].values()), 22)
+        self.assertEqual((dec["pop_2026_11_08_verified"], dec["decision"]), (14, "extend"))
+        self.assertEqual(self.env.runs("not-applicable-*.json"), [])
+        fc.closed(dec)
+
+    def test_l5_and_pre_arm_reaching_20_is_met_whatever_l10_holds(self):
+        code, out, dec = self.decide_on(self.mixed_arms(l5=14, pre_arm=6, l10=9))
+        self.assertEqual(code, 0, out)
+        self.assertEqual(dec["pop_2026_11_08_verified_by_arm"]["l10"], 9)
+        self.assertEqual((dec["pop_2026_11_08_verified"], dec["decision"]), (20, "no_extension"))
+
+    def test_l10_sessions_never_make_up_the_20(self):
+        code, out, dec = self.decide_on(self.mixed_arms(l5=13, pre_arm=6, l10=30))
+        self.assertEqual(code, 0, out)
+        self.assertEqual((dec["pop_2026_11_08_verified"], dec["decision"]), (19, "extend"))
+
+    def test_pre_arm_needs_the_go_live_instant(self):
+        # the same sessions with the go-live moved before their start: without a log line they are no_log
+        recs = self.mixed_arms(l5=0, pre_arm=20, l10=0)
+        self.env.arm_log([], live_at="2026-12-13T19:00:00Z")
+        code, out, dec = self.decide_on(recs)
+        self.assertEqual(dec["pop_2026_11_08_verified_by_arm"]["pre_live"], 1)  # the one that logged pre_live
+        self.assertEqual(dec["pop_2026_11_08_verified_by_arm"]["no_log"], 20)
+        self.assertEqual(dec["decision"], "extend")
+
+    def test_the_decision_fails_closed_without_a_readable_arm_log_or_receipt(self):
+        recs = self.window_records(40, 20)
+        log = os.path.join(self.env.d, "shim-arm")
+        receipt = os.path.join(self.env.d, "limit-arm-deploy.json")
+        stray = os.path.join(log, "notes.txt")
+
+        def breaks(kind):
+            if kind == "no_log_dir":
+                shutil.move(log, log + ".away")
+            elif kind == "open_dir":
+                os.chmod(log, 0o755)
+            elif kind == "stray_file":
+                with open(stray, "w") as fh:
+                    fh.write("x\n")
+                os.chmod(stray, 0o600)
+            elif kind == "no_receipt":
+                shutil.move(receipt, receipt + ".away")
+
+        def repairs(kind):
+            if kind == "no_log_dir":
+                shutil.move(log + ".away", log)
+            elif kind == "open_dir":
+                os.chmod(log, 0o700)
+            elif kind == "stray_file":
+                os.unlink(stray)
+            elif kind == "no_receipt":
+                shutil.move(receipt + ".away", receipt)
+
+        for i, kind in enumerate(("no_log_dir", "open_dir", "stray_file", "no_receipt")):
+            breaks(kind)
+            when = "2027-01-04T%02d:05:00Z" % (15 + i)
+            code, out = self.env.tick(when, run_utc="2027-01-04T15:05:10Z", records={"window": recs})
+            self.assertEqual(code, 1, kind)
+            self.assertEqual(self.env.runs("extension-decision.json"), [], kind)
+            self.assertIsNone(self.env.receipts()[-1]["decision"], kind)
+            repairs(kind)
+        notes = " ".join(a[1] for a in self.env.logged("osascript"))
+        self.assertIn("a decisão de extensão (§3) falhou", notes)
+        code, out = self.env.tick("2027-01-04T19:05:00Z")
+        self.assertEqual(code, 0, out)
+        with open(self.env.runs("extension-decision.json")[0]) as fh:
+            self.assertEqual(json.load(fh)["decision"], "no_extension")
+        self.assertEqual(self.stages(), CHAIN)  # one extraction; the decision retried without extracting again
+
+    def test_every_arm_class_of_the_census_is_mapped(self):
+        import census
+        with open(os.path.join(PKG, "census.py"), encoding="utf-8") as fh:
+            src = fh.read()
+        body = src[src.index("def arm_of("):src.index("# The shim's arm log")]
+        returned = set(re.findall(r'return "([a-z_A-Z0-9]+)"', body)) | {"L5", "L10"}
+        self.assertEqual(returned - {"not_live"}, set(fc.POP1108_ARMS))
+        self.assertEqual(set(fc.POP1108_COUNTED), {"l5", "pre_live"})
+        self.assertEqual(census.arm_of([], sid(1), fc.parse_utc(PRE_ARM), fc.parse_utc(LIVE_AT)), "pre_live")
 
     def test_minimum_met_no_extension_and_the_calendar_closes(self):
         code, out = self.env.tick("2027-01-04T15:05:00Z", run_utc="2027-01-04T15:05:10Z",
