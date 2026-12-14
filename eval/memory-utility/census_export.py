@@ -61,7 +61,7 @@ TRI = ["true", "false", "na"]
 BOOL = ["true", "false"]
 EXP_INDEX = ["verified", "other_digest", "absent", "unknown", "no_index_decision"]
 EXP_HORIZON = ["verified", "absent", "time_varying", "other_digest", "unknown"]
-ARM = ["not_live", "pre_live", "L5", "L10", "contaminated", "no_log"]
+ARM = ["not_live", "pre_live", "L5", "L10", "contaminated", "no_log", "refused_trace"]
 
 # the order of a cell key; labels first, then the computed flags (§5 "Stored")
 KEY = (("n1", N1), ("n3", N3), ("n2b", N2B), ("x", X), ("q", Q), ("n2", N2),

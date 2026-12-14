@@ -63,6 +63,47 @@ def text_of_file(path: str) -> str:
 
 # ── fixtures ─────────────────────────────────────────────────────────────────────────────
 
+_EVENT_CLOCK = [datetime(2026, 12, 14, 0, 0, 0, tzinfo=timezone.utc)]
+
+
+def shim_line(session: str, arm: str, event: str, limit, t: str | None = None) -> dict:
+    """One arm-log line as the shim's `ArmLog.write` builds it: keys in this order, compact JSON."""
+    if t is None:
+        _EVENT_CLOCK[0] += timedelta(seconds=1)
+        t = _EVENT_CLOCK[0].strftime("%Y-%m-%dT%H:%M:%SZ")
+    return {"t": t, "session": session, "arm": arm, "event": event, "limit": limit}
+
+
+def event_name(t: str, pid: int = 4242, seq: int = 0) -> str:
+    return f"{t.replace('-', '').replace(':', '')}-{pid}-{seq:06d}.json"
+
+
+def write_event(d: str, line: dict, name: str | None = None) -> str:
+    """A file as the shim writes it: JSON.stringify (compact, insertion order) plus a newline, 0600."""
+    p = os.path.join(d, name or event_name(line["t"]))
+    with open(p, "w", encoding="ascii") as fh:
+        fh.write(json.dumps(line, separators=(",", ":")) + "\n")
+    os.chmod(p, 0o600)
+    return p
+
+
+def shim_log(parent: str, events: list) -> str:
+    """The shim's log directory (0700) with one 0600 file per (session, arm, event, limit)."""
+    d = os.path.join(parent, "shim-arm")
+    os.makedirs(d, exist_ok=True)
+    os.chmod(d, 0o700)
+    for seq, ev in enumerate(events):
+        line = shim_line(*ev)
+        write_event(d, line, event_name(line["t"], seq=seq))
+    return d
+
+
+def deploy_receipt(data_dir: str, live_at: str) -> None:
+    with open(os.path.join(data_dir, "limit-arm-deploy.json"), "w") as fh:
+        json.dump({"live_at": live_at, "pr": 221, "switch": "fixture"}, fh)
+    os.chmod(os.path.join(data_dir, "limit-arm-deploy.json"), 0o600)
+
+
 def census_session(n: int, root: str, *, search: bool, index: bool = True, worker: bool = False,
                    cwd: str | None = None, command_first: bool = False) -> str:
     """The index decision is an Edit (Amendment 2: edit or agent only); `command_first` puts a mutating
@@ -216,14 +257,118 @@ class SampleTests(unittest.TestCase):
                 census.read_seed(d, reg)                      # malformed
 
     def test_arm_from_the_shim_log(self):
-        log = [{"session_id": sid(1), "arm": "L10", "event": "default_injected"},
-               {"session_id": sid(2), "arm": "L5", "event": "default_l5"},
-               {"session_id": sid(3), "arm": "L5", "event": "spawn"},
-               {"session_id": sid(3), "arm": "L10", "event": "spawn"},
-               {"session_id": sid(4), "arm": None, "event": "pre_live"}]
-        self.assertEqual(census.arm_of(None, sid(1)), "not_live")
-        self.assertEqual([census.arm_of(log, sid(i)) for i in (1, 2, 3, 4, 5)],
-                         ["L10", "L5", "contaminated", "pre_live", "no_log"])
+        with tempfile.TemporaryDirectory() as t:
+            d = shim_log(t, [(sid(1), "L10", "spawn", None), (sid(1), "L10", "default_injected", 10),
+                             (sid(2), "L5", "spawn", None), (sid(2), "L5", "default_l5", None),
+                             (sid(2), "L5", "explicit_passthrough", 7), (sid(2), "L5", "explicit_passthrough", None),
+                             (sid(3), "L5", "spawn", None), (sid(3), "L10", "spawn", None),
+                             (sid(4), "none", "pre_live", None), (sid(5), "none", "refused_trace", None)])
+            with open(os.path.join(d, ".20261214T000000Z-1-000099.tmp"), "w") as fh:  # an in-flight write: skipped
+                fh.write("{")
+            os.chmod(os.path.join(d, ".20261214T000000Z-1-000099.tmp"), 0o600)
+            events = census.read_arm_log(d)
+        self.assertEqual(len(events), 10)
+        live = datetime(2026, 12, 13, 23, 59, 54, tzinfo=timezone.utc)
+        after, before = live + timedelta(hours=1), live - timedelta(hours=1)
+        self.assertEqual(census.arm_of(None, sid(1), after, live), "not_live")
+        self.assertEqual([census.arm_of(events, sid(i), after, live) for i in (1, 2, 3, 4, 5, 6)],
+                         ["L10", "L5", "contaminated", "pre_live", "refused_trace", "no_log"])
+        self.assertEqual(census.arm_of(events, sid(6), before, live), "pre_live")   # older session, no reconnect
+        self.assertEqual(census.arm_of(events, sid(6), live, live), "pre_live")     # the shim's `<=`
+        self.assertEqual(census.arm_of(events, sid(1), before, live), "L10")        # its own events win
+        self.assertTrue(set(census.ARM_EVENT_ARMS) and all(
+            a in ce.ARM for a in ("not_live", "pre_live", "L5", "L10", "contaminated", "no_log", "refused_trace")))
+
+    def test_arm_log_fails_closed(self):
+        good = (sid(1), "L10", "default_injected", 10)
+        g = lambda **kw: dict(shim_line(*good), **kw)  # noqa: E731
+        bad_lines = {
+            "extra key": (g(note=SENTINEL), "keys other than"),
+            "missing key": ({k: v for k, v in g().items() if k != "limit"}, "keys other than"),
+            "session_id instead of session": ({("session_id" if k == "session" else k): v for k, v in g().items()},
+                                              "keys other than"),
+            "bad session": (g(session=SENTINEL), "session outside"),
+            "bad t": (g(t="2026-12-14T00:00:00.123Z"), "t outside"),
+            "unknown event": (g(event=SENTINEL), "outside the shim's enums"),
+            "arm against its event": (g(arm="L5"), "outside the shim's enums"),
+            "none arm on spawn": (shim_line(sid(1), "none", "spawn", None), "outside the shim's enums"),
+            "limit on spawn": (shim_line(sid(1), "L5", "spawn", 10), "limit outside"),
+            "injected limit not 10": (shim_line(sid(1), "L10", "default_injected", 5), "limit outside"),
+            "string limit": (shim_line(sid(1), "L10", "explicit_passthrough", "10"), "limit outside"),
+            "boolean limit": (shim_line(sid(1), "L10", "explicit_passthrough", True), "limit outside"),
+            "limit above the schema": (shim_line(sid(1), "L10", "explicit_passthrough", 1001), "limit outside"),
+        }
+        for why, (line, msg) in bad_lines.items():
+            with tempfile.TemporaryDirectory() as t, self.subTest(why=why):
+                d = shim_log(t, [good])
+                stamp = line.get("t") if census.ARM_UTC_RE.match(str(line.get("t"))) else "2026-12-14T09:00:00Z"
+                write_event(d, line, name=event_name(stamp, seq=1))
+                with self.assertRaises(census.Refusal) as cm:
+                    census.read_arm_log(d)
+                self.assertIn(msg, str(cm.exception))
+                self.assertNotIn(SENTINEL, str(cm.exception))
+        raw_files = {
+            "two lines": ((json.dumps(g()) + "\n") * 2, "exactly one line"),
+            "no final newline": (json.dumps(g()), "exactly one line"),
+            "not JSON": (SENTINEL + "\n", "not JSON"),
+            "a list": ("[1]\n", "keys other than"),
+            "not ASCII": (json.dumps(g())[:-1] + ', "x": "\u00e9"}\n', "not ASCII"),
+            "too large": (json.dumps(g(pad="x" * 600)) + "\n", "not a 0600 event file"),
+        }
+        for why, (body, msg) in raw_files.items():
+            with tempfile.TemporaryDirectory() as t, self.subTest(why=why):
+                d = shim_log(t, [good])
+                p = os.path.join(d, event_name("2026-12-14T09:00:00Z", seq=1))
+                with open(p, "w", encoding="utf-8") as fh:
+                    fh.write(body)
+                os.chmod(p, 0o600)
+                with self.assertRaises(census.Refusal) as cm:
+                    census.read_arm_log(d)
+                self.assertIn(msg, str(cm.exception))
+                self.assertNotIn(SENTINEL, str(cm.exception))
+        with tempfile.TemporaryDirectory() as t:
+            d = shim_log(t, [good])
+            with self.assertRaises(census.Refusal):
+                census.read_arm_log(os.path.join(t, "absent"))                     # missing directory
+            name = os.listdir(d)[0]
+            os.rename(os.path.join(d, name), os.path.join(d, "20261214T000000Z-1-000000.json"))
+            with self.assertRaises(census.Refusal):
+                census.read_arm_log(d)                                             # t differs from the name
+            os.rename(os.path.join(d, "20261214T000000Z-1-000000.json"), os.path.join(d, name))
+            self.assertEqual(len(census.read_arm_log(d)), 1)
+            os.chmod(os.path.join(d, name), 0o644)
+            with self.assertRaises(census.Refusal):
+                census.read_arm_log(d)                                             # not 0600
+            os.chmod(os.path.join(d, name), 0o600)
+            os.chmod(d, 0o755)
+            with self.assertRaises(census.Refusal):
+                census.read_arm_log(d)                                             # directory not 0700
+            os.chmod(d, 0o700)
+            with open(os.path.join(d, "notes.txt"), "w") as fh:
+                fh.write("x")
+            with self.assertRaises(census.Refusal):
+                census.read_arm_log(d)                                             # a foreign file
+            os.unlink(os.path.join(d, "notes.txt"))
+            os.symlink(os.path.join(d, name), os.path.join(d, "20261214T000001Z-1-000002.json"))
+            with self.assertRaises(census.Refusal):
+                census.read_arm_log(d)                                             # a symlink, not a file
+            os.unlink(os.path.join(d, "20261214T000001Z-1-000002.json"))
+            link = os.path.join(t, "link")
+            os.symlink(d, link)
+            with self.assertRaises(census.Refusal):
+                census.read_arm_log(link)                                          # a symlinked directory
+
+    def test_live_at_from_the_deploy_receipt(self):
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(census.Refusal):
+                census.read_live_at(d)
+            for bad in ({"live_at": "2026-12-13 23:59:54"}, {"live_at": None}, [], {"other": 1}):
+                with open(os.path.join(d, census.ARM_DEPLOY), "w") as fh:
+                    json.dump(bad, fh)
+                with self.assertRaises(census.Refusal):
+                    census.read_live_at(d)
+            deploy_receipt(d, "2026-12-13T23:59:54Z")
+            self.assertEqual(census.read_live_at(d), datetime(2026, 12, 13, 23, 59, 54, tzinfo=timezone.utc))
 
 
 # ── unit: what the screens show ──────────────────────────────────────────────────────────
@@ -641,6 +786,40 @@ class ViewerEndToEndTests(unittest.TestCase):
         self.assertEqual(cov["labelled"], len(self.with_index) - 1)
         self.assertEqual(scan_tree(self.data), [])
         del first
+
+    def test_refuses_without_the_arm_log_once_the_arm_is_deployed(self):
+        deploy_receipt(self.data, "2026-11-22T12:35:00Z")
+        rc, out = run_in_pty(self.argv(), "", CLEAN_ENV, timeout=30)
+        self.assertEqual(rc, 3)
+        self.assertIn(b"pass --arm-log", out)
+        self.assertFalse(os.path.exists(os.path.join(self.data, "census")))
+        bad = shim_log(self.tmp.name, [(sid(4), "L10", "spawn", None)])
+        write_event(bad, dict(shim_line(sid(4), "L10", "spawn", None), session_id=sid(4)))  # an extra key
+        rc, out = run_in_pty(self.argv("--arm-log", bad), "", CLEAN_ENV, timeout=30)
+        self.assertEqual(rc, 3)
+        self.assertIn(b"arm log: keys other than", out)
+        self.assertFalse(os.path.exists(os.path.join(self.data, "census")))   # refused before any write
+
+    def test_arm_flags_from_the_shim_log(self):
+        # go-live between sessions 3 (12:30) and 4 (12:40): 1 and 3 are older (pre_live by start, no line),
+        # 2 is older and reconnected (pre_live line), 4 L10, 5 L5, 6 a new session with no line (no_log)
+        deploy_receipt(self.data, "2026-11-22T12:35:00Z")
+        log = shim_log(self.tmp.name, [(sid(2), "none", "pre_live", None), (sid(4), "L10", "spawn", None),
+                                       (sid(4), "L10", "default_injected", 10), (sid(5), "L5", "spawn", None),
+                                       (sid(5), "L5", "default_l5", None)])
+        rc, out = run_in_pty(self.argv("--arm-log", log), "1\n1\n2\n2\n1\n" * len(self.with_index), CLEAN_ENV)
+        self.assertEqual(rc, 0, out[-600:])
+        want = {1: "pre_live", 2: "pre_live", 3: "pre_live", 4: "L10", 5: "L5", 6: "no_log"}
+        got = {}
+        for b in self.state()["batches"].values():
+            for k, n in b["cells"].items():
+                arm = ce.parse_cell_key(k)["arm"]
+                got[arm] = got.get(arm, 0) + n
+        expected = {}
+        for n in self.sampled:
+            expected[want[n]] = expected.get(want[n], 0) + 1
+        self.assertEqual(got, expected)
+        self.assertEqual(scan_tree(self.data), [])
 
     def test_n2_lookup_in_a_dated_copy(self):
         copies = os.path.join(self.tmp.name, "copies")

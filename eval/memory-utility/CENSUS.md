@@ -12,7 +12,8 @@ repository holds code and synthetic fixtures only.
 | `census_export.py` | the exporter, a separate process: ids, enum labels and computed flags in; counts out |
 | `tests/test_census.py` | sentinel, refusal, sampling, screen, read-only, exporter, suppression and pseudo-terminal tests |
 
-    python3 -I census.py batch --data-dir ~/memory-utility-data --copy-to ~/Backups/memory-utility-data-copy
+    python3 -I census.py batch --data-dir ~/memory-utility-data --copy-to ~/Backups/memory-utility-data-copy \
+      --arm-log ~/memory-utility-data/shim-arm
 
 ## Viewer
 
@@ -46,8 +47,17 @@ repository holds code and synthetic fixtures only.
   §8's table does not list, so without the owner's decision on it every N2 is `not_verifiable`, which §5
   already expects ("mostly").
 - **No index decision:** no screens; committed as N1 = `not_applicable_no_index` (§5).
-- **Arm (§6):** read from `--arm-log` (JSON lines `session_id`, `arm` L5/L10, `event`) once the shim arm is
-  live; without it every session is `not_live`. The arm is stored as a flag and never shown.
+- **Arm (§6):** read from `--arm-log`, the shim's own log directory (`DATA_DIR/shim-arm`, 0700): one 0600 file per
+  event, `<UTC time>-<pid>-<seq>.json`, holding one JSON line with exactly `t, session, arm, event, limit`
+  (`nox-mem-mcp-shim.mjs`, class `ArmLog`). Fail-closed before anything is written: a missing or open directory,
+  a foreign file name, a file that is not 0600, larger than 512 bytes, not exactly one ASCII JSON line, with other
+  keys, an enum or pattern outside the shim's, a limit its event never writes, or a `t` that differs from its file
+  name refuses the batch; in-flight `.<name>.tmp` files are skipped. Per session: L5 or L10 from its own events
+  (both: `contaminated`); else `pre_live` when the shim logged it or the session started at or before the go-live
+  instant (`live_at` of `limit-arm-deploy.json`, the shim's own rule; an older session logs `pre_live` only if it
+  reconnects); else `refused_trace`; else `no_log` (e.g. a session id changed by `/clear`, §12 departure 2).
+  Once the arm is deployed (`limit-arm-deploy.json` in the data directory) a batch without `--arm-log` refuses;
+  `not_live` remains only for a data directory without the arm. The arm is stored as a flag and never shown.
 
 ## Exporter and storage
 
