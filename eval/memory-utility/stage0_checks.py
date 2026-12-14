@@ -490,7 +490,7 @@ def status_table(data_dir: str) -> list:
         rec = latest(glob.glob(os.path.join(st, pattern)))
         res = rec.get("result", "fail") if rec else "pending"
         if item == 6 and res == "pass" and not index_pass_is_current(rec):
-            res = "stale"  # passed under other extractor or rules files than the package's (F4-v3, §12)
+            res = "stale"  # passed under other extractor or rules files than the package's (F4-v3, Amendment 2; §12)
         rows.append((item, res, rec.get("run_utc", "") if rec else ""))
     return rows
 

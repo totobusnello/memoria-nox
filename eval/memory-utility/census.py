@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""F0-b need census viewer (PROTOCOL.md v2.2 §5, §8; Amendment 1 in §12). Standard library only.
+"""F0-b need census viewer (PROTOCOL.md v2.2 §5, §8; Amendments 1 and 2 in §12). Standard library only.
 
     census.py batch --data-dir DIR --copy-to DIR2 [--n2-copies DIR3] [--arm-log FILE]
 
@@ -13,6 +13,9 @@ Sample (§5): window sessions of the prospective owner stratum (§2.2), horizon 
 a session enters when the first 4 bytes of HMAC-SHA256(census seed, session id), big-endian, are below
 3,650,722,201. The seed is `census-seed.bin` in the data directory (0600, 32 bytes); its sha256 must equal
 the one registered in PROTOCOL.md (§5, Amendment 1), read from the protocol next to this file.
+The index decision is the PRIMARY one of Amendment 2 (§4): the session's first own edit or agent tool use
+(Edit, Write, MultiEdit, NotebookEdit, Agent, Task), as the registered extractor's `Rules.index_kind` gives
+it; a command or an MCP tool never is one here (the broad decision is an F0-a sensitivity reading only).
 Per sampled session with an index decision (§4), three screens, each label locked before the next:
   1. the owner's messages up to the index decision (and the decision's kind) -> N1;
   2. the agent's earlier non-nox-mem tool calls with their results, the owner's messages and the agent's
@@ -59,9 +62,7 @@ BRT = timezone(timedelta(hours=-3))
 BLOCK = ("░" * 18 + " BLOCO NEUTRO: pode esconder chamadas e resultados do nox-mem e o texto do agente que "
          "veio depois, ou pode não esconder nada " + "░" * 18)
 
-KIND_PT = {"edit": "editar ou escrever arquivo", "agent": "lançar um agente",
-           "bash_mutating": "comando que altera algo (git, arquivo, processo, máquina remota…)",
-           "mcp_write": "ferramenta MCP que cria, envia ou altera algo"}
+KIND_PT = {"edit": "editar ou escrever arquivo", "agent": "lançar um agente"}  # the primary kinds (Amendment 2)
 EXP_PT = {"verified": "recebido (texto esperado)", "other_digest": "recebido, mas outro texto",
           "absent": "ausente", "unknown": "desconhecido", "time_varying": "mudou ao longo da sessão",
           "no_index_decision": "sem decisão índice"}
@@ -489,7 +490,8 @@ def flags(rec: dict, arm: str) -> dict:
 # ── the batch ────────────────────────────────────────────────────────────────────────────
 
 def label_one(screen: Screen, i: int, n: int, v: dict, rec: dict) -> dict:
-    h1 = header(i, n, 1, v) + f"\nA primeira ação que muda algo nesta sessão foi do tipo: {KIND_PT[rec['index_kind']]}"
+    h1 = (header(i, n, 1, v) + "\nDecisão índice = a primeira ação que edita arquivo, escreve arquivo ou lança agente."
+          f"\nNesta sessão ela foi do tipo: {KIND_PT[rec['index_kind']]}")
     n1 = ask_paged(screen, h1 + "\nSuas mensagens até essa decisão (sem ações do agente):", screen1_items(v),
                    Q_N1, YNU)
     items2 = screen2_items(v)

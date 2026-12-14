@@ -39,6 +39,7 @@ from test_stage0_tools import (CLEAN_ENV, SENTINEL, T2_BLOCK, T2_DIGEST, Transcr
 EXPORT = os.path.join(PKG, "census_export.py")
 NOXRESULT = "NOXRESULT-9c41"        # text only a nox-mem result carries: must never show before the reveal
 NOXQUERY = "NOXQUERY-77ab"
+DECISION = "DECISIONFILE-41c7"     # the index decision's file: shown only at the reveal
 TEST_SEED = bytes(range(32))
 TEST_WINDOW = ("2026-11-20T00:00:00Z", "2026-12-05T00:00:00Z")
 START = datetime(2026, 11, 22, 12, 0, 0, tzinfo=timezone.utc)
@@ -63,7 +64,9 @@ def text_of_file(path: str) -> str:
 # ── fixtures ─────────────────────────────────────────────────────────────────────────────
 
 def census_session(n: int, root: str, *, search: bool, index: bool = True, worker: bool = False,
-                   cwd: str | None = None) -> str:
+                   cwd: str | None = None, command_first: bool = False) -> str:
+    """The index decision is an Edit (Amendment 2: edit or agent only); `command_first` puts a mutating
+    command before it, which only the broad decision (an F0-a sensitivity reading) would take."""
     t = Transcript(sid(n), START + timedelta(minutes=10 * n), cwd=cwd or f"/Users/x/{SENTINEL}/repo")
     t.delta(0, T2_BLOCK)
     if worker:
@@ -85,8 +88,11 @@ def census_session(n: int, root: str, *, search: bool, index: bool = True, worke
              "content": f"#1 [{NOXRESULT}] remembered {SENTINEL}\n#2 [x] y"}]})
         t.rec(2.2, "assistant", message={"id": f"m-b{n}", "role": "assistant",
                                          "content": [{"type": "text", "text": f"after search {NOXRESULT}"}]})
+    if command_first:
+        t.use(2.8, f"c{n}", "Bash", {"command": f"git commit -m {SENTINEL}"})
     if index:
-        t.use(3, f"b{n}", "Bash", {"command": f"git commit -m {SENTINEL}"})
+        t.use(3, f"b{n}", "Edit", {"file_path": f"/Users/x/{DECISION}-{SENTINEL}.py", "old_string": SENTINEL,
+                                  "new_string": SENTINEL})
     t.use(5, f"e{n}", "Read", {"file_path": f"/Users/x/{SENTINEL}.py"})
     t.write(root)
     return sid(n)
@@ -224,10 +230,12 @@ class ScreenTests(unittest.TestCase):
         cls.root = os.path.join(cls.tmp.name, "projects")
         census_session(1, cls.root, search=True)
         census_session(2, cls.root, search=False)
+        census_session(3, cls.root, search=True, command_first=True)
         rules = census.Rules(census.load_json(census.f0_extract.RULES_PATH))
+        cls.rules = rules
         now = START + timedelta(days=3)
         cls.views = {}
-        for n in (1, 2):
+        for n in (1, 2, 3):
             paths = glob.glob(os.path.join(cls.root, "*", sid(n) + ".jsonl"))
             cls.views[n] = census.view(sid(n), paths, rules, T2_DIGEST, [], now, TEST_SEED)
 
@@ -242,7 +250,7 @@ class ScreenTests(unittest.TestCase):
         items = census.screen1_items(self.views[1])
         self.assertEqual([i["head"] for i in items], ["Você"])
         txt = self.text_of(items)
-        self.assertNotIn("git commit", txt)
+        self.assertNotIn(DECISION, txt)
         self.assertNotIn(NOXRESULT, txt)
         self.assertNotIn("planning", txt)
 
@@ -256,7 +264,7 @@ class ScreenTests(unittest.TestCase):
             self.assertNotIn(NOXRESULT, txt)
             self.assertNotIn(NOXQUERY, txt)
             self.assertNotIn("nox_mem", txt)
-            self.assertNotIn("git commit", txt)               # the decision itself waits for the reveal
+            self.assertNotIn(DECISION, txt)                   # the decision itself waits for the reveal
             self.assertIn("grep error", txt)                  # earlier non-nox-mem results are shown
         # the real block sits where the first nox-mem call was (after Read and Grep)
         self.assertEqual([i["head"] for i in real], ["Você", "Agente", "Ação", "Ação", ""])
@@ -267,12 +275,26 @@ class ScreenTests(unittest.TestCase):
         self.assertEqual(len(census.BLOCK), len(census.BLOCK.strip()))
 
     def test_reveal_shows_the_decision_and_what_was_delivered(self):
-        rec = {"index_kind": "bash_mutating", "exposure_at_index": "verified", "exposure_horizon": "verified",
+        rec = {"index_kind": "edit", "exposure_at_index": "verified", "exposure_horizon": "verified",
                "timely_attempted": True, "timely_executed": True, "timely_delivered": True, "searches_attempted": 1}
         txt = self.text_of(census.screen3_items(self.views[1], rec))
-        self.assertIn("git commit", txt)
+        self.assertIn(DECISION, txt)
         self.assertIn(NOXRESULT, txt)
         self.assertIn("antes da decisão", txt)
+
+    def test_a_command_is_not_the_index_decision(self):
+        """Amendment 2: the census reads the PRIMARY index decision (edit or agent). A mutating command
+        before it is an earlier action shown on screen 2, not the decision; the broad predicate would
+        have taken it."""
+        v = self.views[3]
+        self.assertEqual(v["index"]["block"]["name"], "Edit")
+        cmd = next(it["block"] for it in v["items"] if it["t"] == "call" and it["block"].get("name") == "Bash")
+        self.assertIsNone(self.rules.index_kind("Bash", cmd["input"]))
+        self.assertEqual(self.rules.index_kind_broad("Bash", cmd["input"]), "bash_mutating")
+        self.assertIn("git commit", self.text_of(census.screen2_items(v)))
+        self.assertNotIn(DECISION, self.text_of(census.screen2_items(v)))
+        self.assertNotIn("git commit", self.text_of(census.screen1_items(v)))
+        self.assertEqual(set(census.KIND_PT), {"edit", "agent"})
 
 
 # ── unit: N2 evidence, read-only ─────────────────────────────────────────────────────────

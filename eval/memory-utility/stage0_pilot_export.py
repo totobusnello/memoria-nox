@@ -15,7 +15,9 @@ refused before anything is written, and the refusal names the schema field, neve
 Item 6 labels also carry closed categories of the owner's pick and of the classifier's pick (PROTOCOL
 §12, F4-v3): a built-in tool name from `BUILTINS`, a Bash verb from the closed lists below (never an
 argument, a path or text), or an MCP tool's short name restricted to `[a-z0-9_]{1,48}`; plus which kind
-F4-v3 gives the owner's pick and which rule fired for each pick. A category outside these is refused.
+the registered release gives the owner's pick and which rule fired for each pick. A category outside these
+is refused. The kind lists are the union over releases: F4-v4 (Amendment 2) gives only `edit`, `agent`
+or none, F4-v3 also gave `bash_mutating` and `mcp_write`.
 
 Writes, 0600 under 0700 directories, atomically (temporary name, full write, fsync, rename):
     DIR/pilot-ids.txt                          the union of every pilot id, one per line, sorted

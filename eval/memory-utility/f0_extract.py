@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""F0 per-session extractor F4-v3, PROTOCOL.md v2.2 §2-§4, §6 and §8. Standard library only.
+"""F0 per-session extractor F4-v4, PROTOCOL.md v2.2 §2-§4, §6 and §8, Amendment 2. Standard library only.
 
 F4-v2 is the conformity correction of F4-v1 (frozen, byte for byte, in `f4-v1/`; PROTOCOL §9.2).
 F4-v3 corrects F4-v2's index-decision predicate after stage 0 item 6 failed (1 of 20): context-mode
-tools are not MCP writes and the closed Bash list is widened and narrowed as PROTOCOL §4 declares;
-nothing else changes (F4-v2 frozen, byte for byte, in `f4-v2/`; PROTOCOL §9.2, §12).
+tools are not MCP writes and the closed Bash list is widened and narrowed as PROTOCOL §4 declares
+(F4-v2 frozen, byte for byte, in `f4-v2/`; PROTOCOL §9.2, §12).
+F4-v4 implements Amendment 2 (PROTOCOL §4, §12) after the item-6 re-check failed (2 of 20): the
+PRIMARY index decision is the first own Edit, Write, MultiEdit, NotebookEdit, Agent or Task within the
+horizon (`index_kind` and its bound fields); F4-v3's predicate, unchanged, is kept as the SECONDARY
+broad index decision (`index_kind_broad` and its `_broad` fields), a sensitivity reading only. Nothing
+else changes (F4-v3 frozen, byte for byte, in `f4-v3/`).
 Reads Claude Code transcripts and nox-mem MCP connection logs IN MEMORY and writes one
 closed-schema record per session started in one period. No field of the record can hold
 text from the sources: every field is an enum, integer, boolean, UUID or UTC second, and
@@ -284,6 +289,19 @@ class Rules:
         return None
 
     def index_kind(self, name, tool_input) -> str | None:
+        """PRIMARY index decision (Amendment 2, PROTOCOL §4): (a) Edit, Write, MultiEdit or NotebookEdit;
+        (b) Agent or Task. No Bash command and no MCP tool counts here."""
+        if not isinstance(name, str) or self.nox_tool(name) is not None:
+            return None
+        if name in self.raw["edit_tools"]:
+            return "edit"
+        if name in self.raw["agent_tools"]:
+            return "agent"
+        return None
+
+    def index_kind_broad(self, name, tool_input) -> str | None:
+        """SECONDARY broad index decision (Amendment 2): F4-v3's (a)-(d) predicate, unchanged; read only
+        as the P_timely_broad sensitivity, never in §10's regions."""
         if not isinstance(name, str) or self.nox_tool(name) is not None:
             return None
         if name in self.raw["edit_tools"]:
@@ -535,17 +553,28 @@ class Session:
                         if isinstance(tid, str) and tid not in results:
                             results[tid] = ((ts, fi, li), b)
 
+        # Amendment 2 (F4-v4): the PRIMARY index decision is the first own edit or agent tool use; the
+        # broad one is F4-v3's (a)-(d) predicate, unchanged, a sensitivity reading only. Every primary
+        # kind is also a broad kind, so the broad decision is never later than the primary one.
         index_key, index_kind = None, "none"
+        broad_key, broad_kind = None, "none"
         for key, b in uses:
-            kind = self.rules.index_kind(b.get("name"), b.get("input"))
-            if kind is not None:
-                index_key, index_kind = key, kind
+            if index_key is None:
+                kind = self.rules.index_kind(b.get("name"), b.get("input"))
+                if kind is not None:
+                    index_key, index_kind = key, kind
+            if broad_key is None:
+                kind = self.rules.index_kind_broad(b.get("name"), b.get("input"))
+                if kind is not None:
+                    broad_key, broad_kind = key, kind
+            if index_key is not None and broad_key is not None:
                 break
 
         s = {"att": 0, "exe": 0, "err": 0, "del": 0, "unp": 0, "lim": 0}
         counts, chars = [], []
         calls = []  # F4-v2: one closed entry per attempted search, so a size stays tied to its call (§6)
         timely = {"att": False, "exe": False, "del": False}
+        timely_b = {"att": False, "exe": False, "del": False}  # against the broad index decision
         gets = others = 0
         for key, b in uses:
             tool = self.rules.nox_tool(b.get("name"))
@@ -566,6 +595,8 @@ class Session:
             calls.append(call)
             if index_key is not None and key < index_key:
                 timely["att"] = True
+            if broad_key is not None and key < broad_key:
+                timely_b["att"] = True
             res = results.get(b.get("id"))
             if res is None:
                 continue
@@ -587,12 +618,17 @@ class Session:
                 call["state"] = "executed"
                 call["lines"] = n
             before = index_key is not None and rkey < index_key
+            before_b = broad_key is not None and rkey < broad_key
             if before:
                 timely["exe"] = True
+            if before_b:
+                timely_b["exe"] = True
             if n >= 1:
                 s["del"] += 1
                 if before:
                     timely["del"] = True
+                if before_b:
+                    timely_b["del"] = True
 
         tokens = [sum(row[i] for row in per_msg.values()) for i in range(4)]
         # F4-v2: subagent searches counted once per record uuid across the transcript's sidechain
@@ -622,6 +658,7 @@ class Session:
             exp_index = "no_index_decision"
         else:
             exp_index = self.exposure_at(index_key)
+        exp_index_b = "no_index_decision" if broad_key is None else self.exposure_at(broad_key)
         conns_h = [c for c in self.conns if c < horizon_end]
         if not conns_h or self.deltas_before((horizon_end, -1, -1)) == 0:
             exp_h = "unknown"
@@ -645,8 +682,9 @@ class Session:
         pop = (not r1108["side"] and r1108["asst"] >= 3
                and R["rule1108_exclude_cwd_substring"] not in (r1108["cwd"] or ""))
         timely_out = {k: (v if index_key is not None else None) for k, v in timely.items()}
+        timely_b_out = {k: (v if broad_key is not None else None) for k, v in timely_b.items()}
         return {
-            "schema_version": "f0-record.v2",
+            "schema_version": "f0-record.v3",
             "record_kind": "session",
             "session_id": self.stem,
             "period": period,
@@ -667,6 +705,8 @@ class Session:
             "exposure_at_index": exp_index,
             "exposure_horizon": exp_h,
             "index_kind": index_kind,
+            "index_kind_broad": broad_kind,
+            "exposure_at_index_broad": exp_index_b,
             "searches_attempted": s["att"],
             "searches_executed": s["exe"],
             "searches_error": s["err"],
@@ -680,6 +720,9 @@ class Session:
             "timely_attempted": timely_out["att"],
             "timely_executed": timely_out["exe"],
             "timely_delivered": timely_out["del"],
+            "timely_attempted_broad": timely_b_out["att"],
+            "timely_executed_broad": timely_b_out["exe"],
+            "timely_delivered_broad": timely_b_out["del"],
             "gets": gets,
             "nox_other_calls": others,
             "subagent_searches": sub,
@@ -715,7 +758,7 @@ def _count_search_uses(rec: dict, search_name: str, seen_uuids: set, seen_tools:
 def lost_record(sid: str, period: str, first: datetime, cwd_class: str) -> dict:
     rec = {k: None for k in load_schema_cached()["required"]}
     rec.update({
-        "schema_version": "f0-record.v2", "record_kind": "lost", "session_id": sid, "period": period,
+        "schema_version": "f0-record.v3", "record_kind": "lost", "session_id": sid, "period": period,
         "start_utc": fmt_ts(first), "files_merged": 0, "cwd_class": cwd_class,
     })
     return rec
@@ -826,7 +869,7 @@ def cmd_extract(args, rules: Rules) -> int:
     digest = sha256_file(rec_path)
     manifest = {
         "manifest_version": "f0-manifest.v2",
-        "release": "F4-v3",
+        "release": "F4-v4",
         "period": period,
         "run_utc": fmt_ts(run_time),
         "records_written": len(records),

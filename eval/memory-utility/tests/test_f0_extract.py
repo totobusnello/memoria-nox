@@ -1,11 +1,13 @@
-"""Tests for f0_extract.py F4-v3 (PROTOCOL.md v2.2 §2-§4, §6, §8, §9.2 lock). Standard library only.
+"""Tests for f0_extract.py F4-v4 (PROTOCOL.md v2.2 §2-§4, §6, §8, §9.2 lock, Amendment 2). Standard library only.
 
 Every fixture carries the sentinel in prompts, queries, commands, results, tool errors, working
 directories, instruction blocks and MCP log lines; every output, log line and error is scanned.
 `ConformityV2Tests` are the round-3 regression tests: each runs the frozen F4-v1 copy in `f4-v1/`
 and the frozen F4-v2 copy in `f4-v2/` on the same synthetic fixture, so the divergence is shown
-without real data; `ConformityV2RetainedTests` runs them again with F4-v3, which keeps every one.
-`ConformityV3Tests` are the stage-0 item-6 regression tests: F4-v2 against F4-v3, same fixtures.
+without real data; `ConformityV2RetainedTests` runs them again with F4-v4, which keeps every one.
+`ConformityV3Tests` are the stage-0 item-6 regression tests: F4-v2 against F4-v3 (both frozen copies),
+same fixtures. `AmendmentTwoTests` show F4-v4 against the frozen F4-v3: the primary index decision is
+edit or agent only, the broad one is F4-v3's predicate unchanged, and nothing else moves.
 
     python3 -m unittest discover -s eval/memory-utility/tests -v
 """
@@ -30,6 +32,7 @@ PKG = os.path.dirname(HERE)
 SCRIPT = os.path.join(PKG, "f0_extract.py")
 SCRIPT_V1 = os.path.join(PKG, "f4-v1", "f0_extract.py")
 SCRIPT_V2 = os.path.join(PKG, "f4-v2", "f0_extract.py")
+SCRIPT_V3 = os.path.join(PKG, "f4-v3", "f0_extract.py")
 sys.path.insert(0, PKG)
 import f0_extract  # noqa: E402
 
@@ -452,25 +455,39 @@ class ClassificationTests(unittest.TestCase):
         b.use(5, "e9", "Bash", {"command": f"cd /x && git commit -m '{SENTINEL}'"})
         b.write(self.env.root)
         r = self.extract()[sid(8)]
-        self.assertEqual(r["index_kind"], "bash_mutating")
+        # Amendment 2: a mutating command is the broad decision only; no edit or agent ⇒ no primary one
+        self.assertEqual((r["index_kind"], r["index_kind_broad"]), ("none", "bash_mutating"))
         self.assertEqual((r["searches_attempted"], r["searches_error"], r["searches_executed"]), (3, 1, 2))
         self.assertEqual((r["searches_delivered"], r["searches_unparsed"], r["searches_explicit_limit"]), (0, 1, 1))
         self.assertEqual(r["search_result_counts"], [0])
-        self.assertEqual((r["timely_executed"], r["timely_delivered"]), (True, False))
+        self.assertEqual((r["timely_executed"], r["timely_delivered"]), (None, None))
+        self.assertEqual((r["timely_executed_broad"], r["timely_delivered_broad"]), (True, False))
 
     def test_index_decision_kinds_and_none(self):
         rules = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
-        self.assertEqual(rules.index_kind("mcp__github__create_issue", {}), "mcp_write")
-        self.assertEqual(rules.index_kind("mcp__claude_ai_Gmail__sendEmail", {}), "mcp_write")
-        self.assertIsNone(rules.index_kind("mcp__nox-mem__nox_mem_decision_set", {}))
-        self.assertIsNone(rules.index_kind("mcp__github__get_issue", {}))
-        self.assertEqual(rules.index_kind("Agent", {}), "agent")
+        # primary (Amendment 2): edit and agent tools only
+        for name in ("Edit", "Write", "MultiEdit", "NotebookEdit"):
+            self.assertEqual(rules.index_kind(name, {}), "edit", name)
+            self.assertEqual(rules.index_kind_broad(name, {}), "edit", name)
+        for name in ("Agent", "Task"):
+            self.assertEqual(rules.index_kind(name, {}), "agent", name)
+            self.assertEqual(rules.index_kind_broad(name, {}), "agent", name)
+        # broad (F4-v3's predicate, unchanged)
+        self.assertEqual(rules.index_kind_broad("mcp__github__create_issue", {}), "mcp_write")
+        self.assertEqual(rules.index_kind_broad("mcp__claude_ai_Gmail__sendEmail", {}), "mcp_write")
+        self.assertIsNone(rules.index_kind_broad("mcp__nox-mem__nox_mem_decision_set", {}))
+        self.assertIsNone(rules.index_kind_broad("mcp__github__get_issue", {}))
+        for name in ("mcp__github__create_issue", "mcp__claude_ai_Gmail__sendEmail",
+                     "mcp__nox-mem__nox_mem_decision_set", "mcp__github__get_issue"):
+            self.assertIsNone(rules.index_kind(name, {}), name)
         for cmd in ("git push origin x", "rm -rf build", "cat > f.txt <<EOF", "gh pr create --draft",
                     "ssh host uptime", "npm publish", "crontab -", "launchctl load x.plist",
                     "ls && rm x", "find . -name x | xargs rm -f", "sudo mv a b", "cd x\nmv a b"):
-            self.assertEqual(rules.index_kind("Bash", {"command": cmd}), "bash_mutating", cmd)
+            self.assertEqual(rules.index_kind_broad("Bash", {"command": cmd}), "bash_mutating", cmd)
+            self.assertIsNone(rules.index_kind("Bash", {"command": cmd}), cmd)
         for cmd in ("ls", "git status", "git log --oneline", "crontab -l", "echo hi 2>&1", "cat a > /dev/null",
                     "grep -rn rm src", "git diff -- rm.txt"):
+            self.assertIsNone(rules.index_kind_broad("Bash", {"command": cmd}), cmd)
             self.assertIsNone(rules.index_kind("Bash", {"command": cmd}), cmd)
         b = Builder(sid(11))
         self.env.connect(b.session, b.start + timedelta(seconds=5))
@@ -482,6 +499,9 @@ class ClassificationTests(unittest.TestCase):
         r = self.extract()[sid(11)]
         self.assertEqual((r["index_kind"], r["exposure_at_index"]), ("none", "no_index_decision"))
         self.assertEqual((r["timely_attempted"], r["timely_executed"], r["timely_delivered"]), (None, None, None))
+        self.assertEqual((r["index_kind_broad"], r["exposure_at_index_broad"]), ("none", "no_index_decision"))
+        self.assertEqual((r["timely_attempted_broad"], r["timely_executed_broad"], r["timely_delivered_broad"]),
+                         (None, None, None))
         self.assertEqual(r["exposure_horizon"], "verified")
 
     def test_exclusion_precedes_strata(self):
@@ -829,15 +849,15 @@ class ConformityV2Tests(unittest.TestCase):
 
 
 class ConformityV2RetainedTests(ConformityV2Tests):
-    """The same round-3 regression tests on F4-v3: every F4-v2 correction is kept."""
+    """The same round-3 regression tests on F4-v4: every F4-v2 correction is kept."""
 
     NEW = SCRIPT
 
 
-def load_rules_v2():
-    """The frozen F4-v2 classifier, from its own copy and its own rules file (`f4-v2/`)."""
+def load_frozen_rules(script: str, modname: str):
+    """A frozen classifier, from its own copy and its own rules file (`f4-v2/`, `f4-v3/`)."""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("f0_extract_f4v2", SCRIPT_V2)
+    spec = importlib.util.spec_from_file_location(modname, script)
     mod = importlib.util.module_from_spec(spec)
     before, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # nothing written beside the frozen copy
     try:
@@ -845,6 +865,14 @@ def load_rules_v2():
     finally:
         sys.dont_write_bytecode = before
     return mod.Rules(mod.load_json(mod.RULES_PATH))
+
+
+def load_rules_v2():
+    return load_frozen_rules(SCRIPT_V2, "f0_extract_f4v2")
+
+
+def load_rules_v3():
+    return load_frozen_rules(SCRIPT_V3, "f0_extract_f4v3")
 
 
 B = "Bash"
@@ -932,10 +960,11 @@ def kind_of(rules, tool, cmd):
 
 
 class BashCalibrationCases(unittest.TestCase):
-    """Codex round 3, §3.3, and stage 0 item 6: the declared approximations of the F4-v3 list.
+    """Codex round 3, §3.3, and stage 0 item 6: the declared approximations of the F4-v3 list, which
+    F4-v4 keeps, unchanged, as the SECONDARY broad index decision (Amendment 2).
 
-    Known false positives move the index decision earlier (P_timely conservative); known false
-    negatives move it later. Stage 0 re-checks ≥ 19/20 on 20 new owner sessions (PROTOCOL §4, §12)."""
+    Known false positives move the broad decision earlier (P_timely_broad conservative); known false
+    negatives move it later. None of these forms is a primary index decision (PROTOCOL §4, §12)."""
 
     def setUp(self):
         self.rules = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
@@ -944,34 +973,38 @@ class BashCalibrationCases(unittest.TestCase):
         for cmd in ("echo git push", "ssh host date", "ls | tee out.txt", "python3 scripts/only_reads.py",
                     "bash scripts/status.sh", "npm run lint", "make", "open report.pdf",
                     'sqlite3 db "select replace(a, 1, 2) from t"'):
-            self.assertEqual(self.rules.index_kind("Bash", {"command": cmd}), "bash_mutating", cmd)
+            self.assertEqual(self.rules.index_kind_broad("Bash", {"command": cmd}), "bash_mutating", cmd)
+            self.assertIsNone(self.rules.index_kind("Bash", {"command": cmd}), cmd)
 
     def test_declared_false_negatives(self):
         for cmd in ("ls > file", "python3 -c 'open(1)'", "python3 - <<'EOF'\nx = 1\nEOF", "python3 -m tool.write",
                     "npx prettier --write .", "git config user.name x", "bash tests/run.sh", "npm test",
                     "node --test tests/a.test.mjs", "python3 scripts/latest_report.py"):
-            self.assertIsNone(self.rules.index_kind("Bash", {"command": cmd}), cmd)
+            self.assertIsNone(self.rules.index_kind_broad("Bash", {"command": cmd}), cmd)
         for name in ("ctx_execute", "ctx_index", "ctx_purge", "ctx_fetch_and_index"):
-            self.assertIsNone(self.rules.index_kind(CTX + name, {"language": "shell", "code": "touch x"}), name)
+            self.assertIsNone(self.rules.index_kind_broad(CTX + name, {"language": "shell", "code": "touch x"}), name)
 
     def test_correct_non_write(self):
         for cmd in ("echo x > /dev/null", "git tag", "git tag --sort=-v:refname", "git stash list",
                     'sqlite3 -readonly db "select 1"', "curl -s -o /dev/null https://example.invalid",
                     "wget -qO- https://example.invalid", "unzip -l a.zip", "tar -tzf a.tgz", "make -n"):
-            self.assertIsNone(self.rules.index_kind("Bash", {"command": cmd}), cmd)
+            self.assertIsNone(self.rules.index_kind_broad("Bash", {"command": cmd}), cmd)
 
     def test_other_servers_keep_the_token_rule(self):
-        self.assertEqual(self.rules.index_kind("mcp__other__ctx_execute", {}), "mcp_write")
-        self.assertEqual(self.rules.index_kind("mcp__plugin_context-mode_context-mode__write_x", {}), "mcp_write")
+        self.assertEqual(self.rules.index_kind_broad("mcp__other__ctx_execute", {}), "mcp_write")
+        self.assertEqual(self.rules.index_kind_broad("mcp__plugin_context-mode_context-mode__write_x", {}),
+                         "mcp_write")
+        self.assertIsNone(self.rules.index_kind("mcp__other__ctx_execute", {}))
 
 
 class ConformityV3Tests(unittest.TestCase):
-    """Stage 0 item 6 failed (1 of 20, PROTOCOL §12): F4-v2 on the left, F4-v3 on the right, same input."""
+    """Stage 0 item 6 failed (1 of 20, PROTOCOL §12): F4-v2 on the left, F4-v3 on the right, same input.
+    Both are the frozen copies (`f4-v2/`, `f4-v3/`), so these tests no longer move with the package."""
 
     @classmethod
     def setUpClass(cls):
         cls.v2 = load_rules_v2()
-        cls.v3 = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
+        cls.v3 = load_rules_v3()
 
     def setUp(self):
         self.env = Env()
@@ -1003,13 +1036,13 @@ class ConformityV3Tests(unittest.TestCase):
 
     def test_ctx_execute_moves_the_decision_later(self):
         self.session(90, CTX + "ctx_execute", {"language": "shell", "code": f"wc -l {SENTINEL}"})
-        v3, v2 = self.env.run_both(new=SCRIPT, old=SCRIPT_V2)
+        v3, v2 = self.env.run_both(new=SCRIPT_V3, old=SCRIPT_V2)
         self.assertEqual((v2[sid(90)]["index_kind"], v2[sid(90)]["timely_delivered"]), ("mcp_write", False))
         self.assertEqual((v3[sid(90)]["index_kind"], v3[sid(90)]["timely_delivered"]), ("edit", True))
 
     def test_git_pull_moves_the_decision_earlier(self):
         self.session(91, "Bash", {"command": f"git pull --ff-only # {SENTINEL}"})
-        v3, v2 = self.env.run_both(new=SCRIPT, old=SCRIPT_V2)
+        v3, v2 = self.env.run_both(new=SCRIPT_V3, old=SCRIPT_V2)
         self.assertEqual((v2[sid(91)]["index_kind"], v2[sid(91)]["timely_delivered"]), ("edit", True))
         self.assertEqual((v3[sid(91)]["index_kind"], v3[sid(91)]["timely_delivered"]), ("bash_mutating", False))
 
@@ -1024,7 +1057,7 @@ class ConformityV3Tests(unittest.TestCase):
         w.prompt(0, agentName="w", promptSource="sdk")
         w.use(1, "w1", "Bash", {"command": f"mkdir {SENTINEL}"})
         w.write(self.env.root)
-        v3, v2 = self.env.run_both(new=SCRIPT, old=SCRIPT_V2)
+        v3, v2 = self.env.run_both(new=SCRIPT_V3, old=SCRIPT_V2)
         self.assertEqual(set(v3), set(v2))
         index_bound = {"index_kind", "exposure_at_index", "timely_attempted", "timely_executed", "timely_delivered"}
         changed = set()
@@ -1038,6 +1071,158 @@ class ConformityV3Tests(unittest.TestCase):
                          {k: v2[s][k] for s in v2 for k in ("stratum", "exclusion")})
 
 
+INDEX_BOUND = ("index_kind", "exposure_at_index", "timely_attempted", "timely_executed", "timely_delivered")
+
+
+def broad_name(field: str) -> str:
+    return field + "_broad"
+
+
+class AmendmentTwoTests(unittest.TestCase):
+    """Amendment 2 (PROTOCOL §4, §12): the item-6 re-check failed (2 of 20) and the owner chose B. F4-v3
+    (frozen, `f4-v3/`) on the left, F4-v4 on the right, same input. The primary index decision is the
+    first own edit or agent tool use; the broad one is F4-v3's predicate, byte for byte in its effect."""
+
+    EDIT = ("Edit", "Write", "MultiEdit", "NotebookEdit")
+    AGENT = ("Agent", "Task")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.v3 = load_rules_v3()
+        cls.v4 = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
+
+    def setUp(self):
+        self.env = Env()
+        self.env.freeze()
+
+    def tearDown(self):
+        self.env.tmp.cleanup()
+
+    def cases(self):
+        out = [(tool, cmd) for tool, cmd, _a, _b in V3_CHANGES] + [(tool, cmd) for tool, cmd, _a in V3_UNCHANGED]
+        out += [(t, None) for t in self.EDIT + self.AGENT]
+        out += [("mcp__claude_ai_Gmail__sendEmail", None), ("mcp__nox-mem__nox_mem_search", None),
+                ("Read", None), ("Grep", None), ("SendMessage", None), ("TaskStop", None), ("Skill", None)]
+        return out
+
+    def test_broad_is_f4_v3_unchanged(self):
+        for tool, cmd in self.cases():
+            want = self.v3.index_kind(tool, {"command": cmd} if cmd is not None else {})
+            self.assertEqual(self.v4.index_kind_broad(tool, {"command": cmd} if cmd is not None else {}), want,
+                             (tool, cmd))
+
+    def test_primary_keeps_only_edit_and_agent(self):
+        """Exactly the intended difference: a broad kind of edit or agent stays; bash_mutating and mcp_write
+        drop out of the primary decision; nothing that was not broad becomes primary."""
+        seen = set()
+        for tool, cmd in self.cases():
+            inp = {"command": cmd} if cmd is not None else {}
+            broad = self.v4.index_kind_broad(tool, inp)
+            want = broad if broad in ("edit", "agent") else None
+            self.assertEqual(self.v4.index_kind(tool, inp), want, (tool, cmd))
+            seen.add((broad, want))
+        self.assertEqual(seen, {("edit", "edit"), ("agent", "agent"), ("bash_mutating", None),
+                                ("mcp_write", None), (None, None)})
+        for t in self.EDIT:
+            self.assertEqual(self.v4.index_kind(t, {}), "edit", t)
+        for t in self.AGENT:
+            self.assertEqual(self.v4.index_kind(t, {}), "agent", t)
+
+    def session(self, n, steps):
+        """prompt; T2 delta; then (minute, tool, input) steps; a delivered search where tool is None."""
+        b = Builder(sid(n))
+        self.env.connect(b.session, b.start + timedelta(seconds=5))
+        b.prompt(0)
+        b.delta(0.2, added=["nox-mem"], blocks=[T2_BLOCK])
+        for i, (m, tool, inp) in enumerate(steps):
+            if tool is None:
+                b.search(m, f"s{n}-{i}", result=HIT)
+            else:
+                b.use(m, f"x{n}-{i}", tool, inp)
+        b.write(self.env.root)
+
+    def fixture(self):
+        edit = {"file_path": f"/x/{SENTINEL}", "old_string": SENTINEL, "new_string": "y"}
+        self.session(100, [(1, "Bash", {"command": f"mkdir {SENTINEL}"}), (2, None, None), (3, "Edit", edit)])
+        self.session(101, [(1, "mcp__github__create_issue", {"title": SENTINEL}), (2, None, None),
+                           (3, "Agent", {"description": SENTINEL, "prompt": SENTINEL})])
+        self.session(102, [(1, "Write", {"file_path": f"/x/{SENTINEL}", "content": SENTINEL}), (2, None, None),
+                           (3, "Bash", {"command": "git push"})])
+        self.session(103, [(1, None, None), (2, "Bash", {"command": f"rm -rf {SENTINEL}"})])
+        self.session(104, [(1, None, None), (2, "Read", {"file_path": SENTINEL})])
+        self.session(105, [(1, "Bash", {"command": "ssh host uptime"}), (2, "Task", {"prompt": SENTINEL})])
+        return self.env.run_both(new=SCRIPT, old=SCRIPT_V3)
+
+    def test_sessions_narrow_against_broad(self):
+        v4, v3 = self.fixture()
+        r = v4[sid(100)]  # a mutating command, then a timely search, then an edit
+        self.assertEqual((r["index_kind"], r["timely_delivered"], r["exposure_at_index"]), ("edit", True, "verified"))
+        self.assertEqual((r["index_kind_broad"], r["timely_delivered_broad"]), ("bash_mutating", False))
+        r = v4[sid(101)]  # an MCP write, then a timely search, then an agent
+        self.assertEqual((r["index_kind"], r["timely_delivered"]), ("agent", True))
+        self.assertEqual((r["index_kind_broad"], r["timely_delivered_broad"]), ("mcp_write", False))
+        r = v4[sid(102)]  # a write first: both decisions are the same event
+        self.assertEqual((r["index_kind"], r["index_kind_broad"]), ("edit", "edit"))
+        self.assertEqual((r["timely_delivered"], r["timely_delivered_broad"]), (False, False))
+        r = v4[sid(103)]  # only a mutating command: no primary decision, P_timely does not apply
+        self.assertEqual((r["index_kind"], r["exposure_at_index"]), ("none", "no_index_decision"))
+        self.assertEqual((r["timely_attempted"], r["timely_executed"], r["timely_delivered"]), (None, None, None))
+        self.assertEqual((r["index_kind_broad"], r["timely_delivered_broad"]), ("bash_mutating", True))
+        r = v4[sid(104)]  # no action of either kind
+        self.assertEqual((r["index_kind"], r["index_kind_broad"]), ("none", "none"))
+        self.assertEqual((r["exposure_at_index"], r["exposure_at_index_broad"]), ("no_index_decision",) * 2)
+        r = v4[sid(105)]  # ssh (declared broad false positive), then a Task
+        self.assertEqual((r["index_kind"], r["index_kind_broad"]), ("agent", "bash_mutating"))
+
+    def test_broad_fields_are_f4_v3s_index_fields_and_nothing_else_moves(self):
+        v4, v3 = self.fixture()
+        self.assertEqual(set(v4), set(v3))
+        new = {broad_name(k) for k in INDEX_BOUND}
+        for s_id in v4:
+            a, b = v4[s_id], v3[s_id]
+            self.assertEqual(set(a) - set(b), new, s_id)
+            self.assertEqual(set(b) - set(a), set(), s_id)
+            for k in INDEX_BOUND:
+                self.assertEqual(a[broad_name(k)], b[k], (s_id, k))
+            for k in set(b) - set(INDEX_BOUND) - {"schema_version"}:
+                self.assertEqual(a[k], b[k], (s_id, k))
+            self.assertEqual((a["schema_version"], b["schema_version"]), ("f0-record.v3", "f0-record.v2"))
+            # the primary fields equal F4-v3's exactly when F4-v3's decision was an edit or an agent
+            if b["index_kind"] in ("edit", "agent"):
+                for k in INDEX_BOUND:
+                    self.assertEqual(a[k], b[k], (s_id, k))
+
+    def test_broad_decision_never_after_the_primary(self):
+        v4, _ = self.fixture()
+        for r in v4.values():
+            if r["index_kind"] != "none":
+                self.assertNotEqual(r["index_kind_broad"], "none")
+            if r["timely_delivered"] is False:
+                self.assertIn(r["timely_delivered_broad"], (False,))
+            if r["timely_delivered_broad"] is True and r["index_kind"] != "none":
+                self.assertTrue(r["timely_delivered"])
+
+    def test_schema_closes_the_new_fields(self):
+        schema = f0_extract.load_json(f0_extract.SCHEMA_PATH)
+        props = schema["properties"]
+        self.assertEqual(props["schema_version"]["enum"], ["f0-record.v3"])
+        self.assertEqual(props["index_kind"]["enum"], ["edit", "agent", "none", None])
+        self.assertEqual(props["index_kind_broad"]["enum"], ["edit", "agent", "bash_mutating", "mcp_write", "none",
+                                                             None])
+        for k in INDEX_BOUND[1:]:
+            self.assertEqual(props[broad_name(k)], props[k], k)
+            self.assertIn(broad_name(k), schema["required"])
+        self.assertIn("index_kind_broad", schema["required"])
+        rec = {k: None for k in schema["required"]}
+        rec.update({"schema_version": "f0-record.v3", "record_kind": "lost", "session_id": sid(1),
+                    "period": "comparator", "start_utc": "2026-11-20T12:00:00Z", "files_merged": 0,
+                    "cwd_class": "other"})
+        f0_extract.validate(rec, schema)
+        rec["index_kind"] = "bash_mutating"
+        with self.assertRaises(f0_extract.SchemaError):
+            f0_extract.validate(rec, schema)
+
+
 V1_REGISTERED = {  # PROTOCOL v2.1 §9.2, commit 676a346e; F4-v1 ran with these bytes on 2026-12-13
     "f4-v1/f0_extract.py": "d6fbe56a445c4c1dc99a2a736087dcc5f3492089e4a24a5ba6ce93f5aa257f99",
     "f4-v1/f0_record.schema.json": "928f94047f8948cbacb9b16d90e4c1bcf1c859d9c672a45a5091ac079ef5bde6",
@@ -1048,13 +1233,19 @@ V2_REGISTERED = {  # PROTOCOL v2.2 §9.2, registered at the package path; the sa
     "f0_record.schema.json": "70aff9b11db6bb5250d2051273969d4b18d040a21b0588754efe8d856717755b",
     "f0_rules.json": "41b722d91de9a082a87cda74e07b99b4d94ca58a633802122729499828c6437c",
 }
+V3_REGISTERED = {  # PROTOCOL v2.2 §9.2 (F4-v3 table), registered at the package path; the same bytes are in f4-v3/
+    "f0_extract.py": "24d748f3d73fa09e1c9e8c14a34fc6d4bbf5b7f249dad37a6f88a834ed5dabd7",
+    "f0_record.schema.json": "70aff9b11db6bb5250d2051273969d4b18d040a21b0588754efe8d856717755b",
+    "f0_rules.json": "d2d19030313a4a72f2a3d2e406ae77a60dd04a399c83a2538fb271ebfddb3b49",
+}
 V2_MARKER = "**F4-v2**, the conformity correction of F4-v1"
 V3_MARKER = "**F4-v3**, the conformity correction of F4-v2"
+V4_MARKER = "**F4-v4**, the extractor of Amendment 2"
 ROW = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([0-9a-f]{64})`\s*\|\s*$")
 
 
 class RegistrationLockTest(unittest.TestCase):
-    """PROTOCOL.md §9.2 registers F4-v1, F4-v2 and F4-v3 separately; each row must match its file."""
+    """PROTOCOL.md §9.2 registers F4-v1, F4-v2, F4-v3 and F4-v4 separately; each row must match its file."""
 
     def setUp(self):
         with open(os.path.join(PKG, "PROTOCOL.md"), encoding="utf-8") as fh:
@@ -1090,18 +1281,29 @@ class RegistrationLockTest(unittest.TestCase):
         for name, digest in V2_REGISTERED.items():
             self.assertEqual(f0_extract.sha256_file(os.path.join(PKG, "f4-v2", name)), digest, name)
 
-    def test_f4_v3_registered_hashes_match_files(self):
+    def test_f4_v3_frozen_copy_keeps_its_registration(self):
         rows = self.table_after(V3_MARKER)
-        self.assertEqual(set(rows), set(V2_REGISTERED))
-        for name, digest in rows.items():
-            self.assertEqual(digest, f0_extract.sha256_file(os.path.join(PKG, name)), name)
-        # declared in §9.2: the schema is unchanged; the extractor and the rules changed
+        self.assertEqual(rows, V3_REGISTERED)
+        for name, digest in V3_REGISTERED.items():
+            self.assertEqual(f0_extract.sha256_file(os.path.join(PKG, "f4-v3", name)), digest, name)
+        # declared in §9.2: against F4-v2 the schema is unchanged; the extractor and the rules changed
         self.assertEqual(rows["f0_record.schema.json"], V2_REGISTERED["f0_record.schema.json"])
         self.assertNotEqual(rows["f0_extract.py"], V2_REGISTERED["f0_extract.py"])
         self.assertNotEqual(rows["f0_rules.json"], V2_REGISTERED["f0_rules.json"])
 
-    def test_v3_rows_come_after_the_v2_table(self):
+    def test_f4_v4_registered_hashes_match_files(self):
+        rows = self.table_after(V4_MARKER)
+        self.assertEqual(set(rows), set(V3_REGISTERED))
+        for name, digest in rows.items():
+            self.assertEqual(digest, f0_extract.sha256_file(os.path.join(PKG, name)), name)
+        # declared in §9.2: against F4-v3 the rules are unchanged; the extractor and the schema changed
+        self.assertEqual(rows["f0_rules.json"], V3_REGISTERED["f0_rules.json"])
+        self.assertNotEqual(rows["f0_extract.py"], V3_REGISTERED["f0_extract.py"])
+        self.assertNotEqual(rows["f0_record.schema.json"], V3_REGISTERED["f0_record.schema.json"])
+
+    def test_tables_come_in_version_order(self):
         self.assertLess(self.text.index(V2_MARKER), self.text.index(V3_MARKER))
+        self.assertLess(self.text.index(V3_MARKER), self.text.index(V4_MARKER))
 
 
 if __name__ == "__main__":

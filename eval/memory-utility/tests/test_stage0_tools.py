@@ -91,12 +91,16 @@ class Transcript:
 
 
 def owner_session(n: int, root: str, start: datetime = COMP, mutate_at: int | None = 3) -> str:
+    """Shown actions: 1 a Read; 2 a Bash command, a git commit (which only the broad decision would take)
+    or, when `mutate_at` is None, a listing; 3 the Edit, the primary index decision (Amendment 2)."""
     t = Transcript(sid(n), start + timedelta(minutes=n))
     t.prompt(0, f"\x1b]0;{SENTINEL}\x07typed {SENTINEL} \x1b[31mred\x1b[0m", promptSource="typed")
     t.use(1, f"r{n}", "Read", {"file_path": f"/Users/x/{SENTINEL}.md"})
     t.use(2, f"s{n}", "mcp__nox-mem__nox_mem_search", {"query": SENTINEL})
     if mutate_at is not None:
         t.use(mutate_at, f"b{n}", "Bash", {"command": f"git commit -m {SENTINEL}"})
+    else:
+        t.use(3, f"b{n}", "Bash", {"command": f"ls -la /Users/x/{SENTINEL}"})
     t.use(5, f"e{n}", "Edit", {"file_path": f"/Users/x/{SENTINEL}.py", "old_string": SENTINEL, "new_string": "x"})
     t.write(root)
     return sid(n)
@@ -403,12 +407,13 @@ class ViewerUnitTests(unittest.TestCase):
         rules = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
         use = lambda name, inp: {"type": "tool_use", "name": name, "input": inp}  # noqa: E731
         rule = stage0_pilot.pick_rule
-        self.assertEqual(rule(rules, use("Edit", {})), "tool")
-        self.assertEqual(rule(rules, use("Agent", {})), "tool")
-        self.assertEqual(rule(rules, use("mcp__github__create_issue", {})), "mcp_token")
+        for name in ("Edit", "Write", "MultiEdit", "NotebookEdit", "Agent", "Task"):
+            self.assertEqual(rule(rules, use(name, {})), "tool", name)
+        # Amendment 2: the primary predicate has tools only; commands and MCP tools are never its rule
+        self.assertEqual(rule(rules, use("mcp__github__create_issue", {})), "none")
         self.assertEqual(rule(rules, use("mcp__plugin_context-mode_context-mode__ctx_execute", {})), "none")
-        self.assertEqual(rule(rules, use("Bash", {"command": f"git commit -m {SENTINEL}"})), "bash_rule_00")
-        self.assertRegex(rule(rules, use("Bash", {"command": "mkdir -p x"})), r"^bash_rule_[0-9]{2}$")
+        self.assertEqual(rule(rules, use("Bash", {"command": f"git commit -m {SENTINEL}"})), "none")
+        self.assertEqual(rule(rules, use("Bash", {"command": "mkdir -p x"})), "none")
         self.assertEqual(rule(rules, use("Bash", {"command": "ls"})), "none")
         self.assertEqual(rule(rules, None), "none")
         for r in ("tool", "mcp_token", "none", "bash_rule_07", "unsure"):
@@ -473,11 +478,30 @@ class ViewerUnitTests(unittest.TestCase):
         detail = stage0_pilot.detail_screen(v, 1)
         self.assertIn("edita arquivo — Edit", detail)
 
+    def test_index_question_is_the_owners_criterion_b(self):
+        """Amendment 2: the screen asks, in the owner's words, for the first action of the three types
+        that are exactly the primary predicate's tools."""
+        q = stage0_pilot.INDEX_QUESTION
+        self.assertIn('Qual é a PRIMEIRA ação do tipo "edita arquivo", "escreve arquivo" ou "lança agente"?', q)
+        self.assertIn("0 = nenhuma nas 24 h", q)
+        self.assertIn("? = não sei", q)
+        for gone in ("muda", "comando", "MCP", "git", "processo"):
+            self.assertNotIn(gone, q)
+        rules = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
+        typed = {n for n, t in stage0_pilot.TOOL_TYPES.items() if t in stage0_pilot.INDEX_TYPES}
+        self.assertEqual(typed, set(rules.raw["edit_tools"]) | set(rules.raw["agent_tools"]))
+        self.assertEqual({stage0_pilot.TOOL_TYPES[n] for n in typed}, set(stage0_pilot.INDEX_TYPES))
+        for n in typed:
+            self.assertIsNotNone(rules.index_kind(n, {}), n)
+        k = lambda m: (COMP + timedelta(minutes=m), 0, m)  # noqa: E731
+        v = {"start": COMP, "cwd": "/x", "prompts": [], "shown": [(k(1), {"name": "Read", "input": {}})]}
+        self.assertIn(q, stage0_pilot.index_screen(1, 20, v, 0))
+
     def test_registered_release_is_the_latest_package_table(self):
         release, rows = stage0_pilot.registered_release()
-        self.assertEqual(release, "F4-v3")
+        self.assertEqual(release, "F4-v4")
         self.assertEqual(rows, stage0_pilot.package_hashes())
-        self.assertEqual(stage0_pilot.check_registered()[0], "F4-v3")
+        self.assertEqual(stage0_pilot.check_registered()[0], "F4-v4")
         with tempfile.TemporaryDirectory() as d:
             path = os.path.join(d, "P.md")
             with open(path, "w", encoding="utf-8") as fh:
@@ -519,6 +543,32 @@ class ViewerUnitTests(unittest.TestCase):
         gone = [p for p in pool if p[0] != next(iter(round_ids))]
         with self.assertRaises(stage0_pilot.Refusal):
             stage0_pilot.draw_recheck(gone, seed, 1, pilot | round_ids, round_ids)
+
+    def test_recheck_round_two_excludes_every_earlier_round(self):
+        """Round 2 draws outside `pilot-ids.txt` AND outside round 1's own list, even if the pilot list
+        lost a round-1 id; a resumed round may not overlap an earlier one."""
+        seed = b"k" * 32
+        pool = [(sid(i), [], "owner", "none", "edit", "comparator", True) for i in range(60)]
+        pool += [(sid(100 + i), [], "owner", "none", "edit", "no_reading", True) for i in range(3)]
+        pilot = {sid(i) for i in range(10)}
+        r1, _ = stage0_pilot.draw_recheck(pool, seed, 1, pilot)
+        r1_ids = {p[0] for p in r1}
+        r2, sizes = stage0_pilot.draw_recheck(pool, seed, 2, pilot, None, r1_ids)  # round 1 not in pilot here
+        r2_ids = {p[0] for p in r2}
+        self.assertEqual(len(r2_ids), 20)
+        self.assertFalse(r2_ids & (pilot | r1_ids))
+        comp = {p[0] for p in pool if p[5] == "comparator"}
+        self.assertEqual(sizes["comparator_owner_remaining"], len(comp - pilot - r1_ids - r2_ids))
+        with self.assertRaises(stage0_pilot.Refusal):
+            stage0_pilot.draw_recheck(pool, seed, 2, pilot | r2_ids, r2_ids | {next(iter(r1_ids))}, r1_ids)
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "stage0"))
+            self.assertEqual(stage0_pilot.read_earlier_round_ids(d, 2), set())
+            with open(os.path.join(d, "stage0", "recheck-01-ids.txt"), "w") as fh:
+                fh.write("".join(i + "\n" for i in sorted(r1_ids)))
+            self.assertEqual(stage0_pilot.read_earlier_round_ids(d, 1), set())
+            self.assertEqual(stage0_pilot.read_earlier_round_ids(d, 2), r1_ids)
+            self.assertEqual(stage0_pilot.read_earlier_round_ids(d, 3), r1_ids)
 
     def test_draw_deterministic_stratified_overlapping(self):
         pool = [(sid(i), [], "owner" if i < 40 else ("worker" if i < 48 else "excluded"), "none", "edit")
@@ -616,9 +666,10 @@ class ViewerEndToEndTests(unittest.TestCase):
             return fh.read().split()
 
     def test_index_end_to_end_then_recheck(self):
-        # action 2 is the first mutating one in every fixture session (Bash commit, or Edit when there
-        # is no commit); action 1 is a Read; nox-mem calls are not listed
-        rc, screen = run_in_pty(self.argv("index"), "n\np\nv 1\n99\n" + "2\n" * 20, CLEAN_ENV)
+        # action 3, the Edit, is the primary index decision in every fixture session (Amendment 2); action
+        # 2 is a Bash command (a git commit, which only the broad decision takes, or a listing); action 1
+        # is a Read; nox-mem calls are not listed
+        rc, screen = run_in_pty(self.argv("index"), "n\np\nv 1\n99\n" + "3\n" * 20, CLEAN_ENV)
         self.assertEqual(rc, 0, screen[-400:])
         self.assertNotIn(b"nox_mem_search", screen)
         text = screen.decode("utf-8", "replace")
@@ -630,14 +681,15 @@ class ViewerEndToEndTests(unittest.TestCase):
         self.assertEqual(scan_tree(self.data), [])           # ...and never in a written file
         [out] = self.counts_files()
         self.assertEqual((out["labelled"], out["relations"]["same"], out["result"]), (20, 20, "pass"))
-        self.assertEqual(out["classifier_kind"]["bash_mutating"] + out["classifier_kind"]["edit"], 20)
-        self.assertEqual((out["draw"], out["round"], out["release"]), ("pilot", 0, "F4-v3"))
+        self.assertEqual(out["classifier_kind"]["edit"], 20)
+        self.assertEqual((out["draw"], out["round"], out["release"]), ("pilot", 0, "F4-v4"))
         hashes = stage0_pilot.package_hashes()
         self.assertEqual((out["extractor_sha256"], out["rules_sha256"], out["schema_sha256"]),
                          (hashes["f0_extract.py"], hashes["f0_rules.json"], hashes["f0_record.schema.json"]))
-        self.assertLessEqual(set(out["owner_pick"]), {"bash:git_commit", "tool:Edit"})  # the draw is seeded at random
+        self.assertEqual(set(out["owner_pick"]), {"tool:Edit"})
         self.assertEqual(out["owner_pick"], out["classifier_pick"])
-        self.assertEqual(out["owner_pick_kind"]["bash_mutating"] + out["owner_pick_kind"]["edit"], 20)
+        self.assertEqual(out["owner_pick_kind"]["edit"], 20)
+        self.assertIn('"edita arquivo", "escreve arquivo" ou "lança agente"', text)
         self.assertEqual(out["comparator_owner_remaining"], 45 - 20)
         first_ids = set(self.pilot_ids())
         self.assertEqual(len(first_ids), 20)
@@ -660,7 +712,7 @@ class ViewerEndToEndTests(unittest.TestCase):
         aborted = set(self.pilot_ids())
         self.assertEqual(len(aborted), 40)
         time.sleep(1.1)  # counts files are named by the run's UTC second; a real check takes minutes
-        rc, screen = run_in_pty(self.argv("index-recheck") + ["--round", "1"], "2\n" * 20, CLEAN_ENV)
+        rc, screen = run_in_pty(self.argv("index-recheck") + ["--round", "1"], "3\n" * 20, CLEAN_ENV)
         self.assertEqual(rc, 0, screen[-400:])
         self.assertIn("RE-CHECK".encode(), screen)
         self.assertEqual(scan_tree(self.data), [])
@@ -680,6 +732,12 @@ class ViewerEndToEndTests(unittest.TestCase):
         self.assertEqual(rc, 3)
         rows = dict((i, r) for i, r, _e in stage0_checks.status_table(self.data))
         self.assertEqual(rows[6], "pass")
+        # round 2 excludes the pilot and round 1: the 8 owner sessions left cannot make 20
+        p = subprocess.run(self.argv("index-recheck") + ["--round", "2", "--dry-run"], capture_output=True,
+                           text=True, env=CLEAN_ENV)
+        self.assertEqual(p.returncode, 3)
+        self.assertIn("pool too small", p.stderr)
+        self.assertNotIn(SENTINEL, p.stdout + p.stderr)
 
     def test_index_abort_keeps_ids_and_adds_no_counts(self):
         rc, _ = run_in_pty(self.argv("index"), "1\n1\n\x04", CLEAN_ENV, timeout=60)

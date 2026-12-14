@@ -1,7 +1,7 @@
-# F0-b need census tools (PROTOCOL v2.2 §5, §8; Amendment 1 in §12)
+# F0-b need census tools (PROTOCOL v2.2 §5, §8; Amendments 1 and 2 in §12)
 
-Implementation of the census of the frozen protocol. Nothing here changes the protocol's design, the F4-v2
-extractor, its schema or its rules (their sha256s are unchanged and still pinned by `RegistrationLockTest`).
+Implementation of the census of the frozen protocol. Nothing here changes the protocol's design, the registered
+extractor (F4-v4 since Amendment 2), its schema or its rules (their sha256s are pinned by `RegistrationLockTest`).
 The census seed was made by Amendment 1 (§12) before any draw; its sha256 is registered in §5 and the viewer
 refuses any other seed. Data lives only in the private data directory and its verified second copy; this
 repository holds code and synthetic fixtures only.
@@ -20,12 +20,13 @@ repository holds code and synthetic fixtures only.
   `CI` is set; strips control sequences; clears the screen and the scrollback before each screen and at exit;
   never writes rendered text. It also refuses unless the seed matches §5, `cleanupPeriodDays` is absent or
   ≥ 30, and the latest result of all seven stage-0 items is pass (§3: stage 0 is fail-closed).
-- **Sample:** window sessions of the prospective owner stratum (§2.2, the frozen F4-v2 classifier), horizon
+- **Sample:** window sessions of the prospective owner stratum (§2.2, the registered classifier), horizon
   closed (a session whose 24 h are still open waits for the next batch), pilot ids out (counted). A session
   enters when the first 4 bytes of HMAC-SHA256(seed, session id), big-endian, are below 3,650,722,201.
   Sessions are shown in HMAC order (`"order|" + id`), never by date.
-- **Screens, each label locked before the next:** (1) the owner's messages up to the index decision, and the
-  decision's kind only (edit, agent, mutating command, MCP write), never its content → N1; (2) what came
+- **Screens, each label locked before the next:** (1) the owner's messages up to the index decision (§4,
+  Amendment 2: the first own edit, write or agent launch; never a command or an MCP tool, and never the broad
+  decision), and the decision's kind only (edit or agent), never its content → N1; (2) what came
   before the decision: the owner's messages, the agent's text, its non-nox-mem tool calls with their results;
   every nox-mem call and result, and every agent text after the block, collapse into one neutral block of fixed
   text; a session with no nox-mem call before the decision gets the same block at slot

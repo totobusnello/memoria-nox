@@ -21,9 +21,12 @@ Census rules (PROTOCOL §5 "Where", §8), applied here:
 - each label is locked when given: there is no way back to an earlier screen.
 
 Pool: sessions started in the comparator period (rules file) whose 24 h horizon has closed, still on disk;
-the registered F4 classifier (`f0_extract.Session.record`, today F4-v3; the index checks refuse unless the
+the registered F4 classifier (`f0_extract.Session.record`, today F4-v4; the index checks refuse unless the
 package files match the latest release registered in PROTOCOL.md §9.2) gives the stratum and the index
-decision. Draw:
+decision. Since Amendment 2 (PROTOCOL §4, §12) the index decision checked is the PRIMARY one: the first own
+Edit, Write, MultiEdit, NotebookEdit, Agent or Task within the horizon, and the screen asks the owner for
+exactly that, so item 6 checks the extraction of a mechanical event (ordering, horizon, sidechain, dedup).
+Draw:
 sessions ranked by HMAC-SHA256(pilot seed, session id); item 1 takes the 10 lowest-ranked owner sessions
 and the 10 lowest-ranked of the rest (worker and every exclusion), shown in a second HMAC order so the
 position does not reveal the class; item 6 takes the 20 lowest-ranked owner sessions (item 1's 10 owner
@@ -31,9 +34,10 @@ sessions and the next 10), so the pilot removes 20 owner sessions from the compa
 still a random draw of the owner stratum, the only stratum whose index decision any reading uses (§4, §5).
 nox-mem tool calls are never shown (they never count as an index decision, §4).
 
-Re-check (PROTOCOL §12, F4-v3): the 20 sessions of the failed item-6 check were used to diagnose the
-predicate, so they are calibration sessions; `index-recheck --round N` draws 20 owner sessions that are
-not in `pilot-ids.txt`, ranked by HMAC-SHA256(pilot seed, "recheck-N|id"). Sessions that feed no reading
+Re-check (PROTOCOL §12, F4-v3, Amendment 2): the 20 sessions of the failed item-6 check were used to
+diagnose the predicate, so they are calibration sessions; `index-recheck --round N` draws 20 owner sessions
+that are neither in `pilot-ids.txt` nor in an earlier round's list (`stage0/recheck-MM-ids.txt`, M < N),
+ranked by HMAC-SHA256(pilot seed, "recheck-N|id"). Sessions that feed no reading
 come first: those started before the comparator (still on disk, last changed within 28 days, so none is
 pruned mid-check); the comparator fills the rest, and the counts say how many comparator owner sessions
 remain for the reading. The round's ids are kept (`stage0/recheck-NN-ids.txt`), so a run aborted mid-way
@@ -42,7 +46,8 @@ exists.
 
 Each item-6 label carries closed categories of the owner's pick and of the classifier's pick (built-in
 tool name, Bash verb from a closed list, MCP tool short name; never arguments, paths or text), the kind
-F4-v3 gives the owner's pick and the rule that fired, so a failed check can be diagnosed from counts.
+the registered release gives the owner's pick and the rule that fired, so a failed check can be diagnosed
+from counts.
 """
 from __future__ import annotations
 
@@ -181,6 +186,14 @@ def read_pilot_ids(data_dir: str) -> set:
     return ids
 
 
+def read_earlier_round_ids(data_dir: str, round_no: int) -> set:
+    """Every id of rounds 1 .. round_no - 1 whose list exists."""
+    out: set = set()
+    for r in range(1, round_no):
+        out |= read_round_ids(data_dir, r) or set()
+    return out
+
+
 def read_round_ids(data_dir: str, round_no: int) -> set | None:
     """The ids an earlier, aborted run of this round drew (`stage0/recheck-NN-ids.txt`), if any."""
     path = os.path.join(data_dir, "stage0", f"recheck-{round_no:02d}-ids.txt")
@@ -193,13 +206,19 @@ def read_round_ids(data_dir: str, round_no: int) -> set | None:
     return ids
 
 
-def draw_recheck(pool: list, seed: bytes, round_no: int, pilot: set, round_ids: set | None = None) -> tuple:
-    """20 drawable owner sessions outside `pilot`: those feeding no reading first, then the comparator.
-    `round_ids`, when an earlier run of this round was aborted, are shown again as they are (they are in
-    `pilot` already); none is replaced. Also the sizes the counts file records, so the loss to the
-    comparator reading is explicit."""
+def draw_recheck(pool: list, seed: bytes, round_no: int, pilot: set, round_ids: set | None = None,
+                 earlier: set | None = None) -> tuple:
+    """20 drawable owner sessions outside `pilot` and outside `earlier` (every id of an earlier round's
+    list; they are in `pilot` too, and excluded again here so a damaged pilot list cannot bring one back):
+    those feeding no reading first, then the comparator. `round_ids`, when an earlier run of this round
+    was aborted, are shown again as they are (they are in `pilot` already); none is replaced. Also the
+    sizes the counts file records, so the loss to the comparator reading is explicit."""
     tag = f"recheck-{round_no}"
     owners = [p for p in pool if p[2] == "owner"]
+    earlier = set(earlier or ())
+    if round_ids and round_ids & earlier:
+        raise Refusal("round ids overlap an earlier round")
+    pilot = pilot | earlier
     exclude = pilot - (round_ids or set())
     cand = [p for p in owners if p[6] and p[0] not in exclude]
     first = sorted((p for p in cand if p[5] == "no_reading"), key=lambda p: rank(seed, tag, p[0]))
@@ -338,7 +357,8 @@ def pick_category(b) -> str:
 
 
 def pick_rule(rules: Rules, b) -> str:
-    """Which part of the §4 predicate the registered rules use for this tool use."""
+    """Which part of the §4 predicate the registered rules use for this tool use. Since Amendment 2 the
+    primary predicate has only tools (`tool`), so the Bash and MCP branches below no longer fire."""
     if not isinstance(b, dict):
         return "none"
     kind = rules.index_kind(b.get("name"), b.get("input"))
@@ -427,6 +447,11 @@ TOOL_TYPES = {
 MCP_TYPE = "ferramenta MCP"
 OTHER_TYPE = "outra ferramenta"
 TYPE_HINT = "Olhe o TIPO da ação, não o arquivo: o mesmo arquivo pode aparecer lido antes e editado depois.\n"
+# Amendment 2 (PROTOCOL §4, §12): the owner is asked for the PRIMARY index decision in his own words; the
+# three types are the TOOL_TYPES of exactly the edit and agent tools of the rules (a test pins this).
+INDEX_TYPES = ("edita arquivo", "escreve arquivo", "lança agente")
+INDEX_QUESTION = ('Qual é a PRIMEIRA ação do tipo "edita arquivo", "escreve arquivo" ou "lança agente"?\n'
+                  "  número = essa ação    0 = nenhuma nas 24 h    ? = não sei\n")
 
 
 def tool_type(name) -> str:
@@ -542,10 +567,7 @@ def index_screen(i: int, n: int, v: dict, page: int, title: str = "Check de DECI
                     "    n = próxima página   p = página anterior   v N = ver a ação N inteira\n\n")
     else:
         rows.append("Página única   (v N = ver a ação N inteira)\n\n")
-    rows.append("Qual é a PRIMEIRA ação que muda alguma coisa? Muda: editar ou escrever arquivo; lançar agente;\n"
-                "comando que altera arquivo, git, processo, banco, publicação ou máquina remota; ferramenta\n"
-                "MCP que cria, envia ou altera algo. Ler, listar, buscar e só imprimir não mudam.\n"
-                "  número = essa ação    0 = nenhuma nas 24 h    ? = não sei\n")
+    rows.append(INDEX_QUESTION)
     return "".join(rows)
 
 
@@ -708,7 +730,8 @@ def cmd_check(args, check: str) -> int:
     if check == "index-recheck":
         pilot = read_pilot_ids(args.data_dir)
         pool = load_recheck_pool(args.projects_root, rules, now)
-        chosen, sizes = draw_recheck(pool, seed, args.round, pilot, read_round_ids(args.data_dir, args.round))
+        chosen, sizes = draw_recheck(pool, seed, args.round, pilot, read_round_ids(args.data_dir, args.round),
+                                     read_earlier_round_ids(args.data_dir, args.round))
     else:
         pool = load_pool(args.projects_root, rules, now)
         chosen = draw(pool, seed, check)

@@ -29,7 +29,7 @@ Each built piece lands with tests before it touches real data.
 
 | piece | content | status | estimate |
 |---|---|---|---|
-| F0 extractor | `f0_extract.py` + `f0_record.schema.json` + `f0_rules.json`: transcripts + MCP logs → closed-schema per-session record (stratum, exclusion, 2026-11-08 unit, exposure at the index decision and over the horizon, index-decision kind, search levels, timely levels, gets, other nox-mem calls, subagent searches, result lines and characters, the closed per-call `search_calls`, `instruction_deltas`, tokens, horizon completeness, lost sessions); digest freeze; private storage and verified atomic copy; `tests/test_f0_extract.py` (sentinels, schema closure including nested objects, sanitized errors with schema field and rule, exposure, index decision, Bash calibration cases, eligibility, dedup, periods, horizon, permissions, full and atomic writes, registration lock for both versions, F4-v1 against F4-v2 on the same fixtures) | **F4-v1** built, registered and run 2026-12-13, kept in `f4-v1/`; **F4-v2** (round-3 conformity corrections) built with regression tests and registered in v2.2, not run (PROTOCOL §9.2) | done |
+| F0 extractor | `f0_extract.py` + `f0_record.schema.json` + `f0_rules.json`: transcripts + MCP logs → closed-schema per-session record (stratum, exclusion, 2026-11-08 unit, exposure at the index decision and over the horizon, index-decision kind, search levels, timely levels, gets, other nox-mem calls, subagent searches, result lines and characters, the closed per-call `search_calls`, `instruction_deltas`, tokens, horizon completeness, lost sessions); digest freeze; private storage and verified atomic copy; `tests/test_f0_extract.py` (sentinels, schema closure including nested objects, sanitized errors with schema field and rule, exposure, index decision, Bash calibration cases, eligibility, dedup, periods, horizon, permissions, full and atomic writes, registration lock for both versions, F4-v1 against F4-v2 on the same fixtures) | **F4-v1** built, registered and run 2026-12-13, kept in `f4-v1/`; **F4-v2** (round-3 conformity corrections) built with regression tests and registered in v2.2, not run, kept in `f4-v2/`; **F4-v3** (stage-0 item-6 correction) registered, not run, kept in `f4-v3/`; **F4-v4** (Amendment 2: primary index decision = first edit, write or agent launch; F4-v3's predicate kept as the broad one) registered, not run (PROTOCOL §9.2, §12) | done |
 | trace preflight | read-only check of the production host before every scheduled extraction: `NOX_SEARCH_TRACE` in the server's launch environment, a reader in the served build, any trace file; writes nothing on the host; dated pass or fail receipt in a closed format in the data directory; a run without a same-day pass receipt is void (PROTOCOL §8); tests per check and for an unreadable state | to build | 0.5 day |
 | census tool | HMAC sampler (4 bytes); terminal-only viewer (refuses outside a TTY, under Claude Code or CI; strips control sequences; clears screen and scrollback); three screens with staged locks; fixed-length placeholder and decoy; reveal; separate counts exporter with complementary suppression; queue deletion at close; sentinel tests | to build | 0.5-1 day |
 | shim limit arm | HMAC arm from the client's session id; new-session rule; `limit: 10` added to default-limit `nox_mem_search` calls in L10; closed text-free log with the limit sent; refusal when `NOX_SEARCH_TRACE` is set or unreadable; tests including revert; PR in the workspace repository | to build; the shim exists (`~/Claude/scripts/nox-mem-mcp-shim.mjs`) | 0.5 day |
@@ -82,11 +82,14 @@ after 2026-12-17 (30-day retention).
    reader, or if any trace file exists. The same three checks are the trace preflight, run before every scheduled
    extraction with a dated receipt; fail-closed (PROTOCOL §8).
 5. **Retention:** `cleanupPeriodDays` absent or ≥ 30 (the extractor also refuses otherwise).
-6. **Index decision:** the classifier on 20 sessions checked by hand against the timestamp of the first mutating
-   action; at least 19 agree, else the predicate is fixed before any reading, as a conformity correction (PROTOCOL
-   §3). The Bash list's declared false positives and negatives (PROTOCOL §4, pinned in the tests) are what to look
-   for. Pilot sessions as in item 1. On 2026-12-14 it failed (1 of 20); F4-v3 corrects the predicate, and the
-   re-check labels 20 new owner sessions outside the pilot, with the picks' categories recorded (PROTOCOL §12).
+6. **Index decision:** the extractor's index decision (PROTOCOL §4, Amendment 2: the session's first own edit,
+   write or agent launch within the horizon) on 20 owner sessions checked by hand against the owner's answer to
+   «Qual é a PRIMEIRA ação do tipo "edita arquivo", "escreve arquivo" ou "lança agente"?»; at least 19 agree, else
+   it is fixed before any reading. What is checked is the extraction of a mechanical event: the order of the
+   session's own records, the 24 h horizon, sidechains and deduplication. Pilot sessions as in item 1. History: on
+   2026-12-14 the broad predicate (commands and MCP writes included) failed twice, 1 of 20 (F4-v2) and 2 of 20 in
+   the re-check (F4-v3, round 1); the owner then chose the narrower criterion (Amendment 2, F4-v4), and round 2
+   labels 20 new owner sessions outside the pilot and round 1, with the picks' categories recorded (PROTOCOL §12).
 7. **VPS:** the brief cron runs and the files are fresh; whether a per-run record of the system prompt exists (the
    presence classes depend on it); the archive root still copies; how long `brief_log` keeps its rows; the gateway
    schedule is readable; `search_telemetry`'s oldest row and whether a job prunes it.
@@ -105,7 +108,8 @@ after 2026-12-17 (30-day retention).
 5. **A job on the production host:** read-only enforced, approved (F6), no change to delivery.
 6. **F4 predicate found wrong:** round 3 found F4-v1 diverging from the protocol; F4-v2 corrects it blind, F4-v1 is
    void for outcomes, and comparator sessions pruned before the F4-v2 run are lost (PROTOCOL §9.2). A later failure
-   in stage 0 follows the same conformity-correction path (PROTOCOL §3).
+   in stage 0 follows the same conformity-correction path (PROTOCOL §3); after two item-6 failures the owner amended
+   the index decision itself (Amendment 2, PROTOCOL §12), and each re-check round takes 20 more owner sessions.
 
 ## 6. Feasible as stated?
 
