@@ -160,7 +160,9 @@ a missing, empty, malformed or wrong digest and a stale cache.
   invisible; the report says so.
 - **Minimum:** ≥ 40 window owner sessions with horizon exposure verified; ≥ 20 verified in the 2026-11-08 population.
   Projected about 71 eligible owner sessions in 21 days, a lower bound since the prospective stratum drops the
-  3-message cut (`f0-planning-2026-12-13.json`, `sampling`; holidays may lower it).
+  3-message cut (`f0-planning-2026-12-13.json`, `sampling`; holidays may lower it). *2026-12-14, conformity
+  correction (§12): the ≥ 20 count only sessions in arm L5 or started before the arm went live, as §4 reads the
+  2026-11-08 rule; L10, contaminated and unknown-arm sessions do not count.*
 - **Extension, decided once:** after the 2027-01-04 run at or after 14:34 UTC, from records with a complete horizon
   only. If the minimum is unmet, one extension: it starts at the window's end (2027-01-03 14:34 UTC), without a gap,
   and closes with the 2027-01-18 run at or after 14:34 UTC; if still unmet, the owner stratum is **inconclusive
@@ -744,6 +746,7 @@ Recorded 2026-12-13 14:04 BRT ("aceita td pode seguir como sugeriu"), after voic
 | v2.1 → v2.2 | 2026-12-13: voice round 3 on v2.1 (Codex, Grok, Kimi: all "freeze after the listed changes"), the short check of the sequence the owner approved at 14:04 BRT. Their union below, except one conflicting request left to the owner. Voice numbers: Codex §5 items 1-10 (§n.m for a section of its opinion); Grok `required_changes` 1-5 and `findings` f1-f9; Kimi §5 items 1-8 (§2.n for its errors). Raw opinions and receipts in `~/Backups/prereg-memory-utility-2026-12-13/voices-v21/`, outside the repository. |
 | v2.2, F4-v3 | 2026-12-14: conformity correction (§3) of the index-decision predicate after stage 0 item 6 failed; extractor and rules registered as F4-v3 (§9.2), predicate and directions in §4; item 6 re-checked on 20 new owner sessions. Also recorded: the declared departures of the live limit arm and V-shadow observer, with the two hashes §5 and §6 required. No design, threshold, F1-F9 or §10 change. Details below. |
 | v2.2 → v2.3, Amendment 2 | 2026-12-14: the owner's decision ("B", 02:30 UTC) after the item-6 re-check failed (2 of 20) reopened v2.2 for one change, the registered exception to the bar on design amendments (§3, §9.2). The index decision becomes the first own edit, write or agent launch (§4); F4-v3's (a)-(d) predicate is kept as the secondary broad index decision, read only as the P_timely_broad sensitivity. The event and the populations of P_timely, R1 and R2 change; F1-F9 and every numeric threshold do not. Extractor F4-v4 registered (§9.2); `extract` gated on stage 0 and a same-day trace preflight; item 6 re-checked on 20 new owner sessions (round 2, pending). No outcome aggregate of the registered reading was consulted. Checked by Codex, Grok and Kimi before merge, and refrozen as v2.3. Details below. |
+| v2.3, conformity correction of the calendar runner | 2026-12-14: the owner's decision of 10:55 BRT. §3's minimum of ≥ 20 verified in the 2026-11-08 population counts only sessions in arm L5 or started before the arm went live, as §4 reads that rule; the calendar runner had counted every arm. Toward the extension only; made before any window extraction, no aggregate read. Extractor, schema, rules, thresholds and calendar unchanged. Details below. |
 
 **v2 → v2.1, change by change:**
 
@@ -1040,3 +1043,26 @@ are in the pull request byte for byte, checked by `RegistrationLockTest`. Grok F
 uses the primary or the broad predicate: the primary (`Rules.index_kind`), as `pick_rule` and the tests show; no
 change. Also fixed while testing: an unclosed receipt file in `stage0_checks.py` could print a `ResourceWarning`
 naming a data-directory path on stderr.
+
+**Conformity correction of the calendar runner (2026-12-14), the owner's decision of 10:55 BRT.**
+
+- *What contradicted the protocol.* `f0_calendar.py` (#826) counted §3's second minimum (≥ 20 verified in the
+  2026-11-08 population) over every arm. §4 reads the 2026-11-08 rule only on sessions in arm L5 or started before
+  the arm went live, because L10 changes the delivered size: an L10 session can never be used by that reading, so
+  counting it toward the reading's minimum could close the window without the 20 sessions the rule needs. Shown on
+  synthetic fixtures (`tests/test_f0_calendar.py`), not on data.
+- *Decision.* The owner, 2026-12-14 10:55 BRT (13:55 UTC), "sim faz o que recomendou", answering whether that
+  minimum should count only the sessions with 5 results (L5 or pre-arm) or stay as it was.
+- *Correction.* The runner counts that minimum on L5 and pre-arm sessions only. The arm of each session is the
+  census's (`census.py`: `read_arm_log` on the shim's log, `read_live_at` from the deploy receipt, `arm_of` with the
+  record's `start_utc`); L10, contaminated, `refused_trace` and `no_log` sessions do not count and are reported apart
+  in `runs/extension-decision.json` (schema v2); a missing or malformed log or deploy receipt fails the decision
+  (fail-closed). The owner minimum (≥ 40 window owner sessions with horizon exposure verified) is unchanged.
+  Regression tests on fixtures; seven mutations of the count were each caught.
+- *Direction.* The count can only fall, so the correction can only move the decision toward the extension; it never
+  shortens the study.
+- *No aggregate read.* Made before the first window extraction (due 2026-12-20): no window or transition record
+  existed, and no aggregate of any reading was consulted.
+- *Unchanged.* The extractor, schema and rules (F4-v4, hashes in §9.2: no new version, since the extractor is not
+  touched), every threshold, F1-F9, §10, the calendar and the census. Not an amendment: it brings the runner into
+  line with §4, which the minimum already implied.
