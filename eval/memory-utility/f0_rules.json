@@ -1,5 +1,5 @@
 {
-  "rules_version": "f0-rules.v1",
+  "rules_version": "f0-rules.v3",
   "periods": {
     "comparator": [
       "2026-11-17T14:24:00Z",
@@ -43,9 +43,9 @@
   "bash_tools": [
     "Bash"
   ],
-  "bash_command_position": "(?:^|[;&|(\\n]\\s*|\\b(?:sudo|xargs|then|do|exec|time|nohup|env)\\s+(?:-\\S+\\s+)*)",
+  "bash_command_position": "(?:^|[;&|(\\n]\\s*|\\b(?:sudo|xargs|then|do|exec|time|nohup|env)\\s+(?:-\\S+\\s+)*)(?:[A-Za-z_][A-Za-z0-9_]*=\\S*\\s+)*",
   "bash_mutating_patterns": [
-    "\\bgit\\s+(?:-C\\s+\\S+\\s+)?(?:commit|push|merge|reset|rebase|cherry-pick|revert|tag|checkout|switch|stash|apply|am|rm|mv|restore|clean|worktree\\s+(?:add|remove))\\b",
+    "\\bgit\\s+(?:(?:-C|-c)\\s+\\S+\\s+|--no-pager\\s+|--(?:git-dir|work-tree)[=\\s]\\S+\\s+)*(?:commit|push|pull|fetch|merge|reset|rebase|cherry-pick|revert|checkout|switch|apply|am|rm|mv|restore|clean|add|clone|init|gc|prune|update-ref|update-index|stash(?!\\s+(?:list|show)\\b)|worktree\\s+(?:add|remove|move|prune|lock|unlock|repair)|branch\\s+(?:-[a-zA-Z]*[dDmMcCfu][a-zA-Z]*\\b|--(?:delete|move|copy|force|set-upstream-to|unset-upstream|track)\\b|(?![0-9]*[<>|&;])[A-Za-z0-9_][\\w./-]*)|tag\\s+(?:-[a-zA-Z]*[adfmsuF][a-zA-Z]*\\b|--(?:annotate|delete|force|sign|message|file)\\b|(?![0-9]*[<>|&;])[A-Za-z0-9_][\\w./-]*)|submodule\\s+(?:add|update|init|deinit|sync|set-url|set-branch)|remote\\s+(?:add|remove|rm|rename|set-url|set-head|set-branches|prune))\\b",
     "{CMD}rm\\s",
     "{CMD}mv\\s",
     "{CMD}cp\\s",
@@ -54,8 +54,9 @@
     "\\bperl\\s+-[a-zA-Z]*i",
     "\\btee\\s",
     "{CMD}(?:cat|echo|printf)\\b[^;&|\\n]*?\\s>{1,2}\\s*(?!/dev/null\\b)[~./\\w$\"']",
-    "\\bgh\\s+pr\\s+(?:create|merge|close|edit|ready|comment|review)\\b",
-    "\\bgh\\s+(?:issue\\s+(?:create|close|edit|comment)|release\\s+create|repo\\s+(?:create|edit|delete))\\b",
+    "\\bgh\\s+pr\\s+(?:create|merge|close|edit|ready|comment|review|checkout)\\b",
+    "\\bgh\\s+(?:issue\\s+(?:create|close|edit|comment)|release\\s+(?:create|edit|delete|upload)|repo\\s+(?:create|edit|delete))\\b",
+    "\\bgh\\s+(?:workflow\\s+(?:run|enable|disable)|run\\s+(?:rerun|cancel|delete)|secret\\s+(?:set|delete)|gist\\s+(?:create|edit|delete)|label\\s+(?:create|edit|delete))\\b",
     "\\bgh\\s+api\\b[^\\n]*(?:-X|--method)\\s*(?:POST|PATCH|PUT|DELETE)\\b",
     "{CMD}ssh\\s",
     "{CMD}scp\\s",
@@ -67,10 +68,26 @@
     "\\blaunchctl\\s+(?:load|unload|bootstrap|bootout|enable|disable|kickstart|start|stop)\\b",
     "\\b(?:kill|pkill|killall)\\s",
     "\\bsystemctl\\s+(?:start|stop|restart|reload|enable|disable)\\b",
-    "\\bsqlite3\\b[^\\n]*\\b(?:INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|VACUUM|REPLACE)\\b",
+    "\\bsqlite3\\b(?![^\\n]*\\s-readonly\\b)[^\\n]*\\b(?i:insert|update|delete|drop|create|alter|vacuum|replace)\\b",
     "\\bcurl\\b[^\\n]*(?:-X\\s*(?:POST|PUT|PATCH|DELETE)\\b|\\s(?:-d|--data(?:-raw|-binary)?|-F|--form)\\s)",
+    "\\bcurl\\b[^\\n]*\\s(?:-[a-zA-Z]*O\\b|--remote-name\\b|(?:-[a-zA-Z]*o|--output)(?:\\s+|=)(?!/dev/null\\b|-(?:\\s|$)))",
+    "{CMD}wget(?![^\\n]*\\s-[a-zA-Z]*O\\s*-(?:\\s|$))\\s",
     "\\bship\\.sh\\b",
-    "\\bwt\\s+(?:new|done|gc|adota)\\b"
+    "\\bwt\\s+(?:new|done|gc|adota)\\b",
+    "{CMD}(?:mkdir|touch|ln|rmdir|unlink|chown|chgrp|truncate|ditto|trash)\\s",
+    "{CMD}unzip\\s+(?!-[a-zA-Z]*[lvtpZ])",
+    "{CMD}tar\\s+-?[a-zA-Z]*[xc]",
+    "\\bdefaults\\s+(?:write|delete|import)\\b",
+    "\\b(?:npm|pnpm|yarn|bun)\\s+(?:install|i|ci|add|remove|uninstall|rm|update|upgrade|up|link|unlink|rebuild|prune|dedupe|init|create)\\b",
+    "\\b(?:pip3?|python3?\\s+-m\\s+pip)\\s+(?:install|uninstall)\\b",
+    "\\bpython3?\\s+-m\\s+venv\\b",
+    "\\buv\\s+(?:pip\\s+(?:install|uninstall|sync)|sync|add|remove|venv|tool\\s+install)\\b",
+    "\\bbrew\\s+(?:install|uninstall|reinstall|upgrade|update|tap|untap|link|unlink|services\\s+(?:start|stop|restart|run))\\b",
+    "{CMD}(?:\\S*/)?(?:python3?(?:\\.[0-9]+)?|bash|sh|zsh|node|ruby|perl|tsx|ts-node|deno\\s+run|bun(?:\\s+run)?|npx\\s+(?:tsx|ts-node))\\s+(?:-[-\\w=]*\\s+)*(?![^\\s;&|<>'\"()]*(?i:test))[^\\s;&|<>'\"()]*\\.(?:py|sh|bash|zsh|js|mjs|cjs|ts|mts|cts|rb|pl)\\b",
+    "{CMD}(?![^\\s;&|<>'\"()]*(?i:test))(?:\\.{1,2}/|~/|/|[\\w.-]+/)[^\\s;&|<>'\"()]*\\.(?:py|sh|bash|zsh|js|mjs|cjs|ts|mts|cts|rb|pl)\\b",
+    "\\b(?:npm|pnpm|yarn|bun)\\s+(?:run(?:-script)?\\s+(?!test)\\S|start\\b)",
+    "{CMD}make\\b(?!\\s+-n\\b)",
+    "{CMD}(?:open|osascript)\\s"
   ],
   "mcp_write_tokens": [
     "create",
@@ -89,6 +106,12 @@
     "remove",
     "push",
     "deploy"
+  ],
+  "mcp_never_write": [
+    {
+      "server_contains": "context-mode",
+      "tool_prefix": "ctx_"
+    }
   ],
   "mcp_connection_prefixes": [
     "Connection established with",

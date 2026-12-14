@@ -1,7 +1,8 @@
 # Stage 0 tools (FEASIBILITY §4; PROTOCOL v2.2 §3, §5, §8)
 
-Implementation of the stage-0 checks of the frozen protocol. Nothing here changes the protocol, the F4-v2
-extractor, its schema or its rules (their sha256s are unchanged and still pinned by `RegistrationLockTest`).
+Implementation of the stage-0 checks of the frozen protocol. The tools change no design; item 6 failed on
+2026-12-14 and led to the F4-v3 conformity correction of the extractor (PROTOCOL §4, §9.2, §12), whose
+sha256s `RegistrationLockTest` pins beside F4-v1's and F4-v2's.
 Results live only in the private data directory (`~/memory-utility-data/stage0/`, 0700/0600) and its
 verified second copy; this repository holds code and synthetic fixtures only.
 
@@ -12,7 +13,7 @@ verified second copy; this repository holds code and synthetic fixtures only.
 | 3 | expected digest re-derived from pre-loss records = frozen; equal in ≥ 1 window session | `stage0_checks.py digest` | no |
 | 4 | trace preflight: variable unset in the launch environment, no reader in the served build, no trace file | `trace_preflight.py` | no |
 | 5 | `cleanupPeriodDays` absent or ≥ 30 | `stage0_checks.py retention` | no |
-| 6 | index decision (§4) vs the owner's first mutating action, 20 sessions, ≥ 19 agree | `stage0_pilot.py index` | yes, in his own terminal |
+| 6 | index decision (§4) vs the owner's first mutating action, 20 sessions, ≥ 19 agree; after a failure and a conformity correction, 20 new sessions | `stage0_pilot.py index`, then `index-recheck --round N` | yes, in his own terminal |
 | 7 | production host, read-only: brief freshness, per-run system-prompt record, archive copying, `brief_log` and `search_telemetry` oldest rows and pruning, gateway schedule | `stage0_checks.py vps` | no |
 
 `stage0_checks.py status --require-pass` exits 1 unless the latest result of all seven items is pass; it
@@ -28,7 +29,7 @@ gates every F4-v2 run. `stage0_checks.py backup` writes the second copy (§8).
   (UUIDs, for `pilot-ids.txt`) and enum labels (for the counts file); anything else is refused before a byte
   is written, and the refusal names a schema field, never a value.
 - **Pool:** sessions started in the comparator period, horizon closed, still on disk, classified by the
-  frozen F4-v2 code (`f0_extract.Session.record`). Neither the window (the primary readings and the census)
+  registered extractor (`f0_extract.Session.record`: F4-v2 for item 1 and the first item 6, F4-v3 since). Neither the window (the primary readings and the census)
   nor the pre-comparator days (being pruned) are used.
 - **Draw:** ranked by HMAC-SHA256(pilot seed, session id); the seed is 32 random bytes in the data directory
   (0600, never overwritten; its sha256 is in the pull request that added these tools). Item 1: the 10
@@ -41,6 +42,25 @@ gates every F4-v2 run. `stage0_checks.py backup` writes the second copy (§8).
   the total order (§4: timestamp, file, line), so two calls of one message are the same position.
 - **Pilot:** every drawn id goes to `pilot-ids.txt` before the first screen; those sessions are excluded
   from every main reading and counted (§3).
+- **Re-check after a failed item 6** (PROTOCOL §12, F4-v3): the failed check's 20 sessions were used to
+  diagnose the predicate, so they stay pilot and are never labelled again (`index` refuses once item 6 has
+  a counts file). `index-recheck --round N` draws 20 owner sessions outside `pilot-ids.txt`, ranked by
+  HMAC-SHA256(pilot seed, `recheck-N|<id>`): first those started before the comparator (they feed no
+  reading; only those changed within 28 days, so none is pruned mid-check), then the comparator. The
+  round's ids are kept in `stage0/recheck-NN-ids.txt`: a run aborted mid-way shows the same 20 again. Its
+  `--dry-run` prints the pool, how many come from each side and how many comparator owner sessions remain
+  for the reading; the counts file records the same.
+- **Registered classifier:** the index checks refuse unless `f0_extract.py`, `f0_rules.json` and
+  `f0_record.schema.json` match the latest release registered in PROTOCOL §9.2, and the counts file
+  carries that release and the three hashes; `stage0_checks.py status` reports an item-6 pass as `stale`
+  when any of the three has changed since.
+- **Categories of the picks (item 6):** each label also records the category of the owner's pick and of
+  the classifier's pick (a built-in tool name, a Bash verb from the closed lists in
+  `stage0_pilot_export.py`, an MCP tool's short name; never an argument, a path or text), the kind F4-v3
+  gives the owner's pick and the rule that fired. The counts file has their margins and their joint counts
+  with the relation, so a failure can be read from counts alone.
+- **Pages:** a session with more than 18 actions shows the page count and "n = próxima página" at the top
+  and at the bottom of every page.
 
 ## Tests
 

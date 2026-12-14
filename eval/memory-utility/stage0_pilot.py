@@ -4,7 +4,12 @@
     stage0_pilot.py init-seed --data-dir DIR      one 32-byte pilot seed, 0600, never overwritten
     stage0_pilot.py strata    --data-dir DIR      item 1: §2.2 strata classifier vs the owner, 20 sessions
     stage0_pilot.py index     --data-dir DIR      item 6: §4 index decision vs the owner, 20 sessions
-    stage0_pilot.py strata|index --data-dir DIR --dry-run    pool and draw sizes only, no text, no TTY needed
+    stage0_pilot.py index-recheck --round N --data-dir DIR
+                                                  item 6 again, after a conformity correction: 20 NEW
+                                                  owner sessions (none in pilot-ids.txt), drawn with a
+                                                  new HMAC tag
+    stage0_pilot.py strata|index|index-recheck --data-dir DIR --dry-run
+                                                  pool and draw sizes only, no text, no TTY needed
 
 Census rules (PROTOCOL §5 "Where", §8), applied here:
 - runs only in the owner's own interactive terminal: refuses when stdin or stdout is not a terminal or
@@ -16,13 +21,28 @@ Census rules (PROTOCOL §5 "Where", §8), applied here:
 - each label is locked when given: there is no way back to an earlier screen.
 
 Pool: sessions started in the comparator period (rules file) whose 24 h horizon has closed, still on disk;
-the frozen F4-v2 classifier (`f0_extract.Session.record`) gives the stratum and the index decision. Draw:
+the registered F4 classifier (`f0_extract.Session.record`, today F4-v3; the index checks refuse unless the
+package files match the latest release registered in PROTOCOL.md §9.2) gives the stratum and the index
+decision. Draw:
 sessions ranked by HMAC-SHA256(pilot seed, session id); item 1 takes the 10 lowest-ranked owner sessions
 and the 10 lowest-ranked of the rest (worker and every exclusion), shown in a second HMAC order so the
 position does not reveal the class; item 6 takes the 20 lowest-ranked owner sessions (item 1's 10 owner
 sessions and the next 10), so the pilot removes 20 owner sessions from the comparator, not 30; item 6 is
 still a random draw of the owner stratum, the only stratum whose index decision any reading uses (§4, §5).
 nox-mem tool calls are never shown (they never count as an index decision, §4).
+
+Re-check (PROTOCOL §12, F4-v3): the 20 sessions of the failed item-6 check were used to diagnose the
+predicate, so they are calibration sessions; `index-recheck --round N` draws 20 owner sessions that are
+not in `pilot-ids.txt`, ranked by HMAC-SHA256(pilot seed, "recheck-N|id"). Sessions that feed no reading
+come first: those started before the comparator (still on disk, last changed within 28 days, so none is
+pruned mid-check); the comparator fills the rest, and the counts say how many comparator owner sessions
+remain for the reading. The round's ids are kept (`stage0/recheck-NN-ids.txt`), so a run aborted mid-way
+shows the same 20 sessions again instead of drawing new ones. `index` refuses once an item-6 counts file
+exists.
+
+Each item-6 label carries closed categories of the owner's pick and of the classifier's pick (built-in
+tool name, Bash verb from a closed list, MCP tool short name; never arguments, paths or text), the kind
+F4-v3 gives the owner's pick and the rule that fired, so a failed check can be diagnosed from counts.
 """
 from __future__ import annotations
 
@@ -42,10 +62,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 import f0_extract  # noqa: E402
+import stage0_pilot_export as vocab  # noqa: E402  (closed category lists only; the exporter runs apart)
 from f0_extract import Rules, Session, is_prompt, load_json, mtime_utc, top_level_files  # noqa: E402
 
 EXPORTER = os.path.join(HERE, "stage0_pilot_export.py")
+PROTOCOL_PATH = os.path.join(HERE, "PROTOCOL.md")
 SEED_FILE = "pilot-seed.bin"
+PILOT_IDS = "pilot-ids.txt"
+RECHECK_MTIME_MARGIN = timedelta(days=28)  # transcripts are pruned 30 days after their last change
 REFUSE_ENV = ("CLAUDECODE", "CLAUDE_CODE_SESSION_ID", "CI")
 N_OWNER_STRATA, N_REST_STRATA, N_INDEX = 10, 10, 20
 PAGE = 18
@@ -126,6 +150,209 @@ def load_pool(projects_root: str, rules: Rules, now: datetime) -> list:
     return pool
 
 
+def load_recheck_pool(projects_root: str, rules: Rules, now: datetime) -> list:
+    """(id, paths, stratum, exclusion, index_kind, origin, drawable) of every session on disk with a closed
+    horizon started before the transition: origin `no_reading` before the comparator, `comparator` inside
+    it; `drawable` when every file changed within 28 days, so none is pruned before it is labelled."""
+    comp_lo, comp_hi = rules.periods["comparator"]
+    recent = now - RECHECK_MTIME_MARGIN
+    pool = []
+    for stem, paths in sorted(top_level_files(projects_root).items()):
+        mts = [mtime_utc(p) for p in paths]
+        if any(m is None for m in mts):
+            continue
+        sess = Session(stem, paths, rules, DUMMY_DIGEST, [], now)
+        if sess.start is None or sess.start >= comp_hi or now < sess.start + rules.horizon:
+            continue
+        rec = sess.record("comparator")
+        origin = "comparator" if sess.start >= comp_lo else "no_reading"
+        pool.append((stem, paths, rec["stratum"], rec["exclusion"], rec["index_kind"], origin, min(mts) >= recent))
+    return pool
+
+
+def read_pilot_ids(data_dir: str) -> set:
+    path = os.path.join(data_dir, PILOT_IDS)
+    if not os.path.exists(path):
+        raise Refusal("no pilot-ids.txt: the re-check follows a labelled item-6 check")
+    with open(path, encoding="ascii", errors="replace") as fh:
+        ids = {line.strip() for line in fh if line.strip()}
+    if not all(f0_extract.UUID_RE.match(i) for i in ids):
+        raise Refusal("pilot-ids.txt: not a uuid line")
+    return ids
+
+
+def read_round_ids(data_dir: str, round_no: int) -> set | None:
+    """The ids an earlier, aborted run of this round drew (`stage0/recheck-NN-ids.txt`), if any."""
+    path = os.path.join(data_dir, "stage0", f"recheck-{round_no:02d}-ids.txt")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="ascii", errors="replace") as fh:
+        ids = {line.strip() for line in fh if line.strip()}
+    if len(ids) != N_INDEX or not all(f0_extract.UUID_RE.match(i) for i in ids):
+        raise Refusal("round ids file malformed")
+    return ids
+
+
+def draw_recheck(pool: list, seed: bytes, round_no: int, pilot: set, round_ids: set | None = None) -> tuple:
+    """20 drawable owner sessions outside `pilot`: those feeding no reading first, then the comparator.
+    `round_ids`, when an earlier run of this round was aborted, are shown again as they are (they are in
+    `pilot` already); none is replaced. Also the sizes the counts file records, so the loss to the
+    comparator reading is explicit."""
+    tag = f"recheck-{round_no}"
+    owners = [p for p in pool if p[2] == "owner"]
+    exclude = pilot - (round_ids or set())
+    cand = [p for p in owners if p[6] and p[0] not in exclude]
+    first = sorted((p for p in cand if p[5] == "no_reading"), key=lambda p: rank(seed, tag, p[0]))
+    if round_ids:
+        by_id = {p[0]: p for p in owners}
+        if not round_ids <= set(by_id):
+            raise Refusal("a session of this re-check round is gone: use the next round")
+        chosen = [by_id[i] for i in round_ids]
+    else:
+        then = sorted((p for p in cand if p[5] == "comparator"), key=lambda p: rank(seed, tag, p[0]))
+        chosen = (first + then)[:N_INDEX]
+        if len(chosen) < N_INDEX:
+            raise Refusal("pool too small for the index re-check")
+    taken = pilot | {p[0] for p in chosen}
+    comp_owner = [p for p in owners if p[5] == "comparator"]
+    from_comp = sum(1 for p in chosen if p[5] == "comparator")
+    sizes = {"pool_no_reading_owner": len(first), "pool_comparator_owner": len(comp_owner),
+             "drawn_from_no_reading": N_INDEX - from_comp, "drawn_from_comparator": from_comp,
+             "comparator_owner_remaining": sum(1 for p in comp_owner if p[0] not in taken)}
+    return sorted(chosen, key=lambda p: rank(seed, f"order-{tag}", p[0])), sizes
+
+
+def registered_release(protocol_path: str = PROTOCOL_PATH) -> tuple:
+    """(release, {file: sha256}) of the latest F4 release whose §9.2 table names package-path files."""
+    with open(protocol_path, encoding="utf-8") as fh:
+        lines = fh.read().splitlines()
+    best = None
+    for i, line in enumerate(lines):
+        m = re.match(r"^\*\*(F4-v([0-9]+))\*\*", line)
+        if not m:
+            continue
+        rows, started = {}, False
+        for row in lines[i + 1:]:
+            if row.startswith("|"):
+                started = True
+                r = re.match(r"^\|\s*`([^`/]+)`\s*\|\s*`([0-9a-f]{64})`\s*\|\s*$", row)
+                if r:
+                    rows[r.group(1)] = r.group(2)
+            elif started:
+                break
+        if rows and (best is None or int(m.group(2)) > best[0]):
+            best = (int(m.group(2)), m.group(1), rows)
+    if best is None:
+        raise Refusal("no F4 release registered in PROTOCOL.md")
+    return best[1], best[2]
+
+
+def package_hashes() -> dict:
+    return {"f0_extract.py": f0_extract.sha256_file(os.path.abspath(f0_extract.__file__)),
+            "f0_record.schema.json": f0_extract.sha256_file(f0_extract.SCHEMA_PATH),
+            "f0_rules.json": f0_extract.sha256_file(f0_extract.RULES_PATH)}
+
+
+def check_registered() -> tuple:
+    release, rows = registered_release()
+    have = package_hashes()
+    if rows != have:
+        raise Refusal(f"package files differ from the registered {release}: register them first (§3, §9.2)")
+    return release, have
+
+
+def bash_category(cmd) -> str:
+    """Closed verb category of a Bash command: the first segment that is not only shell state."""
+    if not isinstance(cmd, str) or not cmd.strip():
+        return "bash:empty"
+    for seg in re.split(r"&&|\|\||;|\||\n", cmd):
+        toks = seg.strip().split()
+        while toks and (re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", toks[0])
+                        or toks[0] in ("sudo", "env", "time", "nohup", "exec", "command", "(", "{")):
+            toks = toks[1:]
+        if not toks or toks[0] in ("cd", "export", "set", "source", ".", "true", ":", "unset", "umask"):
+            continue
+        return "bash:" + _verb_category(toks)
+    return "bash:shell_only"
+
+
+_SCRIPT_EXT = (".py", ".sh", ".bash", ".zsh", ".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".rb", ".pl")
+
+
+def _verb_category(toks: list) -> str:
+    v = toks[0].strip("()")
+    base = v.rsplit("/", 1)[-1]
+    if base == "ship.sh":
+        return "ship"
+    if ("/" in v or v.startswith(".")) and base.endswith(_SCRIPT_EXT):
+        return "path_script"
+    if re.match(r"^python3(?:\.[0-9]+)?$", base):
+        base = "python3"
+    if base == "git":
+        rest = toks[1:]
+        while rest and rest[0] in ("-C", "-c", "--git-dir", "--work-tree"):
+            rest = rest[2:]
+        while rest and rest[0].startswith("--"):
+            rest = rest[1:]
+        sub = rest[0] if rest else ""
+        return "git_" + (sub.replace("-", "_") if sub in vocab.GIT_SUBS else "other")
+    if base == "gh":
+        sub = toks[1] if len(toks) > 1 else ""
+        return "gh_" + (sub if sub in vocab.GH_SUBS else "other")
+    if base in vocab.PKG_MGRS:
+        sub = toks[1] if len(toks) > 1 else ""
+        sub = {"i": "install", "run-script": "run", "t": "test"}.get(sub, sub)
+        return f"{base}_" + (sub if sub in vocab.PKG_SUBS else "other")
+    if base in vocab.INTERPRETERS:
+        mode = "other"
+        for t in toks[1:]:
+            if t in ("-c", "-e", "--eval", "-") or t.startswith("<<"):
+                mode = "inline"
+                break
+            if t == "-m":
+                mode = "module"
+                break
+            if t.startswith("-"):
+                continue
+            mode = "script" if t.endswith(_SCRIPT_EXT) else "other"
+            break
+        return f"{base}_{mode}"
+    if base in vocab.BASH_VERBS:
+        return base
+    return "other"
+
+
+def pick_category(b) -> str:
+    """Closed category of one tool use: never an argument, a path or text."""
+    if not isinstance(b, dict):
+        return "none"
+    name = b.get("name") if isinstance(b.get("name"), str) else ""
+    if name == "Bash":
+        inp = b.get("input") if isinstance(b.get("input"), dict) else {}
+        return bash_category(inp.get("command"))
+    if name.startswith("mcp__"):
+        parts = name.split("__")
+        short = "__".join(parts[2:]).lower().replace("-", "_") if len(parts) >= 3 else ""
+        return "mcp:" + (short if re.match(r"^[a-z0-9_]{1,48}$", short) else "other")
+    return "tool:" + (name if name in vocab.BUILTINS else "other")
+
+
+def pick_rule(rules: Rules, b) -> str:
+    """Which part of the §4 predicate the registered rules use for this tool use."""
+    if not isinstance(b, dict):
+        return "none"
+    kind = rules.index_kind(b.get("name"), b.get("input"))
+    if kind is None:
+        return "none"
+    if kind in ("edit", "agent"):
+        return "tool"
+    if kind == "mcp_write":
+        return "mcp_token"
+    cmd = b["input"]["command"]
+    n = next(i for i, p in enumerate(rules.bash_patterns) if p.search(cmd))
+    return f"bash_rule_{n:02d}"
+
+
 def draw(pool: list, seed: bytes, check: str) -> list:
     owners = sorted((p for p in pool if p[2] == "owner"), key=lambda p: rank(seed, "draw", p[0]))
     rest = sorted((p for p in pool if p[2] != "owner"), key=lambda p: rank(seed, "draw", p[0]))
@@ -169,15 +396,15 @@ def session_view(stem: str, paths: list, rules: Rules, now: datetime) -> dict:
             for b in msg["content"]:
                 if isinstance(b, dict) and b.get("type") == "tool_use":
                     uses.append(((ts, fi, li), b))
-    index_key, index_kind = None, "none"
+    index_key, index_kind, index_block = None, "none", None
     for key, b in uses:
         kind = rules.index_kind(b.get("name"), b.get("input"))
         if kind is not None:
-            index_key, index_kind = key, kind
+            index_key, index_kind, index_block = key, kind, b
             break
     shown = [(key, b) for key, b in uses if rules.nox_tool(b.get("name")) is None]
     return {"start": sess.start, "cwd": cwd, "prompts": [e[3] for e in prompts[:2]],
-            "shown": shown, "index_key": index_key, "index_kind": index_kind}
+            "shown": shown, "index_key": index_key, "index_kind": index_kind, "index_block": index_block}
 
 
 def short_target(b: dict, limit: int) -> str:
@@ -245,23 +472,33 @@ def strata_screen(i: int, n: int, v: dict) -> str:
     return "".join(rows)
 
 
-def index_screen(i: int, n: int, v: dict, page: int) -> str:
+def index_screen(i: int, n: int, v: dict, page: int, title: str = "Check de DECISÃO ÍNDICE (item 6)") -> str:
     shown = v["shown"]
     pages = max(1, -(-len(shown) // PAGE))
-    rows = [f"Check de DECISÃO ÍNDICE (item 6) — sessão {i} de {n}\n",
+    lo, hi = page * PAGE, min(len(shown), (page + 1) * PAGE)
+    rows = [f"{title} — sessão {i} de {n}\n",
             f"Início: {brt(v['start'])} (Brasília)    Pasta: {home_rel(v['cwd'])}\n"]
+    if pages > 1:
+        rows.append(f"\n>>> ATENÇÃO: {len(shown)} ações em {pages} PÁGINAS. Você está na PÁGINA {page + 1} DE {pages} "
+                    f"(ações {lo + 1}–{hi}). Digite n e Enter para a próxima página. <<<\n")
     if v["prompts"]:
         rows.append("Pedido inicial: " + one_line(prompt_text(v["prompts"][0]), 300) + "\n")
     rows.append(f"\nAções da própria sessão nas primeiras 24 h ({len(shown)}; as de memória nox-mem foram omitidas):\n")
-    for k in range(page * PAGE, min(len(shown), (page + 1) * PAGE)):
+    for k in range(lo, hi):
         key, b = shown[k]
         name = clean(b.get("name"), 40)
         rows.append(f"  {k + 1:>4}  {key[0].astimezone(BRT).strftime('%H:%M:%S')}  {name:<18} "
                     f"{short_target(b, 110)}\n")
     if not shown:
         rows.append("  (nenhuma ação)\n")
-    rows.append(f"Página {page + 1} de {pages}   (n = próxima, p = anterior, v N = ver a ação N inteira)\n\n"
-                "Qual é a PRIMEIRA ação que muda alguma coisa? Muda: editar ou escrever arquivo; lançar agente;\n"
+    if pages > 1:
+        more = (f"   ↓ HÁ MAIS AÇÕES: n = PRÓXIMA PÁGINA ({page + 2} de {pages})" if page + 1 < pages
+                else "   (última página)")
+        rows.append(f"=== PÁGINA {page + 1} DE {pages} ==={more}\n"
+                    "    n = próxima página   p = página anterior   v N = ver a ação N inteira\n\n")
+    else:
+        rows.append("Página única   (v N = ver a ação N inteira)\n\n")
+    rows.append("Qual é a PRIMEIRA ação que muda alguma coisa? Muda: editar ou escrever arquivo; lançar agente;\n"
                 "comando que altera arquivo, git, processo, banco, publicação ou máquina remota; ferramenta\n"
                 "MCP que cria, envia ou altera algo. Ler, listar, buscar e só imprimir não mudam.\n"
                 "  número = essa ação    0 = nenhuma nas 24 h    ? = não sei\n")
@@ -315,16 +552,29 @@ def label_strata(screen: Screen, chosen: list, rules: Rules, now: datetime) -> l
     return labels
 
 
-def label_index(screen: Screen, chosen: list, rules: Rules, now: datetime) -> list:
+def owner_pick_fields(answer, v: dict, rules: Rules) -> dict:
+    if answer is None:
+        return {"owner_pick": "unsure", "owner_pick_kind": "unsure", "owner_pick_rule": "unsure"}
+    if answer == 0:
+        return {"owner_pick": "none", "owner_pick_kind": "none", "owner_pick_rule": "none"}
+    b = v["shown"][answer - 1][1]
+    kind = rules.index_kind(b.get("name"), b.get("input"))
+    return {"owner_pick": pick_category(b), "owner_pick_kind": kind or "not_counted",
+            "owner_pick_rule": pick_rule(rules, b)}
+
+
+def label_index(screen: Screen, chosen: list, rules: Rules, now: datetime,
+                title: str = "Check de DECISÃO ÍNDICE (item 6)") -> list:
     labels = []
-    for i, (stem, paths, _stratum, _excl, rec_kind) in enumerate(chosen, 1):
+    for i, entry in enumerate(chosen, 1):
+        stem, paths, rec_kind = entry[0], entry[1], entry[4]
         v = session_view(stem, paths, rules, now)
         if v["index_kind"] != rec_kind:
-            raise Refusal("viewer and frozen extractor disagree on the index decision")
+            raise Refusal("viewer and registered extractor disagree on the index decision")
         page, pages, extra = 0, max(1, -(-len(v["shown"]) // PAGE)), ""
         while True:
             screen.clear()
-            screen.show(index_screen(i, len(chosen), v, page) + extra)
+            screen.show(index_screen(i, len(chosen), v, page, title) + extra)
             extra = ""
             ans = screen.ask("Resposta e Enter: ")
             if ans == "n":
@@ -339,18 +589,21 @@ def label_index(screen: Screen, chosen: list, rules: Rules, now: datetime) -> li
             elif ans.isdigit() and 0 <= int(ans) <= len(v["shown"]):
                 answer = int(ans)
                 break
-        labels.append({"kind": "label", "classifier_kind": v["index_kind"],
-                       "relation": index_relation(answer, v)})
+        label = {"kind": "label", "classifier_kind": v["index_kind"], "relation": index_relation(answer, v),
+                 "classifier_pick": pick_category(v["index_block"]),
+                 "classifier_rule": pick_rule(rules, v["index_block"])}
+        label.update(owner_pick_fields(answer, v, rules))
+        labels.append(label)
         del v
     return labels
 
 
 # ── exporter (separate process; ids and enums only) ──────────────────────────────────────
 
-def export(command: str, data_dir: str, lines: list) -> str:
+def export(command: str, data_dir: str, lines: list, extra: list | None = None) -> str:
     payload = "".join(json.dumps(x, sort_keys=True) + "\n" for x in lines)
     env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR")}
-    proc = subprocess.run([sys.executable, "-I", EXPORTER, command, "--data-dir", data_dir],
+    proc = subprocess.run([sys.executable, "-I", EXPORTER, command, "--data-dir", data_dir, *(extra or [])],
                           input=payload, capture_output=True, text=True, env=env, timeout=120)
     if proc.returncode != 0:
         raise Refusal("exporter refused: " + (proc.stderr.strip().splitlines() or ["?"])[-1][:120])
@@ -370,6 +623,20 @@ def cmd_init_seed(args) -> int:
     return 0
 
 
+def index_counts_files(data_dir: str) -> list:
+    out = []
+    stage = os.path.join(data_dir, "stage0")
+    if os.path.isdir(stage):
+        for name in sorted(os.listdir(stage)):
+            if name.startswith("pilot-index-") and name.endswith(".json"):
+                try:
+                    with open(os.path.join(stage, name), encoding="ascii") as fh:
+                        out.append(json.load(fh))
+                except (OSError, ValueError):
+                    out.append({})
+    return out
+
+
 def cmd_check(args, check: str) -> int:
     rules = Rules(load_json(f0_extract.RULES_PATH))
     now = datetime.now(timezone.utc)
@@ -377,25 +644,64 @@ def cmd_check(args, check: str) -> int:
         reason = refuse_reason(os.environ, sys.stdin, sys.stdout)
         if reason:
             raise Refusal(reason)
+    release = hashes = None
+    if check in ("index", "index-recheck"):
+        release, hashes = check_registered()
+        done = index_counts_files(args.data_dir)
+        if check == "index" and done:
+            raise Refusal("item 6 already labelled on the pilot draw: use index-recheck --round N")
+        if check == "index-recheck" and any(d.get("draw") == "recheck" and d.get("round") == args.round
+                                            for d in done):
+            raise Refusal("this re-check round is already labelled: use the next round")
     seed = read_seed(args.data_dir)
     t0 = time.time()
     if not args.dry_run:
-        sys.stdout.write(CLEAR + "Lendo as sessões do período de comparação (só em memória)…\n")
+        sys.stdout.write(CLEAR + "Lendo as sessões (só em memória)…\n")
         sys.stdout.flush()
-    pool = load_pool(args.projects_root, rules, now)
-    chosen = draw(pool, seed, check)
+    sizes = {"pool_no_reading_owner": 0, "pool_comparator_owner": 0, "drawn_from_no_reading": 0,
+             "drawn_from_comparator": 0, "comparator_owner_remaining": 0}
+    if check == "index-recheck":
+        pilot = read_pilot_ids(args.data_dir)
+        pool = load_recheck_pool(args.projects_root, rules, now)
+        chosen, sizes = draw_recheck(pool, seed, args.round, pilot, read_round_ids(args.data_dir, args.round))
+    else:
+        pool = load_pool(args.projects_root, rules, now)
+        chosen = draw(pool, seed, check)
+        if check == "index":
+            comp_owner = sum(1 for p in pool if p[2] == "owner")
+            sizes.update(pool_comparator_owner=comp_owner, drawn_from_comparator=len(chosen),
+                         comparator_owner_remaining=comp_owner - len(chosen))
     n_owner = sum(1 for p in pool if p[2] == "owner")
     if args.dry_run:
-        print(f"pool: {len(pool)} (owner {n_owner}, rest {len(pool) - n_owner}); drawn: {len(chosen)}; "
-              f"seconds: {int(time.time() - t0)}")
+        line = (f"pool: {len(pool)} (owner {n_owner}, rest {len(pool) - n_owner}); drawn: {len(chosen)}; "
+                f"seconds: {int(time.time() - t0)}")
+        if check == "index-recheck":
+            line += (f"; owner feeding no reading: {sizes['pool_no_reading_owner']}; comparator owner: "
+                     f"{sizes['pool_comparator_owner']}; drawn from no reading: {sizes['drawn_from_no_reading']}, "
+                     f"from comparator: {sizes['drawn_from_comparator']}; comparator owner left for the reading: "
+                     f"{sizes['comparator_owner_remaining']}")
+        print(line)
         return 0
-    print(export("pilot-ids", args.data_dir, [{"session_id": p[0]} for p in chosen]))
+    extra = ["--round", str(args.round)] if check == "index-recheck" else []
+    print(export("pilot-ids", args.data_dir, [{"session_id": p[0]} for p in chosen], extra))
     screen = Screen()
-    labels = (label_strata if check == "strata" else label_index)(screen, chosen, rules, now)
+    if check == "strata":
+        labels = label_strata(screen, chosen, rules, now)
+    else:
+        title = ("Check de DECISÃO ÍNDICE (item 6)" if check == "index"
+                 else f"RE-CHECK de DECISÃO ÍNDICE (item 6, rodada {args.round})")
+        labels = label_index(screen, chosen, rules, now, title)
     screen.clear()
-    header = {"kind": "header", "check": check, "run_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+    header = {"kind": "header", "check": "strata" if check == "strata" else "index",
+              "run_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
               "pool_total": len(pool), "pool_owner": n_owner, "pool_rest": len(pool) - n_owner,
               "drawn": len(chosen)}
+    if check != "strata":
+        header.update({"draw": "pilot" if check == "index" else "recheck",
+                       "round": 0 if check == "index" else args.round, "release": release,
+                       "extractor_sha256": hashes["f0_extract.py"], "rules_sha256": hashes["f0_rules.json"],
+                       "schema_sha256": hashes["f0_record.schema.json"]})
+        header.update(sizes)
     result = export("counts", args.data_dir, [header] + labels + [{"kind": "end", "labelled": len(labels)}])
     screen.clear()
     print("Concluído. " + result)
@@ -404,11 +710,14 @@ def cmd_check(args, check: str) -> int:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("command", choices=["init-seed", "strata", "index"])
+    ap.add_argument("command", choices=["init-seed", "strata", "index", "index-recheck"])
     ap.add_argument("--data-dir", required=True)
+    ap.add_argument("--round", type=int, default=0, help="index-recheck: 1 for the first re-check, then 2, …")
     ap.add_argument("--projects-root", default=os.path.expanduser("~/.claude/projects"))
     ap.add_argument("--dry-run", action="store_true", help="pool and draw sizes only; no text shown")
     args = ap.parse_args(argv)
+    if args.command == "index-recheck" and not 1 <= args.round <= 99:
+        ap.error("index-recheck needs --round between 1 and 99")
     interactive = args.command != "init-seed" and not args.dry_run
 
     def bye(*_):

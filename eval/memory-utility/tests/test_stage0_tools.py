@@ -40,6 +40,7 @@ T2_BLOCK = "## nox-mem\n" + (SENTINEL + " ") * 97 + "y" * (1750 - 18 * 97)
 assert len(T2_BLOCK) == 1761
 T2_DIGEST = hashlib.sha256(T2_BLOCK.encode()).hexdigest()
 COMP = datetime(2026, 11, 20, 12, 0, 0, tzinfo=timezone.utc)   # comparator period
+PRECOMP = datetime(2026, 11, 16, 12, 0, 0, tzinfo=timezone.utc)  # before the comparator: feeds no reading
 PRELOSS = datetime(2026, 11, 10, 12, 0, 0, tzinfo=timezone.utc)  # digest source window
 WINDOW = datetime(2026, 12, 13, 15, 0, 0, tzinfo=timezone.utc)   # window
 RULES = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
@@ -197,6 +198,27 @@ class ExporterTests(unittest.TestCase):
             self.assertEqual(fh.read().split(), [sid(1), sid(2), sid(3)])
         modes_private(self, self.data)
 
+    def test_round_ids_written_once_and_never_changed(self):
+        ids = [{"session_id": sid(i)} for i in range(20)]
+        p = subprocess.run([sys.executable, "-I", EXPORT, "pilot-ids", "--data-dir", self.data, "--round", "1"],
+                           input="".join(json.dumps(x) + "\n" for x in ids), capture_output=True, text=True)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        rpath = os.path.join(self.data, "stage0", "recheck-01-ids.txt")
+        self.assertEqual(read_text(rpath).split(), sorted(sid(i) for i in range(20)))
+        again = subprocess.run([sys.executable, "-I", EXPORT, "pilot-ids", "--data-dir", self.data, "--round", "1"],
+                               input="".join(json.dumps(x) + "\n" for x in reversed(ids)), capture_output=True,
+                               text=True)
+        self.assertEqual(again.returncode, 0, again.stderr)
+        other = ids[:19] + [{"session_id": sid(99)}]
+        p = subprocess.run([sys.executable, "-I", EXPORT, "pilot-ids", "--data-dir", self.data, "--round", "1"],
+                           input="".join(json.dumps(x) + "\n" for x in other), capture_output=True, text=True)
+        self.assertEqual(p.returncode, 3)
+        self.assertNotIn(sid(99), read_text(os.path.join(self.data, "pilot-ids.txt")))
+        short = subprocess.run([sys.executable, "-I", EXPORT, "pilot-ids", "--data-dir", self.data, "--round", "2"],
+                               input=json.dumps(ids[0]) + "\n", capture_output=True, text=True)
+        self.assertEqual(short.returncode, 3)
+        modes_private(self, self.data)
+
     def test_pilot_ids_refuse_text(self):
         p = self.run_export("pilot-ids", [{"session_id": SENTINEL}])
         self.assertEqual(p.returncode, 3)
@@ -229,17 +251,74 @@ class ExporterTests(unittest.TestCase):
             self.assertNotIn(SENTINEL, p.stdout + p.stderr)
         self.assertFalse(os.path.exists(os.path.join(self.data, "stage0")))
 
+    @staticmethod
+    def index_header(**kw):
+        h = {"kind": "header", "check": "index", "run_utc": "2026-12-14T12:00:00Z", "pool_total": 50,
+             "pool_owner": 40, "pool_rest": 10, "drawn": 20, "draw": "recheck", "round": 1, "release": "F4-v3",
+             "extractor_sha256": "a" * 64, "rules_sha256": "b" * 64, "schema_sha256": "c" * 64,
+             "pool_no_reading_owner": 3, "pool_comparator_owner": 40, "drawn_from_no_reading": 3,
+             "drawn_from_comparator": 17, "comparator_owner_remaining": 3}
+        h.update(kw)
+        return h
+
+    @staticmethod
+    def index_label(relation, **kw):
+        lab = {"kind": "label", "classifier_kind": "bash_mutating", "relation": relation,
+               "owner_pick": "bash:git_pull", "owner_pick_kind": "bash_mutating", "owner_pick_rule": "bash_rule_00",
+               "classifier_pick": "mcp:ctx_execute", "classifier_rule": "mcp_token"}
+        lab.update(kw)
+        return lab
+
     def test_index_counts(self):
-        header = {"kind": "header", "check": "index", "run_utc": "2026-12-14T12:00:00Z", "pool_total": 50,
-                  "pool_owner": 40, "pool_rest": 10, "drawn": 20}
         rels = ["same"] * 15 + ["both_none"] * 3 + ["owner_earlier", "unsure"]
-        labels = [{"kind": "label", "classifier_kind": "edit", "relation": r} for r in rels]
-        p = self.run_export("counts", [header] + labels + [{"kind": "end", "labelled": 20}])
+        labels = [self.index_label(r) for r in rels]
+        labels[-1].update(owner_pick="unsure", owner_pick_kind="unsure", owner_pick_rule="unsure")
+        labels[0].update(owner_pick="tool:Edit", owner_pick_kind="edit", owner_pick_rule="tool")
+        p = self.run_export("counts", [self.index_header()] + labels + [{"kind": "end", "labelled": 20}])
         self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertIn("comparator owner sessions left for the reading: 3", p.stdout)
         f = os.listdir(os.path.join(self.data, "stage0"))[0]
         with open(os.path.join(self.data, "stage0", f)) as fh:
             out = json.load(fh)
         self.assertEqual((out["item"], out["agree"], out["unsure"], out["result"]), (6, 18, 1, "fail"))
+        self.assertEqual((out["schema"], out["draw"], out["round"], out["release"]),
+                         ("stage0-pilot-counts.v2", "recheck", 1, "F4-v3"))
+        self.assertEqual(out["owner_pick"], {"bash:git_pull": 18, "tool:Edit": 1, "unsure": 1})
+        self.assertEqual(out["classifier_pick"], {"mcp:ctx_execute": 20})
+        self.assertEqual(out["owner_pick_kind"]["bash_mutating"], 18)
+        self.assertEqual(sum(out["pairs"].values()), 20)
+        self.assertEqual(out["pairs"]["owner_earlier | bash:git_pull | bash_mutating | bash_rule_00 | "
+                                      "mcp:ctx_execute | mcp_token"], 1)
+        self.assertEqual((out["drawn_from"], out["comparator_owner_remaining"]),
+                         ({"no_reading": 3, "comparator": 17}, 3))
+        modes_private(self, self.data)
+
+    def test_index_counts_refuse_text_in_categories_and_bad_header(self):
+        end = [{"kind": "end", "labelled": 20}]
+        good = [self.index_label("same") for _ in range(20)]
+        cases = []
+        for field in ("owner_pick", "classifier_pick"):
+            for value in (SENTINEL, f"bash:{SENTINEL}", f"mcp:{SENTINEL}", "tool:Sentinel", "mcp:a b", "bash:git_x"):
+                bad = [dict(x) for x in good]
+                bad[4][field] = value
+                cases.append([self.index_header()] + bad + end)
+        for field in ("owner_pick_rule", "classifier_rule"):
+            bad = [dict(x) for x in good]
+            bad[2][field] = f"bash_rule_{SENTINEL}"
+            cases.append([self.index_header()] + bad + end)
+        cases.append([self.index_header(rules_sha256=SENTINEL)] + good + end)
+        cases.append([self.index_header(release=SENTINEL)] + good + end)
+        cases.append([self.index_header(drawn_from_comparator=16)] + good + end)
+        cases.append([self.index_header(draw=SENTINEL)] + good + end)
+        old_header = {k: v for k, v in self.index_header().items() if k not in ("draw", "round")}
+        cases.append([old_header] + good + end)
+        old_labels = [{"kind": "label", "classifier_kind": "edit", "relation": "same"} for _ in range(20)]
+        cases.append([self.index_header()] + old_labels + end)
+        for payload in cases:
+            p = self.run_export("counts", payload)
+            self.assertEqual(p.returncode, 3, p.stderr)
+            self.assertNotIn(SENTINEL, p.stdout + p.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.data, "stage0")))
 
 
 # ── viewer ───────────────────────────────────────────────────────────────────────────────
@@ -282,6 +361,124 @@ class ViewerUnitTests(unittest.TestCase):
         self.assertEqual(rel(0, v), "both_none")
         self.assertEqual(rel(1, v), "owner_some_classifier_none")
 
+    def test_pick_categories_are_closed_and_textless(self):
+        use = lambda name, **inp: {"type": "tool_use", "name": name, "input": inp}  # noqa: E731
+        bash = lambda cmd: use("Bash", command=cmd)  # noqa: E731
+        cases = [
+            (bash(f"cd /x/{SENTINEL} && git pull --ff-only"), "bash:git_pull"),
+            (bash(f"git -C /x/{SENTINEL} rev-parse HEAD"), "bash:git_rev_parse"),
+            (bash(f"git {SENTINEL}"), "bash:git_other"),
+            (bash(f"FOO={SENTINEL} python3 scripts/{SENTINEL}.py"), "bash:python3_script"),
+            (bash(f"/usr/bin/python3.12 -I -B x/{SENTINEL}.py"), "bash:python3_script"),
+            (bash(f"python3 -c '{SENTINEL}'"), "bash:python3_inline"),
+            (bash(f"python3 - <<'EOF'\n{SENTINEL}\nEOF"), "bash:python3_inline"),
+            (bash("python3 -m pytest tests"), "bash:python3_module"),
+            (bash(f"bash x/{SENTINEL}.sh"), "bash:bash_script"),
+            (bash(f"node --test t/{SENTINEL}.mjs"), "bash:node_script"),
+            (bash(f"/Users/x/{SENTINEL}/run.sh --x"), "bash:path_script"),
+            (bash(f"~/Claude/scripts/ship.sh 'feat: {SENTINEL}'"), "bash:ship"),
+            (bash(f"{SENTINEL} --flag"), "bash:other"),
+            (bash("npm i"), "bash:npm_install"),
+            (bash(f"npm run {SENTINEL}"), "bash:npm_run"),
+            (bash(f"gh pr create --title {SENTINEL}"), "bash:gh_pr"),
+            (bash(f"export A={SENTINEL}; ls /x/{SENTINEL}"), "bash:ls"),
+            (bash(f"open https://{SENTINEL}"), "bash:open"),
+            (bash(""), "bash:empty"),
+            (bash(f"cd /x/{SENTINEL}"), "bash:shell_only"),
+            (use("Read", file_path=f"/x/{SENTINEL}"), "tool:Read"),
+            (use("Edit", file_path=f"/x/{SENTINEL}"), "tool:Edit"),
+            (use(f"Tool{SENTINEL}"), "tool:other"),
+            (use("mcp__plugin_context-mode_context-mode__ctx_execute", code=SENTINEL), "mcp:ctx_execute"),
+            (use("mcp__claude_ai_Gmail__sendEmail", body=SENTINEL), "mcp:sendemail"),
+            (use("mcp__x__has space!"), "mcp:other"),
+            (None, "none"),
+        ]
+        for block, want in cases:
+            got = stage0_pilot.pick_category(block)
+            self.assertEqual(got, want, block)
+            self.assertTrue(stage0_pilot_export.is_category(got), got)
+            self.assertNotIn(SENTINEL.lower(), got.lower())
+
+    def test_pick_rule_names_the_part_of_the_predicate(self):
+        rules = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
+        use = lambda name, inp: {"type": "tool_use", "name": name, "input": inp}  # noqa: E731
+        rule = stage0_pilot.pick_rule
+        self.assertEqual(rule(rules, use("Edit", {})), "tool")
+        self.assertEqual(rule(rules, use("Agent", {})), "tool")
+        self.assertEqual(rule(rules, use("mcp__github__create_issue", {})), "mcp_token")
+        self.assertEqual(rule(rules, use("mcp__plugin_context-mode_context-mode__ctx_execute", {})), "none")
+        self.assertEqual(rule(rules, use("Bash", {"command": f"git commit -m {SENTINEL}"})), "bash_rule_00")
+        self.assertRegex(rule(rules, use("Bash", {"command": "mkdir -p x"})), r"^bash_rule_[0-9]{2}$")
+        self.assertEqual(rule(rules, use("Bash", {"command": "ls"})), "none")
+        self.assertEqual(rule(rules, None), "none")
+        for r in ("tool", "mcp_token", "none", "bash_rule_07", "unsure"):
+            self.assertTrue(stage0_pilot_export.RULE_RE.match(r))
+
+    def test_index_screen_pages_are_prominent(self):
+        k = lambda m: (COMP + timedelta(minutes=m), 0, m)  # noqa: E731
+        shown = [(k(m), {"name": "Read", "input": {"file_path": f"/x/{m}"}}) for m in range(40)]
+        v = {"start": COMP, "cwd": "/x", "prompts": [], "shown": shown}
+        first = stage0_pilot.index_screen(1, 20, v, 0)
+        self.assertIn("40 ações em 3 PÁGINAS", first)
+        self.assertIn("PÁGINA 1 DE 3", first)
+        self.assertIn("n = PRÓXIMA PÁGINA (2 de 3)", first)
+        self.assertEqual(first.count("PÁGINA 1 DE 3"), 2)  # top and bottom
+        last = stage0_pilot.index_screen(1, 20, v, 2)
+        self.assertIn("PÁGINA 3 DE 3", last)
+        self.assertIn("(última página)", last)
+        self.assertIn("ações 37–40", last)
+        v["shown"] = shown[:5]
+        single = stage0_pilot.index_screen(1, 20, v, 0)
+        self.assertNotIn("PÁGINAS", single)
+        self.assertIn("Página única", single)
+
+    def test_registered_release_is_the_latest_package_table(self):
+        release, rows = stage0_pilot.registered_release()
+        self.assertEqual(release, "F4-v3")
+        self.assertEqual(rows, stage0_pilot.package_hashes())
+        self.assertEqual(stage0_pilot.check_registered()[0], "F4-v3")
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "P.md")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write("**F4-v1**, old\n\n| file | sha256 |\n|---|---|\n| `f4-v1/f0_extract.py` | `" + "1" * 64
+                         + "` |\n\n**F4-v2**, x\n\n| file | sha256 |\n|---|---|\n| `f0_extract.py` | `" + "2" * 64
+                         + "` |\n\n**F4-v3**, y\n\n| file | sha256 |\n|---|---|\n| `f0_extract.py` | `" + "3" * 64
+                         + "` |\n| `f0_rules.json` | `" + "4" * 64 + "` |\n\ntext\n")
+            self.assertEqual(stage0_pilot.registered_release(path),
+                             ("F4-v3", {"f0_extract.py": "3" * 64, "f0_rules.json": "4" * 64}))
+
+    def test_recheck_draw_excludes_pilot_and_prefers_no_reading(self):
+        seed = b"k" * 32
+        pool = [(sid(i), [], "owner", "none", "edit", "comparator", True) for i in range(40)]
+        pool += [(sid(100 + i), [], "owner", "none", "edit", "no_reading", True) for i in range(4)]
+        pool += [(sid(200), [], "owner", "none", "edit", "no_reading", False)]  # changed > 28 days ago
+        pool += [(sid(300 + i), [], "worker", "none", "edit", "comparator", True) for i in range(5)]
+        pilot = {sid(i) for i in range(12)}
+        chosen, sizes = stage0_pilot.draw_recheck(pool, seed, 1, pilot)
+        ids = {p[0] for p in chosen}
+        self.assertEqual(len(chosen), 20)
+        self.assertFalse(ids & pilot)
+        self.assertTrue({sid(100 + i) for i in range(4)} <= ids)
+        self.assertNotIn(sid(200), ids)
+        self.assertTrue(all(p[2] == "owner" for p in chosen))
+        self.assertEqual(sizes, {"pool_no_reading_owner": 4, "pool_comparator_owner": 40,
+                                 "drawn_from_no_reading": 4, "drawn_from_comparator": 16,
+                                 "comparator_owner_remaining": 40 - 12 - 16})
+        again, _ = stage0_pilot.draw_recheck(list(reversed(pool)), seed, 1, pilot)
+        self.assertEqual(chosen, again)
+        other, _ = stage0_pilot.draw_recheck(pool, seed, 2, pilot)
+        self.assertNotEqual([p[0] for p in chosen], [p[0] for p in other])  # a new tag, a new order
+        with self.assertRaises(stage0_pilot.Refusal):
+            stage0_pilot.draw_recheck(pool, seed, 1, {sid(i) for i in range(30)})
+        # an aborted run left its ids in the pilot list: the same round shows the same 20, none replaced
+        round_ids = {p[0] for p in chosen}
+        resumed, sizes2 = stage0_pilot.draw_recheck(pool, seed, 1, pilot | round_ids, round_ids)
+        self.assertEqual(resumed, chosen)
+        self.assertEqual(sizes2, sizes)
+        gone = [p for p in pool if p[0] != next(iter(round_ids))]
+        with self.assertRaises(stage0_pilot.Refusal):
+            stage0_pilot.draw_recheck(gone, seed, 1, pilot | round_ids, round_ids)
+
     def test_draw_deterministic_stratified_overlapping(self):
         pool = [(sid(i), [], "owner" if i < 40 else ("worker" if i < 48 else "excluded"), "none", "edit")
                 for i in range(55)]
@@ -309,8 +506,10 @@ class ViewerEndToEndTests(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.root = os.path.join(cls.tmp.name, "projects")
-        for n in range(1, 36):
+        for n in range(1, 46):
             owner_session(n, cls.root, mutate_at=None if n % 7 == 0 else 3)
+        for n in range(60, 63):  # started before the comparator: they feed no reading
+            owner_session(n, cls.root, start=PRECOMP)
         for n in range(100, 112):
             worker_session(n, cls.root)
         t = Transcript(sid(200), COMP, cwd=f"/tmp/{SENTINEL}")  # excluded: tmp cwd
@@ -349,7 +548,7 @@ class ViewerEndToEndTests(unittest.TestCase):
         p = subprocess.run(self.argv("strata") + ["--dry-run"], capture_output=True, text=True, env=CLEAN_ENV)
         self.assertEqual(p.returncode, 0, p.stderr)
         self.assertNotIn(SENTINEL, p.stdout + p.stderr)
-        self.assertIn("pool: 48 (owner 35, rest 13); drawn: 20", p.stdout)
+        self.assertIn("pool: 58 (owner 45, rest 13); drawn: 20", p.stdout)
         self.assertEqual(sorted(os.listdir(self.data)), ["pilot-seed.bin"])
 
     def test_strata_end_to_end(self):
@@ -366,22 +565,89 @@ class ViewerEndToEndTests(unittest.TestCase):
         self.assertEqual((out["labelled"], out["agree"], out["result"]), (20, 10, "fail"))
         self.assertEqual(out["confusion"]["owner__owner"], 10)
 
-    def test_index_end_to_end_and_abort(self):
+    def counts_files(self) -> list:
+        st = os.path.join(self.data, "stage0")
+        return ([read_json(os.path.join(st, f)) for f in sorted(os.listdir(st)) if f.startswith("pilot-index-")]
+                if os.path.isdir(st) else [])
+
+    def pilot_ids(self) -> list:
+        with open(os.path.join(self.data, "pilot-ids.txt")) as fh:
+            return fh.read().split()
+
+    def test_index_end_to_end_then_recheck(self):
         # action 2 is the first mutating one in every fixture session (Bash commit, or Edit when there
         # is no commit); action 1 is a Read; nox-mem calls are not listed
         rc, screen = run_in_pty(self.argv("index"), "n\np\nv 1\n99\n" + "2\n" * 20, CLEAN_ENV)
         self.assertEqual(rc, 0, screen[-400:])
         self.assertNotIn(b"nox_mem_search", screen)
         self.assertEqual(scan_tree(self.data), [])
-        out = read_json((os.path.join(self.data, "stage0", os.listdir(os.path.join(self.data, "stage0"))[0])))
+        [out] = self.counts_files()
         self.assertEqual((out["labelled"], out["relations"]["same"], out["result"]), (20, 20, "pass"))
         self.assertEqual(out["classifier_kind"]["bash_mutating"] + out["classifier_kind"]["edit"], 20)
-        # abort mid-way: ids stay, no counts are added
-        before = sorted(os.listdir(os.path.join(self.data, "stage0")))
+        self.assertEqual((out["draw"], out["round"], out["release"]), ("pilot", 0, "F4-v3"))
+        hashes = stage0_pilot.package_hashes()
+        self.assertEqual((out["extractor_sha256"], out["rules_sha256"], out["schema_sha256"]),
+                         (hashes["f0_extract.py"], hashes["f0_rules.json"], hashes["f0_record.schema.json"]))
+        self.assertLessEqual(set(out["owner_pick"]), {"bash:git_commit", "tool:Edit"})  # the draw is seeded at random
+        self.assertEqual(out["owner_pick"], out["classifier_pick"])
+        self.assertEqual(out["owner_pick_kind"]["bash_mutating"] + out["owner_pick_kind"]["edit"], 20)
+        self.assertEqual(out["comparator_owner_remaining"], 45 - 20)
+        first_ids = set(self.pilot_ids())
+        self.assertEqual(len(first_ids), 20)
+        # the diagnosed draw is never labelled again
+        rc, screen = run_in_pty(self.argv("index"), "2\n" * 20, CLEAN_ENV, timeout=60)
+        self.assertEqual(rc, 3)
+        self.assertIn(b"index-recheck", screen)
+        self.assertEqual(len(self.counts_files()), 1)
+        # re-check: 20 new owner sessions, the 3 that feed no reading first, then the comparator
+        p = subprocess.run(self.argv("index-recheck") + ["--round", "1", "--dry-run"], capture_output=True,
+                           text=True, env=CLEAN_ENV)
+        self.assertEqual(p.returncode, 0, p.stderr)
+        self.assertNotIn(SENTINEL, p.stdout + p.stderr)
+        self.assertIn("drawn from no reading: 3, from comparator: 17; "
+                      "comparator owner left for the reading: 8", p.stdout)
+        # abort mid-way: the round's 20 ids are kept, and running the round again shows the same 20
+        rc, _ = run_in_pty(self.argv("index-recheck") + ["--round", "1"], "2\n2\n\x04", CLEAN_ENV, timeout=60)
+        self.assertEqual(rc, 4)
+        self.assertEqual(len(self.counts_files()), 1)
+        aborted = set(self.pilot_ids())
+        self.assertEqual(len(aborted), 40)
+        time.sleep(1.1)  # counts files are named by the run's UTC second; a real check takes minutes
+        rc, screen = run_in_pty(self.argv("index-recheck") + ["--round", "1"], "2\n" * 20, CLEAN_ENV)
+        self.assertEqual(rc, 0, screen[-400:])
+        self.assertIn("RE-CHECK".encode(), screen)
+        self.assertEqual(scan_tree(self.data), [])
+        modes_private(self, self.data)
+        ids = set(self.pilot_ids())
+        self.assertEqual(ids, aborted)
+        self.assertEqual(read_text(os.path.join(self.data, "stage0", "recheck-01-ids.txt")).split(),
+                         sorted(ids - first_ids))
+        self.assertTrue(first_ids < ids)
+        self.assertTrue({sid(n) for n in range(60, 63)} <= ids)
+        recheck = self.counts_files()[-1]
+        self.assertEqual((recheck["draw"], recheck["round"], recheck["result"]), ("recheck", 1, "pass"))
+        self.assertEqual((recheck["drawn_from"], recheck["comparator_owner_remaining"]),
+                         ({"no_reading": 3, "comparator": 17}, 8))
+        # a labelled round is not repeated, and status takes the re-check as item 6
+        rc, _ = run_in_pty(self.argv("index-recheck") + ["--round", "1"], "2\n" * 20, CLEAN_ENV, timeout=60)
+        self.assertEqual(rc, 3)
+        rows = dict((i, r) for i, r, _e in stage0_checks.status_table(self.data))
+        self.assertEqual(rows[6], "pass")
+
+    def test_index_abort_keeps_ids_and_adds_no_counts(self):
         rc, _ = run_in_pty(self.argv("index"), "1\n1\n\x04", CLEAN_ENV, timeout=60)
         self.assertNotEqual(rc, 0)
-        self.assertEqual(sorted(os.listdir(os.path.join(self.data, "stage0"))), before)
+        self.assertEqual(len(self.pilot_ids()), 20)
+        self.assertEqual(self.counts_files(), [])
         self.assertEqual(scan_tree(self.data), [])
+
+    def test_recheck_needs_a_round_and_pilot_ids(self):
+        p = subprocess.run(self.argv("index-recheck"), capture_output=True, text=True, env=CLEAN_ENV)
+        self.assertEqual(p.returncode, 2)  # argparse: --round between 1 and 99
+        p = subprocess.run(self.argv("index-recheck") + ["--round", "1", "--dry-run"], capture_output=True,
+                           text=True, env=CLEAN_ENV)
+        self.assertEqual(p.returncode, 3)
+        self.assertIn("pilot-ids.txt", p.stderr)
 
 
 # ── trace preflight ──────────────────────────────────────────────────────────────────────
@@ -480,6 +746,31 @@ class ChecksTests(unittest.TestCase):
     def freeze(self, digest=T2_DIGEST):
         with open(os.path.join(self.data, "expected-t2.sha256"), "w") as fh:
             fh.write(digest + "\n")
+
+    def test_item6_pass_is_stale_once_the_files_change(self):
+        st = os.path.join(self.data, "stage0")
+        os.makedirs(st, mode=0o700)
+        h = stage0_pilot.package_hashes()
+
+        def put(stamp, result, **kw):
+            body = {"schema": "stage0-pilot-counts.v2", "check": "index", "result": result,
+                    "run_utc": f"2026-12-14T0{stamp}:00:00Z", "extractor_sha256": h["f0_extract.py"],
+                    "rules_sha256": h["f0_rules.json"], "schema_sha256": h["f0_record.schema.json"]}
+            body.update(kw)
+            with open(os.path.join(st, f"pilot-index-20261214T0{stamp}0000Z.json"), "w") as fh:
+                json.dump(body, fh)
+
+        def item6():
+            return dict((i, r) for i, r, _e in stage0_checks.status_table(self.data))[6]
+
+        put(1, "fail")
+        self.assertEqual(item6(), "fail")
+        put(2, "pass", rules_sha256="0" * 64)  # labelled with other rules
+        self.assertEqual(item6(), "stale")
+        put(3, "pass", schema="stage0-pilot-counts.v1", extractor_sha256=None)  # the F4-v2 format
+        self.assertEqual(item6(), "stale")
+        put(4, "pass")
+        self.assertEqual(item6(), "pass")
 
     def test_closed_receipt_refuses_text(self):
         stage0_checks._closed({"a": 1, "b": "pass", "c": [True, None], "d": "2026-12-13T14:37:00Z",

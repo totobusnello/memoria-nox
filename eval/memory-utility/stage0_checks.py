@@ -10,7 +10,9 @@ stdout carries the check's result and counts only.
     stage0_checks.py session-id --data-dir DIR          item 2: live shims' CLAUDE_CODE_SESSION_ID vs transcripts
     stage0_checks.py vps        --data-dir DIR --host H item 7: production host, read-only (host never written)
     stage0_checks.py status     --data-dir DIR [--require-pass]   latest result of items 1-7; with
-                                                        --require-pass, exit 1 unless all seven pass
+                                                        --require-pass, exit 1 unless all seven pass;
+                                                        item 6 is `stale` when its pass was labelled with
+                                                        other extractor, rules or schema files
     stage0_checks.py backup     --data-dir DIR --copy-to DIR2       second copy of the stage-0 files
                                                         (PROTOCOL §8), sha256 recomputed at the destination
 
@@ -486,16 +488,28 @@ def status_table(data_dir: str) -> list:
             rows.append((2, res, " ".join(f"{c}={s}" for c, s in zip(("reconnected", "resumed", "worker"), cases))))
             continue
         rec = latest(glob.glob(os.path.join(st, pattern)))
-        rows.append((item, rec.get("result", "fail") if rec else "pending", rec.get("run_utc", "") if rec else ""))
+        res = rec.get("result", "fail") if rec else "pending"
+        if item == 6 and res == "pass" and not index_pass_is_current(rec):
+            res = "stale"  # passed under other extractor or rules files than the package's (F4-v3, §12)
+        rows.append((item, res, rec.get("run_utc", "") if rec else ""))
     return rows
+
+
+def index_pass_is_current(rec: dict) -> bool:
+    """An item-6 pass counts only for the extractor and rules files it was labelled with."""
+    return (rec.get("extractor_sha256") == f0_extract.sha256_file(os.path.abspath(f0_extract.__file__))
+            and rec.get("rules_sha256") == f0_extract.sha256_file(f0_extract.RULES_PATH)
+            and rec.get("schema_sha256") == f0_extract.sha256_file(f0_extract.SCHEMA_PATH))
 
 
 # ── second copy ──────────────────────────────────────────────────────────────────────────
 
 def backup(data_dir: str, copy_to: str) -> int:
-    """Copy stage0/*, pilot-ids.txt and pilot-seed.bin; a changed file (pilot-ids.txt grows) is replaced
-    only after its new copy's sha256, recomputed at the destination, equals the source's (PROTOCOL §8)."""
-    srcs = sorted(glob.glob(os.path.join(data_dir, "stage0", "*.json")))
+    """Copy stage0/*.json, the re-check round ids, pilot-ids.txt and pilot-seed.bin; a changed file
+    (pilot-ids.txt grows) is replaced only after its new copy's sha256, recomputed at the destination,
+    equals the source's (PROTOCOL §8)."""
+    srcs = sorted(glob.glob(os.path.join(data_dir, "stage0", "*.json"))
+                  + glob.glob(os.path.join(data_dir, "stage0", "recheck-*-ids.txt")))
     srcs += [p for p in (os.path.join(data_dir, "pilot-ids.txt"), os.path.join(data_dir, "pilot-seed.bin"))
              if os.path.exists(p)]
     ensure_private_dir(copy_to)

@@ -107,7 +107,9 @@ def make_package(dst: str, seed_sha: str) -> str:
     return pkg
 
 
-def make_data(dst: str, seed: bytes = TEST_SEED, stage0_pass: bool = True) -> str:
+def make_data(dst: str, seed: bytes = TEST_SEED, stage0_pass: bool = True, pkg: str | None = None) -> str:
+    """`pkg`: the package copy whose extractor, rules and schema the item-6 pass was labelled with (F4-v3:
+    `stage0_checks.py status` counts an item-6 pass only with those files)."""
     data = os.path.join(dst, "data")
     os.makedirs(os.path.join(data, "stage0"), mode=0o700)
     os.chmod(data, 0o700)
@@ -123,8 +125,12 @@ def make_data(dst: str, seed: bytes = TEST_SEED, stage0_pass: bool = True) -> st
     if stage0_pass:
         ok = json.dumps({"result": "pass", "run_utc": "2026-12-14T12:00:00Z"}).encode()
         for name in ("pilot-strata-1.json", "receipt-item3-1.json", "trace-preflight-1.json",
-                     "receipt-item5-1.json", "pilot-index-1.json", "receipt-item7-1.json"):
+                     "receipt-item5-1.json", "receipt-item7-1.json"):
             put(os.path.join("stage0", name), ok)
+        sha = lambda f: hashlib.sha256(open(os.path.join(pkg or PKG, f), "rb").read()).hexdigest()  # noqa: E731
+        put(os.path.join("stage0", "pilot-index-1.json"), json.dumps(
+            {"result": "pass", "run_utc": "2026-12-14T12:00:00Z", "extractor_sha256": sha("f0_extract.py"),
+             "rules_sha256": sha("f0_rules.json"), "schema_sha256": sha("f0_record.schema.json")}).encode())
         put(os.path.join("stage0", "receipt-item2-1.json"), json.dumps(
             {"case_status": {"reconnected": "pass", "resumed": "pass", "worker": "pass"}}).encode())
     return data
@@ -499,7 +505,7 @@ class ViewerEndToEndTests(unittest.TestCase):
         census_session(8, self.root, search=True, cwd=f"/tmp/{SENTINEL}")           # excluded
         census_session(9, self.root, search=True)                                   # pilot: out
         self.pkg = make_package(t, hashlib.sha256(TEST_SEED).hexdigest())
-        self.data = make_data(t)
+        self.data = make_data(t, pkg=self.pkg)
         self.copy = os.path.join(t, "copy")
         self.settings = os.path.join(t, "settings.json")
         with open(self.settings, "w") as fh:
