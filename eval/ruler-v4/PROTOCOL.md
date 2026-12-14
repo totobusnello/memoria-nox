@@ -1,10 +1,12 @@
-# Ruler v4, engineering diagnostic: dense pool depth × salience on span-anchored gold, protocol v1
+# Ruler v4, engineering diagnostic: dense pool depth × salience on span-anchored gold, protocol v1.1
 
-> **Status: DRAFT v1, NOT APPROVED.** Nothing in this directory has been generated, labelled or run on a real query.
-> v1 replaces v0.1 (an adoption ruler for four candidates) after three external reviews (§9) and the owner's decision
-> of 2026-12-14 15:38 BRT («sim segue», answering the proposal to turn the ruler into a smaller engineering diagnostic,
-> decide the MCP limit by F0, and fix `access_count` separately with tests). Numbers that are not from
-> [`FEASIBILITY.md`](FEASIBILITY.md) or `sizing-2026-12-14.json` are planned values.
+> **Status: DRAFT v1.1, NOT APPROVED, NOT FROZEN.** Nothing in this directory has been generated, labelled or run on a
+> real query. v1 replaced v0.1 (an adoption ruler for four candidates) after three external reviews (§9, round 1) and
+> the owner's decision of 2026-12-14 15:38 BRT («sim segue», answering the proposal to turn the ruler into a smaller
+> engineering diagnostic, decide the MCP limit by F0, and fix `access_count` separately with tests). v1.1 applies the
+> second review of v1 (Grok, run at the owner's request of 2026-12-14 20:38 BRT; verdict «congelar após as mudanças
+> listadas»; §9, round 2). Freezing is the owner's call. Numbers that are not from [`FEASIBILITY.md`](FEASIBILITY.md)
+> or `sizing-2026-12-14.json` are planned values.
 
 ## 0. Purpose and what this can and cannot decide
 
@@ -18,12 +20,13 @@ the evidence). The two levers come from Front B (`audits/2026-12-13-frente-b-sea
 | **S**, salience | `S0` `active` (production); `S1` `shadow` (salience out of the ranking) | +0.03 nDCG and 29 → 33 delivered at L = 5; a wash at L = 10 |
 
 **It can:** estimate each cell of the 2 × 2 factorial and the interaction, at L = 5 and L = 10, with 95% intervals;
-split every change in delivery into *not in the list* vs *in the list but cut by the renderer*; show where the effect
-lives (stratum × lexical level); measure latency with repetitions; point the future adoption ruler (§7) at what is worth
-testing there.
+split every change in delivery into *not in the list* vs *in the list but cut by the renderer*; report each cell per
+stratum and per lexical level, with the interval widths of §4 stated beside them (wide: per stratum × level a
+difference has to be about 20 pp to be told apart from zero, so this protocol does **not** promise to locate an effect
+there); measure latency with repetitions.
 
-**It cannot:** adopt anything. There is **no adoption rule and no hypothesis test that gates a change**. No production
-change follows from this diagnostic, whatever it shows. It cannot speak for real demand (its questions are synthetic,
+**It cannot:** adopt anything, nor select what a later ruler tests (§7). There is **no adoption rule and no hypothesis
+test that gates a change**. No production change follows from this diagnostic, whatever it shows. It cannot speak for real demand (its questions are synthetic,
 written from sampled passages), nor for whether the agent *uses* delivered evidence (that is F0).
 
 **Out of this protocol, with pointers:**
@@ -33,9 +36,10 @@ written from sampled passages), nor for whether the agent *uses* delivered evide
 | C1, MCP `limit` 5 → 10 | decided by F0, which already randomises 5 vs 10 in real sessions; reading 2027-01-11 (2027-01-25 if extended) | `eval/memory-utility/PROTOCOL.md` |
 | C4, `access_count` correction | a bug: fixed with correctness tests in a separate PR on the code production runs (`totobusnello/nox-workspace#89`, `tune(search)`, draft), deploy only after the F0 window closes; **whether to reset the contaminated history is a separate owner decision** | that PR |
 
-**Never touches production.** Offline, on a frozen copy, on the research host (§6). No production change of any kind
+**Never changes production.** Offline, on a frozen copy, on the research host (§6). No production change of any kind
 before the F0 window closes (2027-01-03 14:34 UTC, or 2027-01-17 if F0 is extended), and none *from* this diagnostic
-after it.
+after it. It is **not** isolated from F0 while it calls the provider: the calls would share production's API key and
+quota. So no provider call runs inside the F0 window (§6, *Provider calls and the F0 window*).
 
 ## 1. Arms
 
@@ -54,17 +58,26 @@ Each cell at **L = 5 and L = 10**, reported side by side, never pooled across L 
 production uses).
 
 **What `P1` changes, stated as a package** (Front B step 4): dense candidates into the fusion `4L → 8L` (KNN k
-`8L → 16L`), pre-dedupe cut `3L → 6L`, and two confounds. Each confound gets one extra cell, so its size is measured
-instead of argued:
+`8L → 16L`), pre-dedupe cut `3L → 6L`, and two confounds. Each confound gets extra cells:
 
-| confound | extra cell |
-|---|---|
-| dedupe layer L3 caps one `chunk_type` at `ceil(0.6 × engine limit)`, so `P1` relaxes it inside the first L | `P0S0` with `NOX_DEDUP_SKIP=L3` |
-| at L = 5, FTS candidates into the fusion are `min(F, 2 × engine limit)`, so `P1` also doubles the FTS pool (10 → 20); at L = 10 the FTS pool is unchanged | `P1S0` at L = 5 with `NOX_FTS_CANDIDATES=10` (keeps 10 FTS candidates; which 10 survive the boost re-sort can still differ, reported) |
+| confound | extra cells | what they measure, and what they do not |
+|---|---|---|
+| dedupe layer L3 caps one `chunk_type` at `ceil(0.6 × engine limit)`; under `P1` the engine limit is `2L`, so the cap becomes `ceil(1.2 × L)` (12 at L = 10), which no longer binds inside the first L | `P0S0` and `P1S0`, both with `NOX_DEDUP_SKIP=L3`, at both L | their difference is the pool contrast **with the cap removed in both arms**. 3.11.6 has no switch that holds the cap at `ceil(0.6 × L)` under `P1` (the cap is computed from the engine limit, `search-dedup.ts`; only skipping the layer is switchable), and this protocol does not change the engine. So the share of `P1 − P0` due to the cap is **not** identified: `P0S0` with L3 skipped is reported as *L3 off at baseline*, and neither cell is subtracted from `P1 − P0` as if the rest were "pure pool" |
+| at L = 5, FTS candidates into the fusion are `min(F, 2 × engine limit)`, so `P1` also doubles the FTS pool (10 → 20); at L = 10 the FTS pool is unchanged | `P1S0` at L = 5 with `NOX_FTS_CANDIDATES=10` | keeps 10 FTS candidates; which 10 survive the boost re-sort can still differ (reported) |
 
-**Engine parity.** The production `dist` is run at `P0S0` and `P0S1` on the same items. Front B saw identical top-10
-lists in 57/57 queries under `shadow` but only 14/57 under `active` at L = 10. The report states the parity per cell; a
-cell where the two engines disagree is labelled *3.11.6 only*, and its latency is not claimed for production.
+**Engine parity, and which cells speak for production.** The production `dist` is run on the same items at all four
+factorial cells, `P0S0`, `P0S1`, `P1S0` and `P1S1` (`P1` is `searchHybrid` with `limit = 2L` and the first L kept, which
+the `dist` accepts), at both L. A cell **agrees** when the two engines return the identical ordered top-L chunk-id list
+on every item; the share of agreeing items is reported per cell either way. Front B saw 57/57 identical under `shadow`
+but 14/57 under `active` at L = 10, with p95 latency of the depth cell +22% on the `dist` against +11% on 3.11.6.
+Labelling rule, applied mechanically before anything is read:
+
+- a cell not run on both engines, or that does not agree, is *3.11.6 only*;
+- a contrast is *3.11.6 only* when either of its cells is (so every `P1 − P0` under `S0` whose `P0S0` disagrees is
+  *3.11.6 only*, whatever `P1S0` does), and so is the interaction when any of its four cells is;
+- the confound cells (switches that exist only in 3.11.6) are *3.11.6 only* by construction;
+- latency follows the same rule: a latency difference is claimed for production only when both cells agree, and then
+  the `dist` latency (5 repetitions, as in §5) is the one quoted; 3.11.6 latency is always labelled as such.
 
 **Counters on the copy.** The frozen copy carries the `access_count` and `last_accessed_at` history inflated by the
 per-leg bump (read-only check of 2026-12-13). `S0` therefore measures salience as production ran it on that date, not
@@ -78,6 +91,11 @@ Kept from v0 (§2 there), because it removes v3's selection bias and is chunker-
   in the resolver's normalisation (NFKD, no combining marks, collapsed whitespace, lowercase;
   `eval/resolve-gold-anchors.py`). Stored privately (§6); only an opaque `span_id = sha256(seed ‖ span_norm)[:12]` may
   appear in the repository.
+- **Levels are not comparable across strata.** In a stratum of short chunks the span is often the whole chunk
+  (sessions: 1,116 of 9,313 chunks reach 240 characters, `FEASIBILITY.md` §3); in personal documents and OCR text
+  (median ~3.1k characters) it is a 120–200 character window inside a long chunk. So an ED level in one stratum and the
+  same level in another measure different things. The estimand is the **contrast between cells within a stratum**;
+  levels across strata are shown, never compared.
 - **Sampling, independent of any retrieval.** Stratum by the allocation of §4; document family uniformly within the
   stratum, without replacement; file, chunk and offset uniformly. No search engine, index or pool is consulted.
 - **Resample** (each reason counted) when the span occurs in more than 3 families, is < 50% letters, matches a
@@ -105,8 +123,8 @@ never neighbouring chunks or the file name; one Portuguese question per span at 
 The checks run against the whole chunk, not only the span: a question that copies the unmarked rest of the chunk is
 still lexical, and FTS would find it (all three reviews). The lexical share is **declared** (one third each) and every
 result is reported **per level**. The headline view is L1 + L2; L0 is reported apart as the lexical upper bound.
-Stage 0 also reports, per level, the BM25 rank of the origin chunk for each question (a lexical-ease score computed
-locally).
+The run also reports, per level, the BM25 rank of the origin chunk for each question (a lexical-ease score computed
+locally, §8 step 4).
 
 **Validity filter.** A second Gemini call with a different prompt:
 
@@ -127,10 +145,23 @@ case audit (§5) is human.
 **360 items, 60 per stratum** (equal allocation: the diagnostic reports per stratum, and v0's square-root allocation
 served a pooled decision that no longer exists), after attrition; ~515 generated at the planned 30% attrition.
 
-Paired difference between two cells, 95% half-width at 20% discordant pairs (`plan_sizing.py`): **±0.046 pooled**,
-**±0.113 per stratum**. So a +3 pp effect will not be distinguishable from zero here. This diagnostic sees effects of
-about 5 pp and up pooled, describes direction and mechanism below that, and **says so in the report**; deciding small
-effects is the future adoption ruler's job (§7).
+Paired difference between two cells, 95% half-width, for **every view the report shows** (`plan_sizing.py`,
+`halfwidth_95_by_view` in `sizing-2026-12-14.json`). All of it is a planning case: 20% discordant pairs, difference near
+0, normal approximation; the reported intervals are the family bootstrap of §5, which is wider when families cluster.
+
+| view | items per contrast | half-width at 20% discordant |
+|---|---|---|
+| all levels, pooled | 360 | ±0.046 |
+| headline (L1 + L2), pooled | 240 | ±0.057 |
+| one level, pooled | 120 | ±0.080 |
+| all levels, per stratum | 60 | ±0.113 |
+| headline (L1 + L2), per stratum | 40 | ±0.139 |
+| stratum × level | 20 | ±0.196 |
+| interaction `(P1S1 − P0S1) − (P1S0 − P0S0)` | as the row above | about √2 × that row's width **if the two contrasts are uncorrelated** (±0.065 at 360, ±0.080 at 240); not a computed bound, the bootstrap gives the real width; never quoted as ±0.046 |
+
+So a +3 pp effect is not distinguishable from zero in any view; about 5 pp is at the edge **only** pooled over all 360
+items, about 6 pp in the headline, 11–14 pp per stratum, about 20 pp per stratum × level. The report prints the width
+next to every estimate and **says so**; deciding small effects is the future adoption ruler's job (§7).
 
 ## 5. Metrics and analysis (descriptive)
 
@@ -153,12 +184,17 @@ budget).
 **Intervals.** Paired bootstrap over families, stratified by stratum, 10,000 resamples (seed fixed with the protocol);
 95% percentile intervals for each cell, each difference to `P0S0`, and the interaction
 `(P1S1 − P0S1) − (P1S0 − P0S0)`. No p-values, no multiplicity correction (nothing is decided). Pooled estimates are
-given as drawn (equal strata), corpus-weighted and exposure-weighted, side by side.
+given as drawn (equal strata), corpus-weighted and exposure-weighted, side by side. The **exposure-weighted** interval is
+**conditional on fixed weights**: the weights come from the 86 dated MCP searches of 2026-10-23 → 11-17
+(`FEASIBILITY.md` §4), the bootstrap does not resample them, so the interval leaves out the weights' own uncertainty,
+which with 86 searches is not small. It is not an estimate of demand, it carries no half-width from §4, and the report
+prints it with that sentence beside it.
 
 **Discordant-case audit (owner).** 40 (query, delivered result) pairs drawn by seed from queries where two cells
 disagree on ED or ED-any, half where the exact-span rule and the judge disagree. The owner sees the question, the
 reference span and the delivered body, with no arm, and marks one thing: does this result answer the question? Reported
-as the judge's false-hit and false-miss counts on exactly the cases that separate the arms.
+as the judge's false-hit and false-miss counts on exactly the cases that separate the arms. With fewer than 40
+discordant pairs, all of them are audited and the report states n.
 
 ## 6. Data path, storage and privacy
 
@@ -179,9 +215,16 @@ as the judge's false-hit and false-miss counts on exactly the cases that separat
   and PII pattern classes, and the excluded folder classes (D2); a blocked payload is not sent, and a blocked judge item
   is scored by the exact-span rule only (counted). Retention and training terms on the Gemini side were not checked by
   this protocol; D1 was accepted on the basis that the same API already receives every chunk for embeddings.
-- **Quota.** Calls share the production API key's quota (CLAUDE.md rule 3): ≤ 1 request/second, stop on the first
-  quota error. **Spend ceiling US$ 10** (within D10's US$ 25), tallied per call; the run stops at the ceiling. Planned
-  spend ~US$ 2.2 at assumed, unchecked list prices (`sizing-2026-12-14.json`).
+- **Provider calls and the F0 window.** With production's API key, every call of this protocol (generation,
+  sufficiency, specificity, closed-book, query embedding, judge; pilot included) draws on the quota F0's sessions use,
+  so the diagnostic is **not** isolated from F0 while it calls the provider. Rule: **no provider call before the F0
+  window has closed for good: not before 2027-01-17 14:34 UTC**, the later of the two possible ends, so the date does
+  not depend on whether F0 is extended. The single exception is a **separate API key with its own quota cap**, not
+  shared with production, recorded by the owner in writing before the first call; with it, calls may start after
+  approval. Under either route: ≤ 1 request/second, and **any quota error, in this run or reported by F0 or
+  production, stops the diagnostic** until the owner restarts it. Everything local (§8, stage 0) may run before then.
+- **Spend.** **Ceiling US$ 10** (within D10's US$ 25), tallied per call; the run stops at the ceiling. Planned spend
+  ~US$ 2.2 at assumed, unchecked list prices (`sizing-2026-12-14.json`).
 - **No real query text** is read or stored (rule 12; D7). v3's 57 real queries are **not used** in v1.
 - **Retention.** Working copies are deleted after each cell; the frozen copy of record is deleted when the report
   merges (span gold re-resolves on any later snapshot, so it is replaceable). The private ruler files stay, 0600, until
@@ -199,7 +242,7 @@ A change to production ranking needs a ruler built on **natural queries**. The p
   `top_chunk_ids`; the text is never stored (rule 12);
 - design it when the volume allows (86 MCP searches with ids in 26 days of October–November; `FEASIBILITY.md` §4), with
   gold adjudicated by the owner and the sample size set by the smallest effect worth adopting;
-- the candidates it tests are the ones this diagnostic shows worth testing, on the engine that would be deployed.
+- this diagnostic selects no candidates for it; that ruler pre-registers its own, on the engine that would be deployed.
 
 Nothing in this section is a commitment to a date or a design.
 
@@ -212,25 +255,46 @@ Nothing in this section is a commitment to a date or a design.
 | discordant-case audit: 40 pairs (§5) | 30 |
 | **total** | **67** (v0.1: 117) |
 
-Steps: (1) approval commit → seed; (2) stage 0: copy of record, families, lexical-ease score, parity, payload filter
-counts, spend tally; (3) pilot, prompts fixed, pilot audit; (4) generate, filter, embed; (5) run the cells; (6) judge,
-discordant-case audit; (7) report (aggregates only) in this directory. Runs may happen during the F0 window: they are
-offline and touch nothing F0 reads.
+Steps:
+
+1. Approval commit → seed.
+2. **Stage 0, local, no provider call** (may run any time after approval):
+   - copy of record (the only production-side action: read one backup file), families and the family-size
+     distribution, payload-filter counts on the candidate spans;
+   - **renderer cut at rank 1**: per stratum, over the candidate 120–200 character spans drawn by §2, the fraction
+     absent from the delivered body when the origin chunk is **forced to rank 1** and rendered by the engine's real
+     `formatResultsForAgent` (cut taken from the renderer's output, never recomputed). This is the share no ranking
+     change can deliver; it is read against the planning value of 20% discordant pairs (§4) and against the
+     *pool* vs *cut* reading of §5 before any item is generated.
+3. **Provider steps, under the rule of §6** (after 2027-01-17 14:34 UTC, or after approval with a separate key): pilot,
+   prompts fixed, pilot audit; generate, filter, embed; spend tally throughout.
+4. Run the cells on both engines; lexical-ease score per level and engine parity per cell (§1) are computed here,
+   because both need the generated questions.
+5. Judge, discordant-case audit.
+6. Report (aggregates only) in this directory.
+
+The pilot audit has no failure threshold in this text; the owner may set one at approval (a stratum that fails it
+stops generation), and the report states whichever was set, or that none was.
 
 ## 9. Review findings: applied, moot under this scope, or deferred
 
-Reviews of v0.1 (2026-12-14, private): Codex (REDESENHAR), Kimi (redesenhar), Grok (freeze after 10 changes).
+Two rounds, both 2026-12-14, full texts private. Round 1 reviewed v0.1: Codex (REDESENHAR), Kimi (redesenhar), Grok
+(freeze after 10 changes). Round 2 reviewed v1: Grok alone, at the owner's request (20:38 BRT), verdict «congelar após as
+mudanças listadas», 8 findings blocking the freeze. Round 2 found that v1's round-1 table **overstated** three rows
+(marked *v1 overstated* below) and left one round-1 finding out; the table now says so instead of rewriting history.
+
+### Round 1 (v0.1)
 
 | finding | voice(s) | status | where |
 |---|---|---|---|
 | synthetic targets are not demand; adoption on them is the wrong estimand | Kimi, Codex | **applied**: no adoption; natural-query ruler later | §0, §7 |
 | C1 limit also changes pools and ranking; F0 already measures it | Codex, Kimi, Grok | **moot**: C1 out, decided by F0 | §0 |
 | C4 as designed tests only zeroing history, not the fix; separate fix from reset | Codex, Kimi, Grok | **moot here**: fix in nox-workspace#89 with tests; reset is the owner's | §0 |
-| C2 picked by nDCG, underpowered for a +3 pp delivery bar | Kimi, Grok, Codex | **applied**: no bar; rank of first evidence and nDCG reported; intervals stated up front | §4, §5 |
-| C2 is a package (FTS pool at L = 5, L3 cap) | Codex, Grok, Kimi | **applied**: named a package, one confound cell each | §1 |
+| C2 picked by nDCG, underpowered for a +3 pp delivery bar | Kimi, Grok, Codex | **applied**: no bar; rank of first evidence and nDCG reported; intervals stated up front. *v1 overstated*: v1 quoted only the n = 360 and n = 60 widths, not the headline's nor the finer views'; closed in v1.1 (round 2, R2-3) | §4, §5 |
+| C2 is a package (FTS pool at L = 5, L3 cap) | Codex, Grok, Kimi | **applied**: named a package, confound cells; the L3 cell was redesigned in v1.1 (R2-4) | §1 |
 | C3 depends on L | Grok, Codex, Kimi | **applied**: both L, never pooled | §1 |
 | no combined C2 + C3 arm | Kimi, Codex | **applied**: 2 × 2 with interaction | §1, §5 |
-| baseline on 3.11.6 differs from production under `active` (14/57) | Grok, Kimi, Codex | **applied**: parity per cell, non-transferable cells labelled | §1 |
+| baseline on 3.11.6 differs from production under `active` (14/57) | Grok, Kimi, Codex | *v1 overstated*: v1 ran the `dist` only at `P0S0`/`P0S1`, so `P1` cells never got a label; **applied in v1.1** (R2-2): `dist` at all four cells, labelling rule for cells, contrasts, confounds and latency | §1 |
 | lexical bias: L0 a third; L1/L2 checked only against the span | Codex, Kimi, Grok | **applied**: share declared, per-level results, L1 + L2 headline, checks against the whole chunk, lexical-ease score | §3 |
 | generator/verifier/judge/embedder same ecosystem | Kimi, Grok, Codex | **applied as disclosure**: no new provider (D1); per-level results; human discordant audit | §3, §5 |
 | verifier sees the whole chunk, fills in missing context | Codex | **applied**: sufficiency judged on the span alone | §3 |
@@ -244,19 +308,34 @@ Reviews of v0.1 (2026-12-14, private): Codex (REDESENHAR), Kimi (redesenhar), Gr
 | Holm over 3 tests, script used 4 (0.0125) | Codex, Kimi, Grok | **moot**: no tests | §5 |
 | C4 non-inferiority margin set by power, not acceptable loss | Codex, Kimi, Grok | **moot**: C4 out | §0 |
 | "lower bound > 0 (Holm)" is not a statistic; joint rule power unknown | Grok, Kimi | **moot**: no decision rule | §5 |
-| weighting divergence went to the owner by discretion | Kimi, Grok | **moot**: all three weightings shown side by side, descriptive | §5 |
+| weighting divergence went to the owner by discretion | Kimi, Grok | **moot**: all three weightings shown side by side, descriptive; v1.1 adds that the exposure-weighted interval is conditional on fixed weights (R2-8) | §5 |
 | v3 real queries in dev vs "no real query text" | Codex | **applied**: v3 queries not used in v1 | §6 |
 | PII filter only on the span; judge payloads unfiltered | Codex, Kimi | **applied**: filter on the whole payload of every call | §6 |
 | Gemini retention/training terms not documented | Kimi, Grok | **deferred**: stated as not checked; D1 stands | §6 |
 | Mac → research host path undocumented; mirror without retention | Grok, Kimi | **applied** | §6 |
-| quota shared with production | Codex | **applied** (throttle, stop on quota error, smaller volume); isolation not proven | §6 |
+| quota shared with production | Codex | *v1 overstated*: v1 marked it applied while §8 still said the runs «touch nothing F0 reads»; **applied in v1.1** (R2-6): no provider call before 2027-01-17 14:34 UTC unless a separate key with its own quota cap; any quota error stops | §0, §6, §8 |
 | `assert_aggregate_only` too permissive; grep misses paraphrase | Codex, Kimi | **deferred**: closed schema required before the first committed result | §6 |
 | "F0 shows no harm" undefined | Kimi, Codex | **moot**: F0 decides C1 under its own protocol | §0 |
 | freeze before stage 0 | Grok | **applied**: nothing is frozen; stage 0 runs after approval | §8 |
+| fraction of spans the renderer cuts even with the chunk at rank 1 | Grok | *missing from v1's table and from v1*; **applied in v1.1** (R2-7) as a stage 0 probe | §8 |
+
+### Round 2 (v1, Grok)
+
+| id | finding | change in v1.1 | where |
+|---|---|---|---|
+| R2-1 | round-1 audit: most findings applied or moot; parity, headline width and the rank-1 probe still open (low, not blocking) | the three open items are R2-2, R2-3 and R2-7 | — |
+| R2-2 | parity rule does not cover `P1`; §9 marked it applied | `dist` run at all four cells; a cell agrees only with identical ordered top-L lists on every item; *3.11.6 only* for unpaired or disagreeing cells, for every contrast and interaction touching one, for confound cells, and for latency; round-1 row corrected | §1, §9 |
+| R2-3 | ±0.046 / ±0.113 hold only for n = 360 / 60; headline and stratum × level do not fit them | width table for every reported view (360, 240, 120, 60, 40, 20) and the interaction, generated by `plan_sizing.py`; «about 5 pp» limited to the all-level pooled view; §0 no longer promises to locate the effect in stratum × level; levels not comparable across strata, estimand is the within-stratum contrast | §0, §2, §4 |
+| R2-4 | the L3 cell measured the cap at baseline, not the relaxation `P1` introduces | **partly applied**: the requested cell (`P1` with the cap held at `ceil(0.6 × L)`) has no switch in 3.11.6 and needs an engine change, which this protocol does not make. Instead `P0S0` and `P1S0` both with L3 skipped, at both L (pool contrast with the cap removed in both arms); *L3 off at baseline* label; subtraction from `P1 − P0` forbidden; the cap's share stated as not identified | §1 |
+| R2-5 | no numeric adoption bar, yet §7 selected candidates | §7: this diagnostic selects no candidates, a future ruler pre-registers its own; §0 drops «point the future ruler» | §0, §7 |
+| R2-6 | «touch nothing F0 reads» false while calls share key and quota | phrase removed; provider calls only after 2027-01-17 14:34 UTC (the later possible F0 end), unless the owner records a separate key with its own quota cap; any quota error in this run, F0 or production stops | §0, §6, §8 |
+| R2-7 | stage 0 lacks the renderer-cut fraction with the chunk at rank 1 | added to stage 0, per stratum, real `formatResultsForAgent`, cut from the output; stage 0 is now local only, so lexical-ease and parity (which need generated questions) move to the run step | §3, §8 |
+| R2-8 | exposure-weighted interval treats 86 searches as fixed weights, readable at ±0.046 | §5: conditional on fixed weights, weights' uncertainty not included, not demand, no §4 width | §5 |
+| — | not blocking: fallback with fewer than 40 discordant pairs; pilot-audit stop line with the owner's threshold | fallback applied (audit all, report n); pilot threshold left to the owner at approval, not invented here | §5, §8 |
 
 ## 10. Owner decisions D1–D10 (recorded 2026-12-14 15:20 BRT): which still apply
 
-| id | decision | v1 |
+| id | decision | v1.1 |
 |---|---|---|
 | D1 | Gemini generation on personal documents and OCR | **applies** (smaller volume; judge payloads now carry the reference span) |
 | D2 | folder classes to exclude: none by default | **applies**, now also to judge payloads |
@@ -273,6 +352,10 @@ Reviews of v0.1 (2026-12-14, private): Codex (REDESENHAR), Kimi (redesenhar), Gr
 
 - v0, 2026-12-14: first draft, an adoption ruler for C1–C4.
 - v0.1, 2026-12-14: owner's D1–D10 recorded.
-- v1, 2026-12-14: rewritten as an engineering diagnostic after the reviews (§9) and the owner's decision (15:38 BRT):
-  C1 → F0, C4 → bug fix PR, C2 × C3 factorial at two L with confound cells, no adoption rule, 360 items, 67 owner
-  minutes, US$ 10.
+- v1, 2026-12-14: rewritten as an engineering diagnostic after the reviews (§9, round 1) and the owner's decision
+  (15:38 BRT): C1 → F0, C4 → bug fix PR, C2 × C3 factorial at two L with confound cells, no adoption rule, 360 items,
+  67 owner minutes, US$ 10.
+- v1.1, 2026-12-14: Grok's round 2 applied (§9, R2-2 to R2-8): parity on all four cells with a labelling rule; width of
+  every reported view; L3 confound as a pair with the cap removed in both arms; §7 selects nothing; no provider call
+  before 2027-01-17 14:34 UTC without a separate key; renderer cut at rank 1 in a local stage 0; exposure weighting
+  conditional on fixed weights. Round-1 table corrected where v1 overstated. No data, no provider call.

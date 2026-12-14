@@ -135,9 +135,27 @@ class Sizing(unittest.TestCase):
         self.assertEqual(ps.paired_halfwidth(n, 0.20), 0.0462)
         self.assertEqual(ps.paired_halfwidth(ps.PER_STRATUM, 0.20), 0.1132)
         protocol = open(os.path.join(PKG, "PROTOCOL.md"), encoding="utf-8").read()
-        for quoted in ("±0.046 pooled", "±0.113 per stratum", "360 items, 60 per stratum", "~515 generated",
-                       "**67**", "US$ 10"):
+        for quoted in ("360 items, 60 per stratum", "~515 generated", "**67**", "US$ 10"):
             self.assertIn(quoted, protocol)
+
+    def test_every_reported_view_has_its_width_in_the_protocol(self):
+        # R2-3: §4 must state the width of every view the report shows, each row from the formula, not by hand.
+        protocol = open(os.path.join(PKG, "PROTOCOL.md"), encoding="utf-8").read()
+        section4 = protocol.split("## 4.", 1)[1].split("## 5.", 1)[0]
+        for view, n in ps.views().items():
+            row = f"| {n} | ±{ps.paired_halfwidth(n, 0.20):.3f} |"
+            self.assertIn(row, section4, view)
+        for n in (360, 240):
+            self.assertIn(f"±{ps.interaction_halfwidth_uncorrelated(n, 0.20):.3f} at {n}", section4)
+
+    def test_views_and_cells(self):
+        self.assertEqual(ps.views(), {"all_levels_pooled": 360, "headline_pooled": 240, "one_level_pooled": 120,
+                                      "all_levels_per_stratum": 60, "headline_per_stratum": 40,
+                                      "stratum_x_level": 20})
+        self.assertEqual(ps.paired_halfwidth(20, 0.20), 0.196)
+        self.assertEqual(ps.interaction_halfwidth_uncorrelated(360, 0.20), 0.0653)
+        self.assertEqual(ps.DIST_PARITY_CELLS_PER_L, 4)  # R2-2: the dist at all four factorial cells
+        self.assertEqual(ps.CELLS_PER_L, 6)  # 2 x 2 + the L3-skipped pair (R2-4)
 
     def test_no_decision_machinery_left(self):
         # v1 is descriptive: the sizing must not reintroduce a test size or a multiplicity step.

@@ -8,9 +8,9 @@
   "session": 60
  },
  "cells_per_query": {
-  "L10": 5,
-  "L5": 6,
-  "production_dist_parity_cells_per_L": 2
+  "L10": 6,
+  "L5": 7,
+  "production_dist_parity_cells_per_L": 4
  },
  "check_n240_pd20": 0.0566,
  "generate_candidates": 515,
@@ -27,6 +27,33 @@
    "per_stratum": 0.1386,
    "pooled": 0.0566
   }
+ },
+ "halfwidth_95_by_view": {
+  "contrast": {
+   "all_levels_per_stratum": 0.1132,
+   "all_levels_pooled": 0.0462,
+   "headline_per_stratum": 0.1386,
+   "headline_pooled": 0.0566,
+   "one_level_pooled": 0.08,
+   "stratum_x_level": 0.196
+  },
+  "interaction_if_uncorrelated": {
+   "all_levels_per_stratum": 0.16,
+   "all_levels_pooled": 0.0653,
+   "headline_per_stratum": 0.196,
+   "headline_pooled": 0.08,
+   "one_level_pooled": 0.1132,
+   "stratum_x_level": 0.2772
+  },
+  "items": {
+   "all_levels_per_stratum": 60,
+   "all_levels_pooled": 360,
+   "headline_per_stratum": 40,
+   "headline_pooled": 240,
+   "one_level_pooled": 120,
+   "stratum_x_level": 20
+  },
+  "pd": 0.2
  },
  "inputs": {
   "attrition_planned": 0.3,
