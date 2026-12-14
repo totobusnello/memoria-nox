@@ -237,7 +237,9 @@ each reading again without sessions started before this protocol is frozen (§9 
 - **Sample:** a session enters if the first 4 bytes of HMAC-SHA256(census seed, session id), read big-endian, are
   below 3,650,722,201 = floor(0.85 × 2^32); inclusion 0.85 to nine decimals (v2's one-byte rule gave 218/256 =
   0.8516). About 60 expected, not guaranteed (`f0-planning-2026-12-13.json`, `sampling`). Seed made at freeze, 0600
-  outside git, its sha256 written in the frozen protocol.
+  outside git, its sha256 written in the frozen protocol. It was not made at freeze; Amendment 1 (§12) made it on
+  2026-12-13 at 23:46:58 UTC, before any census draw or aggregate: census seed sha256
+  `1f366329b77be652ca53c6a8c0a713e15f1f6100ab2521a2ca5bac87844137ab`.
 - **Batches:** weekly, about 1 h; each before its oldest session reaches day 25; the last by 2027-01-10. A sampled
   session pruned first counts as **lost**.
 - **No index decision:** a sampled session without one (index kind `none`, §4) stays in the sample and in coverage,
@@ -695,3 +697,17 @@ thresholds, F1-F9 and the 2026-11-08 baseline are unchanged; row 14 drops a dupl
 
 v2.2 is frozen on `main` on the owner's approval, before any extraction other than F4-v1; F4-v2 runs only after the
 freeze and stage 0 (§9.2).
+
+**Amendment 1 (2026-12-13), operational: the census seed.** §5 required the census seed to be made at freeze, 0600
+outside git, with its sha256 written in the frozen protocol. At the freeze (v2.2, 2026-12-13 15:38 BRT) no seed was
+made and no sha256 was written. The owner approved making it now on 2026-12-13 at 20:45 BRT ("faz o q sugeriu"),
+answering a message that said the seed "precisa ser resolvido antes do primeiro lote do censo, em 20/12, como
+correção registrada e às cegas". The seed is 32 bytes from Python's `secrets.token_bytes(32)`, made on 2026-12-13 at
+23:46:58 UTC in the private data directory (`census-seed.bin`, 0600), with a second copy whose sha256 was recomputed
+at the destination and matched (§8). It was made before any census draw or aggregate existed: no census tool was on
+`main`, no session id had been hashed with any census key, and no window session had been read for the census.
+**census seed sha256 `1f366329b77be652ca53c6a8c0a713e15f1f6100ab2521a2ca5bac87844137ab`** (also in §5; the census
+tool reads it from §5 and refuses any other seed). Nothing else changed: the sampling rule (HMAC-SHA256, first 4
+bytes big-endian, below 3,650,722,201), the inclusion probability, the design, every threshold, F1-F9 and §10's
+regions are as frozen. It supplies a value the frozen text required and lacked; it is neither a conformity
+correction of an extractor (§3) nor an amendment of the kind §9.2 bars.
