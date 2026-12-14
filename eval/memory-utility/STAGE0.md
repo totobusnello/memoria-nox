@@ -29,8 +29,9 @@ gates every F4-v2 run. `stage0_checks.py backup` writes the second copy (§8).
   (UUIDs, for `pilot-ids.txt`) and enum labels (for the counts file); anything else is refused before a byte
   is written, and the refusal names a schema field, never a value.
 - **Pool:** sessions started in the comparator period, horizon closed, still on disk, classified by the
-  registered extractor (`f0_extract.Session.record`: F4-v2 for item 1 and the first item 6, F4-v3 since). Neither the window (the primary readings and the census)
-  nor the pre-comparator days (being pruned) are used.
+  registered extractor (`f0_extract.Session.record`: F4-v2 for item 1 and the first item 6, F4-v3 since).
+  The window (the primary readings and the census) is never used; the pre-comparator days (being pruned)
+  only by the item-6 re-check, which takes them first because they feed no reading (below).
 - **Draw:** ranked by HMAC-SHA256(pilot seed, session id); the seed is 32 random bytes in the data directory
   (0600, never overwritten; its sha256 is in the pull request that added these tools). Item 1: the 10
   lowest-ranked owner sessions and the 10 lowest-ranked of the rest, shown in a second HMAC order. Item 6:
@@ -61,6 +62,10 @@ gates every F4-v2 run. `stage0_checks.py backup` writes the second copy (§8).
   with the relation, so a failure can be read from counts alone.
 - **Pages:** a session with more than 18 actions shows the page count and "n = próxima página" at the top
   and at the bottom of every page.
+- **Action type:** each row shows the tool's type before its name (`lê arquivo`, `edita arquivo`,
+  `lança agente`, …; `comando` for Bash and `ferramenta MCP` for MCP tools, with no hint of mutating,
+  which is the owner's call), under "Olhe a coluna do TIPO de ação, não o arquivo". MCP tools show as
+  `<server>/<tool>`, so a long server prefix never cuts the tool's name.
 
 ## Tests
 

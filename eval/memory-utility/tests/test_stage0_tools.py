@@ -432,6 +432,45 @@ class ViewerUnitTests(unittest.TestCase):
         self.assertNotIn("PÁGINAS", single)
         self.assertIn("Página única", single)
 
+    def test_index_screen_shows_the_action_type_and_no_hint_for_bash_or_mcp(self):
+        k = lambda m: (COMP + timedelta(minutes=m), 0, m)  # noqa: E731
+        rows = [("Read", {"file_path": "/x/src/login.ts"}), ("Edit", {"file_path": "/x/src/login.ts"}),
+                ("Write", {"file_path": "/x/a.md"}), ("MultiEdit", {"file_path": "/x/b"}), ("Grep", {"pattern": "q"}),
+                ("Glob", {"pattern": "*.py"}), ("Agent", {"description": "d"}), ("Task", {"description": "d"}),
+                ("Skill", {"skill": "s"}), ("ToolSearch", {"query": "q"}), ("WebSearch", {"query": "q"}),
+                ("WebFetch", {"url": "u"}), ("Bash", {"command": "zz1"}), ("mcp__github__create_issue", {"title": "zz2"}),
+                ("mcp__plugin_context-mode_context-mode__ctx_execute", {"code": "zz3"}), ("Mystery", {"path": "zz4"})]
+        v = {"start": COMP, "cwd": "/x", "prompts": [],
+             "shown": [(k(m), {"name": n, "input": i}) for m, (n, i) in enumerate(rows)]}
+        screen = stage0_pilot.index_screen(1, 20, v, 0)
+        self.assertIn("Olhe a coluna do TIPO de ação, não o arquivo: o mesmo arquivo pode aparecer lido antes e "
+                      "editado depois.", screen)
+        self.assertIn("TIPO DE AÇÃO", screen)
+        shown_as = {n: stage0_pilot.display_name(n) for n, _ in rows}
+        self.assertEqual(shown_as["mcp__plugin_context-mode_context-mode__ctx_execute"], "context-mode/ctx_execute")
+        self.assertEqual(shown_as["mcp__github__create_issue"], "github/create_issue")
+        lines = {n: next(line for line in screen.splitlines() if f" {d} " in line) for n, d in shown_as.items()}
+        want = {"Read": "lê arquivo", "Edit": "edita arquivo", "Write": "escreve arquivo", "MultiEdit": "edita arquivo",
+                "Grep": "busca texto", "Glob": "lista arquivos", "Agent": "lança agente", "Task": "lança agente",
+                "Skill": "carrega skill", "ToolSearch": "carrega ferramenta", "WebSearch": "busca/abre web",
+                "WebFetch": "busca/abre web", "Bash": "comando", "Mystery": "outra ferramenta"}
+        for name, desc in want.items():
+            self.assertIn(desc, lines[name], name)
+        # the type comes before the tool name, so it is read first
+        self.assertLess(lines["Edit"].index("edita arquivo"), lines["Edit"].index(" Edit "))
+        hints = ("muda", "altera", "escrev", "edita", "lê", "leitura", "escrita", "mutat", "só", "cria", "envia",
+                 "apaga", "remove", "não")
+        for name, typ in (("Bash", "comando"), ("mcp__github__create_issue", "ferramenta MCP"),
+                          ("mcp__plugin_context-mode_context-mode__ctx_execute", "ferramenta MCP")):
+            typed = lines[name].split(f" {shown_as[name]} ")[0]  # number, time and the type column only
+            self.assertTrue(typed.rstrip().endswith(typ), lines[name])
+            for h in hints:
+                self.assertNotIn(h, typed.lower(), (name, h))
+        self.assertEqual(stage0_pilot.tool_type("Bash"), "comando")
+        self.assertEqual(stage0_pilot.tool_type("mcp__any__delete_everything"), "ferramenta MCP")
+        detail = stage0_pilot.detail_screen(v, 1)
+        self.assertIn("edita arquivo — Edit", detail)
+
     def test_registered_release_is_the_latest_package_table(self):
         release, rows = stage0_pilot.registered_release()
         self.assertEqual(release, "F4-v3")

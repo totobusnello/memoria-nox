@@ -407,6 +407,48 @@ def session_view(stem: str, paths: list, rules: Rules, now: datetime) -> dict:
             "shown": shown, "index_key": index_key, "index_kind": index_kind, "index_block": index_block}
 
 
+# The TYPE of each built-in tool, shown beside its name on the item-6 screen (the owner read "Read x" and
+# "Edit x" as the same action when the file column dominated). Neutral nouns or verbs of what the tool is;
+# Bash and MCP get a type with NO hint of mutating or not: judging those is the owner's task.
+TOOL_TYPES = {
+    "Read": "lê arquivo", "NotebookRead": "lê arquivo", "Edit": "edita arquivo", "MultiEdit": "edita arquivo",
+    "NotebookEdit": "edita arquivo", "Write": "escreve arquivo", "Grep": "busca texto", "Glob": "lista arquivos",
+    "LS": "lista arquivos", "Bash": "comando", "Agent": "lança agente", "Task": "lança agente",
+    "Skill": "carrega skill", "ToolSearch": "carrega ferramenta", "WebSearch": "busca/abre web",
+    "WebFetch": "busca/abre web", "TodoWrite": "lista de tarefas", "TaskCreate": "tarefas do time",
+    "TaskUpdate": "tarefas do time", "TaskGet": "tarefas do time", "TaskList": "tarefas do time",
+    "TaskOutput": "tarefas do time", "SendMessage": "mensagem a agente", "AskUserQuestion": "pergunta a você",
+    "EnterPlanMode": "modo plano", "ExitPlanMode": "modo plano", "EnterWorktree": "worktree",
+    "ExitWorktree": "worktree", "Monitor": "monitor", "Workflow": "fluxo de agentes",
+    "KillShell": "processo de fundo", "TaskStop": "processo de fundo", "BashOutput": "saída de comando",
+    "CronCreate": "agendamento", "CronDelete": "agendamento", "CronList": "agendamento",
+    "SlashCommand": "comando /", "LSP": "análise de código",
+}
+MCP_TYPE = "ferramenta MCP"
+OTHER_TYPE = "outra ferramenta"
+TYPE_HINT = ("Olhe a coluna do TIPO de ação, não o arquivo: o mesmo arquivo pode aparecer lido antes e "
+             "editado depois.\n")
+
+
+def tool_type(name) -> str:
+    if not isinstance(name, str):
+        return OTHER_TYPE
+    if name.startswith("mcp__"):
+        return MCP_TYPE
+    return TOOL_TYPES.get(name, OTHER_TYPE)
+
+
+def display_name(name) -> str:
+    """Tool name as shown: an MCP tool as `<server's last segment>/<tool>`, so a long server prefix never
+    cuts the tool's own name (`plugin_context-mode_context-mode` + `ctx_execute` → `context-mode/ctx_execute`)."""
+    if not isinstance(name, str):
+        return "?"
+    parts = name.split("__")
+    if name.startswith("mcp__") and len(parts) >= 3:
+        name = parts[1].split("_")[-1] + "/" + "__".join(parts[2:])
+    return clean(name, 40)
+
+
 def short_target(b: dict, limit: int) -> str:
     inp = b.get("input") if isinstance(b.get("input"), dict) else {}
     name = b.get("name") if isinstance(b.get("name"), str) else "?"
@@ -484,11 +526,14 @@ def index_screen(i: int, n: int, v: dict, page: int, title: str = "Check de DECI
     if v["prompts"]:
         rows.append("Pedido inicial: " + one_line(prompt_text(v["prompts"][0]), 300) + "\n")
     rows.append(f"\nAções da própria sessão nas primeiras 24 h ({len(shown)}; as de memória nox-mem foram omitidas):\n")
+    rows.append(TYPE_HINT)
+    if shown:
+        rows.append(f"  {'#':>4}  {'hora':<8}  {'TIPO DE AÇÃO':<18}  {'ferramenta':<18} alvo\n")
     for k in range(lo, hi):
         key, b = shown[k]
-        name = clean(b.get("name"), 40)
-        rows.append(f"  {k + 1:>4}  {key[0].astimezone(BRT).strftime('%H:%M:%S')}  {name:<18} "
-                    f"{short_target(b, 110)}\n")
+        name = display_name(b.get("name"))
+        rows.append(f"  {k + 1:>4}  {key[0].astimezone(BRT).strftime('%H:%M:%S')}  {tool_type(b.get('name')):<18}  "
+                    f"{name:<18} {short_target(b, 90)}\n")
     if not shown:
         rows.append("  (nenhuma ação)\n")
     if pages > 1:
@@ -513,7 +558,8 @@ def detail_screen(v: dict, k: int) -> str:
     else:
         body = "\n".join(f"{clean(str(x), 40)}: {clean(y if isinstance(y, str) else json.dumps(y), 400)}"
                          for x, y in list(inp.items())[:12])
-    return (f"Ação {k + 1} — {clean(b.get('name'), 60)} — {key[0].astimezone(BRT).strftime('%d/%m %H:%M:%S')}\n"
+    return (f"Ação {k + 1} — {tool_type(b.get('name'))} — {clean(b.get('name'), 80)} — "
+            f"{key[0].astimezone(BRT).strftime('%d/%m %H:%M:%S')}\n"
             + "─" * 60 + "\n" + body + "\n" + "─" * 60 + "\n")
 
 

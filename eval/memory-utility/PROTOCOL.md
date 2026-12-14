@@ -788,18 +788,21 @@ correction of an extractor (§3) nor an amendment of the kind §9.2 bars.
 - *Correction.* F4-v3: the predicate and the direction of each change in §4, the hashes in §9.2. The predicate only:
   eligibility, strata, exposure, search levels and the schema are unchanged; F4-v2's index-bound fields are void (it
   wrote no record).
-- *Re-check.* The 20 diagnosed sessions are calibration sessions and stay in `pilot-ids.txt`.
-  `stage0_pilot.py index-recheck --round 1` labels 20 new owner sessions: none in `pilot-ids.txt`, ranked by
-  HMAC-SHA256(pilot seed, `recheck-1|<id>`), a tag no earlier draw used; sessions that feed no reading (started
-  before the comparator, still on disk and changed within 28 days, so none is pruned mid-check) come first and the
-  comparator fills the rest; the 20 go to `pilot-ids.txt` and to the round's own list before the first screen, so a
-  run aborted mid-way shows the same 20 again. Same threshold (19 of 20) and
-  screens; the page count and "n = próxima página" now stand at the top and the bottom of a session with more than
-  one page. Each label also records closed categories of the owner's pick and of the classifier's pick (a built-in
-  tool name, a Bash verb from a closed list, an MCP tool's short name; never an argument, a path or text), the kind
-  F4-v3 gives the owner's pick and the rule that fired, so a failed re-check can be diagnosed from counts. `index`
-  refuses once item 6 has a counts file, and a pass counts in `stage0_checks.py status` only with the files it was
-  labelled with. A second failure follows the same path (a new version, `--round 2`).
+- *Re-check.* The 20 diagnosed sessions are calibration sessions and stay in `pilot-ids.txt`. `stage0_pilot.py
+  index-recheck --round 1` labels 20 new owner sessions: none in `pilot-ids.txt`, ranked by HMAC-SHA256(pilot seed,
+  `recheck-1|<id>`), a tag no earlier draw used; sessions that feed no reading (started before the comparator, still
+  on disk and changed within 28 days, so none is pruned mid-check) come first and the comparator fills the rest; the
+  20 go to `pilot-ids.txt` and to the round's own list before the first screen, so a run aborted mid-way shows the
+  same 20 again. Same threshold (19 of 20) and screens, with two display changes: the page count and "n = próxima
+  página" stand at the top and the bottom of a session with more than one page; and each action shows its tool's type
+  first ("lê arquivo", "edita arquivo", "comando", "ferramenta MCP"; no hint of mutating for a command or an MCP tool,
+  which is the owner's judgement) under the line "Olhe a coluna do TIPO de ação, não o arquivo", because the owner,
+  reading an example screen, took "Read x" and "Edit x" for the same action when the file column dominated. Each label
+  also records closed categories of the owner's pick and of the classifier's pick (a built-in tool name, a Bash verb
+  from a closed list, an MCP tool's short name; never an argument, a path or text), the kind F4-v3 gives the owner's
+  pick and the rule that fired, so a failed re-check can be diagnosed from counts. `index` refuses once item 6 has a
+  counts file, and a pass counts in `stage0_checks.py status` only with the files it was labelled with. A second
+  failure follows the same path (a new version, `--round 2`).
 - *Cost to the comparator.* The item-6 pool had 87 comparator owner sessions with a closed horizon; the pilot took 20
   (item 1's 10 owner sessions among them). The re-check takes at most 20 more, so at least 47 remain for the
   comparator reading before the 30-day pruning (§9.2); the re-check's counts file records the exact number.
