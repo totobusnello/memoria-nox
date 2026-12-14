@@ -64,7 +64,7 @@ gates every F4-v2 run. `stage0_checks.py backup` writes the second copy (§8).
   and at the bottom of every page.
 - **Action type:** each row shows the tool's type before its name (`lê arquivo`, `edita arquivo`,
   `lança agente`, …; `comando` for Bash and `ferramenta MCP` for MCP tools, with no hint of mutating,
-  which is the owner's call), under "Olhe a coluna do TIPO de ação, não o arquivo". MCP tools show as
+  which is the owner's call), under "Olhe o TIPO da ação, não o arquivo". MCP tools show as
   `<server>/<tool>`, so a long server prefix never cuts the tool's name.
 
 ## Tests

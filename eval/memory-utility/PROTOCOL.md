@@ -796,7 +796,7 @@ correction of an extractor (§3) nor an amendment of the kind §9.2 bars.
   same 20 again. Same threshold (19 of 20) and screens, with two display changes: the page count and "n = próxima
   página" stand at the top and the bottom of a session with more than one page; and each action shows its tool's type
   first ("lê arquivo", "edita arquivo", "comando", "ferramenta MCP"; no hint of mutating for a command or an MCP tool,
-  which is the owner's judgement) under the line "Olhe a coluna do TIPO de ação, não o arquivo", because the owner,
+  which is the owner's judgement) under the line "Olhe o TIPO da ação, não o arquivo", because the owner,
   reading an example screen, took "Read x" and "Edit x" for the same action when the file column dominated. Each label
   also records closed categories of the owner's pick and of the classifier's pick (a built-in tool name, a Bash verb
   from a closed list, an MCP tool's short name; never an argument, a path or text), the kind F4-v3 gives the owner's

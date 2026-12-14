@@ -426,8 +426,7 @@ TOOL_TYPES = {
 }
 MCP_TYPE = "ferramenta MCP"
 OTHER_TYPE = "outra ferramenta"
-TYPE_HINT = ("Olhe a coluna do TIPO de ação, não o arquivo: o mesmo arquivo pode aparecer lido antes e "
-             "editado depois.\n")
+TYPE_HINT = "Olhe o TIPO da ação, não o arquivo: o mesmo arquivo pode aparecer lido antes e editado depois.\n"
 
 
 def tool_type(name) -> str:
