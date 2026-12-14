@@ -1,3 +1,13 @@
+## ▶ Segunda 14/12, ~14h20 BRT — lastros dos papers: CÓPIA ÚNICA na VPS de Pesquisa (decisão do Toto)
+
+- Toto, 14/12 14:09 BRT: «pode deixar copia unica na vps». Apagados do Mac (46 GB): `~/Backups/memoria-nox-lme-s-full-2026-12-08`,
+  `memoria-nox-leg-ablation-2026-12-09`, `memoria-nox-confirm-beam-2026-12-11`, `paper-a-snapshot-2026-11-04`.
+- Antes de apagar: sha256 de todos os 67 arquivos de dados igual nas duas pontas (0 divergentes); os 9 arquivos só do Mac
+  (scripts/recibos de cópia) levados à VPS e conferidos; nenhum job da VPS poda essas pastas.
+- **Cópia única agora:** VPS de Pesquisa, `/var/backups/nox-mem/{lme-s-full-2026-12-08,leg-ablation-2026-12-09,confirm-beam-full-2026-12-11}`
+  e `/root/backups/mac-lab-2026-11-15/Backups/paper-a-snapshot-2026-11-04/` (este sustenta a releitura do Paper A em
+  18/05/2027). Nunca apagar nem mover sem nova cópia conferida. Os `copy_verify.sh` do repo apontam para o caminho do Mac que não existe mais.
+
 ## ▶ Segunda 14/12, ~08h45 BRT — stage 0 PASSOU; comparador re-extraído (F4-v4)
 
 - **Stage 0:** 7/7 pass (item 6 na rodada 2, 19/20, 11:33 UTC). Caminho: item 6 falhou 1/20 (F4-v2) e 2/20 (F4-v3,
