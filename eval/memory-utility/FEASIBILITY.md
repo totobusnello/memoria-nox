@@ -85,7 +85,8 @@ after 2026-12-17 (30-day retention).
 6. **Index decision:** the classifier on 20 sessions checked by hand against the timestamp of the first mutating
    action; at least 19 agree, else the predicate is fixed before any reading, as a conformity correction (PROTOCOL
    §3). The Bash list's declared false positives and negatives (PROTOCOL §4, pinned in the tests) are what to look
-   for. Pilot sessions as in item 1.
+   for. Pilot sessions as in item 1. On 2026-12-14 it failed (1 of 20); F4-v3 corrects the predicate, and the
+   re-check labels 20 new owner sessions outside the pilot, with the picks' categories recorded (PROTOCOL §12).
 7. **VPS:** the brief cron runs and the files are fresh; whether a per-run record of the system prompt exists (the
    presence classes depend on it); the archive root still copies; how long `brief_log` keeps its rows; the gateway
    schedule is readable; `search_telemetry`'s oldest row and whether a job prunes it.

@@ -1,9 +1,11 @@
-"""Tests for f0_extract.py F4-v2 (PROTOCOL.md v2.2 §2-§4, §6, §8, §9.2 lock). Standard library only.
+"""Tests for f0_extract.py F4-v3 (PROTOCOL.md v2.2 §2-§4, §6, §8, §9.2 lock). Standard library only.
 
 Every fixture carries the sentinel in prompts, queries, commands, results, tool errors, working
 directories, instruction blocks and MCP log lines; every output, log line and error is scanned.
 `ConformityV2Tests` are the round-3 regression tests: each runs the frozen F4-v1 copy in `f4-v1/`
-and F4-v2 on the same synthetic fixture, so the divergence is shown without real data.
+and the frozen F4-v2 copy in `f4-v2/` on the same synthetic fixture, so the divergence is shown
+without real data; `ConformityV2RetainedTests` runs them again with F4-v3, which keeps every one.
+`ConformityV3Tests` are the stage-0 item-6 regression tests: F4-v2 against F4-v3, same fixtures.
 
     python3 -m unittest discover -s eval/memory-utility/tests -v
 """
@@ -27,6 +29,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.dirname(HERE)
 SCRIPT = os.path.join(PKG, "f0_extract.py")
 SCRIPT_V1 = os.path.join(PKG, "f4-v1", "f0_extract.py")
+SCRIPT_V2 = os.path.join(PKG, "f4-v2", "f0_extract.py")
 sys.path.insert(0, PKG)
 import f0_extract  # noqa: E402
 
@@ -165,16 +168,16 @@ class Env:
         with open(os.path.join(data, files[0])) as fh:
             return {r["session_id"]: r for r in map(json.loads, fh)}
 
-    def run_both(self, period="comparator"):
-        """F4-v2 into the data directory, the frozen F4-v1 copy into its own; both records."""
-        v1_data = os.path.join(self.tmp.name, "data-v1")
-        os.makedirs(v1_data, exist_ok=True)
-        with open(os.path.join(v1_data, "expected-t2.sha256"), "w") as fh:
+    def run_both(self, period="comparator", new=SCRIPT, old=SCRIPT_V1):
+        """`new` into the data directory, the frozen `old` copy into its own; both records."""
+        old_data = os.path.join(self.tmp.name, "data-old")
+        os.makedirs(old_data, exist_ok=True)
+        with open(os.path.join(old_data, "expected-t2.sha256"), "w") as fh:
             fh.write(T2_DIGEST + "\n")
-        p2 = self.run(period=period)
-        p1 = self.run(period=period, data=v1_data, script=SCRIPT_V1)
+        p2 = self.run(period=period, script=new)
+        p1 = self.run(period=period, data=old_data, script=old)
         assert p2.returncode == 0 and p1.returncode == 0, (p2.stderr, p1.stderr)
-        return self.records(), self.records(v1_data)
+        return self.records(), self.records(old_data)
 
     def all_output_bytes(self, proc) -> str:
         chunks = [proc.stdout, proc.stderr]
@@ -575,6 +578,8 @@ class ClassificationTests(unittest.TestCase):
 class ConformityV2Tests(unittest.TestCase):
     """Round-3 findings (PROTOCOL v2.2 §12): F4-v1 on the left, F4-v2 on the right, same fixture."""
 
+    NEW = SCRIPT_V2  # the frozen F4-v2 copy, so these tests keep showing exactly what F4-v2 corrected
+
     def setUp(self):
         self.env = Env()
         self.env.freeze()
@@ -590,7 +595,7 @@ class ConformityV2Tests(unittest.TestCase):
         b.delta(0.2, added=["nox-mem"], blocks=[T2_BLOCK])
         b.text(1, "t60")
         b.write(self.env.root)
-        v2, v1 = self.env.run_both()
+        v2, v1 = self.env.run_both(new=self.NEW)
         self.assertEqual(v1[sid(60)]["exposure_horizon"], "verified")  # the F4-v1 divergence
         self.assertEqual(v2[sid(60)]["exposure_horizon"], "unknown")
         self.assertEqual((v2[sid(60)]["stratum"], v2[sid(60)]["exposure_at_index"]), ("owner", "no_index_decision"))
@@ -604,7 +609,7 @@ class ConformityV2Tests(unittest.TestCase):
         b.use(2, "e61", "Edit", {})
         b.text(20, "t61")
         b.write(self.env.root)
-        v2, v1 = self.env.run_both()
+        v2, v1 = self.env.run_both(new=self.NEW)
         self.assertEqual(v1[sid(61)]["exposure_horizon"], "verified")
         self.assertEqual(v2[sid(61)]["exposure_horizon"], "unknown")
         self.assertEqual(v2[sid(61)]["exposure_at_index"], "unknown")
@@ -621,7 +626,7 @@ class ConformityV2Tests(unittest.TestCase):
         c.prompt(0)
         c.delta(0.2, added=["nox-mem"], blocks=[T2_BLOCK])
         c.write(self.env.root)
-        v2, v1 = self.env.run_both()
+        v2, v1 = self.env.run_both(new=self.NEW)
         for n in (62, 63):
             self.assertEqual(v1[sid(n)]["exposure_horizon"], "unknown")
             self.assertEqual(v2[sid(n)]["exposure_horizon"], "unknown")
@@ -644,7 +649,7 @@ class ConformityV2Tests(unittest.TestCase):
         other.search(2, "o3", result=HIT)
         with open(path, "a") as fh:
             fh.writelines(json.dumps(r) + "\n" for r in other.lines)
-        v2, v1 = self.env.run_both()
+        v2, v1 = self.env.run_both(new=self.NEW)
         self.assertTrue(v1[sid(64)]["pop_2026_11_08"])  # F4-v1 counted the copies
         self.assertGreater(v1[sid(64)]["rule1108_assistant_records"], 3)
         r = v2[sid(64)]
@@ -661,7 +666,7 @@ class ConformityV2Tests(unittest.TestCase):
         os.makedirs(subdir)
         with open(os.path.join(subdir, "agent-a.jsonl"), "w") as fh:
             fh.write(json.dumps(rec) + "\n")  # the same record in the subagent file
-        v2, v1 = self.env.run_both()
+        v2, v1 = self.env.run_both(new=self.NEW)
         self.assertEqual(v1[sid(66)]["subagent_searches"], 2)
         self.assertEqual(v2[sid(66)]["subagent_searches"], 1)
         self.assertEqual(v2[sid(66)]["searches_attempted"], 1)  # the session's own search only
@@ -680,7 +685,7 @@ class ConformityV2Tests(unittest.TestCase):
             b.text(25 * 60, f"late{n}")  # 25 h later, outside the horizon
             b.lines[-1].update(late)
             b.write(self.env.root)
-        v2, v1 = self.env.run_both()
+        v2, v1 = self.env.run_both(new=self.NEW)
         self.assertEqual(v1[sid(67)]["exclusion"], "sdk_cli")
         self.assertEqual(v1[sid(68)]["exclusion"], "tmp_or_eval_cwd")
         for n in (67, 68):
@@ -695,14 +700,14 @@ class ConformityV2Tests(unittest.TestCase):
         b.text(60, "t69")  # one hour later, inside the horizon but after the first prompt
         b.lines[-1]["entrypoint"] = "sdk-cli"
         b.write(self.env.root)
-        v2, _ = self.env.run_both()
+        v2, _ = self.env.run_both(new=self.NEW)
         self.assertEqual((v2[sid(69)]["exclusion"], v2[sid(69)]["entrypoint_class"]), ("none", "missing"))
 
     def test_start_ignores_sidechain_records(self):
         b = standard_session(self.env, 70)
         b.use(-30, "side70", "Read", {}, isSidechain=True)  # a sidechain record before the main thread
         b.write(self.env.root)
-        v2, v1 = self.env.run_both()
+        v2, v1 = self.env.run_both(new=self.NEW)
         self.assertEqual(v1[sid(70)]["start_utc"], "2026-11-20T11:30:00Z")
         self.assertEqual(v2[sid(70)]["start_utc"], "2026-11-20T12:00:00Z")
 
@@ -719,7 +724,7 @@ class ConformityV2Tests(unittest.TestCase):
         new.prompt(0)
         new.use(1, "e71", "Edit", {})
         new.write(self.env.root, project="-Users-x-new")
-        v2, v1 = self.env.run_both()
+        v2, v1 = self.env.run_both(new=self.NEW)
         self.assertIn(sid(71), v1)  # F4-v1 read only the newer file and took its start
         self.assertNotIn(sid(71), v2)  # F4-v2: the session started before the comparator
 
@@ -728,7 +733,7 @@ class ConformityV2Tests(unittest.TestCase):
         b.text(24 * 60 * 30, "late72")  # a record 30 days on, written as the file's first line
         b.lines.insert(0, b.lines.pop())
         b.write(self.env.root)
-        v2, v1 = self.env.run_both()
+        v2, v1 = self.env.run_both(new=self.NEW)
         self.assertNotIn(sid(72), v1)
         self.assertEqual(v2[sid(72)]["start_utc"], "2026-11-20T12:00:00Z")
 
@@ -744,7 +749,7 @@ class ConformityV2Tests(unittest.TestCase):
         b.search(4, "d")  # no result recorded
         b.search(5, "e", result=[{"type": "text", "text": f"odd {SENTINEL}"}], limit=3)
         b.write(self.env.root)
-        v2, _ = self.env.run_both()
+        v2, _ = self.env.run_both(new=self.NEW)
         self.assertEqual(v2[sid(73)]["search_calls"], [
             {"limit": "default", "state": "executed", "chars": len(HIT), "lines": 2},
             {"limit": "explicit", "state": "executed", "chars": len("No results found."), "lines": 0},
@@ -765,7 +770,7 @@ class ConformityV2Tests(unittest.TestCase):
         c = Builder(sid(75))
         c.prompt(0)
         c.write(self.env.root)
-        v2, _ = self.env.run_both()
+        v2, _ = self.env.run_both(new=self.NEW)
         self.assertEqual((v2[sid(74)]["instruction_deltas"], v2[sid(75)]["instruction_deltas"]), (2, 0))
 
     # Grok 7, Kimi 5: a schema error names the field and the rule, never the value
@@ -823,26 +828,214 @@ class ConformityV2Tests(unittest.TestCase):
         self.assertFalse(os.path.exists(bad + ".tmp"))
 
 
-class BashCalibrationCases(unittest.TestCase):
-    """Codex round 3, §3.3: synthetic cases of the closed Bash list, pinned as registered.
+class ConformityV2RetainedTests(ConformityV2Tests):
+    """The same round-3 regression tests on F4-v3: every F4-v2 correction is kept."""
 
-    The list is unchanged in F4-v2 (Grok round 3: do not change `f0_rules.json`; the owner decides
-    the conflicting Codex request, PROTOCOL v2.2 §12). Known false positives move the index decision
-    earlier (P_timely conservative); known false negatives move it later. Stage 0 checks ≥ 19/20."""
+    NEW = SCRIPT
+
+
+def load_rules_v2():
+    """The frozen F4-v2 classifier, from its own copy and its own rules file (`f4-v2/`)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("f0_extract_f4v2", SCRIPT_V2)
+    mod = importlib.util.module_from_spec(spec)
+    before, sys.dont_write_bytecode = sys.dont_write_bytecode, True  # nothing written beside the frozen copy
+    try:
+        spec.loader.exec_module(mod)
+    finally:
+        sys.dont_write_bytecode = before
+    return mod.Rules(mod.load_json(mod.RULES_PATH))
+
+
+B = "Bash"
+CTX = "mcp__plugin_context-mode_context-mode__"
+# (tool, command or None, F4-v2 kind, F4-v3 kind): every predicate change of F4-v3, PROTOCOL §4 and §9.2.
+# "earlier": F4-v3 counts a form F4-v2 missed; "later": F4-v3 no longer counts a form F4-v2 counted.
+V3_CHANGES = [
+    # later: context-mode tools are never an MCP write (7 of the 20 item-6 picks were `ctx_execute`)
+    (CTX + "ctx_execute", None, "mcp_write", None),
+    (CTX + "ctx_batch_execute", None, "mcp_write", None),
+    (CTX + "ctx_execute_file", None, "mcp_write", None),
+    ("mcp__context-mode__ctx_execute", None, "mcp_write", None),
+    # earlier: git ref and worktree writes the list missed, and git's global options before the verb
+    (B, "git pull --ff-only", None, "bash_mutating"),
+    (B, "cd repo && git fetch origin", None, "bash_mutating"),
+    (B, "git -C /x/repo pull", None, "bash_mutating"),
+    (B, "git add x.py", None, "bash_mutating"),
+    (B, "git clone https://example.invalid/r", None, "bash_mutating"),
+    (B, "git init", None, "bash_mutating"),
+    (B, "git worktree prune", None, "bash_mutating"),
+    (B, "git branch -D old", None, "bash_mutating"),
+    (B, "git branch feat/x", None, "bash_mutating"),
+    (B, "git submodule update --init", None, "bash_mutating"),
+    (B, "git remote set-url origin x", None, "bash_mutating"),
+    (B, "git -c user.name=x commit -m m", None, "bash_mutating"),
+    (B, "git --no-pager push", None, "bash_mutating"),
+    # later: git forms that only list
+    (B, "git tag", "bash_mutating", None),
+    (B, "git tag -l", "bash_mutating", None),
+    (B, "git stash list", "bash_mutating", None),
+    (B, "git stash show -p", "bash_mutating", None),
+    # earlier: a leading NAME=value assignment no longer hides the command
+    (B, "FOO=1 rm x", None, "bash_mutating"),
+    # earlier: running a script file, a package script or make (declared: counted even if it only reads)
+    (B, "python3 scripts/report.py", None, "bash_mutating"),
+    (B, "/usr/bin/python3 -I -B scripts/x.py --flag", None, "bash_mutating"),
+    (B, "bash scripts/sync.sh", None, "bash_mutating"),
+    (B, "node scripts/x.mjs", None, "bash_mutating"),
+    (B, "npx tsx src/x.ts", None, "bash_mutating"),
+    (B, "./scripts/run.sh", None, "bash_mutating"),
+    (B, "npm run build", None, "bash_mutating"),
+    (B, "make", None, "bash_mutating"),
+    # earlier: applications and processes
+    (B, "open report.html", None, "bash_mutating"),
+    (B, "osascript -e 'tell app'", None, "bash_mutating"),
+    # earlier: file-system writes
+    (B, "mkdir -p a/b", None, "bash_mutating"),
+    (B, "touch x", None, "bash_mutating"),
+    (B, "ln -s a b", None, "bash_mutating"),
+    (B, "unzip a.zip", None, "bash_mutating"),
+    (B, "tar -czf a.tgz d", None, "bash_mutating"),
+    (B, "defaults write x y 1", None, "bash_mutating"),
+    # earlier: installs
+    (B, "npm install", None, "bash_mutating"),
+    (B, "pip install x", None, "bash_mutating"),
+    (B, "python3 -m venv .venv", None, "bash_mutating"),
+    (B, "uv sync", None, "bash_mutating"),
+    (B, "brew install x", None, "bash_mutating"),
+    # earlier: downloads into a file
+    (B, "curl -sLo out.zip https://example.invalid", None, "bash_mutating"),
+    (B, "wget https://example.invalid/f", None, "bash_mutating"),
+    # earlier: lower-case SQL; later: a -readonly sqlite3 never writes
+    (B, 'sqlite3 db "delete from t"', None, "bash_mutating"),
+    (B, 'sqlite3 -readonly db "DELETE FROM t"', "bash_mutating", None),
+    # earlier: more gh writes
+    (B, "gh pr checkout 12", None, "bash_mutating"),
+    (B, "gh workflow run ci.yml", None, "bash_mutating"),
+]
+
+# Unchanged by F4-v3, pinned so a later edit cannot move them silently.
+V3_UNCHANGED = [
+    ("Edit", None, "edit"), ("Agent", None, "agent"), ("mcp__github__create_issue", None, "mcp_write"),
+    ("mcp__nox-mem__nox_mem_decision_set", None, None), ("mcp__github__get_issue", None, None),
+    (B, "git commit -m m", "bash_mutating"), (B, "git push", "bash_mutating"), (B, "rm -rf build", "bash_mutating"),
+    (B, "ssh host uptime", "bash_mutating"), (B, "cat > f.txt <<EOF", "bash_mutating"),
+    (B, "git status", None), (B, "git log --oneline", None), (B, "git branch", None), (B, "git branch -a", None),
+    (B, "git worktree list", None), (B, "ls -la", None), (B, "grep -rn x src", None), (B, "sed -n 1,5p x.sh", None),
+    (B, "python3 -m pytest tests", None), (B, "python3 -c 'print(1)'", None), (B, "curl -s https://example.invalid", None),
+    (B, "jq . a.json", None), (B, "wc -l a.py", None),
+]
+
+
+def kind_of(rules, tool, cmd):
+    return rules.index_kind(tool, {"command": cmd} if cmd is not None else {})
+
+
+class BashCalibrationCases(unittest.TestCase):
+    """Codex round 3, §3.3, and stage 0 item 6: the declared approximations of the F4-v3 list.
+
+    Known false positives move the index decision earlier (P_timely conservative); known false
+    negatives move it later. Stage 0 re-checks ≥ 19/20 on 20 new owner sessions (PROTOCOL §4, §12)."""
 
     def setUp(self):
         self.rules = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
 
     def test_declared_false_positives(self):
-        for cmd in ("git tag", "git tag -l", "echo git push", "ssh host date", "ls | tee out.txt"):
+        for cmd in ("echo git push", "ssh host date", "ls | tee out.txt", "python3 scripts/only_reads.py",
+                    "bash scripts/status.sh", "npm run lint", "make", "open report.pdf",
+                    'sqlite3 db "select replace(a, 1, 2) from t"'):
             self.assertEqual(self.rules.index_kind("Bash", {"command": cmd}), "bash_mutating", cmd)
 
     def test_declared_false_negatives(self):
-        for cmd in ("git add x", "ls > file", 'sqlite3 db "delete from t"'):
+        for cmd in ("ls > file", "python3 -c 'open(1)'", "python3 - <<'EOF'\nx = 1\nEOF", "python3 -m tool.write",
+                    "npx prettier --write .", "git config user.name x", "bash tests/run.sh", "npm test",
+                    "node --test tests/a.test.mjs", "python3 scripts/latest_report.py"):
             self.assertIsNone(self.rules.index_kind("Bash", {"command": cmd}), cmd)
+        for name in ("ctx_execute", "ctx_index", "ctx_purge", "ctx_fetch_and_index"):
+            self.assertIsNone(self.rules.index_kind(CTX + name, {"language": "shell", "code": "touch x"}), name)
 
     def test_correct_non_write(self):
-        self.assertIsNone(self.rules.index_kind("Bash", {"command": "echo x > /dev/null"}))
+        for cmd in ("echo x > /dev/null", "git tag", "git tag --sort=-v:refname", "git stash list",
+                    'sqlite3 -readonly db "select 1"', "curl -s -o /dev/null https://example.invalid",
+                    "wget -qO- https://example.invalid", "unzip -l a.zip", "tar -tzf a.tgz", "make -n"):
+            self.assertIsNone(self.rules.index_kind("Bash", {"command": cmd}), cmd)
+
+    def test_other_servers_keep_the_token_rule(self):
+        self.assertEqual(self.rules.index_kind("mcp__other__ctx_execute", {}), "mcp_write")
+        self.assertEqual(self.rules.index_kind("mcp__plugin_context-mode_context-mode__write_x", {}), "mcp_write")
+
+
+class ConformityV3Tests(unittest.TestCase):
+    """Stage 0 item 6 failed (1 of 20, PROTOCOL §12): F4-v2 on the left, F4-v3 on the right, same input."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.v2 = load_rules_v2()
+        cls.v3 = f0_extract.Rules(f0_extract.load_json(f0_extract.RULES_PATH))
+
+    def setUp(self):
+        self.env = Env()
+        self.env.freeze()
+
+    def tearDown(self):
+        self.env.tmp.cleanup()
+
+    def test_every_predicate_change_and_its_direction(self):
+        for tool, cmd, want2, want3 in V3_CHANGES:
+            self.assertEqual(kind_of(self.v2, tool, cmd), want2, (tool, cmd))
+            self.assertEqual(kind_of(self.v3, tool, cmd), want3, (tool, cmd))
+
+    def test_unchanged_forms_stay(self):
+        for tool, cmd, want in V3_UNCHANGED:
+            self.assertEqual(kind_of(self.v2, tool, cmd), want, (tool, cmd))
+            self.assertEqual(kind_of(self.v3, tool, cmd), want, (tool, cmd))
+
+    def session(self, n, first_tool, first_input):
+        """prompt; T2 delta; the tool under test at 1; a delivered search at 2; an Edit at 3."""
+        b = Builder(sid(n))
+        self.env.connect(b.session, b.start + timedelta(seconds=5))
+        b.prompt(0)
+        b.delta(0.2, added=["nox-mem"], blocks=[T2_BLOCK])
+        b.use(1, f"x{n}", first_tool, first_input)
+        b.search(2, f"s{n}", result=HIT)
+        b.use(3, f"e{n}", "Edit", {"file_path": f"/x/{SENTINEL}", "old_string": SENTINEL, "new_string": "y"})
+        b.write(self.env.root)
+
+    def test_ctx_execute_moves_the_decision_later(self):
+        self.session(90, CTX + "ctx_execute", {"language": "shell", "code": f"wc -l {SENTINEL}"})
+        v3, v2 = self.env.run_both(new=SCRIPT, old=SCRIPT_V2)
+        self.assertEqual((v2[sid(90)]["index_kind"], v2[sid(90)]["timely_delivered"]), ("mcp_write", False))
+        self.assertEqual((v3[sid(90)]["index_kind"], v3[sid(90)]["timely_delivered"]), ("edit", True))
+
+    def test_git_pull_moves_the_decision_earlier(self):
+        self.session(91, "Bash", {"command": f"git pull --ff-only # {SENTINEL}"})
+        v3, v2 = self.env.run_both(new=SCRIPT, old=SCRIPT_V2)
+        self.assertEqual((v2[sid(91)]["index_kind"], v2[sid(91)]["timely_delivered"]), ("edit", True))
+        self.assertEqual((v3[sid(91)]["index_kind"], v3[sid(91)]["timely_delivered"]), ("bash_mutating", False))
+
+    def test_only_index_bound_fields_differ(self):
+        """F4-v3 changes the index predicate only: eligibility, strata (stage 0 item 1) and every other
+        field are equal on the same fixture; the void fields are exactly the index-bound ones."""
+        standard_session(self.env, 92).write(self.env.root)
+        self.session(93, CTX + "ctx_execute", {"code": SENTINEL})
+        self.session(94, "Bash", {"command": f"python3 scripts/{SENTINEL}.py"})
+        self.session(95, "Bash", {"command": "git tag -l"})
+        w = Builder(sid(96))
+        w.prompt(0, agentName="w", promptSource="sdk")
+        w.use(1, "w1", "Bash", {"command": f"mkdir {SENTINEL}"})
+        w.write(self.env.root)
+        v3, v2 = self.env.run_both(new=SCRIPT, old=SCRIPT_V2)
+        self.assertEqual(set(v3), set(v2))
+        index_bound = {"index_kind", "exposure_at_index", "timely_attempted", "timely_executed", "timely_delivered"}
+        changed = set()
+        for s in v3:
+            for k in v3[s]:
+                if v3[s][k] != v2[s][k]:
+                    changed.add(k)
+        self.assertTrue(changed)
+        self.assertLessEqual(changed, index_bound)
+        self.assertEqual({k: v3[s][k] for s in v3 for k in ("stratum", "exclusion")},
+                         {k: v2[s][k] for s in v2 for k in ("stratum", "exclusion")})
 
 
 V1_REGISTERED = {  # PROTOCOL v2.1 §9.2, commit 676a346e; F4-v1 ran with these bytes on 2026-12-13
@@ -850,10 +1043,18 @@ V1_REGISTERED = {  # PROTOCOL v2.1 §9.2, commit 676a346e; F4-v1 ran with these 
     "f4-v1/f0_record.schema.json": "928f94047f8948cbacb9b16d90e4c1bcf1c859d9c672a45a5091ac079ef5bde6",
     "f4-v1/f0_rules.json": "41b722d91de9a082a87cda74e07b99b4d94ca58a633802122729499828c6437c",
 }
+V2_REGISTERED = {  # PROTOCOL v2.2 §9.2, registered at the package path; the same bytes are kept in f4-v2/
+    "f0_extract.py": "f1a7a35b42212c028a2f4ba89ca2b8e7b726591f145162547c0436d35c253cb4",
+    "f0_record.schema.json": "70aff9b11db6bb5250d2051273969d4b18d040a21b0588754efe8d856717755b",
+    "f0_rules.json": "41b722d91de9a082a87cda74e07b99b4d94ca58a633802122729499828c6437c",
+}
+V2_MARKER = "**F4-v2**, the conformity correction of F4-v1"
+V3_MARKER = "**F4-v3**, the conformity correction of F4-v2"
+ROW = re.compile(r"^\|\s*`([^`]+)`\s*\|\s*`([0-9a-f]{64})`\s*\|\s*$")
 
 
 class RegistrationLockTest(unittest.TestCase):
-    """PROTOCOL.md §9.2 registers F4-v1 and F4-v2 separately; each row must match its file."""
+    """PROTOCOL.md §9.2 registers F4-v1, F4-v2 and F4-v3 separately; each row must match its file."""
 
     def setUp(self):
         with open(os.path.join(PKG, "PROTOCOL.md"), encoding="utf-8") as fh:
@@ -864,14 +1065,43 @@ class RegistrationLockTest(unittest.TestCase):
         self.assertEqual(len(found), 1, f"{name} must be registered exactly once in PROTOCOL.md")
         return found[0]
 
+    def table_after(self, marker: str) -> dict:
+        """The rows of the first table after `marker`, which must occur exactly once."""
+        self.assertEqual(self.text.count(marker), 1, marker)
+        rows, started = {}, False
+        for line in self.text[self.text.index(marker):].splitlines()[1:]:
+            if line.startswith("|"):
+                started = True
+                m = ROW.match(line)
+                if m:
+                    self.assertNotIn(m.group(1), rows, m.group(1))
+                    rows[m.group(1)] = m.group(2)
+            elif started:
+                break
+        return rows
+
     def test_f4_v1_frozen_copy_keeps_its_registration(self):
         for name, digest in V1_REGISTERED.items():
             self.assertEqual(self.registered(name), digest, name)
             self.assertEqual(f0_extract.sha256_file(os.path.join(PKG, name)), digest, name)
 
-    def test_f4_v2_registered_hashes_match_files(self):
-        for name in ("f0_extract.py", "f0_record.schema.json", "f0_rules.json"):
-            self.assertEqual(self.registered(name), f0_extract.sha256_file(os.path.join(PKG, name)), name)
+    def test_f4_v2_frozen_copy_keeps_its_registration(self):
+        self.assertEqual(self.table_after(V2_MARKER), V2_REGISTERED)
+        for name, digest in V2_REGISTERED.items():
+            self.assertEqual(f0_extract.sha256_file(os.path.join(PKG, "f4-v2", name)), digest, name)
+
+    def test_f4_v3_registered_hashes_match_files(self):
+        rows = self.table_after(V3_MARKER)
+        self.assertEqual(set(rows), set(V2_REGISTERED))
+        for name, digest in rows.items():
+            self.assertEqual(digest, f0_extract.sha256_file(os.path.join(PKG, name)), name)
+        # declared in §9.2: the schema is unchanged; the extractor and the rules changed
+        self.assertEqual(rows["f0_record.schema.json"], V2_REGISTERED["f0_record.schema.json"])
+        self.assertNotEqual(rows["f0_extract.py"], V2_REGISTERED["f0_extract.py"])
+        self.assertNotEqual(rows["f0_rules.json"], V2_REGISTERED["f0_rules.json"])
+
+    def test_v3_rows_come_after_the_v2_table(self):
+        self.assertLess(self.text.index(V2_MARKER), self.text.index(V3_MARKER))
 
 
 if __name__ == "__main__":

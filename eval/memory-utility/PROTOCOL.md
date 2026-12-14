@@ -11,10 +11,11 @@ changes"); v2.1 applied round 2's and the owner's decisions of 2026-12-13 14:04 
 sugeriu"): F7 no, F8 removed from this protocol, F4 yes with a lock, the other decisions as recommended (§11). Every
 change is traced in §12. The lab study U is out: [`U-DESIGN-NOTES.md`](U-DESIGN-NOTES.md) keeps it as notes for a
 future protocol. Harness, sources, cost: [`FEASIBILITY.md`](FEASIBILITY.md). Numbers:
-[`f0_planning.py`](f0_planning.py) → [`f0-planning-2026-12-13.json`](f0-planning-2026-12-13.json). Extractor F4-v2:
-[`f0_extract.py`](f0_extract.py), schema [`f0_record.schema.json`](f0_record.schema.json), rules
-[`f0_rules.json`](f0_rules.json), tests [`tests/test_f0_extract.py`](tests/test_f0_extract.py); the F4-v1 files
-that ran on 2026-12-13 are kept byte for byte in [`f4-v1/`](f4-v1/) (§9.2). `skill-eval-PROTOCOL.md` is
+[`f0_planning.py`](f0_planning.py) → [`f0-planning-2026-12-13.json`](f0-planning-2026-12-13.json). Extractor F4-v3
+(the conformity correction of 2026-12-14 after stage 0 item 6; §4, §9.2, §12): [`f0_extract.py`](f0_extract.py),
+schema [`f0_record.schema.json`](f0_record.schema.json), rules [`f0_rules.json`](f0_rules.json), tests
+[`tests/test_f0_extract.py`](tests/test_f0_extract.py); the F4-v1 files that ran on 2026-12-13 are kept byte for
+byte in [`f4-v1/`](f4-v1/), the F4-v2 files in [`f4-v2/`](f4-v2/) (§9.2). `skill-eval-PROTOCOL.md` is
 `../../note-unconsulted-memory/skill-eval-PROTOCOL.md`; `nox-mem/src/...` is the nox-mem package at 3.11.6, commit
 `07e8f90` (separate repository). Owner decisions: §11 (all decided).
 
@@ -186,6 +187,43 @@ The Bash list is a closed approximation, pinned by synthetic cases in the tests:
 `git tag` and a command only printed (`echo git push`) count as mutating even when they read or print, which moves
 the index decision earlier and makes P_timely conservative; `git add`, redirections from other commands (`ls > f`)
 and lower-case SQL in `sqlite3` are missed, which moves it later. Stage 0 checks the classifier (≥ 19/20).
+
+**F4-v3, the predicate after stage 0 item 6 (conformity correction, §3, §12).** The item-6 check failed at 1 of 20
+(the owner's first mutating action earlier than the classifier's in 13, later in 5, none in 1, the same in 1); in 7
+of the 20 the classifier had picked a context-mode `ctx_execute` call. The reference is the owner's criterion as the
+check screen states it: a change is editing or writing a file, launching an agent, a "comando que altera arquivo,
+git, processo, banco, publicação ou máquina remota", or an MCP tool that creates, sends or alters something; "Ler,
+listar, buscar e só imprimir não mudam". F4-v3 changes the predicate only, each change with the direction it moves
+the index decision:
+
+- *(d), later:* a context-mode tool (server name containing `context-mode`, tool name starting `ctx_`) is never an
+  MCP write, although `execute` is a write token. Declared approximation, like `ssh`: a sandboxed `ctx_execute` that
+  writes a file, and `ctx_index` or `ctx_purge`, which change the plugin's own index, are missed. Every other server
+  keeps the token rule.
+- *(c), earlier, unambiguous writes the list missed:* git `pull`, `fetch`, `add`, `clone`, `init`, `gc`, `prune`,
+  `update-ref`, `update-index`, the write forms of `branch` and `tag`, `worktree` move, prune, lock, unlock and
+  repair, `submodule` and `remote` writes, also behind git's global options (`-c`, `--no-pager`, `--git-dir`,
+  `--work-tree`; `-C` was already read); a command after leading `NAME=value` assignments; `mkdir`, `touch`, `ln`,
+  `rmdir`, `unlink`, `chown`, `chgrp`, `truncate`, `ditto`, `trash`, `unzip` (not its listing flags), `tar` create or
+  extract, `defaults write`; package installs (the npm, pnpm, yarn and bun install family, `pip install`,
+  `python -m pip` and `-m venv`, `uv`, `brew`); downloads into a file (`curl -o` or `-O` other than to `/dev/null`
+  or stdout, `wget` other than to stdout); lower-case SQL in `sqlite3`; `gh pr checkout`, release, workflow, run,
+  secret, gist and label writes.
+- *(c), earlier, two declared approximations:* **a script run** counts whatever the script does: a file with a
+  script extension run by an interpreter (`python3 x.py`, `bash x.sh`, `node x.mjs`, `npx tsx x.ts`) or by its path
+  (`./x.sh`, `scripts/x.py`), a package script (`npm run …`, `npm start`) and `make`; one that only reads moves the
+  decision earlier and keeps P_timely conservative, as `ssh` does. Not counted by this rule, so missed when they
+  write (later): test runs (a script path or package script whose name contains `test`, and `npm test`), inline code
+  (`-c`, `-e`, a heredoc on stdin), module runs (`python3 -m …`) and other `npx` packages. **`open` and `osascript`**
+  count (they start or drive an application: the owner's "processo"), also when `open` only displays a file.
+- *(c), later:* `git tag` with nothing to write (bare, `-l`, `--sort`, `--contains`), `git stash list` and
+  `show`, and any `sqlite3 -readonly` command no longer count.
+
+Still declared from F4-v2: `ssh`, `tee` and a printed command count (earlier); redirections from other commands
+(`ls > f`) are missed (later); and so are `git config` writes and built-in tools outside (a)-(d), such as
+`SendMessage` or `TaskStop`, which only a design change could add. Each change is a synthetic case in
+`ConformityV3Tests` (F4-v2 against F4-v3 on the same input and on whole sessions), each declared case in
+`BashCalibrationCases`. Stage 0 re-checks item 6 on 20 new owner sessions (§12).
 
 **Search levels:** *attempted* (the session itself emitted `nox_mem_search`), *executed* (a result was recorded and is
 not an error), *delivered* (executed with ≥ 1 result line), plus *error* and *unparsed* counts. A level is **timely**
@@ -527,6 +565,27 @@ records were not opened. Sessions started after 2026-12-12 17:24:55 UTC had not 
 **Since the receipt (v2.2):** nothing has run. Round 3 read only synthetic fixtures; the F4-v1 records, manifest and
 copies were not opened. The 2026-12-20 run is F4-v2 and re-extracts the whole comparator (above).
 
+**F4-v3**, the conformity correction of F4-v2 after stage 0 item 6 failed (§3; the predicate in §4; the record in
+§12), registered here before it runs. The schema is unchanged, byte for byte. F4-v2's three files are kept byte for
+byte in `f4-v2/`; the F4-v2 table above names the package path where they were registered:
+
+| file | sha256 |
+|---|---|
+| `f0_extract.py` | `24d748f3d73fa09e1c9e8c14a34fc6d4bbf5b7f249dad37a6f88a834ed5dabd7` |
+| `f0_record.schema.json` | `70aff9b11db6bb5250d2051273969d4b18d040a21b0588754efe8d856717755b` |
+| `f0_rules.json` | `d2d19030313a4a72f2a3d2e406ae77a60dd04a399c83a2538fb271ebfddb3b49` |
+
+F4-v2 never wrote a record: its classifier ran only in memory, inside the stage-0 viewer. F4-v3 changes `index_kind`
+and the fields bound to the index decision (`exposure_at_index`, `timely_attempted`, `timely_executed`,
+`timely_delivered`), which are void in F4-v2; eligibility, strata and every other field are equal on the same
+fixtures (`ConformityV3Tests`), so stage 0 item 1 (strata, 19 of 20 under the same stratum code) stands. Every run
+that §3 and this section call F4-v2 (the comparator re-extraction and the window runs) is F4-v3 from this
+registration, under the same lock; F4-v2 is never run on real data. `RegistrationLockTest` checks the three
+versions separately: the F4-v1 and F4-v2 hashes are pinned in the test and checked against `f4-v1/` and `f4-v2/`;
+the F4-v3 rows must match the package files. The item-6 viewer refuses unless the package files match the latest
+release registered here, writes that release and the three hashes into its counts file, and
+`stage0_checks.py status` reports an item-6 pass as `stale` once any of the three files changes.
+
 ## 10. What this cannot show, and what it feeds
 
 **Cannot show:** that a search changes a decision (U's question); that T2 causes any rate (before/after, no
@@ -591,6 +650,7 @@ Recorded 2026-12-13 14:04 BRT ("aceita td pode seguir como sugeriu"), after voic
 | v1 → v2 | 2026-12-13: voice round 1 on v1 (Codex "redesenhar", Grok "redesenhar", Kimi "aprovar após mudanças"; none to freeze) and the owner's approval at 12:24 BRT. Now F0 + V-shadow only; the field is read first and U waits for the census (Grok 3). U moved to `U-DESIGN-NOTES.md` with every voice correction that applies to it; O1–O13 superseded here, kept there as starting points. V-live dropped for V-shadow (Codex Crítico 10, Grok 4, Kimi §5). Exposure per session from the client's record (Codex Alto 2; §2, §9). Census redesigned: sampling by start, one index decision, blind labels, aggregates only, precision stated (Codex Alto 2, Grok 8). Privacy rebuilt (Codex Crítico 9, Grok 9, Kimi §4, item 8). MCP limit arm from front B (§6). `planning.py`, which Codex and Kimi could not find, was on this branch, not in the main clone they read; F0 has its own script. |
 | v2 → v2.1 | 2026-12-13: voice round 2 on v2 (all three "freeze after changes") and the owner's decisions at 14:04 BRT. Every required change below; voice numbers are the items of each final list (Codex 1-19, Grok `required_changes` 1-11, Kimi §6 1-8). Raw opinions and receipts stay outside the repository (`~/Backups/prereg-memory-utility-2026-12-13/voices-v1/` and `voices-v2/`); in round 1 copies also sat untracked in the main clone's `review-utilidade/`, which is never committed. |
 | v2.1 → v2.2 | 2026-12-13: voice round 3 on v2.1 (Codex, Grok, Kimi: all "freeze after the listed changes"), the short check of the sequence the owner approved at 14:04 BRT. Their union below, except one conflicting request left to the owner. Voice numbers: Codex §5 items 1-10 (§n.m for a section of its opinion); Grok `required_changes` 1-5 and `findings` f1-f9; Kimi §5 items 1-8 (§2.n for its errors). Raw opinions and receipts in `~/Backups/prereg-memory-utility-2026-12-13/voices-v21/`, outside the repository. |
+| v2.2, F4-v3 | 2026-12-14: conformity correction (§3) of the index-decision predicate after stage 0 item 6 failed; extractor and rules registered as F4-v3 (§9.2), predicate and directions in §4; item 6 re-checked on 20 new owner sessions. Also recorded: the declared departures of the live limit arm and V-shadow observer, with the two hashes §5 and §6 required. No design, threshold, F1-F9 or §10 change. Details below. |
 
 **v2 → v2.1, change by change:**
 
@@ -711,3 +771,67 @@ tool reads it from §5 and refuses any other seed). Nothing else changed: the sa
 bytes big-endian, below 3,650,722,201), the inclusion probability, the design, every threshold, F1-F9 and §10's
 regions are as frozen. It supplies a value the frozen text required and lacked; it is neither a conformity
 correction of an extractor (§3) nor an amendment of the kind §9.2 bars.
+
+**Conformity correction F4-v3 (2026-12-14), after stage 0 item 6.**
+
+- *What failed.* The owner labelled item 6 on 2026-12-14 at 01:31:42 UTC (item 1, strata, passed 19 of 20 at
+  01:29:12): 1 of 20 agreed, below 19. Relations: the owner's first mutating action earlier than the classifier's
+  13, later 5, the owner saw none where the classifier had one 1, the same 1; classifier kinds Bash 9, MCP write 7,
+  Edit 2, Agent 2 (counts file in the data directory, no text). FEASIBILITY §4 item 6 then fixes the predicate before
+  any reading, as a conformity correction (§3).
+- *Diagnosis, categories only.* The owner's session ran a category-only listing over the 20 pilot sessions (no text,
+  path or argument printed): the classifier's pick was a context-mode `ctx_execute` call in 7, `ssh` 3, `wt` 2, Agent
+  2, other Bash 2, and `cp`, Edit, Write and `osascript` 1 each; before it (median 4 actions, at most 22) came mostly
+  reads, and a few likely writes the list missed: `git pull`, `git fetch`, a `python3` script, a `bash` script and
+  `open`, one session each. The tool stored only the relation, not the owner's pick, so the 13 earlier picks cannot
+  be attributed further.
+- *Correction.* F4-v3: the predicate and the direction of each change in §4, the hashes in §9.2. The predicate only:
+  eligibility, strata, exposure, search levels and the schema are unchanged; F4-v2's index-bound fields are void (it
+  wrote no record).
+- *Re-check.* The 20 diagnosed sessions are calibration sessions and stay in `pilot-ids.txt`. `stage0_pilot.py
+  index-recheck --round 1` labels 20 new owner sessions: none in `pilot-ids.txt`, ranked by HMAC-SHA256(pilot seed,
+  `recheck-1|<id>`), a tag no earlier draw used; sessions that feed no reading (started before the comparator, still
+  on disk and changed within 28 days, so none is pruned mid-check) come first and the comparator fills the rest; the
+  20 go to `pilot-ids.txt` and to the round's own list before the first screen, so a run aborted mid-way shows the
+  same 20 again. Same threshold (19 of 20) and screens, with two display changes: the page count and "n = próxima
+  página" stand at the top and the bottom of a session with more than one page; and each action shows its tool's type
+  first ("lê arquivo", "edita arquivo", "comando", "ferramenta MCP"; no hint of mutating for a command or an MCP tool,
+  which is the owner's judgement) under the line "Olhe a coluna do TIPO de ação, não o arquivo", because the owner,
+  reading an example screen, took "Read x" and "Edit x" for the same action when the file column dominated. Each label
+  also records closed categories of the owner's pick and of the classifier's pick (a built-in tool name, a Bash verb
+  from a closed list, an MCP tool's short name; never an argument, a path or text), the kind F4-v3 gives the owner's
+  pick and the rule that fired, so a failed re-check can be diagnosed from counts. `index` refuses once item 6 has a
+  counts file, and a pass counts in `stage0_checks.py status` only with the files it was labelled with. A second
+  failure follows the same path (a new version, `--round 2`).
+- *Cost to the comparator.* The item-6 pool had 87 comparator owner sessions with a closed horizon; the pilot took 20
+  (item 1's 10 owner sessions among them). The re-check takes at most 20 more, so at least 47 remain for the
+  comparator reading before the 30-day pruning (§9.2); the re-check's counts file records the exact number.
+- *Unchanged.* The design, every threshold, F1-F9, §10, the 2026-11-08 rule, the schema, the census seed and the
+  other stage-0 items.
+
+**Declared departures of the live limit arm and the V-shadow observer (recorded 2026-12-14; no design change).**
+Both went live on 2026-12-13 with their departures declared in their own pull requests (the limit arm in the
+workspace repository, #221, live from 23:59:54 UTC; the observer in #821 and #822, `VSHADOW.md`). They are recorded
+here, with two hashes that §5 and §6 required and no frozen text carried:
+
+1. *New-session rule (§6).* §6 reads the timestamp of the transcript's first line; in 188 of 200 recent transcripts
+   that line is metadata without one, so the literal rule decides nothing. The shim reads the session's first own
+   record with a timestamp, the start of §2.1.
+2. *Fidelity (§6).* `/clear` inside a session changes the client's session id without respawning the MCP server:
+   later calls stay in the old id's arm and log, have no log line under the new id, and so have **unknown** fidelity
+   as §6 defines it. An unreadable shim state (seed, go-live instant, session id or transcript) gives no arm and no
+   log line: also **unknown**.
+3. *Brief presence (§7).* No run can be verified present or absent: the host's transcripts do not record the system
+   prompt and no per-run prompt file persists, so presence is only **inferred** or **unknown** (`VSHADOW.md`,
+   departure 2).
+4. *Where records live, sizes and keys (§6, §7, §8).* The V-shadow per-run records are on the Mac, without the
+   fields §7 keeps on the host (`VSHADOW.md`, departure 1). The shim log carries the limit sent and no returned size,
+   so sizes come only from the extractor's `search_calls` (§6, outcomes). The observer's HMAC key
+   (`vshadow-key.bin`, 0600, dated 2026-12-14 00:10:49 UTC) had no recorded hash. Recorded now: **observer key
+   sha256 `54231c45320c05cd9f5cc5f0ddaf40feff4d0d718c628848d12878e7a9594fb5`**; and, because §6 handles the limit
+   seed "as in §5", which writes the seed's sha256 into the protocol, **limit seed sha256
+   `566547115d331b706b6ea4270b22ee4a546d58d55972e12473944da355cd876f`** (until now only in the private deploy
+   receipt).
+
+`VSHADOW.md` departures 3-5 (live sessions, two added run classes, and the expected-run denominator, inventory and
+cost that the observer does not compute) stay declared there.

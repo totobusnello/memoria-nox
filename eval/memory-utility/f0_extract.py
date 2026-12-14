@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""F0 per-session extractor F4-v2, PROTOCOL.md v2.2 §2-§4, §6 and §8. Standard library only.
+"""F0 per-session extractor F4-v3, PROTOCOL.md v2.2 §2-§4, §6 and §8. Standard library only.
 
 F4-v2 is the conformity correction of F4-v1 (frozen, byte for byte, in `f4-v1/`; PROTOCOL §9.2).
+F4-v3 corrects F4-v2's index-decision predicate after stage 0 item 6 failed (1 of 20): context-mode
+tools are not MCP writes and the closed Bash list is widened and narrowed as PROTOCOL §4 declares;
+nothing else changes (F4-v2 frozen, byte for byte, in `f4-v2/`; PROTOCOL §9.2, §12).
 Reads Claude Code transcripts and nox-mem MCP connection logs IN MEMORY and writes one
 closed-schema record per session started in one period. No field of the record can hold
 text from the sources: every field is an enum, integer, boolean, UUID or UTC second, and
@@ -297,6 +300,11 @@ class Rules:
             if len(parts) >= 3:
                 server, tool = parts[1], "__".join(parts[2:])
                 if server == self.raw["nox_server_name"]:
+                    return None
+                # F4-v3: context-mode tools run sandboxed analysis or search an index; never an MCP
+                # write, even when the name carries a write token (`ctx_execute`; PROTOCOL §4, §12)
+                if any(rule["server_contains"] in server and tool.startswith(rule["tool_prefix"])
+                       for rule in self.raw["mcp_never_write"]):
                     return None
                 spaced = re.sub(r"([a-z0-9])([A-Z])", r"\1 \2", tool)
                 tokens = {t.lower() for t in re.split(r"[\s_\-.]+", spaced) if t}
@@ -818,7 +826,7 @@ def cmd_extract(args, rules: Rules) -> int:
     digest = sha256_file(rec_path)
     manifest = {
         "manifest_version": "f0-manifest.v2",
-        "release": "F4-v2",
+        "release": "F4-v3",
         "period": period,
         "run_utc": fmt_ts(run_time),
         "records_written": len(records),
