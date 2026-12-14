@@ -3,7 +3,8 @@
 
 Standard library only, Python >= 3.9 (the Mac's /usr/bin/python3 under launchd). It runs ON THE MAC, every
 15 minutes from launchd, and reads the production host over ssh. Nothing is installed or written there:
-each call sends a short read-only Python program on the ssh stdin (`python3 -I -`), which opens files
+each call sends a short read-only Python program on the ssh stdin (`python3 -I -B -`: no bytecode is
+written even as root), which opens files
 with O_RDONLY only, never opens SQLite, never calls the nox-mem API, MCP or CLI (no access count,
 salience or telemetry moves), and prints integers, booleans, enums and sha256 digests. The brief text,
 transcripts and prompts are read in memory on the host and never cross the ssh link.
@@ -436,7 +437,7 @@ class Observer:
     def remote(self, *args) -> list:
         cmd = [self.ssh, "-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=15",
                "-o", "ServerAliveCountMax=4", self.host,
-               "nice -n 19 python3 -I - " + " ".join([*args[:1], self.host_root, *[str(a) for a in args[1:]]])]
+               "nice -n 19 python3 -I -B - " + " ".join([*args[:1], self.host_root, *[str(a) for a in args[1:]]])]
         try:
             proc = subprocess.run(cmd, input=REMOTE, capture_output=True, text=True, timeout=SSH_TIMEOUT_S)
         except (OSError, subprocess.TimeoutExpired):
@@ -677,6 +678,7 @@ def install(args) -> int:
                              "--copy-dir", args.copy_dir],
         "EnvironmentVariables": {"NOX_VSHADOW_HOST": args.host, "PATH": "/usr/bin:/bin:/usr/sbin:/sbin"},
         "StartInterval": 900, "RunAtLoad": True, "ProcessType": "Background", "LowPriorityIO": True,
+        "Umask": 0o077,  # launchd creates the stdout/stderr logs; 0600 like every other file
         "StandardOutPath": os.path.join(out, "stdout.log"), "StandardErrorPath": os.path.join(out, "stderr.log"),
     }
     path = plist_path()
