@@ -131,16 +131,17 @@ these stores, not a measured causal effect. Lowering the RRF constant to 10 rais
 *What the unit does.* With one file per turn, an exact scan of the stored vectors (U1-raw) scored 0.9634, which
 is +0.0151 [+0.0061; +0.0247] over the same scan on the session-file chunks. Against M0-off it was +0.0022
 [−0.0034; +0.0080]: no difference shown, which does not establish equivalence. The package's own hybrid search on
-the turn stores could not be read on all 500
-questions: at maximum depth it asks the `sqlite-vec` index for 8n neighbours, the index refuses k above 4,096, and
-in the 128 stores with more than 512 chunks the dense leg fell back to lexical search with only a warning on
-stderr. Amendment 1, approved before any turn-store score was read, kept those 128 as technical failures and
-computed U1-raw by exact scan for all 500. On the 372 questions where the hybrid search ran normally, the turn
-stores scored +0.0220 [+0.0062; +0.0374] above A0. The package limit was fixed in 3.11.6.
+the turn stores failed for 128 of the 500 questions: at maximum depth it asks the `sqlite-vec` index for 8n
+neighbours, the index refuses k above 4,096, and in the 128 stores with more than 512 chunks the dense leg fell
+back to lexical search with only a warning on stderr. Amendment 1, written before any turn-store score was
+computed or read, kept those 128 as technical failures, scored zero, and computed U1-raw by exact scan for all 500.
+With the failures scored zero, the turn stores' hybrid search was −0.2198 [−0.2590; −0.1810] against A0 over all
+500 questions; that figure reflects the failures, not the unit (STAGE-D). On the 372 questions where the hybrid
+search ran normally, it was +0.0220 [+0.0062; +0.0374] above A0. The package limit was fixed in 3.11.6.
 
 *Bound.* Exploratory, one run, unadjusted intervals, on the questions used to choose and to measure 3.11.3. The
 contrasts against M0-off do not identify the session unit as the cause of a gap with Mem0's dense leg: text
-preparation, embedder task type, candidate limits and filters differ between the two packages and were not varied
+preparation, task type, candidate limits and filters differ between the two packages and were not varied
 (STAGE-D). The study does not show that any change improves retrieval on other questions, and it does not explain
 the difference between nox-mem and Mem0.
 
@@ -216,12 +217,17 @@ scale and are not compared as numbers.
 
 What the three studies support is narrow. The one confirmed difference far above its pre-registered threshold
 belongs to a bundle, C-k10 against B on BEAM, and no study identifies which part of the bundle carries it. The
-exploratory BEAM arms are consistent with most of that difference being carried by the change of ingestion unit;
-the search contrasts there depend on the unit (−0.0037 on message files, +0.0305 on block files), and the
-dense-only variant scored 0.0297 below the bundle. On LongMemEval_S, where every difference was a few hundredths,
-the fusion changes we tried moved the score by +0.0318 (k = 10) and +0.0365 (the dense list scored without fusion), and the
-unit change by +0.0151 (exact scan) to +0.0220 (hybrid, 372 questions). None of this supports a general claim that
-the ingestion unit matters more than the search settings.
+exploratory BEAM arms are consistent with most of that difference being carried by the change of ingestion unit.
+Two of those arms touch the search switches, and they are different contrasts, not one contrast with two signs:
+removing the switches on message files gave −0.0037 [−0.0087; 0.0014], an interval that includes zero, and adding
+them on block files gave +0.0305 [0.0230; 0.0382]. Neither is a part of +0.2601. The dense-only variant scored
+0.0297 below the bundle.
+
+On LongMemEval_S, lowering the RRF constant to 10 raised the score by +0.0318.
+Scoring the dense list alone, without fusion, gave +0.0365 over A0; that is a different arm, not a change to the
+fusion, and passing the same list through A0's fusion lowered it by 0.0722 in means (section 3). The unit change
+raised an exact dense scan by +0.0151, and the hybrid search by +0.0220 on the 372 questions where it ran. None of
+this supports a general claim that the ingestion unit matters more than the search settings.
 
 ## 6. What this note does not show
 

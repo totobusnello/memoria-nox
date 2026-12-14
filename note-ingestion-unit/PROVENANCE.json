@@ -22,7 +22,8 @@
    "locator": "500/500 valid questions in every arm",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 26
   },
   {
    "id": "lme-n3113-m0-means",
@@ -34,7 +35,8 @@
    "locator": "| Primary | 0.9119 | 0.9269 |",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 43
   },
   {
    "id": "lme-q1",
@@ -46,7 +48,8 @@
    "locator": "**−0.0150 [−0.0288; −0.0013]**",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 43
   },
   {
    "id": "lme-threshold",
@@ -58,7 +61,8 @@
    "locator": "Practical importance, 0.03 nDCG@10",
    "commit": "ed0756d2",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 293
   },
   {
    "id": "lme-hit10",
@@ -70,7 +74,8 @@
    "locator": "Hit@10 0.992 against\n0.990",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 56
   },
   {
    "id": "lme-recall-nodiff",
@@ -82,7 +87,8 @@
    "locator": "| Recall@10 | 500 | +0.0006 [−0.0094; +0.0106] | no difference shown |",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 54
   },
   {
    "id": "lme-native",
@@ -94,7 +100,8 @@
    "locator": "| Native view (first 10 units) | 500 | +0.0115 [−0.0034; +0.0267]",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 52
   },
   {
    "id": "lme-m0off-mean",
@@ -106,7 +113,8 @@
    "locator": "| M0-off | 0.9612 |",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 85
   },
   {
    "id": "lme-q3",
@@ -118,7 +126,8 @@
    "locator": "| Q3: M0 − M0-off | −0.0344 [−0.0490; −0.0205]",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 66
   },
   {
    "id": "lme-noabs",
@@ -130,7 +139,8 @@
    "locator": "| Without abstention questions | 470 | −0.0182 [−0.0323; −0.0042] |",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 51
   },
   {
    "id": "lme-resamples",
@@ -142,7 +152,8 @@
    "locator": "size=(10000, n))",
    "commit": "ed0756d2",
    "superseded_by": null,
-   "note": "PROTOCOL §5 prints the count as code (10000)"
+   "note": "PROTOCOL §5 prints the count as code (10000)",
+   "line": 287
   },
   {
    "id": "lme-q2",
@@ -154,7 +165,8 @@
    "locator": "| Q2: N-3.11.3 − N-3.11.2 | +0.0324 [+0.0153; +0.0496] |",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 65
   },
   {
    "id": "lme-q4",
@@ -166,7 +178,8 @@
    "locator": "| Q4: N-3.11.3 − N-core | −0.0017 [−0.0166; +0.0137] |",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 67
   },
   {
    "id": "lme-q4-native",
@@ -178,7 +191,8 @@
    "locator": "view the package is lower (−0.0237 [−0.0390; −0.0079])",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 77
   },
   {
    "id": "ncore-2000",
@@ -190,7 +204,8 @@
    "locator": "adapter cuts every unit at 2,000 characters by design",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 104
   },
   {
    "id": "lme-q5-n",
@@ -202,7 +217,8 @@
    "locator": "| Q5: N-3.11.3 − B-sess | +0.0122 [−0.0019; +0.0268] |",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 68
   },
   {
    "id": "lme-q5-m0",
@@ -214,7 +230,8 @@
    "locator": "| Q5: M0 − B-sess | +0.0272 [+0.0155; +0.0389] |",
    "commit": "bb2cd3c4",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 69
   },
   {
    "id": "lme-departures",
@@ -226,7 +243,8 @@
    "locator": "OpenAI), `threshold=0.0` (default 0.1), `infer=False` (default `True`), `top_k` = store size",
    "commit": "ed0756d2",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 132
   },
   {
    "id": "lme-gold-948",
@@ -238,7 +256,8 @@
    "locator": "All 948 gold sessions have an id",
    "commit": "ed0756d2",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 58
   },
   {
    "id": "lme-distractors",
@@ -250,7 +269,8 @@
    "locator": "none of the 22,906 distractors does",
    "commit": "ed0756d2",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 60
   },
   {
    "id": "lme-median-sessions",
@@ -262,7 +282,8 @@
    "locator": "Unique sessions per question: median 48",
    "commit": "ed0756d2",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 53
   },
   {
    "id": "loader-session-id",
@@ -274,7 +295,8 @@
    "locator": "The existing loader also emits `session_id`",
    "commit": "ed0756d2",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 60
   },
   {
    "id": "rc5-oracle",
@@ -286,7 +308,8 @@
    "locator": "oracle split: evidence sessions only",
    "commit": "ed0756d2",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 29
   },
   {
    "id": "resamples",
@@ -298,7 +321,8 @@
    "locator": "Intervals are paired bootstrap, seed 42, 10,000 resamples, 95%",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 12
   },
   {
    "id": "embed-dims",
@@ -310,7 +334,8 @@
    "locator": "`gemini-embedding-001`, 3,072",
    "commit": "ed0756d2",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 126
   },
   {
    "id": "chunk-4000",
@@ -322,7 +347,8 @@
    "locator": "split into chunks of ≤4,000 characters",
    "commit": "ed0756d2",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 119
   },
   {
    "id": "beam-budget",
@@ -334,7 +360,8 @@
    "locator": "inside a 4,000-character context",
    "commit": "50acc029",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 28
   },
   {
    "id": "fusion-defaults",
@@ -346,7 +373,8 @@
    "locator": "RRF with k = 60 and equal weight",
    "commit": "76fbadf6",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 28
   },
   {
    "id": "fusion-key-50",
@@ -358,7 +386,8 @@
    "locator": "`source_file + \"::\" + chunk_text[0:50]`",
    "commit": "76fbadf6",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 29
   },
   {
    "id": "dedupe-4",
@@ -370,7 +399,8 @@
    "locator": "a 4-layer dedupe without a",
    "commit": "76fbadf6",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 29
   },
   {
    "id": "a0-h0",
@@ -382,7 +412,8 @@
    "locator": "| H0 | PASS, 500/500",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 23
   },
   {
    "id": "u1-files-chunks",
@@ -394,7 +425,8 @@
    "locator": "246,595 turn files, 247,697 chunks",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 168
   },
   {
    "id": "a0-mean",
@@ -406,7 +438,8 @@
    "locator": "| A0 (3.11.5 defaults = N-3.11.3) | 0.9119 |",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 37
   },
   {
    "id": "lsem-mean",
@@ -418,7 +451,8 @@
    "locator": "| L-sem (dense list as it enters fusion) | 0.9483 |",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 38
   },
   {
    "id": "lsem-a0",
@@ -430,7 +464,8 @@
    "locator": "| L-sem − A0 | +0.0365 [+0.0222; +0.0510] (0.166)",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 59
   },
   {
    "id": "lfts-mean",
@@ -442,7 +477,8 @@
    "locator": "| L-fts (FTS list as it enters fusion) | 0.8853 |",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 40
   },
   {
    "id": "lfts-a0",
@@ -454,7 +490,8 @@
    "locator": "| L-fts − A0 | −0.0266 [−0.0415; −0.0121] (0.168)",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 61
   },
   {
    "id": "lsemp-mean",
@@ -466,7 +503,8 @@
    "locator": "| L-sem-p (dense list only, through fusion, cut, dedupe) | 0.8761 |",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 41
   },
   {
    "id": "lsemp-a0",
@@ -478,7 +516,8 @@
    "locator": "| L-sem-p − A0 | −0.0358 [−0.0529; −0.0186] (0.197)",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 62
   },
   {
    "id": "rk10-mean",
@@ -490,7 +529,8 @@
    "locator": "| R-k10 (k = 10, offline) | 0.9437 |",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 49
   },
   {
    "id": "rk10-a0",
@@ -502,7 +542,8 @@
    "locator": "| R-k10 − A0 | +0.0318 [+0.0235; +0.0410] (0.098)",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 70
   },
   {
    "id": "dall-a0",
@@ -514,7 +555,8 @@
    "locator": "| D-all − A0 | 0 exactly (0.000)",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 67
   },
   {
    "id": "lsem-m0",
@@ -526,7 +568,8 @@
    "locator": "| L-sem = L-raw | +0.0365 [+0.0222; +0.0510] | +0.0215 [+0.0057; +0.0376] (0.183) | −0.0129 [−0.0225; −0.0036] (0.109)",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 87
   },
   {
    "id": "lsem-m0off",
@@ -538,7 +581,8 @@
    "locator": "| −0.0129 [−0.0225; −0.0036] (0.109)",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 87
   },
   {
    "id": "displacement",
@@ -550,7 +594,8 @@
    "locator": "A0 has 51 outside the top 10 sessions",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 100
   },
   {
    "id": "lsemp-loss",
@@ -562,7 +607,8 @@
    "locator": "(−0.0722 in means)",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 110
   },
   {
    "id": "fusion-collisions",
@@ -574,7 +620,8 @@
    "locator": "in 389 questions (median 1 key, max 8)",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 31
   },
   {
    "id": "merged-key-top",
@@ -586,7 +633,8 @@
    "locator": "in 118 of them its top unit is a merged key",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 113
   },
   {
    "id": "u1raw-mean",
@@ -598,7 +646,8 @@
    "locator": "| U1-raw | 500 valid | 0.9634 |",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 203
   },
   {
    "id": "u1raw-lraw",
@@ -610,7 +659,8 @@
    "locator": "| U1-raw − L-raw | +0.0151 [+0.0061, +0.0247]",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 217
   },
   {
    "id": "u1raw-m0off",
@@ -622,7 +672,8 @@
    "locator": "+0.0022 [−0.0034, +0.0080], SD 0.064",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 241
   },
   {
    "id": "u1raw-m0off-caveat",
@@ -634,7 +685,8 @@
    "locator": "the Mem0 text preparation, task type, candidates and filters still differ",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 248
   },
   {
    "id": "vec0-limit",
@@ -646,7 +698,8 @@
    "locator": "sqlite-vec refuses k above 4,096",
    "commit": "76fbadf6",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 291
   },
   {
    "id": "vec0-failures",
@@ -658,7 +711,8 @@
    "locator": "That is 128 of 500 for each of U1-hyb and U1-D4, and they are exactly the 128 stores with more than 512 chunks",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 177
   },
   {
    "id": "u1hyb-a0-cp",
@@ -670,7 +724,8 @@
    "locator": "| U1-hyb − A0 | −0.2198 [−0.2590, −0.1810], SD 0.440 | +0.0220 [+0.0062, +0.0374], SD 0.154 |",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 215
   },
   {
    "id": "complete-pairs",
@@ -682,7 +737,8 @@
    "locator": "(the 372 questions where every U1 search of the contrast is valid)",
    "commit": "d3ec2d32",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 181
   },
   {
    "id": "vec0-fixed",
@@ -694,7 +750,8 @@
    "locator": "fixed in\n3.11.6",
    "commit": "50acc029",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 20
   },
   {
    "id": "beam-population",
@@ -706,7 +763,8 @@
    "locator": "| Population | 83 conversations, 1,443 questions, 166 stores",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 19
   },
   {
    "id": "beam-audit-83",
@@ -718,7 +776,8 @@
    "locator": "83 primary",
    "commit": "50acc029",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 266
   },
   {
    "id": "beam-means",
@@ -730,7 +789,8 @@
    "locator": "Means: B 0.1431, C-k10 0.4032.",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 37
   },
   {
    "id": "beam-primary",
@@ -742,7 +802,8 @@
    "locator": "| 0.2601 | [0.2407; 0.2797] | `C-k10 better`, practically important: true (threshold 0.03) |",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 35
   },
   {
    "id": "beam-threshold",
@@ -754,7 +815,8 @@
    "locator": "**Practical importance 0.03 EC@4k**",
    "commit": "50acc029",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 156
   },
   {
    "id": "beam-wild",
@@ -766,7 +828,8 @@
    "locator": "| wild cluster bootstrap | 0.2601 [0.2394; 0.2809] |",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 47
   },
   {
    "id": "beam-pairs",
@@ -778,7 +841,8 @@
    "locator": "1,443 of 1,443 primary pairs executed, 0 not executed",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 27
   },
   {
    "id": "beam-cdefault-b",
@@ -790,7 +854,8 @@
    "locator": "| C-default − B | 0.2563 [0.2370; 0.2756] |",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 71
   },
   {
    "id": "beam-cdefault-ck10",
@@ -802,7 +867,8 @@
    "locator": "| C-default − C-k10 | -0.0037 [-0.0087; 0.0014] |",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 72
   },
   {
    "id": "beam-bk10id-b",
@@ -814,7 +880,8 @@
    "locator": "| B-k10id − B | 0.0305 [0.0230; 0.0382] |",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 73
   },
   {
    "id": "beam-cdense-ck10",
@@ -826,7 +893,8 @@
    "locator": "| C-dense − C-k10 | -0.0297 [-0.0419; -0.0174] |",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 76
   },
   {
    "id": "beam-no-isolating-arm",
@@ -838,7 +906,8 @@
    "locator": "the study has no arm that isolates a component under",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 117
   },
   {
    "id": "beam-stratum-le2k",
@@ -850,7 +919,8 @@
    "locator": "0.2731 in the ≤ 2,000-character gold stratum (1,389 questions)",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 120
   },
   {
    "id": "beam-strata-long",
@@ -862,7 +932,8 @@
    "locator": "0.0126 in the 2,001–4,000 stratum and 0.0077 in the > 4,000 stratum",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 121
   },
   {
    "id": "beam-strata-n",
@@ -874,7 +945,8 @@
    "locator": "the question counts overlap across strata and do not sum to 1,443",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": "counts 234 and 157 in the strata table rows `| 2k-4k | 234 |` and `| gt4k | 157 |`"
+   "note": "counts 234 and 157 in the strata table rows `| 2k-4k | 234 |` and `| gt4k | 157 |`",
+   "line": 90
   },
   {
    "id": "beam-ndcg",
@@ -886,7 +958,8 @@
    "locator": "| nDCG@10 | 0.1163 | 0.1414 | 0.3751 | 0.3339 | 0.3781 |",
    "commit": "70bbb47a",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 60
   },
   {
    "id": "notes-multi-item",
@@ -898,7 +971,8 @@
    "locator": "64.1% of the 7,731 notes-and-entities chunks",
    "commit": "97b59f9e",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 304
   },
   {
    "id": "notes-delivered",
@@ -910,7 +984,8 @@
    "locator": "entries are delivered (59%) against 14 of 24 single-item ones (58%)",
    "commit": "97b59f9e",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 307
   },
   {
    "id": "notes-ruler",
@@ -922,7 +997,8 @@
    "locator": "57 queries, 85 gold entries",
    "commit": "97b59f9e",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 327
   },
   {
    "id": "notes-eventlogs",
@@ -934,7 +1010,8 @@
    "locator": "is delivered in 7 of 16",
    "commit": "97b59f9e",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 310
   },
   {
    "id": "notes-budget-shape",
@@ -946,7 +1023,8 @@
    "locator": "only 2 of the 7 budget",
    "commit": "97b59f9e",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 313
   },
   {
    "id": "notes-gold-pool",
@@ -958,7 +1036,8 @@
    "locator": "BM25-OR top-40 ∪ KNN top-40 pool",
    "commit": "97b59f9e",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 320
   },
   {
    "id": "notes-item-rule",
@@ -970,7 +1049,8 @@
    "locator": "**Multi-item chunk**: items ≥ 3.",
    "commit": "97b59f9e",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 51
   },
   {
    "id": "single-copy",
@@ -982,7 +1062,8 @@
    "locator": "«pode deixar copia unica na vps»",
    "commit": "6086a1ac",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 3
   },
   {
    "id": "single-copy-hashes",
@@ -994,7 +1075,112 @@
    "locator": "sha256 de todos os 67 arquivos de dados igual nas duas pontas (0 divergentes)",
    "commit": "6086a1ac",
    "superseded_by": null,
-   "note": ""
+   "note": "",
+   "line": 5
+  },
+  {
+   "id": "u1hyb-a0-all500",
+   "value": "−0.2198 [−0.2590; −0.1810]",
+   "what": "U1-hyb minus A0 over all 500, technical failures scored zero",
+   "population": "leg ablation stage D and U1, the same 500 LongMemEval_S questions, exploratory",
+   "date": "2026-12-09",
+   "artifact": "eval/q4-comparison/leg-ablation/STAGE-D.md",
+   "locator": "| U1-hyb − A0 | −0.2198 [−0.2590, −0.1810], SD 0.440",
+   "commit": "d3ec2d32",
+   "superseded_by": null,
+   "note": "",
+   "line": 215
+  },
+  {
+   "id": "u1-failures-128",
+   "value": "128",
+   "what": "U1 hybrid searches that were technical failures (dense leg fell back), scored zero",
+   "population": "leg ablation stage D and U1, the same 500 LongMemEval_S questions, exploratory",
+   "date": "2026-12-09",
+   "artifact": "eval/q4-comparison/leg-ablation/STAGE-D.md",
+   "locator": "| U1-hyb | 372 valid, 128 technical failure |",
+   "commit": "d3ec2d32",
+   "superseded_by": null,
+   "note": "",
+   "line": 200
+  },
+  {
+   "id": "leg-amendment1-timing",
+   "value": "written before any turn-store score was computed or read",
+   "what": "leg-ablation Amendment 1 written before any U1 score",
+   "population": "leg ablation stage D and U1, the same 500 LongMemEval_S questions, exploratory",
+   "date": "2026-12-09",
+   "artifact": "eval/q4-comparison/leg-ablation/PROTOCOL.md",
+   "locator": "written before any U1 score was\ncomputed or read.",
+   "commit": "76fbadf6",
+   "superseded_by": null,
+   "note": "",
+   "line": 287
+  },
+  {
+   "id": "beam-ec4k-definition",
+   "value": "EC@4k",
+   "what": "primary outcome definition (share of each gold message's eligible characters inside the 4,000-character context)",
+   "population": "BEAM, 83 conversations, 1,443 questions, nox-mem 3.11.6, limit 10, EC@4k",
+   "date": "2026-12-10",
+   "artifact": "eval/q4-comparison/confirm-beam/PROTOCOL.md",
+   "locator": "- **Primary: EC@4k**, for question q with distinct gold set G",
+   "commit": "50acc029",
+   "superseded_by": null,
+   "note": "",
+   "line": 128
+  },
+  {
+   "id": "beam-message-view",
+   "value": "message-view nDCG@10",
+   "what": "secondary outcome; units expanded to the messages they cover",
+   "population": "BEAM, 83 conversations, 1,443 questions, nox-mem 3.11.6, limit 10, EC@4k",
+   "date": "2026-12-10",
+   "artifact": "eval/q4-comparison/confirm-beam/PROTOCOL.md",
+   "locator": "- Message-view nDCG@10 expands each unit to the messages it covers",
+   "commit": "50acc029",
+   "superseded_by": null,
+   "note": "",
+   "line": 135
+  },
+  {
+   "id": "beam-cdense-arm",
+   "value": "lexical leg at zero weight",
+   "what": "C-dense arm settings (NOX_RRF_W_FTS=0, fusion key id), exploratory",
+   "population": "BEAM, 83 conversations, 1,443 questions, nox-mem 3.11.6, limit 10, EC@4k",
+   "date": "2026-12-10",
+   "artifact": "eval/q4-comparison/confirm-beam/PROTOCOL.md",
+   "locator": "| C-dense | C | `NOX_RRF_W_FTS=0`, `NOX_FUSION_KEY=id` | exploratory |",
+   "commit": "50acc029",
+   "superseded_by": null,
+   "note": "",
+   "line": 96
+  },
+  {
+   "id": "lme-no-spacy-trackaccess",
+   "value": "no spaCy · trackAccess=false",
+   "what": "departures from defaults (Mem0 without spaCy; nox-mem with KG off and trackAccess=false)",
+   "population": "LongMemEval_S, 500 questions, one store per question, session-view nDCG@10",
+   "date": "2026-12-05",
+   "artifact": "eval/q4-comparison/lme-s/PROTOCOL.md",
+   "locator": "(default 20), no spaCy. nox-mem with KG off, `trackAccess=false`, limit = store size.",
+   "commit": "ed0756d2",
+   "superseded_by": null,
+   "note": "",
+   "line": 133
+  },
+  {
+   "id": "u1-task-type",
+   "value": "task type",
+   "what": "Mem0 text preparation, task type, candidates and filters still differ from U1-raw",
+   "population": "leg ablation stage D and U1, the same 500 LongMemEval_S questions, exploratory",
+   "date": "2026-12-09",
+   "artifact": "eval/q4-comparison/leg-ablation/STAGE-D.md",
+   "locator": "the Mem0 text preparation, task type, candidates and filters still differ",
+   "commit": "d3ec2d32",
+   "superseded_by": null,
+   "note": "",
+   "line": 248
   }
  ]
 }

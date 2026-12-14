@@ -38,7 +38,9 @@ availability statement from `docs/HANDOFF.md` (entry of 2026-12-14).
 
 What the note supports: the one confirmed difference far above its threshold (BEAM) belongs to a bundle, and no
 study identifies which part carries it. The exploratory BEAM arms are consistent with most of it being carried by the
-ingestion unit; on LongMemEval_S the fusion changes moved scores by amounts no smaller than the unit change did.
+ingestion unit; on LongMemEval_S, lowering the RRF constant to 10 moved the score by no less than the unit change did.
 
 Gate: `python3 -I tools/provenance.py --check note-ingestion-unit`. The gate checks decimal numbers and
-percentages; the integer counts also have claims in `PROVENANCE.json`, checked by hand against their locators.
+percentages; the integer counts and the protocol facts also have claims in `PROVENANCE.json`, checked by hand
+against their locators. Every claim carries `line`, the line where its locator starts in the artifact at the
+cited commit, so `git show <commit>:<artifact> | sed -n '<line>p'` shows the source.
