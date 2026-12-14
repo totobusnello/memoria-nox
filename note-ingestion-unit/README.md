@@ -23,6 +23,7 @@ availability statement from `docs/HANDOFF.md` (entry of 2026-12-14).
 | `NOTE.md` | the note |
 | `PROVENANCE.json` | every number the note prints, with the versioned file, a locator string and a commit on `main` |
 | `pdf-build/build-note-pdf.sh` | the PDF, with Paper 3's preamble and layout check; runs the provenance gate first |
+| `deposit/` | the Zenodo deposit script, a copy of `note-unconsulted-memory/deposit/deposit-note.py` (never publishes; `--plan` is read-only), and the record's description |
 
 ## What the note claims, and at what level
 
