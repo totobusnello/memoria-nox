@@ -1,0 +1,472 @@
+{
+  "$id": "f0-record.v3",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "assistant_messages": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "bad_lines": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "client_version": {
+      "pattern": "^[0-9]{1,4}\\.[0-9]{1,4}\\.[0-9]{1,4}$",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "cwd_class": {
+      "enum": [
+        "tmp",
+        "skill_eval",
+        "other",
+        "missing"
+      ],
+      "type": "string"
+    },
+    "entrypoint_class": {
+      "enum": [
+        "cli",
+        "claude-desktop",
+        "sdk-cli",
+        "other",
+        "missing",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exclusion": {
+      "enum": [
+        "none",
+        "sdk_cli",
+        "scheduled",
+        "tmp_or_eval_cwd",
+        "no_first_prompt",
+        "no_class",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exposure_at_index": {
+      "enum": [
+        "verified",
+        "absent",
+        "other_digest",
+        "unknown",
+        "no_index_decision",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exposure_at_index_broad": {
+      "enum": [
+        "verified",
+        "absent",
+        "other_digest",
+        "unknown",
+        "no_index_decision",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "exposure_horizon": {
+      "enum": [
+        "verified",
+        "absent",
+        "time_varying",
+        "other_digest",
+        "unknown",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "files_merged": {
+      "minimum": 0,
+      "type": "integer"
+    },
+    "gets": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "horizon_complete": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "index_kind": {
+      "enum": [
+        "edit",
+        "agent",
+        "none",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "index_kind_broad": {
+      "enum": [
+        "edit",
+        "agent",
+        "bash_mutating",
+        "mcp_write",
+        "none",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "instruction_deltas": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "nox_other_calls": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "period": {
+      "enum": [
+        "comparator",
+        "transition",
+        "window",
+        "extension"
+      ],
+      "type": "string"
+    },
+    "pop_2026_11_08": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "record_kind": {
+      "enum": [
+        "session",
+        "lost"
+      ],
+      "type": "string"
+    },
+    "rule1108_assistant_records": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rule1108_result_chars": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rule1108_searches": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rule1108_sidechain": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "schema_version": {
+      "enum": [
+        "f0-record.v3"
+      ],
+      "type": "string"
+    },
+    "search_calls": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "chars": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "limit": {
+            "enum": [
+              "default",
+              "explicit"
+            ],
+            "type": "string"
+          },
+          "lines": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "no_result",
+              "error",
+              "executed_unparsed",
+              "executed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "chars",
+          "limit",
+          "lines",
+          "state"
+        ],
+        "type": "object"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "search_result_chars": {
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "search_result_counts": {
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "searches_attempted": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "searches_delivered": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "searches_error": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "searches_executed": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "searches_explicit_limit": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "searches_unparsed": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "session_id": {
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+      "type": "string"
+    },
+    "start_utc": {
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+      "type": "string"
+    },
+    "stratum": {
+      "enum": [
+        "owner",
+        "worker",
+        "excluded",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "subagent_searches": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "timely_attempted": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "timely_attempted_broad": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "timely_delivered": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "timely_delivered_broad": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "timely_executed": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "timely_executed_broad": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "tokens_cache_creation": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "tokens_cache_read": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "tokens_input": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "tokens_output": {
+      "minimum": 0,
+      "type": [
+        "integer",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "assistant_messages",
+    "bad_lines",
+    "client_version",
+    "cwd_class",
+    "entrypoint_class",
+    "exclusion",
+    "exposure_at_index",
+    "exposure_at_index_broad",
+    "exposure_horizon",
+    "files_merged",
+    "gets",
+    "horizon_complete",
+    "index_kind",
+    "index_kind_broad",
+    "instruction_deltas",
+    "nox_other_calls",
+    "period",
+    "pop_2026_11_08",
+    "record_kind",
+    "rule1108_assistant_records",
+    "rule1108_result_chars",
+    "rule1108_searches",
+    "rule1108_sidechain",
+    "schema_version",
+    "search_calls",
+    "search_result_chars",
+    "search_result_counts",
+    "searches_attempted",
+    "searches_delivered",
+    "searches_error",
+    "searches_executed",
+    "searches_explicit_limit",
+    "searches_unparsed",
+    "session_id",
+    "start_utc",
+    "stratum",
+    "subagent_searches",
+    "timely_attempted",
+    "timely_attempted_broad",
+    "timely_delivered",
+    "timely_delivered_broad",
+    "timely_executed",
+    "timely_executed_broad",
+    "tokens_cache_creation",
+    "tokens_cache_read",
+    "tokens_input",
+    "tokens_output"
+  ],
+  "title": "F0 per-session record F4-v4 (PROTOCOL.md v2.2 \u00a74, \u00a76, \u00a78, Amendment 2): no text field exists",
+  "type": "object"
+}

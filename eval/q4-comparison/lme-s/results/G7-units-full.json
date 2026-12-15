@@ -1,0 +1,31 @@
+{
+ "gate": "G7 (Q)",
+ "questions": "all",
+ "arms": {
+  "N-3.11.3": {
+   "units": 86499,
+   "over_2048_bytes": 75499,
+   "over_limit": 45,
+   "token_count_unknown": 0,
+   "count_errors": 0,
+   "chars_cut_by_client": 0
+  },
+  "N-core": {
+   "units": 23854,
+   "over_2048_bytes": 100,
+   "over_limit": 0,
+   "token_count_unknown": 0,
+   "count_errors": 0,
+   "chars_cut_by_client": 200902993
+  },
+  "M0": {
+   "units": 246595,
+   "over_2048_bytes": 49300,
+   "over_limit": 181,
+   "token_count_unknown": 0,
+   "count_errors": 0,
+   "chars_cut_by_client": 0
+  }
+ },
+ "at": "2026-12-08T08:07:09Z"
+}

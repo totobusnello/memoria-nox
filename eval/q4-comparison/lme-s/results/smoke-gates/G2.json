@@ -1,0 +1,86 @@
+{
+ "gate": "G2",
+ "artifact": {
+  "files": [
+   521,
+   521
+  ],
+  "differ": [
+   ".package-lock.json",
+   "nox-mem/README.md",
+   "nox-mem/dist/api-server.js",
+   "nox-mem/dist/search-expansion.js",
+   "nox-mem/dist/search.js",
+   "nox-mem/package.json"
+  ],
+  "only_one_side": [],
+  "disallowed": [],
+  "pass": true
+ },
+ "store": {
+  "store_key": "cc3e5ad5cf06",
+  "snapshot": {
+   "user_version": 20,
+   "schema_sha256": "0e9ec9535bf6dc50f9482255c516d8b54bd783ebe73b68d399b21b878ba34d75",
+   "counts": {
+    "chunk_tombstones": 0,
+    "chunks": 175,
+    "chunks_fts": 175,
+    "chunks_fts_config": 1,
+    "chunks_fts_data": 79,
+    "chunks_fts_docsize": 175,
+    "chunks_fts_idx": 77,
+    "consolidated_files": 0,
+    "dedup_log": 0,
+    "kg_entities": 0,
+    "kg_relations": 0,
+    "meta": 2,
+    "search_telemetry": 0,
+    "sqlite_sequence": 3,
+    "vec_chunk_map": 175,
+    "vec_chunks": "unreadable: no such module: vec0",
+    "vec_chunks_chunks": 1,
+    "vec_chunks_info": 4,
+    "vec_chunks_rowids": 175,
+    "vec_chunks_vector_chunks00": 1
+   }
+  },
+  "opened_by_3112": {
+   "user_version": 20,
+   "schema_sha256": "0e9ec9535bf6dc50f9482255c516d8b54bd783ebe73b68d399b21b878ba34d75",
+   "counts": {
+    "chunk_tombstones": 0,
+    "chunks": 175,
+    "chunks_fts": 175,
+    "chunks_fts_config": 1,
+    "chunks_fts_data": 79,
+    "chunks_fts_docsize": 175,
+    "chunks_fts_idx": 77,
+    "consolidated_files": 0,
+    "dedup_log": 0,
+    "kg_entities": 0,
+    "kg_relations": 0,
+    "meta": 2,
+    "search_telemetry": 1,
+    "sqlite_sequence": 3,
+    "vec_chunk_map": 175,
+    "vec_chunks": "unreadable: no such module: vec0",
+    "vec_chunks_chunks": 1,
+    "vec_chunks_info": 4,
+    "vec_chunks_rowids": 175,
+    "vec_chunks_vector_chunks00": 1
+   }
+  },
+  "count_diffs": {},
+  "pass": true
+ },
+ "fixture": {
+  "chunks": [
+   175,
+   175
+  ],
+  "pass": true
+ },
+ "pass": true,
+ "at": "2026-12-05T19:50:08Z"
+}

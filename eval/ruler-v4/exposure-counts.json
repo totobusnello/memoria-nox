@@ -1,0 +1,73 @@
+{
+ "surfaces": {
+  "answer": {
+   "first_ts": "2026-10-27T15:07:04",
+   "ids_dead": 2,
+   "ids_total": 30,
+   "last_ts": "2026-11-01T11:49:15",
+   "searches": 3,
+   "top10_by_stratum": {
+    "import": 3,
+    "notes-entities": 18,
+    "ocr-cache": 0,
+    "other": 0,
+    "personal-doc": 0,
+    "session": 7
+   },
+   "top1_by_stratum": {
+    "import": 0,
+    "notes-entities": 1,
+    "ocr-cache": 0,
+    "other": 0,
+    "personal-doc": 0,
+    "session": 1
+   }
+  },
+  "cli": {
+   "first_ts": "2026-10-18T12:12:08",
+   "ids_dead": 18,
+   "ids_total": 144,
+   "last_ts": "2026-12-06T07:07:25",
+   "searches": 29,
+   "top10_by_stratum": {
+    "import": 9,
+    "notes-entities": 42,
+    "ocr-cache": 0,
+    "other": 10,
+    "personal-doc": 0,
+    "session": 65
+   },
+   "top1_by_stratum": {
+    "import": 0,
+    "notes-entities": 2,
+    "ocr-cache": 0,
+    "other": 2,
+    "personal-doc": 0,
+    "session": 15
+   }
+  },
+  "mcp": {
+   "first_ts": "2026-10-23T12:41:15",
+   "ids_dead": 9,
+   "ids_total": 488,
+   "last_ts": "2026-11-17T16:12:46",
+   "searches": 86,
+   "top10_by_stratum": {
+    "import": 14,
+    "notes-entities": 120,
+    "ocr-cache": 22,
+    "other": 6,
+    "personal-doc": 202,
+    "session": 115
+   },
+   "top1_by_stratum": {
+    "import": 1,
+    "notes-entities": 29,
+    "ocr-cache": 3,
+    "other": 0,
+    "personal-doc": 29,
+    "session": 22
+   }
+  }
+ }
+}

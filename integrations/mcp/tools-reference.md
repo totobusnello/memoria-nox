@@ -100,7 +100,7 @@ Hybrid memory search: FTS5 BM25 + Gemini semantic (3072d) + RRF fusion (k=60). L
 {
   "content": [{
     "type": "text",
-    "text": "[{\"id\":4821,\"content\":\"salience = recency × pain × importance...\",\"source_file\":\"memory/entities/decision/salience-v2.md\",\"chunk_type\":\"decision\",\"section\":\"compiled\",\"pain\":0.8,\"score\":0.94}]"
+    "text": "[{\"id\":4821,\"content\":\"salience = 0.55*importance + 0.15*recency + 0.10*pain + 0.20*access...\",\"source_file\":\"memory/entities/decision/salience-v2.md\",\"chunk_type\":\"decision\",\"section\":\"compiled\",\"pain\":0.8,\"score\":0.94}]"
   }]
 }
 ```

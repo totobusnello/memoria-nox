@@ -1,0 +1,107 @@
+{
+ "G0a": {
+  "cases": 8,
+  "fails": [],
+  "gate": "G0a",
+  "pass": true
+ },
+ "G0b": {
+  "100K:16": {
+   "fails": [],
+   "leak_clean": [],
+   "leak_injected_found": [
+    "content",
+    "path"
+   ],
+   "pass": true,
+   "perturbations": [
+    "index_and_marker_together",
+    "message_ids_permuted",
+    "question_type",
+    "questions_answers_rubrics_gold",
+    "time_anchor"
+   ]
+  },
+  "100K:2": {
+   "fails": [],
+   "leak_clean": [],
+   "leak_injected_found": [
+    "content",
+    "path"
+   ],
+   "pass": true,
+   "perturbations": [
+    "index_and_marker_together",
+    "message_ids_permuted",
+    "question_type",
+    "questions_answers_rubrics_gold",
+    "time_anchor"
+   ]
+  },
+  "1M:25": {
+   "fails": [],
+   "leak_clean": [],
+   "leak_injected_found": [
+    "content",
+    "path"
+   ],
+   "pass": true,
+   "perturbations": [
+    "index_and_marker_together",
+    "message_ids_permuted",
+    "question_type",
+    "questions_answers_rubrics_gold",
+    "time_anchor"
+   ]
+  },
+  "1M:3": {
+   "fails": [],
+   "leak_clean": [],
+   "leak_injected_found": [
+    "content",
+    "path"
+   ],
+   "pass": true,
+   "perturbations": [
+    "index_and_marker_together",
+    "message_ids_permuted",
+    "question_type",
+    "questions_answers_rubrics_gold",
+    "time_anchor"
+   ]
+  },
+  "500K:15": {
+   "fails": [],
+   "leak_clean": [],
+   "leak_injected_found": [
+    "content",
+    "path"
+   ],
+   "pass": true,
+   "perturbations": [
+    "index_and_marker_together",
+    "message_ids_permuted",
+    "question_type",
+    "questions_answers_rubrics_gold",
+    "time_anchor"
+   ]
+  },
+  "500K:16": {
+   "fails": [],
+   "leak_clean": [],
+   "leak_injected_found": [
+    "content",
+    "path"
+   ],
+   "pass": true,
+   "perturbations": [
+    "index_and_marker_together",
+    "message_ids_permuted",
+    "question_type",
+    "questions_answers_rubrics_gold",
+    "time_anchor"
+   ]
+  }
+ },
+ "pass": true
+}

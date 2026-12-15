@@ -34,7 +34,7 @@ Client (CLI · MCP · HTTP)
 │  CLIENTS                                                               │
 │  ┌──────────────┐   ┌──────────────┐   ┌──────────────────────────┐    │
 │  │  CLI         │   │  MCP server  │   │  HTTP API                │    │
-│  │  26+ cmds    │   │  16 tools    │   │  /api/{health,search,    │    │
+│  │  26+ cmds    │   │  22 tools    │   │  /api/{health,search,    │    │
 │  │  dist/       │   │  nox_mem_*   │   │       answer,kg,...}     │    │
 │  │  index.js    │   │              │   │                          │    │
 │  └──────┬───────┘   └──────┬───────┘   └────────────┬─────────────┘    │
@@ -44,7 +44,7 @@ Client (CLI · MCP · HTTP)
                   ┌──────────▼──────────┐
                   │  nox-mem-api        │  Node.js + TypeScript
                   │  systemd unit       │  listens on :18802
-                  │  (single process)   │  reads OPENCLAW_WORKSPACE
+                  │  (serving process)  │  reads OPENCLAW_WORKSPACE
                   └──────────┬──────────┘
                              │
         ┌────────────────────┼─────────────────────────────┐
@@ -187,7 +187,7 @@ salience(d) = W_RECENCY    × recency_decay(last_seen_at)
 - `shadow` — salience is computed and exposed at `/api/health.salience` but does **not** affect rank. Every formula change ships here first.
 - `off` — bypass entirely (used for ablations).
 
-The shadow-mode discipline is non-negotiable: G7 (2026-05-20) showed isolated salience contributes Δ +0.5% nDCG on the 500-question entity-eval corpus — within noise. The signal becomes material on the larger 68k-chunk g5.db corpus, which is exactly why shadow → active gating exists. See `[[shadow-mode-for-ranking-changes]]`.
+The shadow-mode practice is meant to gate every formula change; in May 2026 it was bypassed for the salience and boost changes (report erratum v1.0.7, E20). G7 (2026-05-20) showed isolated salience contributes Δ +0.5% nDCG on the 500-question entity-eval corpus — within noise. The signal becomes material on the larger 68k-chunk g5.db corpus, which is exactly why shadow → active gating exists. See `[[shadow-mode-for-ranking-changes]]`.
 
 ---
 

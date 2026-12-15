@@ -1,0 +1,236 @@
+{
+  "power": {
+    "pairs_mcnemar": {
+      "p_disc=0.1": {
+        "delta=0.03": 870,
+        "delta=0.05": 312,
+        "delta=0.1": null,
+        "delta=0.15": null,
+        "delta=0.2": null
+      },
+      "p_disc=0.2": {
+        "delta=0.03": 1742,
+        "delta=0.05": 626,
+        "delta=0.1": 155,
+        "delta=0.15": 68,
+        "delta=0.2": null
+      },
+      "p_disc=0.3": {
+        "delta=0.03": 2614,
+        "delta=0.05": 940,
+        "delta=0.1": 234,
+        "delta=0.15": 103,
+        "delta=0.2": 57
+      },
+      "p_disc=0.45": {
+        "delta=0.03": 3923,
+        "delta=0.05": 1411,
+        "delta=0.1": 351,
+        "delta=0.15": 155,
+        "delta=0.2": 86
+      }
+    },
+    "pairs_noninferiority": {
+      "p_disc=0.05": {
+        "margin=0.02": 982,
+        "margin=0.05": 157,
+        "margin=0.1": 40
+      },
+      "p_disc=0.1": {
+        "margin=0.02": 1963,
+        "margin=0.05": 314,
+        "margin=0.1": 79
+      },
+      "p_disc=0.2": {
+        "margin=0.02": 3925,
+        "margin=0.05": 628,
+        "margin=0.1": 157
+      }
+    },
+    "tasks_mean_diff": {
+      "sd=0.3": {
+        "delta=0.05": 283,
+        "delta=0.1": 71,
+        "delta=0.15": 32,
+        "delta=0.2": 18
+      },
+      "sd=0.36": {
+        "delta=0.05": 407,
+        "delta=0.1": 102,
+        "delta=0.15": 46,
+        "delta=0.2": 26
+      },
+      "sd=0.45": {
+        "delta=0.05": 636,
+        "delta=0.1": 159,
+        "delta=0.15": 71,
+        "delta=0.2": 40
+      }
+    }
+  },
+  "skill_eval": {
+    "arms": {
+      "N": {
+        "graded_runs": 108,
+        "pass_rate": 0.0
+      },
+      "P+": {
+        "graded_runs": 36,
+        "pass_rate": 0.75
+      },
+      "S0": {
+        "graded_runs": 108,
+        "pass_rate": 0.065
+      },
+      "S1": {
+        "graded_runs": 107,
+        "pass_rate": 0.308
+      },
+      "T": {
+        "graded_runs": 107,
+        "pass_rate": 0.551
+      },
+      "T2": {
+        "graded_runs": 108,
+        "pass_rate": 0.528
+      }
+    },
+    "contrasts": {
+      "P+-S0": {
+        "discordant_share": 0.667,
+        "down": 0,
+        "mean_diff": 0.685,
+        "run_pairs": 36,
+        "sd_task_diff": 0.457,
+        "tasks": 36,
+        "up": 24
+      },
+      "P+-T2": {
+        "discordant_share": 0.361,
+        "down": 3,
+        "mean_diff": 0.222,
+        "run_pairs": 36,
+        "sd_task_diff": 0.485,
+        "tasks": 36,
+        "up": 10
+      },
+      "S1-S0": {
+        "discordant_share": 0.252,
+        "down": 0,
+        "mean_diff": 0.25,
+        "run_pairs": 107,
+        "sd_task_diff": 0.36,
+        "tasks": 36,
+        "up": 27
+      },
+      "T-S0": {
+        "discordant_share": 0.486,
+        "down": 0,
+        "mean_diff": 0.491,
+        "run_pairs": 107,
+        "sd_task_diff": 0.433,
+        "tasks": 36,
+        "up": 52
+      },
+      "T2-S0": {
+        "discordant_share": 0.463,
+        "down": 0,
+        "mean_diff": 0.463,
+        "run_pairs": 108,
+        "sd_task_diff": 0.453,
+        "tasks": 36,
+        "up": 50
+      },
+      "T2-S1": {
+        "discordant_share": 0.234,
+        "down": 1,
+        "mean_diff": 0.213,
+        "run_pairs": 107,
+        "sd_task_diff": 0.366,
+        "tasks": 36,
+        "up": 24
+      }
+    },
+    "cost": {
+      "S-main/SD": {
+        "notional_usd_mean": 0.096,
+        "notional_usd_sum": 17.31,
+        "runs": 180,
+        "wall_s_median": 12
+      },
+      "W-main/W0": {
+        "notional_usd_mean": 0.072,
+        "notional_usd_sum": 4.34,
+        "runs": 60,
+        "wall_s_median": 6
+      },
+      "W-main/WH": {
+        "notional_usd_mean": 0.09,
+        "notional_usd_sum": 5.43,
+        "runs": 60,
+        "wall_s_median": 10
+      },
+      "W-main/WN": {
+        "notional_usd_mean": 0.072,
+        "notional_usd_sum": 4.32,
+        "runs": 60,
+        "wall_s_median": 6
+      },
+      "W-main/WP": {
+        "notional_usd_mean": 0.075,
+        "notional_usd_sum": 4.52,
+        "runs": 60,
+        "wall_s_median": 7
+      },
+      "v1-N/N": {
+        "notional_usd_mean": 0.07,
+        "notional_usd_sum": 8.41,
+        "runs": 120,
+        "wall_s_median": 13
+      },
+      "v1-Pplus-fix52/P+": {
+        "notional_usd_mean": 0.106,
+        "notional_usd_sum": 4.26,
+        "runs": 40,
+        "wall_s_median": 15
+      },
+      "v1-T/T": {
+        "notional_usd_mean": 0.084,
+        "notional_usd_sum": 20.17,
+        "runs": 240,
+        "wall_s_median": 11
+      },
+      "v1-T2/T": {
+        "notional_usd_mean": 0.089,
+        "notional_usd_sum": 16.06,
+        "runs": 180,
+        "wall_s_median": 12
+      },
+      "v1-main/S0": {
+        "notional_usd_mean": 0.07,
+        "notional_usd_sum": 16.8,
+        "runs": 240,
+        "wall_s_median": 8
+      },
+      "v1-main/S1": {
+        "notional_usd_mean": 0.08,
+        "notional_usd_sum": 19.18,
+        "runs": 240,
+        "wall_s_median": 10
+      }
+    },
+    "n_tasks_kept": 36,
+    "variance": {
+      "S0": {
+        "between_task_var_of_means": 0.048,
+        "mean_within_task_var": 0.012,
+        "tasks_with_mixed_replicas": 2
+      },
+      "T2": {
+        "between_task_var_of_means": 0.212,
+        "mean_within_task_var": 0.037,
+        "tasks_with_mixed_replicas": 6
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+manifest_files=58371 restored_files=58371 verify_failed=0
+GATE Restore: PASS

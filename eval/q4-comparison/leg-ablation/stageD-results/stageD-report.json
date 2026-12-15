@@ -1,0 +1,4127 @@
+{
+ "ok": true,
+ "stage0_step1": {
+  "ok": true
+ },
+ "stage_d": {
+  "arms": {
+   "A0": {
+    "arm": "A0",
+    "means": {
+     "hit_session": 0.992,
+     "ndcg_native": 0.8898042819901045,
+     "ndcg_session": 0.9118524410740635,
+     "recall_session": 0.9605
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "D-all": {
+    "arm": "D-all",
+    "means": {
+     "hit_session": 0.992,
+     "ndcg_native": 0.8847971681629317,
+     "ndcg_session": 0.9118524410740635,
+     "recall_session": 0.9605
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "D1": {
+    "arm": "D1",
+    "means": {
+     "hit_session": 0.992,
+     "ndcg_native": 0.8898042819901045,
+     "ndcg_session": 0.9118524410740635,
+     "recall_session": 0.9605
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "D2": {
+    "arm": "D2",
+    "means": {
+     "hit_session": 0.992,
+     "ndcg_native": 0.8898042819901045,
+     "ndcg_session": 0.9118524410740635,
+     "recall_session": 0.9605
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "D3": {
+    "arm": "D3",
+    "means": {
+     "hit_session": 0.992,
+     "ndcg_native": 0.8898042819901045,
+     "ndcg_session": 0.9118524410740635,
+     "recall_session": 0.9605
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "D4": {
+    "arm": "D4",
+    "means": {
+     "hit_session": 0.992,
+     "ndcg_native": 0.8859284881392675,
+     "ndcg_session": 0.9118524410740635,
+     "recall_session": 0.9605
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "F1": {
+    "arm": "F1",
+    "means": {
+     "hit_session": 0.994,
+     "ndcg_native": 0.8506094097044915,
+     "ndcg_session": 0.8745395519017669,
+     "recall_session": 0.9806333333333334
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "F1xD-all": {
+    "arm": "F1xD-all",
+    "means": {
+     "hit_session": 0.994,
+     "ndcg_native": 0.8456106771983002,
+     "ndcg_session": 0.8745395519017669,
+     "recall_session": 0.9806333333333334
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "L-fts": {
+    "arm": "L-fts",
+    "means": {
+     "hit_session": 0.982,
+     "ndcg_native": 0.8522130619133228,
+     "ndcg_session": 0.8852724005630426,
+     "recall_session": 0.9459
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "L-fts-p": {
+    "arm": "L-fts-p",
+    "means": {
+     "hit_session": 0.982,
+     "ndcg_native": 0.851776342371946,
+     "ndcg_session": 0.8769985065326739,
+     "recall_session": 0.9459
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "L-raw": {
+    "arm": "L-raw",
+    "means": {
+     "hit_session": 0.996,
+     "ndcg_native": 0.9140136927681406,
+     "ndcg_session": 0.9483081353879492,
+     "recall_session": 0.9915
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "L-sem": {
+    "arm": "L-sem",
+    "means": {
+     "hit_session": 0.996,
+     "ndcg_native": 0.9140136927681406,
+     "ndcg_session": 0.9483081353879492,
+     "recall_session": 0.9915
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "L-sem-p": {
+    "arm": "L-sem-p",
+    "means": {
+     "hit_session": 0.996,
+     "ndcg_native": 0.8521850717555958,
+     "ndcg_session": 0.8760742245539221,
+     "recall_session": 0.9925
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "NEG": {
+    "arm": "NEG",
+    "means": {
+     "hit_session": 0.992,
+     "ndcg_native": 0.8898042819901045,
+     "ndcg_session": 0.9118524410740635,
+     "recall_session": 0.9605
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "R-k10": {
+    "arm": "R-k10",
+    "means": {
+     "hit_session": 0.998,
+     "ndcg_native": 0.9189742781575221,
+     "ndcg_session": 0.9436977795206533,
+     "recall_session": 0.9838666666666667
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "R-w2": {
+    "arm": "R-w2",
+    "means": {
+     "hit_session": 0.996,
+     "ndcg_native": 0.8852131360290737,
+     "ndcg_session": 0.9123765236826733,
+     "recall_session": 0.9806333333333335
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   }
+  },
+  "displacement": {
+   "A0": {
+    "gold_sessions": 948,
+    "gold_sessions_whose_rank_changed_at": {},
+    "outside_top10_final": 51,
+    "step_where_it_left_top10": {
+     "fusion": 46,
+     "legs_both": 5
+    }
+   },
+   "D-all": {
+    "gold_sessions": 948,
+    "gold_sessions_whose_rank_changed_at": {},
+    "outside_top10_final": 51,
+    "step_where_it_left_top10": {
+     "fusion": 46,
+     "legs_both": 5
+    }
+   },
+   "D1": {
+    "gold_sessions": 948,
+    "gold_sessions_whose_rank_changed_at": {},
+    "outside_top10_final": 51,
+    "step_where_it_left_top10": {
+     "fusion": 46,
+     "legs_both": 5
+    }
+   },
+   "D2": {
+    "gold_sessions": 948,
+    "gold_sessions_whose_rank_changed_at": {},
+    "outside_top10_final": 51,
+    "step_where_it_left_top10": {
+     "fusion": 46,
+     "legs_both": 5
+    }
+   },
+   "D3": {
+    "gold_sessions": 948,
+    "gold_sessions_whose_rank_changed_at": {},
+    "outside_top10_final": 51,
+    "step_where_it_left_top10": {
+     "fusion": 46,
+     "legs_both": 5
+    }
+   },
+   "D4": {
+    "gold_sessions": 948,
+    "gold_sessions_whose_rank_changed_at": {},
+    "outside_top10_final": 51,
+    "step_where_it_left_top10": {
+     "fusion": 46,
+     "legs_both": 5
+    }
+   },
+   "F1": {
+    "gold_sessions": 948,
+    "gold_sessions_whose_rank_changed_at": {},
+    "outside_top10_final": 24,
+    "step_where_it_left_top10": {
+     "fusion": 20,
+     "legs_both": 4
+    }
+   },
+   "F1xD-all": {
+    "gold_sessions": 948,
+    "gold_sessions_whose_rank_changed_at": {},
+    "outside_top10_final": 24,
+    "step_where_it_left_top10": {
+     "fusion": 20,
+     "legs_both": 4
+    }
+   },
+   "NEG": {
+    "gold_sessions": 948,
+    "gold_sessions_whose_rank_changed_at": {},
+    "outside_top10_final": 51,
+    "step_where_it_left_top10": {
+     "fusion": 46,
+     "legs_both": 5
+    }
+   }
+  },
+  "interaction_F1xD-all": {
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "computed": true,
+   "diff": 0.0,
+   "direction": "no difference shown",
+   "n": 500,
+   "paired_sd": 0.0,
+   "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+  },
+  "n_questions": 500,
+  "parity_pass": true,
+  "position_vs_references": {
+   "A0|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "A0|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "A0|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "A0|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "D-all|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "D-all|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "D-all|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "D-all|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "D1|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "D1|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "D1|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "D1|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "D2|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "D2|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "D2|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "D2|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "D3|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "D3|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "D3|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "D3|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "D4|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "D4|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "D4|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "D4|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "F1xD-all|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.04308146021122048,
+      -0.007077512852664901
+     ],
+     "computed": true,
+     "diff": -0.025117111021206222,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.2087889814692211,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "F1xD-all|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.06855200513218773,
+      -0.03552268076964086
+     ],
+     "computed": true,
+     "diff": -0.052315645566447744,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.19021421508843472,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "F1xD-all|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.10234357196479701,
+      -0.07135625610700018
+     ],
+     "computed": true,
+     "diff": -0.08668759600121421,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.17933280758209028,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "F1xD-all|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "F1|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.04308146021122048,
+      -0.007077512852664901
+     ],
+     "computed": true,
+     "diff": -0.025117111021206222,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.2087889814692211,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "F1|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.06855200513218773,
+      -0.03552268076964086
+     ],
+     "computed": true,
+     "diff": -0.052315645566447744,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.19021421508843472,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "F1|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.10234357196479701,
+      -0.07135625610700018
+     ],
+     "computed": true,
+     "diff": -0.08668759600121421,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.17933280758209028,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "F1|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "L-fts-p|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.0486409814504798,
+      -0.02163444328963762
+     ],
+     "computed": true,
+     "diff": -0.03485393454138962,
+     "direction": "lower",
+     "mean_a": 0.8769985065326739,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1541398725043534,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.03304304385116416,
+      -0.012550145026873152
+     ],
+     "computed": true,
+     "diff": -0.022658156390299278,
+     "direction": "lower",
+     "mean_a": 0.8769985065326739,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.1172899986607097,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "L-fts-p|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.0486409814504798,
+      -0.02163444328963762
+     ],
+     "computed": true,
+     "diff": -0.03485393454138962,
+     "direction": "lower",
+     "mean_a": 0.8769985065326739,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1541398725043534,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.062485032980452215,
+      -0.0380181302872403
+     ],
+     "computed": true,
+     "diff": -0.0498566909355408,
+     "direction": "lower",
+     "mean_a": 0.8769985065326739,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.1416488635723319,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "L-fts-p|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.0486409814504798,
+      -0.02163444328963762
+     ],
+     "computed": true,
+     "diff": -0.03485393454138962,
+     "direction": "lower",
+     "mean_a": 0.8769985065326739,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1541398725043534,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.10207372434189699,
+      -0.06730998772877907
+     ],
+     "computed": true,
+     "diff": -0.08422864137030729,
+     "direction": "lower",
+     "mean_a": 0.8769985065326739,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.19868025797730066,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "L-fts-p|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.0486409814504798,
+      -0.02163444328963762
+     ],
+     "computed": true,
+     "diff": -0.03485393454138962,
+     "direction": "lower",
+     "mean_a": 0.8769985065326739,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1541398725043534,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.0486409814504798,
+      -0.02163444328963762
+     ],
+     "computed": true,
+     "diff": -0.03485393454138962,
+     "direction": "lower",
+     "mean_a": 0.8769985065326739,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1541398725043534,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "L-fts|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.041467730434682645,
+      -0.012079984599145471
+     ],
+     "computed": true,
+     "diff": -0.02658004051102109,
+     "direction": "lower",
+     "mean_a": 0.8852724005630426,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.16762885851952916,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.023596845763719808,
+      -0.005541763495647386
+     ],
+     "computed": true,
+     "diff": -0.014384262359930752,
+     "direction": "lower",
+     "mean_a": 0.8852724005630426,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.10202245883696777,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "L-fts|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.041467730434682645,
+      -0.012079984599145471
+     ],
+     "computed": true,
+     "diff": -0.02658004051102109,
+     "direction": "lower",
+     "mean_a": 0.8852724005630426,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.16762885851952916,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.05350557928441755,
+      -0.030170151429949797
+     ],
+     "computed": true,
+     "diff": -0.041582796905172276,
+     "direction": "lower",
+     "mean_a": 0.8852724005630426,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.13500846743666556,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "L-fts|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.041467730434682645,
+      -0.012079984599145471
+     ],
+     "computed": true,
+     "diff": -0.02658004051102109,
+     "direction": "lower",
+     "mean_a": 0.8852724005630426,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.16762885851952916,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.09357484516777495,
+      -0.05920372734069313
+     ],
+     "computed": true,
+     "diff": -0.07595474733993875,
+     "direction": "lower",
+     "mean_a": 0.8852724005630426,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.1954232388225292,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "L-fts|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.041467730434682645,
+      -0.012079984599145471
+     ],
+     "computed": true,
+     "diff": -0.02658004051102109,
+     "direction": "lower",
+     "mean_a": 0.8852724005630426,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.16762885851952916,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.041467730434682645,
+      -0.012079984599145471
+     ],
+     "computed": true,
+     "diff": -0.02658004051102109,
+     "direction": "lower",
+     "mean_a": 0.8852724005630426,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.16762885851952916,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "L-raw|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      0.03219359640220192,
+      0.06533361619544656
+     ],
+     "computed": true,
+     "diff": 0.04865147246497621,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.1911851597586818,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "L-raw|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      0.005744590109683824,
+      0.03757282437308457
+     ],
+     "computed": true,
+     "diff": 0.021452937919734686,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.18255065365880718,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "L-raw|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.022457303232888557,
+      -0.0035912317873264482
+     ],
+     "computed": true,
+     "diff": -0.012919012515031799,
+     "direction": "lower",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.10864315563153903,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "L-raw|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "L-sem-p|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.052934795397925165,
+      -0.01858629121019198
+     ],
+     "computed": true,
+     "diff": -0.03577821652014129,
+     "direction": "lower",
+     "mean_a": 0.8760742245539221,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1969741956859624,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.04472535743616357,
+      -0.002241538387051528
+     ],
+     "computed": true,
+     "diff": -0.023582438369050947,
+     "direction": "lower",
+     "mean_a": 0.8760742245539221,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.2442659658628815,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "L-sem-p|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.052934795397925165,
+      -0.01858629121019198
+     ],
+     "computed": true,
+     "diff": -0.03577821652014129,
+     "direction": "lower",
+     "mean_a": 0.8760742245539221,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1969741956859624,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.07049124902197464,
+      -0.03031124677533284
+     ],
+     "computed": true,
+     "diff": -0.05078097291429247,
+     "direction": "lower",
+     "mean_a": 0.8760742245539221,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.2294889260689489,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "L-sem-p|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.052934795397925165,
+      -0.01858629121019198
+     ],
+     "computed": true,
+     "diff": -0.03577821652014129,
+     "direction": "lower",
+     "mean_a": 0.8760742245539221,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1969741956859624,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.1000821019527456,
+      -0.07032326478057825
+     ],
+     "computed": true,
+     "diff": -0.08515292334905895,
+     "direction": "lower",
+     "mean_a": 0.8760742245539221,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.17153262940729969,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "L-sem-p|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.052934795397925165,
+      -0.01858629121019198
+     ],
+     "computed": true,
+     "diff": -0.03577821652014129,
+     "direction": "lower",
+     "mean_a": 0.8760742245539221,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1969741956859624,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.052934795397925165,
+      -0.01858629121019198
+     ],
+     "computed": true,
+     "diff": -0.03577821652014129,
+     "direction": "lower",
+     "mean_a": 0.8760742245539221,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1969741956859624,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "L-sem|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      0.03219359640220192,
+      0.06533361619544656
+     ],
+     "computed": true,
+     "diff": 0.04865147246497621,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.1911851597586818,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "L-sem|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      0.005744590109683824,
+      0.03757282437308457
+     ],
+     "computed": true,
+     "diff": 0.021452937919734686,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.18255065365880718,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "L-sem|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.022457303232888557,
+      -0.0035912317873264482
+     ],
+     "computed": true,
+     "diff": -0.012919012515031799,
+     "direction": "lower",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.10864315563153903,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "L-sem|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "R-k10|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.023516328543002573,
+      0.040965581981850276
+     ],
+     "computed": true,
+     "diff": 0.0318453384465898,
+     "direction": "higher",
+     "mean_a": 0.9436977795206533,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09819678945205747,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      0.03150797261829926,
+      0.05702210519451632
+     ],
+     "computed": true,
+     "diff": 0.04404111659768013,
+     "direction": "higher",
+     "mean_a": 0.9436977795206533,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.14581244675541236,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "R-k10|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      0.023516328543002573,
+      0.040965581981850276
+     ],
+     "computed": true,
+     "diff": 0.0318453384465898,
+     "direction": "higher",
+     "mean_a": 0.9436977795206533,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09819678945205747,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      0.005445319502802995,
+      0.028919918825644673
+     ],
+     "computed": true,
+     "diff": 0.01684258205243862,
+     "direction": "higher",
+     "mean_a": 0.9436977795206533,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.13597460244591514,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "R-k10|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      0.023516328543002573,
+      0.040965581981850276
+     ],
+     "computed": true,
+     "diff": 0.0318453384465898,
+     "direction": "higher",
+     "mean_a": 0.9436977795206533,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09819678945205747,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      -0.02846536003704607,
+      -0.006231420020941404
+     ],
+     "computed": true,
+     "diff": -0.017529368382327864,
+     "direction": "lower",
+     "mean_a": 0.9436977795206533,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.12642656032739652,
+     "practical": "below practical importance"
+    },
+    "n": 500
+   },
+   "R-k10|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      0.023516328543002573,
+      0.040965581981850276
+     ],
+     "computed": true,
+     "diff": 0.0318453384465898,
+     "direction": "higher",
+     "mean_a": 0.9436977795206533,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09819678945205747,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "X-R": {
+     "ci95": [
+      0.023516328543002573,
+      0.040965581981850276
+     ],
+     "computed": true,
+     "diff": 0.0318453384465898,
+     "direction": "higher",
+     "mean_a": 0.9436977795206533,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09819678945205747,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n": 500
+   },
+   "R-w2|B-sess": {
+    "A0-R": {
+     "ci95": [
+      -0.001931566336176173,
+      0.02679972262664111
+     ],
+     "computed": true,
+     "diff": 0.012195778151090336,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.16495512646275248,
+     "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.007782394447599734,
+      0.008949950333121058
+     ],
+     "computed": true,
+     "diff": 0.0005240826086098518,
+     "direction": "no difference shown",
+     "mean_a": 0.9123765236826733,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09747628186822475,
+     "practical": "interval [-0.0078, 0.0089] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.0033558161413308795,
+      0.028972428833963722
+     ],
+     "computed": true,
+     "diff": 0.01271986075970019,
+     "direction": "no difference shown",
+     "mean_a": 0.9123765236826733,
+     "mean_b": 0.8996566629229732,
+     "n": 500,
+     "paired_sd": 0.18809317269886816,
+     "practical": "interval [-0.0034, 0.0290] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "R-w2|M0": {
+    "A0-R": {
+     "ci95": [
+      -0.028829308304033106,
+      -0.001296740399852012
+     ],
+     "computed": true,
+     "diff": -0.01500275639415118,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.15715787221234537,
+     "practical": "below practical importance"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.007782394447599734,
+      0.008949950333121058
+     ],
+     "computed": true,
+     "diff": 0.0005240826086098518,
+     "direction": "no difference shown",
+     "mean_a": 0.9123765236826733,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09747628186822475,
+     "practical": "interval [-0.0078, 0.0089] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.029610484931465852,
+      0.0011768442379990814
+     ],
+     "computed": true,
+     "diff": -0.014478673785541327,
+     "direction": "no difference shown",
+     "mean_a": 0.9123765236826733,
+     "mean_b": 0.9268551974682145,
+     "n": 500,
+     "paired_sd": 0.17839763870255898,
+     "practical": "interval [-0.0296, 0.0012] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   },
+   "R-w2|M0-off": {
+    "A0-R": {
+     "ci95": [
+      -0.06434187436501568,
+      -0.03453449443578888
+     ],
+     "computed": true,
+     "diff": -0.04937470682891767,
+     "direction": "lower",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.16925721312755132,
+     "practical": "practically important"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.007782394447599734,
+      0.008949950333121058
+     ],
+     "computed": true,
+     "diff": 0.0005240826086098518,
+     "direction": "no difference shown",
+     "mean_a": 0.9123765236826733,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09747628186822475,
+     "practical": "interval [-0.0078, 0.0089] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.0622988103016429,
+      -0.03555497348269288
+     ],
+     "computed": true,
+     "diff": -0.048850624220307816,
+     "direction": "lower",
+     "mean_a": 0.9123765236826733,
+     "mean_b": 0.9612271479029811,
+     "n": 500,
+     "paired_sd": 0.1532068853661021,
+     "practical": "practically important"
+    },
+    "n": 500
+   },
+   "R-w2|N-3.11.3": {
+    "A0-R": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-A0": {
+     "ci95": [
+      -0.007782394447599734,
+      0.008949950333121058
+     ],
+     "computed": true,
+     "diff": 0.0005240826086098518,
+     "direction": "no difference shown",
+     "mean_a": 0.9123765236826733,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09747628186822475,
+     "practical": "interval [-0.0078, 0.0089] relative to \u00b10.03: no equivalence claimed"
+    },
+    "X-R": {
+     "ci95": [
+      -0.007782394447599734,
+      0.008949950333121058
+     ],
+     "computed": true,
+     "diff": 0.0005240826086098518,
+     "direction": "no difference shown",
+     "mean_a": 0.9123765236826733,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09747628186822475,
+     "practical": "interval [-0.0078, 0.0089] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n": 500
+   }
+  },
+  "references": {
+   "B-sess": {
+    "arm": "B-sess",
+    "means": {
+     "hit_session": 0.99,
+     "ndcg_native": 0.8996566629229732,
+     "ndcg_session": 0.8996566629229732,
+     "recall_session": 0.9519
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "M0": {
+    "arm": "M0",
+    "means": {
+     "hit_session": 0.99,
+     "ndcg_native": 0.8782994899337422,
+     "ndcg_session": 0.9268551974682145,
+     "recall_session": 0.9598666666666666
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "M0-off": {
+    "arm": "M0-off",
+    "means": {
+     "hit_session": 0.998,
+     "ndcg_native": 0.9067419989210023,
+     "ndcg_session": 0.9612271479029811,
+     "recall_session": 0.9908333333333332
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "N-3.11.3": {
+    "arm": "N-3.11.3",
+    "means": {
+     "hit_session": 0.992,
+     "ndcg_native": 0.8898042819901045,
+     "ndcg_session": 0.9118524410740635,
+     "recall_session": 0.9605
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   }
+  },
+  "stability": {
+   "arms": [
+    "A0",
+    "F1",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D-all",
+    "F1xD-all",
+    "L-sem",
+    "L-fts",
+    "L-sem-p",
+    "L-fts-p",
+    "L-raw",
+    "R-w2",
+    "R-k10"
+   ],
+   "computable": true,
+   "n_families": 471,
+   "n_questions": 500,
+   "resamples": 10000,
+   "seed": 42,
+   "share": {
+    "A0": 0.0,
+    "D-all": 0.0,
+    "D1": 0.0,
+    "D2": 0.0,
+    "D3": 0.0,
+    "D4": 0.0,
+    "F1": 0.0,
+    "F1xD-all": 0.0,
+    "L-fts": 0.0,
+    "L-fts-p": 0.0,
+    "L-raw": 0.3967,
+    "L-sem": 0.3967,
+    "L-sem-p": 0.0,
+    "R-k10": 0.2066,
+    "R-w2": 0.0
+   }
+  },
+  "vs_A0": {
+   "D-all": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.992,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.006459174551160362,
+       -0.0036500419564321866
+      ],
+      "computed": true,
+      "diff": -0.0050071138271727145,
+      "direction": "lower",
+      "mean_a": 0.8847971681629317,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.01602783310440016,
+      "practical": "below practical importance"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9118524410740635,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9605,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n_complete_pairs": 500
+   },
+   "D1": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.992,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.8898042819901045,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9118524410740635,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9605,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n_complete_pairs": 500
+   },
+   "D2": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.992,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.8898042819901045,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9118524410740635,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9605,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n_complete_pairs": 500
+   },
+   "D3": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.992,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.8898042819901045,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9118524410740635,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9605,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n_complete_pairs": 500
+   },
+   "D4": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.992,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.004981124846316922,
+       -0.0028967396577678542
+      ],
+      "computed": true,
+      "diff": -0.003875793850836857,
+      "direction": "lower",
+      "mean_a": 0.8859284881392675,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.012008676603992088,
+      "practical": "below practical importance"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9118524410740635,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9605,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n_complete_pairs": 500
+   },
+   "F1": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       -0.004,
+       0.008
+      ],
+      "computed": true,
+      "diff": 0.002,
+      "direction": "no difference shown",
+      "mean_a": 0.994,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.07751139291784227,
+      "practical": "interval [-0.0040, 0.0080] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.050331957284285224,
+       -0.02787019154715298
+      ],
+      "computed": true,
+      "diff": -0.03919487228561287,
+      "direction": "lower",
+      "mean_a": 0.8506094097044915,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.1289990780686401,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.04922874660935249,
+       -0.025471076380652623
+      ],
+      "computed": true,
+      "diff": -0.03731288917229657,
+      "direction": "lower",
+      "mean_a": 0.8745395519017669,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.13480907014916774,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       0.010833333333333335,
+       0.0303
+      ],
+      "computed": true,
+      "diff": 0.020133333333333333,
+      "direction": "higher",
+      "mean_a": 0.9806333333333334,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.11090699131002917,
+      "practical": "a difference, of uncertain practical importance"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n_complete_pairs": 500
+   },
+   "F1xD-all": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       -0.004,
+       0.008
+      ],
+      "computed": true,
+      "diff": 0.002,
+      "direction": "no difference shown",
+      "mean_a": 0.994,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.07751139291784227,
+      "practical": "interval [-0.0040, 0.0080] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.055435519049695056,
+       -0.03278989081058153
+      ],
+      "computed": true,
+      "diff": -0.044193604791804335,
+      "direction": "lower",
+      "mean_a": 0.8456106771983002,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.12925362110540667,
+      "practical": "practically important"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.04922874660935249,
+       -0.025471076380652623
+      ],
+      "computed": true,
+      "diff": -0.03731288917229657,
+      "direction": "lower",
+      "mean_a": 0.8745395519017669,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.13480907014916774,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       0.010833333333333335,
+       0.0303
+      ],
+      "computed": true,
+      "diff": 0.020133333333333333,
+      "direction": "higher",
+      "mean_a": 0.9806333333333334,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.11090699131002917,
+      "practical": "a difference, of uncertain practical importance"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      -0.04922874660935249,
+      -0.025471076380652623
+     ],
+     "computed": true,
+     "diff": -0.03731288917229657,
+     "direction": "lower",
+     "mean_a": 0.8745395519017669,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.13480907014916774,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n_complete_pairs": 500
+   },
+   "L-fts": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       -0.02,
+       0.0
+      ],
+      "computed": true,
+      "diff": -0.01,
+      "direction": "no difference shown",
+      "mean_a": 0.982,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.11801633662939569,
+      "practical": "interval [-0.0200, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.0535674610537864,
+       -0.022207015865303204
+      ],
+      "computed": true,
+      "diff": -0.03759122007678164,
+      "direction": "lower",
+      "mean_a": 0.8522130619133228,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.17824477727909724,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.041467730434682645,
+       -0.012079984599145471
+      ],
+      "computed": true,
+      "diff": -0.02658004051102109,
+      "direction": "lower",
+      "mean_a": 0.8852724005630426,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.16762885851952916,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.023399999999999997,
+       -0.006033333333333333
+      ],
+      "computed": true,
+      "diff": -0.014600000000000002,
+      "direction": "lower",
+      "mean_a": 0.9459,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.09864454336818167,
+      "practical": "below practical importance"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      -0.041467730434682645,
+      -0.012079984599145471
+     ],
+     "computed": true,
+     "diff": -0.02658004051102109,
+     "direction": "lower",
+     "mean_a": 0.8852724005630426,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.16762885851952916,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n_complete_pairs": 500
+   },
+   "L-fts-p": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       -0.02,
+       0.0
+      ],
+      "computed": true,
+      "diff": -0.01,
+      "direction": "no difference shown",
+      "mean_a": 0.982,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.11801633662939569,
+      "practical": "interval [-0.0200, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.052838248065987914,
+       -0.02395661266361408
+      ],
+      "computed": true,
+      "diff": -0.03802793961815836,
+      "direction": "lower",
+      "mean_a": 0.851776342371946,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.1630578513587962,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.0486409814504798,
+       -0.02163444328963762
+      ],
+      "computed": true,
+      "diff": -0.03485393454138962,
+      "direction": "lower",
+      "mean_a": 0.8769985065326739,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.1541398725043534,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.023399999999999997,
+       -0.006033333333333333
+      ],
+      "computed": true,
+      "diff": -0.014600000000000002,
+      "direction": "lower",
+      "mean_a": 0.9459,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.09864454336818167,
+      "practical": "below practical importance"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      -0.0486409814504798,
+      -0.02163444328963762
+     ],
+     "computed": true,
+     "diff": -0.03485393454138962,
+     "direction": "lower",
+     "mean_a": 0.8769985065326739,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1541398725043534,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n_complete_pairs": 500
+   },
+   "L-raw": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       -0.004,
+       0.012
+      ],
+      "computed": true,
+      "diff": 0.004,
+      "direction": "no difference shown",
+      "mean_a": 0.996,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.08944271909999159,
+      "practical": "interval [-0.0040, 0.0120] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.00922390332415363,
+       0.03932527674111695
+      ],
+      "computed": true,
+      "diff": 0.02420941077803605,
+      "direction": "higher",
+      "mean_a": 0.9140136927681406,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.17322893208330645,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.02218574113840613,
+       0.050958671445310535
+      ],
+      "computed": true,
+      "diff": 0.036455694313885866,
+      "direction": "higher",
+      "mean_a": 0.9483081353879492,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.1655132806349139,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       0.019432500000000002,
+       0.04346666666666667
+      ],
+      "computed": true,
+      "diff": 0.031,
+      "direction": "higher",
+      "mean_a": 0.9915,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.13773261734642062,
+      "practical": "a difference, of uncertain practical importance"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n_complete_pairs": 500
+   },
+   "L-sem": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       -0.004,
+       0.012
+      ],
+      "computed": true,
+      "diff": 0.004,
+      "direction": "no difference shown",
+      "mean_a": 0.996,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.08944271909999159,
+      "practical": "interval [-0.0040, 0.0120] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.00922390332415363,
+       0.03932527674111695
+      ],
+      "computed": true,
+      "diff": 0.02420941077803605,
+      "direction": "higher",
+      "mean_a": 0.9140136927681406,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.17322893208330645,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.02218574113840613,
+       0.050958671445310535
+      ],
+      "computed": true,
+      "diff": 0.036455694313885866,
+      "direction": "higher",
+      "mean_a": 0.9483081353879492,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.1655132806349139,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       0.019432500000000002,
+       0.04346666666666667
+      ],
+      "computed": true,
+      "diff": 0.031,
+      "direction": "higher",
+      "mean_a": 0.9915,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.13773261734642062,
+      "practical": "a difference, of uncertain practical importance"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      0.02218574113840613,
+      0.050958671445310535
+     ],
+     "computed": true,
+     "diff": 0.036455694313885866,
+     "direction": "higher",
+     "mean_a": 0.9483081353879492,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1655132806349139,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n_complete_pairs": 500
+   },
+   "L-sem-p": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       -0.004,
+       0.012
+      ],
+      "computed": true,
+      "diff": 0.004,
+      "direction": "no difference shown",
+      "mean_a": 0.996,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.08944271909999159,
+      "practical": "interval [-0.0040, 0.0120] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.05475914389921285,
+       -0.020380498736258728
+      ],
+      "computed": true,
+      "diff": -0.037619210234508586,
+      "direction": "lower",
+      "mean_a": 0.8521850717555958,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.19746810890920796,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.052934795397925165,
+       -0.01858629121019198
+      ],
+      "computed": true,
+      "diff": -0.03577821652014129,
+      "direction": "lower",
+      "mean_a": 0.8760742245539221,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.1969741956859624,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       0.020233333333333336,
+       0.04466749999999999
+      ],
+      "computed": true,
+      "diff": 0.032,
+      "direction": "higher",
+      "mean_a": 0.9925,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.13931313517611515,
+      "practical": "a difference, of uncertain practical importance"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      -0.052934795397925165,
+      -0.01858629121019198
+     ],
+     "computed": true,
+     "diff": -0.03577821652014129,
+     "direction": "lower",
+     "mean_a": 0.8760742245539221,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.1969741956859624,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n_complete_pairs": 500
+   },
+   "NEG": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.992,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.8898042819901045,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9118524410740635,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "mean_a": 0.9605,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      0.0,
+      0.0
+     ],
+     "computed": true,
+     "diff": 0.0,
+     "direction": "no difference shown",
+     "mean_a": 0.9118524410740635,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.0,
+     "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n_complete_pairs": 500
+   },
+   "R-k10": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.014
+      ],
+      "computed": true,
+      "diff": 0.006,
+      "direction": "no difference shown",
+      "mean_a": 0.998,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.07730428127734981,
+      "practical": "interval [0.0000, 0.0140] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.02115086994373727,
+       0.03780581342637048
+      ],
+      "computed": true,
+      "diff": 0.029169996167417642,
+      "direction": "higher",
+      "mean_a": 0.9189742781575221,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.09522891653914316,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.023516328543002573,
+       0.040965581981850276
+      ],
+      "computed": true,
+      "diff": 0.0318453384465898,
+      "direction": "higher",
+      "mean_a": 0.9436977795206533,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.09819678945205747,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       0.013965833333333334,
+       0.03383333333333333
+      ],
+      "computed": true,
+      "diff": 0.023366666666666668,
+      "direction": "higher",
+      "mean_a": 0.9838666666666667,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.11600441391643766,
+      "practical": "a difference, of uncertain practical importance"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      0.023516328543002573,
+      0.040965581981850276
+     ],
+     "computed": true,
+     "diff": 0.0318453384465898,
+     "direction": "higher",
+     "mean_a": 0.9436977795206533,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09819678945205747,
+     "practical": "a difference, of uncertain practical importance"
+    },
+    "n_complete_pairs": 500
+   },
+   "R-w2": {
+    "all_executed": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.01
+      ],
+      "computed": true,
+      "diff": 0.004,
+      "direction": "no difference shown",
+      "mean_a": 0.996,
+      "mean_b": 0.992,
+      "n": 500,
+      "paired_sd": 0.06318214912406725,
+      "practical": "interval [0.0000, 0.0100] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.012538652557309854,
+       0.0034276491180256488
+      ],
+      "computed": true,
+      "diff": -0.0045911459610307155,
+      "direction": "no difference shown",
+      "mean_a": 0.8852131360290737,
+      "mean_b": 0.8898042819901045,
+      "n": 500,
+      "paired_sd": 0.09316014110599047,
+      "practical": "interval [-0.0125, 0.0034] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.007782394447599734,
+       0.008949950333121058
+      ],
+      "computed": true,
+      "diff": 0.0005240826086098518,
+      "direction": "no difference shown",
+      "mean_a": 0.9123765236826733,
+      "mean_b": 0.9118524410740635,
+      "n": 500,
+      "paired_sd": 0.09747628186822475,
+      "practical": "interval [-0.0078, 0.0089] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0116325,
+       0.02956666666666667
+      ],
+      "computed": true,
+      "diff": 0.020133333333333333,
+      "direction": "higher",
+      "mean_a": 0.9806333333333335,
+      "mean_b": 0.9605,
+      "n": 500,
+      "paired_sd": 0.10300097389573148,
+      "practical": "below practical importance"
+     }
+    },
+    "complete_pairs_ndcg_session": {
+     "ci95": [
+      -0.007782394447599734,
+      0.008949950333121058
+     ],
+     "computed": true,
+     "diff": 0.0005240826086098518,
+     "direction": "no difference shown",
+     "mean_a": 0.9123765236826733,
+     "mean_b": 0.9118524410740635,
+     "n": 500,
+     "paired_sd": 0.09747628186822475,
+     "practical": "interval [-0.0078, 0.0089] relative to \u00b10.03: no equivalence claimed"
+    },
+    "n_complete_pairs": 500
+   }
+  }
+ }
+}

@@ -11,20 +11,19 @@ The Q/A/P pivot (D40, 2026-05-17) reorganizes all roadmap work into three strate
 
 ## Quality (Q) — Numbers #1
 
-The primary differentiator is retrieval quality. Every ranking change ships in shadow mode for ≥7 days before it affects real queries.
+The primary differentiator is retrieval quality. Ranking changes are meant to ship in shadow mode for ≥7 days before they affect real queries; in May 2026 that practice was bypassed for the salience and boost changes (erratum v1.0.7, E20).
 
 | Sprint | Description | Status |
 |---|---|---|
-| Q1 | LoCoMo benchmark harness | Scaffold ready |
-| Q2 | LongMemEval harness | Scaffold ready |
+| Q1 | LoCoMo benchmark harness | Harness in repository |
+| Q2 | LongMemEval harness | Harness in repository; LongMemEval_S study pre-registered and run; results in [`eval/q4-comparison/lme-s/RESULTS.md`](https://github.com/totobusnello/memoria-nox/blob/main/eval/q4-comparison/lme-s/RESULTS.md) |
 | Q3 | Latency benchmark (p50/p95/p99) | Active |
-| Q4 | Public COMPARISON matrix | Framework live |
+| Q4 | Public COMPARISON matrix | Historical; cross-system claims superseded by erratum v1.0.7 |
 
-Key numbers (live corpus):
-- **69,298 chunks** ingested
-- **15,646 entities / 21,533 relations** in knowledge graph
-- **Monthly OPEX < $11**
-- **E14 retrieval improvement:** +1.92pp nDCG, zero regression
+Key facts (reference deployment):
+- **Monthly OPEX < $11** (March–May 2026)
+- Corpus and knowledge-graph counts change over time; the README gives dated figures.
+- Retrieval numbers: see the README (*Where the numbers stand*), which follows erratum v1.0.7.
 
 ## Autonomy (A) — Your data, your provider
 
@@ -65,6 +64,6 @@ Research track exploring ideas before committing them to product.
 
 ## GTM Phase 2
 
-Gated behind Q4 COMPARISON win. The README hero upgrade and public positioning flip only activate after standardized benchmarks confirm superiority over memanto, agentmemory, and gbrain.
+Not active. The earlier plan tied the public positioning change to a favourable Q4 COMPARISON result. Erratum v1.0.7 withdrew the head-to-head claims against Mem0, and no comparison against memanto, agentmemory or gbrain is published, so positioning stays conservative.
 
 See [Competitive Positioning](/memoria-nox/strategy/competitive-positioning) for the Six Gaps analysis.

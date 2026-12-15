@@ -1,0 +1,4785 @@
+{
+ "ok": true,
+ "stage0_step1": {
+  "ok": true
+ },
+ "u1": {
+  "arms": {
+   "U1-D4": {
+    "arm": "U1-D4",
+    "means": {
+     "hit_session": 0.734,
+     "ndcg_native": 0.6549698008551706,
+     "ndcg_session": 0.6920838560396739,
+     "recall_session": 0.7104666666666667
+    },
+    "n_executed": 500,
+    "states": {
+     "technical_failure": 128,
+     "valid": 372
+    }
+   },
+   "U1-hyb": {
+    "arm": "U1-hyb",
+    "means": {
+     "hit_session": 0.734,
+     "ndcg_native": 0.6549698008551706,
+     "ndcg_session": 0.6920838560396739,
+     "recall_session": 0.7104666666666667
+    },
+    "n_executed": 500,
+    "states": {
+     "technical_failure": 128,
+     "valid": 372
+    }
+   },
+   "U1-raw": {
+    "arm": "U1-raw",
+    "means": {
+     "hit_session": 1.0,
+     "ndcg_native": 0.9130692118589886,
+     "ndcg_session": 0.9634347122855895,
+     "recall_session": 0.9943333333333333
+    },
+    "n_executed": 500,
+    "states": {
+     "valid": 500
+    }
+   },
+   "U1-sem": {
+    "arm": "U1-sem",
+    "means": {
+     "hit_session": 0.744,
+     "ndcg_native": 0.6807970179456613,
+     "ndcg_session": 0.719012930003196,
+     "recall_session": 0.739
+    },
+    "n_executed": 500,
+    "states": {
+     "technical_failure": 128,
+     "valid": 372
+    }
+   }
+  },
+  "conforming_questions": 106,
+  "contrasts": {
+   "(U1-raw - L-raw) - (U1-hyb - A0)": {
+    "all": {
+     "hit_session": {
+      "ci95": [
+       0.224,
+       0.3
+      ],
+      "computed": true,
+      "diff": 0.262,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.44469259382860427,
+      "practical": "practically important"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.19637040134407127,
+       0.27109255027638374
+      ],
+      "computed": true,
+      "diff": 0.23389000022578194,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.42583143878901775,
+      "practical": "practically important"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.19623215496932747,
+       0.2732285581906607
+      ],
+      "computed": true,
+      "diff": 0.2348951619320297,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.43893205373651345,
+      "practical": "practically important"
+     },
+     "recall_session": {
+      "ci95": [
+       0.21426583333333332,
+       0.29156666666666664
+      ],
+      "computed": true,
+      "diff": 0.2528666666666667,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.44098203702716504,
+      "practical": "practically important"
+     }
+    },
+    "complete": {
+     "hit_session": {
+      "ci95": [
+       -0.002688172043010753,
+       0.021505376344086023
+      ],
+      "computed": true,
+      "diff": 0.008064516129032258,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.1158096594765183,
+      "practical": "interval [-0.0027, 0.0215] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.010458578688346572,
+       0.023202350528391598
+      ],
+      "computed": true,
+      "diff": 0.006237609290758383,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.1645460775674929,
+      "practical": "interval [-0.0105, 0.0232] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.020082735381704055,
+       0.009923438130878372
+      ],
+      "computed": true,
+      "diff": -0.005312465118770037,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.14653582718060348,
+      "practical": "interval [-0.0201, 0.0099] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.00797603046594982,
+       0.01595094086021504
+      ],
+      "computed": true,
+      "diff": 0.003405017921146952,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.11790344676903065,
+      "practical": "interval [-0.0080, 0.0160] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "conforming": {
+     "hit_session": {
+      "ci95": [
+       0.19811320754716982,
+       0.36792452830188677
+      ],
+      "computed": true,
+      "diff": 0.2830188679245283,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.4526055147935821,
+      "practical": "practically important"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.1811136688671803,
+       0.3500365585909038
+      ],
+      "computed": true,
+      "diff": 0.26393480179341283,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.44932402768600793,
+      "practical": "practically important"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.17691059870942677,
+       0.3527363399636318
+      ],
+      "computed": true,
+      "diff": 0.2627637110704963,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.46687489794525444,
+      "practical": "practically important"
+     },
+     "recall_session": {
+      "ci95": [
+       0.17044025157232703,
+       0.3465408805031447
+      ],
+      "computed": true,
+      "diff": 0.2569182389937107,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.46462061626772044,
+      "practical": "practically important"
+     }
+    },
+    "conforming_complete": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.03896103896103896
+      ],
+      "computed": true,
+      "diff": 0.012987012987012988,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.11396057645963796,
+      "practical": "interval [0.0000, 0.0390] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.02316097008666482,
+       0.05076857956726356
+      ],
+      "computed": true,
+      "diff": 0.012193540943469616,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.16399094623308472,
+      "practical": "interval [-0.0232, 0.0508] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.033688721387299614,
+       0.03335826862250474
+      ],
+      "computed": true,
+      "diff": -0.002154761179657721,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.15078979279740756,
+      "practical": "interval [-0.0337, 0.0334] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.044588744588744594,
+       0.03506493506493507
+      ],
+      "computed": true,
+      "diff": -0.005627705627705629,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.17913066528567909,
+      "practical": "interval [-0.0446, 0.0351] relative to \u00b10.03: no equivalence claimed"
+     }
+    }
+   },
+   "U1-D4 - U1-hyb": {
+    "all": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "complete": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "conforming": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "conforming_complete": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     }
+    }
+   },
+   "U1-hyb - A0": {
+    "all": {
+     "hit_session": {
+      "ci95": [
+       -0.298,
+       -0.218
+      ],
+      "computed": true,
+      "diff": -0.258,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4470298327211344,
+      "practical": "practically important"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.27243617512807394,
+       -0.1971256020245863
+      ],
+      "computed": true,
+      "diff": -0.23483448113493394,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4271455937946169,
+      "practical": "practically important"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.258955591126929,
+       -0.18101192025196275
+      ],
+      "computed": true,
+      "diff": -0.2197685850343895,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.44047332818891155,
+      "practical": "practically important"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.2894675,
+       -0.2113325
+      ],
+      "computed": true,
+      "diff": -0.25003333333333333,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4437754499367894,
+      "practical": "practically important"
+     }
+    },
+    "complete": {
+     "hit_session": {
+      "ci95": [
+       -0.016129032258064516,
+       0.008064516129032258
+      ],
+      "computed": true,
+      "diff": -0.002688172043010753,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.11605965363570754,
+      "practical": "interval [-0.0161, 0.0081] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.022034716170549636,
+       0.012744012403223334
+      ],
+      "computed": true,
+      "diff": -0.004565439976941886,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.17117095318075362,
+      "practical": "interval [-0.0220, 0.0127] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.006244575824282734,
+       0.03739305181906511
+      ],
+      "computed": true,
+      "diff": 0.021998159870732396,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.15406293959163853,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.011067428315412187,
+       0.013172043010752688
+      ],
+      "computed": true,
+      "diff": 0.0012992831541218648,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.12006892315150652,
+      "practical": "interval [-0.0111, 0.0132] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "conforming": {
+     "hit_session": {
+      "ci95": [
+       -0.36792452830188677,
+       -0.19811320754716982
+      ],
+      "computed": true,
+      "diff": -0.2830188679245283,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4526055147935821,
+      "practical": "practically important"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.35127214935750617,
+       -0.18478803625614518
+      ],
+      "computed": true,
+      "diff": -0.2673101183281452,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.44025249579569875,
+      "practical": "practically important"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.33793011040025156,
+       -0.16491062664781392
+      ],
+      "computed": true,
+      "diff": -0.2502549861613665,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4576044632092116,
+      "practical": "practically important"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.3547169811320755,
+       -0.17798742138364781
+      ],
+      "computed": true,
+      "diff": -0.26477987421383653,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4610048878685716,
+      "practical": "practically important"
+     }
+    },
+    "conforming_complete": {
+     "hit_session": {
+      "ci95": [
+       -0.03896103896103896,
+       0.0
+      ],
+      "computed": true,
+      "diff": -0.012987012987012988,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.11396057645963796,
+      "practical": "interval [-0.0390, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.060711314590764155,
+       0.017042632924717704
+      ],
+      "computed": true,
+      "diff": -0.020039507818131616,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.17452928758081918,
+      "practical": "interval [-0.0607, 0.0170] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.02912432270250933,
+       0.044202614407504844
+      ],
+      "computed": true,
+      "diff": 0.009694508737575049,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.1667876984488033,
+      "practical": "interval [-0.0291, 0.0442] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.03939393939393939,
+       0.03420995670995655
+      ],
+      "computed": true,
+      "diff": -0.0008658008658008656,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.16979296181609377,
+      "practical": "interval [-0.0394, 0.0342] relative to \u00b10.03: no equivalence claimed"
+     }
+    }
+   },
+   "U1-raw - L-raw": {
+    "all": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.01
+      ],
+      "computed": true,
+      "diff": 0.004,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.06318214912406725,
+      "practical": "interval [0.0000, 0.0100] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.01204824809337235,
+       0.0107117701276101
+      ],
+      "computed": true,
+      "diff": -0.0009444809091519826,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.1308945824298626,
+      "practical": "interval [-0.0120, 0.0107] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.006063972893152601,
+       0.02473655256039656
+      ],
+      "computed": true,
+      "diff": 0.0151265768976402,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.10792387528872792,
+      "practical": "below practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.002833333333333334,
+       0.0095
+      ],
+      "computed": true,
+      "diff": 0.002833333333333333,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.06963398759874556,
+      "practical": "interval [-0.0028, 0.0095] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "complete": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.01
+      ],
+      "computed": true,
+      "diff": 0.004,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.06318214912406725,
+      "practical": "interval [0.0000, 0.0100] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.01204824809337235,
+       0.0107117701276101
+      ],
+      "computed": true,
+      "diff": -0.0009444809091519826,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.1308945824298626,
+      "practical": "interval [-0.0120, 0.0107] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.006063972893152601,
+       0.02473655256039656
+      ],
+      "computed": true,
+      "diff": 0.0151265768976402,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.10792387528872792,
+      "practical": "below practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.002833333333333334,
+       0.0095
+      ],
+      "computed": true,
+      "diff": 0.002833333333333333,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.06963398759874556,
+      "practical": "interval [-0.0028, 0.0095] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "conforming": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.028002774691846023,
+       0.022681963734512336
+      ],
+      "computed": true,
+      "diff": -0.0033753165347323866,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.1339623990385053,
+      "practical": "interval [-0.0280, 0.0227] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.007971442148219389,
+       0.03511894499144346
+      ],
+      "computed": true,
+      "diff": 0.012508724909129796,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.11323951099419867,
+      "practical": "interval [-0.0080, 0.0351] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.025157232704402517,
+       0.009433962264150943
+      ],
+      "computed": true,
+      "diff": -0.007861635220125786,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.09021454578248313,
+      "practical": "interval [-0.0252, 0.0094] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "conforming_complete": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.028002774691846023,
+       0.022681963734512336
+      ],
+      "computed": true,
+      "diff": -0.0033753165347323866,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.1339623990385053,
+      "practical": "interval [-0.0280, 0.0227] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.007971442148219389,
+       0.03511894499144346
+      ],
+      "computed": true,
+      "diff": 0.012508724909129796,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.11323951099419867,
+      "practical": "interval [-0.0080, 0.0351] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.025157232704402517,
+       0.009433962264150943
+      ],
+      "computed": true,
+      "diff": -0.007861635220125786,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.09021454578248313,
+      "practical": "interval [-0.0252, 0.0094] relative to \u00b10.03: no equivalence claimed"
+     }
+    }
+   },
+   "U1-sem - L-sem": {
+    "all": {
+     "hit_session": {
+      "ci95": [
+       -0.292,
+       -0.214
+      ],
+      "computed": true,
+      "diff": -0.252,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.44372263809627543,
+      "practical": "practically important"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.27034804417817804,
+       -0.1958189048606381
+      ],
+      "computed": true,
+      "diff": -0.23321667482247918,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.42439450683273594,
+      "practical": "practically important"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.26748047678720205,
+       -0.19082261066557213
+      ],
+      "computed": true,
+      "diff": -0.22929520538475334,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4364467908996281,
+      "practical": "practically important"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.292,
+       -0.2135
+      ],
+      "computed": true,
+      "diff": -0.2525,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4441433063247787,
+      "practical": "practically important"
+     }
+    },
+    "complete": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.013440860215053764
+      ],
+      "computed": true,
+      "diff": 0.005376344086021506,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.07322467202062559,
+      "practical": "interval [0.0000, 0.0134] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.011958731211872424,
+       0.01594592173612982
+      ],
+      "computed": true,
+      "diff": 0.0016721693138164976,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.13803199186739412,
+      "practical": "interval [-0.0120, 0.0159] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       0.005301410253024013,
+       0.029085339271789048
+      ],
+      "computed": true,
+      "diff": 0.016685694751962354,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.11516889122555955,
+      "practical": "below practical importance"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.002688172043010753,
+       0.013440860215053764
+      ],
+      "computed": true,
+      "diff": 0.004704301075268817,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.07880966653528215,
+      "practical": "interval [-0.0027, 0.0134] relative to \u00b10.03: no equivalence claimed"
+     }
+    },
+    "conforming": {
+     "hit_session": {
+      "ci95": [
+       -0.3584905660377358,
+       -0.18867924528301888
+      ],
+      "computed": true,
+      "diff": -0.27358490566037735,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.44791620959461836,
+      "practical": "practically important"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.3389793372461288,
+       -0.17424216517622446
+      ],
+      "computed": true,
+      "diff": -0.25594864624893804,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.43088995284831394,
+      "practical": "practically important"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.337178933735062,
+       -0.16842166636735725
+      ],
+      "computed": true,
+      "diff": -0.2516440822138722,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4421768386754169,
+      "practical": "practically important"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.36792452830188677,
+       -0.19339622641509435
+      ],
+      "computed": true,
+      "diff": -0.2783018867924528,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4529279806055856,
+      "practical": "practically important"
+     }
+    },
+    "conforming_complete": {
+     "hit_session": {
+      "ci95": [
+       0.0,
+       0.0
+      ],
+      "computed": true,
+      "diff": 0.0,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.0,
+      "practical": "interval [0.0000, 0.0000] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_native": {
+      "ci95": [
+       -0.03699984257579772,
+       0.021862010949102076
+      ],
+      "computed": true,
+      "diff": -0.007845966874662002,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.13093700190945776,
+      "practical": "interval [-0.0370, 0.0219] relative to \u00b10.03: no equivalence claimed"
+     },
+     "ndcg_session": {
+      "ci95": [
+       -0.016228169222592157,
+       0.032292515399886576
+      ],
+      "computed": true,
+      "diff": 0.007539747557917326,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.11023226765961805,
+      "practical": "interval [-0.0162, 0.0323] relative to \u00b10.03: no equivalence claimed"
+     },
+     "recall_session": {
+      "ci95": [
+       -0.032467532467532464,
+       0.012987012987012988
+      ],
+      "computed": true,
+      "diff": -0.006493506493506494,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.09912467208104296,
+      "practical": "interval [-0.0325, 0.0130] relative to \u00b10.03: no equivalence claimed"
+     }
+    }
+   }
+  },
+  "n_questions": 500,
+  "stability": {
+   "arms": [
+    "A0",
+    "F1",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D-all",
+    "F1xD-all",
+    "L-sem",
+    "L-fts",
+    "L-sem-p",
+    "L-fts-p",
+    "L-raw",
+    "R-w2",
+    "R-k10",
+    "U1-hyb",
+    "U1-sem",
+    "U1-raw",
+    "U1-D4"
+   ],
+   "computable": true,
+   "included_families": [
+    "001be529",
+    "00ca467f",
+    "0100672e",
+    "01493427",
+    "031748ae",
+    "06878be2",
+    "06db6396",
+    "06f04340",
+    "07741c44",
+    "07741c45",
+    "078150f1",
+    "07b6f563",
+    "0862e8bf",
+    "08e075c7",
+    "08f4fc43",
+    "0977f2af",
+    "099778bb",
+    "09ba9854",
+    "09d032c9",
+    "0a34ad58",
+    "0a995998",
+    "0bb5a684",
+    "0bc8ad92",
+    "0bc8ad93",
+    "0db4c65d",
+    "0ddfec37",
+    "0e4e4c46",
+    "0e5e2d1a",
+    "0ea62687",
+    "0edc2aef",
+    "0f05491a",
+    "10d9b85a",
+    "10e09553",
+    "118b2229",
+    "1192316e",
+    "129d1232",
+    "1568498a",
+    "15745da0",
+    "157a136e",
+    "16c90bf4",
+    "184da446",
+    "18bc8abd",
+    "18dcd5a5",
+    "1903aded",
+    "195a1a1b",
+    "19b5f2b3",
+    "1a1907b4",
+    "1a8a66a6",
+    "1b9b7252",
+    "1c0ddc50",
+    "1c549ce4",
+    "1cea1afa",
+    "1d4da289",
+    "1d4e3b97",
+    "1da05512",
+    "1de5cff2",
+    "1e043500",
+    "1f2b8d4f",
+    "1faac195",
+    "2133c1b5",
+    "21436231",
+    "21d02d0d",
+    "22d2cb42",
+    "2311e44b",
+    "2318644b",
+    "25e5aa4f",
+    "2698e78f",
+    "26bdc477",
+    "27016adc",
+    "2788b940",
+    "28bcfaac",
+    "28dc39ac",
+    "29f2956b",
+    "2a1811e2",
+    "2b8f3739",
+    "2bf43736",
+    "2c63a862",
+    "2ce6a0f2",
+    "2e6d26dc",
+    "2ebe6c90",
+    "2ebe6c92",
+    "311778f1",
+    "32260d93",
+    "3249768e",
+    "352ab8bd",
+    "35a27287",
+    "36580ce8",
+    "36b9f61e",
+    "370a8ff4",
+    "37d43f65",
+    "37f165cf",
+    "38146c39",
+    "3a704032",
+    "3b6f954b",
+    "3ba21379",
+    "3c1045c8",
+    "3d86fd0a",
+    "3e321797",
+    "3f1e9474",
+    "3fdac837",
+    "3fe836c9",
+    "4100d0a0",
+    "41275add",
+    "41698283",
+    "42ec0761",
+    "4388e9dd",
+    "45dc21b6",
+    "46a3abf7",
+    "488d3006",
+    "4adc0475",
+    "4b24c848",
+    "4baee567",
+    "4bc144e2",
+    "4c36ccef",
+    "4d6b87c8",
+    "4dfccbf7",
+    "4dfccbf8",
+    "4f54b7c9",
+    "4fd1909e",
+    "5025383b",
+    "505af2f5",
+    "50635ada",
+    "51a45a95",
+    "51b23612",
+    "51c32626",
+    "54026fce",
+    "545bd2b5",
+    "55241a1f",
+    "561fabcd",
+    "577d4d32",
+    "57f827a0",
+    "5809eb10",
+    "5831f84d",
+    "58470ed2",
+    "58bf7951",
+    "58ef2f1c",
+    "59524333",
+    "5a4f22c0",
+    "5a7937c8",
+    "5c40ec5b",
+    "5d3d2817",
+    "5e1b23de",
+    "60036106",
+    "60159905",
+    "603deb26",
+    "60472f9c",
+    "6071bd76",
+    "60bf93ed",
+    "60d45044",
+    "618f13b2",
+    "61f8c8f8",
+    "6222b6eb",
+    "6456829e",
+    "65240037",
+    "6613b389",
+    "66f24dbb",
+    "67e0d0f2",
+    "681a1674",
+    "69fee5aa",
+    "6a1eabeb",
+    "6a27ffc2",
+    "6ade9755",
+    "6ae235be",
+    "6aeb4375",
+    "6b168ec8",
+    "6b7dfb22",
+    "6c49646a",
+    "6cb6f249",
+    "6d550036",
+    "6e984301",
+    "6e984302",
+    "6f9b354f",
+    "7024f17c",
+    "70b3e69b",
+    "71017276",
+    "71017277",
+    "71315a70",
+    "7161e7e2",
+    "71a3fd6b",
+    "720133ac",
+    "726462e0",
+    "72e3ee87",
+    "73d42213",
+    "7401057b",
+    "7405e8b1",
+    "7527f7e2",
+    "75499fd8",
+    "75832dbd",
+    "75f70248",
+    "76d63226",
+    "778164c6",
+    "77eafa52",
+    "7a87bd0c",
+    "7a8d0b71",
+    "7e00a6cb",
+    "7e974930",
+    "8077ef71",
+    "80ec1f4f",
+    "81507db6",
+    "830ce83f",
+    "8464fc84",
+    "852ce960",
+    "853b0a1d",
+    "8550ddae",
+    "85fa3a3f",
+    "86b68151",
+    "86f00804",
+    "8752c811",
+    "87f22b4a",
+    "88432d0a",
+    "89527b6b",
+    "8979f9ec",
+    "89941a93",
+    "89941a94",
+    "8a137a7f",
+    "8a2466db",
+    "8aef76bc",
+    "8b9d4367",
+    "8c18457d",
+    "8cf4d046",
+    "8cf51dda",
+    "8e91e7d9",
+    "8e9d538c",
+    "8ebdbe50",
+    "8fb83627",
+    "91b15a6e",
+    "92a0aa75",
+    "945e3d21",
+    "94f70d80",
+    "95228167",
+    "95bcc1c8",
+    "982b5123",
+    "993da5e2",
+    "9a707b81",
+    "9a707b82",
+    "9aaed6a3",
+    "9bbe84a2",
+    "9d25d4e0",
+    "9ea5eabc",
+    "9ee3ecd6",
+    "a06e4cfe",
+    "a08a253f",
+    "a11281a2",
+    "a1cc6108",
+    "a1eacc2a",
+    "a2f3aa27",
+    "a3045048",
+    "a3332713",
+    "a346bb18",
+    "a3838d2b",
+    "a40e080f",
+    "a4996e51",
+    "a82c026e",
+    "a89d7624",
+    "a96c20ee",
+    "a9f6b44c",
+    "aae3761f",
+    "ac031881",
+    "ad7109d1",
+    "af082822",
+    "af8d2e46",
+    "afdc33df",
+    "affe2881",
+    "b01defab",
+    "b0479f84",
+    "b29f3365",
+    "b320f3f8",
+    "b3c15d39",
+    "b46e15ed",
+    "b46e15ee",
+    "b5ef892d",
+    "b6019101",
+    "b6025781",
+    "b759caee",
+    "b86304ba",
+    "b9cfe692",
+    "ba358f49",
+    "ba61f0b9",
+    "bb7c3b45",
+    "bbf86515",
+    "bc149d6b",
+    "bc8a6e93",
+    "bcbe585f",
+    "bf659f65",
+    "c14c00dd",
+    "c18a7dc8",
+    "c19f7a0b",
+    "c2ac3c61",
+    "c4a1ceb8",
+    "c4ea545c",
+    "c4f10528",
+    "c5e8278d",
+    "c6853660",
+    "c7cf7dfd",
+    "c7dc5443",
+    "c8090214",
+    "c8c3f81d",
+    "c8f1aeed",
+    "c960da58",
+    "c9f37c46",
+    "caf03d32",
+    "caf9ead2",
+    "cc06de0d",
+    "cc539528",
+    "cc5ded98",
+    "cc6d1ec1",
+    "ccb36322",
+    "ce6d2d27",
+    "ceb54acb",
+    "cf22b7bf",
+    "d01c6aa8",
+    "d23cf73b",
+    "d24813b1",
+    "d3ab962e",
+    "d52b4f67",
+    "d596882b",
+    "d6062bb9",
+    "d6233ab6",
+    "d682f1a2",
+    "d7c942c3",
+    "d851d5ba",
+    "d905b33f",
+    "dad224aa",
+    "db467c8c",
+    "dc439ea3",
+    "dccbc061",
+    "dcfa8644",
+    "dd2973ad",
+    "dfde3500",
+    "e01b8e2f",
+    "e25c3b8d",
+    "e3038f8c",
+    "e3fc4d6e",
+    "e47becba",
+    "e48988bc",
+    "e493bb7c",
+    "e4e14d04",
+    "e56a43b9",
+    "e5ba910e",
+    "e6041065",
+    "e61a7584",
+    "e66b632c",
+    "e831120c",
+    "e8a79c70",
+    "e9327a54",
+    "e982271f",
+    "eac54adc",
+    "eac54add",
+    "eaca4986",
+    "eace081b",
+    "ec81a493",
+    "ed4ddc30",
+    "edced276",
+    "eeda8a6d",
+    "ef66a6e5",
+    "ef9cf60a",
+    "efc3f7c2",
+    "f0853d11",
+    "f0e564bc",
+    "f35224e0",
+    "f4f1d8a4",
+    "f523d9fe",
+    "f685340e",
+    "f8c5f88b",
+    "f9e8c073",
+    "faba32e5",
+    "fca70973",
+    "fca762bc",
+    "fea54f57",
+    "gpt4_0a05b494",
+    "gpt4_0b2f1d21",
+    "gpt4_15e38248",
+    "gpt4_18c2b244",
+    "gpt4_1916e0ea",
+    "gpt4_194be4b3",
+    "gpt4_1a1dc16d",
+    "gpt4_1d4ab0c9",
+    "gpt4_1d80365e",
+    "gpt4_1e4a8aeb",
+    "gpt4_1e4a8aec",
+    "gpt4_213fd887",
+    "gpt4_21adecb5",
+    "gpt4_2312f94c",
+    "gpt4_2487a7cb",
+    "gpt4_2655b836",
+    "gpt4_2ba83207",
+    "gpt4_2c50253f",
+    "gpt4_2d58bcd6",
+    "gpt4_2f56ae70",
+    "gpt4_2f584639",
+    "gpt4_2f8be40d",
+    "gpt4_2f91af09",
+    "gpt4_31ff4165",
+    "gpt4_372c3eed",
+    "gpt4_385a5000",
+    "gpt4_45189cb4",
+    "gpt4_468eb063",
+    "gpt4_468eb064",
+    "gpt4_483dd43c",
+    "gpt4_4929293a",
+    "gpt4_4929293b",
+    "gpt4_4cd9eba1",
+    "gpt4_4edbafa2",
+    "gpt4_4ef30696",
+    "gpt4_4fc4f797",
+    "gpt4_5438fa52",
+    "gpt4_5501fe77",
+    "gpt4_59149c77",
+    "gpt4_59149c78",
+    "gpt4_59c863d7",
+    "gpt4_5dcc0aab",
+    "gpt4_61e13b3c",
+    "gpt4_65aabe59",
+    "gpt4_68e94287",
+    "gpt4_68e94288",
+    "gpt4_6dc9b45b",
+    "gpt4_6ed717ea",
+    "gpt4_70e84552",
+    "gpt4_731e37d7",
+    "gpt4_74aed68e",
+    "gpt4_76048e76",
+    "gpt4_78cf46a3",
+    "gpt4_7a0daae1",
+    "gpt4_7abb270c",
+    "gpt4_7bc6cf22",
+    "gpt4_7ca326fa",
+    "gpt4_7ddcf75f",
+    "gpt4_7de946e7",
+    "gpt4_7f6b06db",
+    "gpt4_7fce9456",
+    "gpt4_8279ba02",
+    "gpt4_8279ba03",
+    "gpt4_85da3956",
+    "gpt4_88806d6e",
+    "gpt4_8c8961ae",
+    "gpt4_8e165409",
+    "gpt4_93159ced",
+    "gpt4_93f6379c",
+    "gpt4_98f46fc6",
+    "gpt4_9a159967",
+    "gpt4_a1b77f9c",
+    "gpt4_a2d1d1f6",
+    "gpt4_a56e767c",
+    "gpt4_ab202e7f",
+    "gpt4_af6db32f",
+    "gpt4_b0863698",
+    "gpt4_b4a80587",
+    "gpt4_b5700ca0",
+    "gpt4_b5700ca9",
+    "gpt4_c27434e8",
+    "gpt4_cd90e484",
+    "gpt4_d12ceb0e",
+    "gpt4_d31cdae3",
+    "gpt4_d6585ce8",
+    "gpt4_d6585ce9",
+    "gpt4_d84a3211",
+    "gpt4_d9af6064",
+    "gpt4_e05b82a6",
+    "gpt4_e061b84f",
+    "gpt4_e061b84g",
+    "gpt4_e072b769",
+    "gpt4_e414231e",
+    "gpt4_e414231f",
+    "gpt4_ec93e27f",
+    "gpt4_f2262a51",
+    "gpt4_f420262c",
+    "gpt4_f420262d",
+    "gpt4_f49edff3",
+    "gpt4_fa19884c",
+    "gpt4_fa19884d",
+    "gpt4_fe651585"
+   ],
+   "included_questions": [
+    "1c80a3b1799d",
+    "c17a1745d6d8",
+    "8a0b36d8393a",
+    "755202627f73",
+    "4e20598336e3",
+    "79a2fbe33b24",
+    "53ac74672cd9",
+    "cc3e5ad5cf06",
+    "3d672834e4c0",
+    "398517dc8eff",
+    "5bc44b1a269b",
+    "5e5b746cdb77",
+    "0d6a43ef2016",
+    "2e7001902620",
+    "32804187222b",
+    "36d5f37fd50d",
+    "9d8772d78bdd",
+    "1526cd180a82",
+    "8dd45c63b6f3",
+    "1f5d776abf09",
+    "ac7e54cc1e2a",
+    "78efb7a4c719",
+    "4e8a77242041",
+    "dc3ba74e02a9",
+    "340d41476506",
+    "01a2c3abb5f1",
+    "c607f80b2cea",
+    "9058ee9bf3e1",
+    "cf680b705933",
+    "89a0398f569b",
+    "363bd3293724",
+    "6449bf72ae52",
+    "28455e20c957",
+    "978613281726",
+    "4b8ca5b40983",
+    "19dd96053035",
+    "07efb45a6ab3",
+    "e92a51db1a37",
+    "659e814ff657",
+    "bc9a6365fc2a",
+    "21014fe54745",
+    "fd1974eda60e",
+    "d12d673d2920",
+    "b395d7d3b9d9",
+    "549f0171f5a7",
+    "16259b47e639",
+    "bba4adf8f767",
+    "f9016057153a",
+    "f03c3abf9c65",
+    "9979c8b190e1",
+    "eb911eb05b4a",
+    "d6c679fe7ccc",
+    "bfb8a18c5492",
+    "d76fe54c8739",
+    "b89352190216",
+    "f62e5c29850b",
+    "9db18fa8ae34",
+    "8787ec19e4eb",
+    "689908403234",
+    "33eef5defeba",
+    "318cfab0a15d",
+    "df2ec4fcbb84",
+    "10bb07bf63ee",
+    "61ae67f1c18b",
+    "9da421ee0f6c",
+    "316d407c4370",
+    "6258f7aeede8",
+    "b1896a8d8a70",
+    "57f4c2a59d7b",
+    "fb33236e9007",
+    "fe670a88e6ca",
+    "01b116a48bfa",
+    "138eea8104ad",
+    "fc0fc2ebbaa2",
+    "813a7d810c21",
+    "f82c5d037a06",
+    "077522ed1e25",
+    "d756ed2eebea",
+    "2e2c6b17bd75",
+    "b842d888dcb6",
+    "7ecdee403b9f",
+    "2528a60c2bed",
+    "04a4ffcf956e",
+    "66e96b579789",
+    "5e8a13fc927f",
+    "91fbf5112438",
+    "e957f61b2bfd",
+    "10a7bef81d85",
+    "62487412c272",
+    "d7c72d1368f3",
+    "5a0084d16f5e",
+    "619efaec8f42",
+    "06d676509bcd",
+    "63a103113626",
+    "8c8197b6a461",
+    "1de203288b00",
+    "5b24f9ad97ae",
+    "0fd74f908490",
+    "0e6bed0d6017",
+    "f23b0bd18d4a",
+    "026e4251d2f0",
+    "bcef00926d61",
+    "27099e1be56d",
+    "e088e43f05c8",
+    "bad43b523525",
+    "9d9e1387bcda",
+    "259a07ba408b",
+    "768eaeb00fb9",
+    "bb552e266519",
+    "7fc7b30672dc",
+    "3b206ff98cf7",
+    "8301849b50bc",
+    "0bfa7fa79708",
+    "d18977d8b428",
+    "00cbbbdfb574",
+    "cb9a6ef735aa",
+    "e99d071592d9",
+    "96b9f58703c5",
+    "338139ba243a",
+    "39a981f25a73",
+    "5f541f6c6a86",
+    "1065f40b0779",
+    "3db5b16d3da7",
+    "52a349069da9",
+    "6f2f00d190bd",
+    "0520d8718196",
+    "90b8b062259e",
+    "e958d21cf643",
+    "18175415668e",
+    "90a623f2f68f",
+    "4cf2ec1f5d97",
+    "7466afb144b5",
+    "cc88b1bad5eb",
+    "e27faa0b46ea",
+    "66415d0607cc",
+    "aa0b5d124a22",
+    "afdca34c4c78",
+    "78ca1c6c8382",
+    "390fdb06f072",
+    "b1f023e57b50",
+    "bc8594517f78",
+    "b55540571cf3",
+    "f77b1e12bbed",
+    "8f56c1bbb767",
+    "ae981053adba",
+    "09ed9f40ce6a",
+    "2f8af330dc59",
+    "15672f39f8c8",
+    "a062d7131c2e",
+    "e8c49f8c1c81",
+    "6009b265293e",
+    "e716581f03df",
+    "3766cdba2cac",
+    "ca6b3f8bc509",
+    "c22e38107177",
+    "61a471ef7e0a",
+    "58f1fbc77e98",
+    "b2a402b49d26",
+    "7f03702724eb",
+    "c5e97f4423d5",
+    "fda8ef4bd7a8",
+    "24fe5f7a6026",
+    "8127803bd70b",
+    "d2335ad27e7a",
+    "d09f39e82ba5",
+    "9b427f151663",
+    "875be3bbeeb7",
+    "18fc5c86a6f9",
+    "09f74b1fa028",
+    "22de5821f077",
+    "3c03c7f020cf",
+    "ec6e573f9ac9",
+    "73fbe2ea5644",
+    "ea0ccb70c67b",
+    "3e22054d35aa",
+    "39c8ffdb88d7",
+    "ef827e0c5286",
+    "c7d0de9ccb51",
+    "563b924e48b4",
+    "efc365b411ed",
+    "92902bef4363",
+    "2888f3fd80f2",
+    "ef292ebbfe0a",
+    "6b63d14a3950",
+    "a5b89619cf44",
+    "2477534fa89b",
+    "7d8636d83fad",
+    "777068fd1179",
+    "7eae8eba2e78",
+    "cd10331212d1",
+    "2c98d4b6f0f2",
+    "15ca903ce3b1",
+    "b25a885f40aa",
+    "a9c59dd0db9c",
+    "619ae03a0ab6",
+    "ad02080c28ad",
+    "a44c03fc5e6c",
+    "4ba4d15d4c43",
+    "9d47c8163c27",
+    "0003d49bf21a",
+    "9fd9f5970e00",
+    "99dc1841d873",
+    "f00c20453d2d",
+    "0a329241e029",
+    "fe0ec01b07c4",
+    "aec16a6c0216",
+    "a3b425c3cc9d",
+    "619c93622966",
+    "6ce81eb2c170",
+    "dc0a88bce600",
+    "fa336d9935f0",
+    "d7985a1ae461",
+    "12afc91ac2f2",
+    "5c49b4b06014",
+    "059f3acf0cbf",
+    "64ea62a189fb",
+    "f9e533cda586",
+    "f32318280e61",
+    "38260e98686d",
+    "185062b97bbf",
+    "69341ccfb86d",
+    "0d4191c99644",
+    "ab28959ee77e",
+    "6cc35b3292fd",
+    "1950cf962bfa",
+    "0f9d53e6c977",
+    "7d8b22a7899d",
+    "3b8818239790",
+    "cd76e4acda19",
+    "216bec466708",
+    "04a705476e17",
+    "b75325f50323",
+    "d09df4aa15ac",
+    "b0e2a8f0d513",
+    "1951bf5eaf8e",
+    "d301f8642165",
+    "816c7d96e941",
+    "6db96aa792a8",
+    "9b536d0982b7",
+    "e51228fa0a73",
+    "31929fb02727",
+    "1816515b045a",
+    "377aec89cea7",
+    "37e84808884b",
+    "8f356b0376f0",
+    "06ec36160e06",
+    "75211726e178",
+    "835f07f55f28",
+    "d2aa67b29aec",
+    "4d150329d92d",
+    "39bc5167a3df",
+    "e48d51a59b65",
+    "01cbad994f15",
+    "9f8f0cae965a",
+    "0fd49273f0c1",
+    "9342058d8c09",
+    "d7bf0387f6d6",
+    "0caa85ac0d30",
+    "3ec2f555364d",
+    "f2d8f4a6a03c",
+    "d2ec50fcdd45",
+    "8da3633b35fd",
+    "0dae89a87774",
+    "ff99e428539a",
+    "2a099de562c3",
+    "a68f7edc2ce1",
+    "de7a3b6b6054",
+    "fe0fc7074546",
+    "c4a997975b0b",
+    "486df9ae8b43",
+    "fc62a859decd",
+    "459eac1ce3b2",
+    "fed1ac76dac0",
+    "4d2d366c6b8a",
+    "3e57a49acb02",
+    "62e906278321",
+    "ee2b50634f9e",
+    "106451106091",
+    "afe6136ac2c8",
+    "8f3f55cc7625",
+    "9e79c1e464fb",
+    "a231fc25c2dc",
+    "6ae0c5335386",
+    "4a9b76bb914e",
+    "1e7bd2228ef8",
+    "06165b24da29",
+    "148bf45e0a21",
+    "80884efede13",
+    "02a60d16192b",
+    "8f8544dccebd",
+    "502d636781d0",
+    "f480fb276440",
+    "99a6d56891ca",
+    "e990ac783741",
+    "623b8989d605",
+    "f67e842f2c4b",
+    "605bc16d074a",
+    "7eecc8972af5",
+    "8c301636244e",
+    "812ac878a7ad",
+    "fd7a1736aadc",
+    "586302d8eb63",
+    "ed6fe292939c",
+    "258455b06753",
+    "cb685fee2bc9",
+    "19adac1445af",
+    "04848d7cf0c2",
+    "74570ecb845e",
+    "495247b8d495",
+    "39e70b7283ce",
+    "159fd9edaf6a",
+    "fae2e5693bb5",
+    "7f3b390ace15",
+    "1f512b356a41",
+    "7b350e2ed619",
+    "5888215a6d3a",
+    "fa9837a95691",
+    "2e480cebd6f4",
+    "f0866f91cbb3",
+    "c4c60cba3ea3",
+    "4f5222963760",
+    "fa21cc9b4d6f",
+    "bead9290f966",
+    "4a6470d913b6",
+    "6d75c36ad335",
+    "f29323aa26eb",
+    "616a2cc00336",
+    "b845413e3c2c",
+    "fefb02bf8d3f",
+    "f03c2ca2a592",
+    "1de8bd8fad35",
+    "a06df46e1583",
+    "1d11693c1915",
+    "1aab66815708",
+    "37af76063072",
+    "7150bb64f988",
+    "7f1457eff244",
+    "3f769578ce6b",
+    "07be84b9cc5a",
+    "beec35a8e1b8",
+    "c8caa33bd683",
+    "ff7b12250b77",
+    "b76fcc16687d",
+    "0dc87d32c7e6",
+    "0c6ea7ed47d5",
+    "5bbc429910e0",
+    "8b29087c46f9",
+    "ffc3dfbba1b7",
+    "3e045733fba4",
+    "ff78725e1d3b",
+    "47eb888b464b",
+    "78956ae4a14f",
+    "c165ec899be4",
+    "5b0daf9f9ce0",
+    "894801fe513a",
+    "6e33999bc180",
+    "64071881836e",
+    "eb255f1873b1",
+    "bf734ba12572",
+    "a218cab4f0e6",
+    "8e3b7b132d39",
+    "7c4b16dc49eb",
+    "ea3d5ca641ec",
+    "9fada4455252",
+    "64491d6fa2e4",
+    "adabb0aa6363",
+    "87db4c1d46c4",
+    "704a7256c86f",
+    "2ff5cd29de77",
+    "f3dd4888171c",
+    "0d6de73fb622",
+    "febfb5d0d08b",
+    "e78216217342",
+    "48d030bb8598",
+    "42ce9398bc57",
+    "7ef90c781edc",
+    "20a6ccf6f9f0",
+    "d9ce1b57856c",
+    "37e431163301",
+    "0fc730d0ef78",
+    "ff827c42eb39",
+    "4b4d59dc5d95",
+    "40b9b4d81135",
+    "bc8ea52bdb1c",
+    "e341f14ef0fe",
+    "e3675aa6479c",
+    "3106cc8ffff1",
+    "6f23c1735503",
+    "8d6c29d2a737",
+    "263d86863614",
+    "c46549bc8114",
+    "824bcd42d024",
+    "71f4df337ee8",
+    "ebae7dd63b51",
+    "5f1c51dd453a",
+    "b0496ac54227",
+    "18eaf0072b9b",
+    "b0a52803f0ba",
+    "eaf57ade78c0",
+    "92242a48687c",
+    "f840a1b3036c",
+    "1cfe2af06f48",
+    "45c964883548",
+    "133954c35fcd",
+    "f8e82d5352d4",
+    "3252bd7a7c64",
+    "d799390be8d6",
+    "80700f962dde",
+    "2938556dfaf1",
+    "5bb433b90c47",
+    "420007b95f1f",
+    "dd161dd75760",
+    "c42f2a8c2b0a",
+    "5c797d95db0d",
+    "a01557dff89e",
+    "3e7699dd89b0",
+    "909150426c91",
+    "ebff0f1f928f",
+    "0f7fb3da2bee",
+    "bb7ade1731e3",
+    "da6d410e78b0",
+    "2b3f06236fcc",
+    "8648bcc4c2a6",
+    "04a966f38d43",
+    "36eee3f1b8c4",
+    "013900948a5a",
+    "c6c27af4bb7d",
+    "dcc8b10d18b0",
+    "fab0d5c9d4a4",
+    "1b0cf6204f2d",
+    "ba3be4b24b71",
+    "8751d3b52910",
+    "c0b87273702a",
+    "5717960f765d",
+    "c49e4a325c9d",
+    "a1bdbfa5de52",
+    "e4ceb9e838b7",
+    "4a2f99ac5f8c",
+    "983ad060b692",
+    "f317b0928aeb",
+    "090c90fcdf57",
+    "a9df70c15f8e",
+    "65e3e335d0b4",
+    "9a5a055ae18d",
+    "933ef9c2f1f5",
+    "a39b8d5ca266",
+    "5486e3c72dd6",
+    "173307ef3d7c",
+    "b69e20e5b5b5",
+    "e0ad512db423",
+    "9a5dc2518611",
+    "2cc36cb3c944",
+    "b430e2f0a58c",
+    "f9ac97706f7c",
+    "8c797a0816df",
+    "22716cccbb4d",
+    "9409c7f8d098",
+    "0be17c24d03b",
+    "a2dfc9b7b082",
+    "6ea6fbde7e54",
+    "052b492114a3",
+    "106b155da943",
+    "ca7d7e6226e9",
+    "b0242198171d",
+    "db1b62c13143",
+    "d94828e908d9",
+    "69ab5df195d6",
+    "2902bcfc1f9f",
+    "92d18d0d0cb9",
+    "0397d32d81cb",
+    "490ddc9d41e7",
+    "14e9145c343c",
+    "fbfa4aa425fe",
+    "7cd20d45ffa3",
+    "1842bfdb4ed8",
+    "a2dbaa6f7e94",
+    "65e86e8c7522",
+    "a3ceab8c309d",
+    "48ed2d383f66",
+    "bdfecc34cceb",
+    "ef5e8a24d2fe",
+    "f759ad6786f6",
+    "8b6086a04192",
+    "f03860bbd4ab",
+    "a24d79210a17",
+    "5ced2c67e9f6",
+    "02de2415a4d5",
+    "c18c7d30e5e4",
+    "ad85e3d97cc0",
+    "82ca278ff760",
+    "ed3a7aca29df",
+    "cad3d583543a",
+    "c2573aeaa9ba",
+    "86e1dd0f8a48",
+    "0f9710518316",
+    "cf255dc3b341",
+    "10b94806069b",
+    "05e89de80e55",
+    "ae9f031a1b79",
+    "577671665346"
+   ],
+   "n_families": 471,
+   "n_questions": 500,
+   "resamples": 10000,
+   "seed": 42,
+   "share": {
+    "A0": 0.0,
+    "D-all": 0.0,
+    "D1": 0.0,
+    "D2": 0.0,
+    "D3": 0.0,
+    "D4": 0.0,
+    "F1": 0.0,
+    "F1xD-all": 0.0,
+    "L-fts": 0.0,
+    "L-fts-p": 0.0,
+    "L-raw": 0.0001,
+    "L-sem": 0.0001,
+    "L-sem-p": 0.0,
+    "R-k10": 0.0002,
+    "R-w2": 0.0,
+    "U1-D4": 0.0,
+    "U1-hyb": 0.0,
+    "U1-raw": 0.9996,
+    "U1-sem": 0.0
+   }
+  },
+  "stability_complete_pairs": {
+   "arms": [
+    "A0",
+    "F1",
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D-all",
+    "F1xD-all",
+    "L-sem",
+    "L-fts",
+    "L-sem-p",
+    "L-fts-p",
+    "L-raw",
+    "R-w2",
+    "R-k10",
+    "U1-hyb",
+    "U1-sem",
+    "U1-raw",
+    "U1-D4"
+   ],
+   "computable": true,
+   "included_families": [
+    "001be529",
+    "00ca467f",
+    "0100672e",
+    "01493427",
+    "031748ae",
+    "06878be2",
+    "06db6396",
+    "06f04340",
+    "078150f1",
+    "0862e8bf",
+    "08e075c7",
+    "08f4fc43",
+    "0977f2af",
+    "099778bb",
+    "09ba9854",
+    "09d032c9",
+    "0a34ad58",
+    "0a995998",
+    "0bb5a684",
+    "0bc8ad92",
+    "0bc8ad93",
+    "0db4c65d",
+    "0ddfec37",
+    "0e4e4c46",
+    "0e5e2d1a",
+    "0ea62687",
+    "0edc2aef",
+    "0f05491a",
+    "10d9b85a",
+    "10e09553",
+    "118b2229",
+    "1192316e",
+    "129d1232",
+    "1568498a",
+    "15745da0",
+    "157a136e",
+    "16c90bf4",
+    "184da446",
+    "18bc8abd",
+    "18dcd5a5",
+    "1903aded",
+    "19b5f2b3",
+    "1a8a66a6",
+    "1b9b7252",
+    "1c549ce4",
+    "1cea1afa",
+    "1d4da289",
+    "1d4e3b97",
+    "1da05512",
+    "1de5cff2",
+    "1e043500",
+    "1faac195",
+    "2133c1b5",
+    "21d02d0d",
+    "22d2cb42",
+    "2311e44b",
+    "25e5aa4f",
+    "2698e78f",
+    "26bdc477",
+    "27016adc",
+    "2788b940",
+    "28bcfaac",
+    "28dc39ac",
+    "29f2956b",
+    "2a1811e2",
+    "2b8f3739",
+    "2bf43736",
+    "2ce6a0f2",
+    "2e6d26dc",
+    "2ebe6c90",
+    "2ebe6c92",
+    "311778f1",
+    "3249768e",
+    "36b9f61e",
+    "370a8ff4",
+    "3a704032",
+    "3b6f954b",
+    "3ba21379",
+    "3e321797",
+    "3fdac837",
+    "3fe836c9",
+    "41698283",
+    "4388e9dd",
+    "45dc21b6",
+    "46a3abf7",
+    "488d3006",
+    "4adc0475",
+    "4dfccbf8",
+    "4f54b7c9",
+    "5025383b",
+    "505af2f5",
+    "51b23612",
+    "51c32626",
+    "54026fce",
+    "545bd2b5",
+    "561fabcd",
+    "577d4d32",
+    "57f827a0",
+    "5831f84d",
+    "58470ed2",
+    "5a4f22c0",
+    "5a7937c8",
+    "5c40ec5b",
+    "5d3d2817",
+    "5e1b23de",
+    "60036106",
+    "60159905",
+    "603deb26",
+    "60472f9c",
+    "6071bd76",
+    "60bf93ed",
+    "618f13b2",
+    "61f8c8f8",
+    "6222b6eb",
+    "6456829e",
+    "65240037",
+    "6613b389",
+    "66f24dbb",
+    "67e0d0f2",
+    "681a1674",
+    "69fee5aa",
+    "6a1eabeb",
+    "6a27ffc2",
+    "6ae235be",
+    "6aeb4375",
+    "6b168ec8",
+    "6b7dfb22",
+    "6c49646a",
+    "6cb6f249",
+    "6d550036",
+    "6e984302",
+    "6f9b354f",
+    "7024f17c",
+    "70b3e69b",
+    "71017277",
+    "71a3fd6b",
+    "720133ac",
+    "726462e0",
+    "72e3ee87",
+    "7401057b",
+    "7405e8b1",
+    "7527f7e2",
+    "75499fd8",
+    "75832dbd",
+    "75f70248",
+    "76d63226",
+    "7a87bd0c",
+    "7a8d0b71",
+    "7e974930",
+    "80ec1f4f",
+    "81507db6",
+    "8464fc84",
+    "852ce960",
+    "8550ddae",
+    "85fa3a3f",
+    "86b68151",
+    "86f00804",
+    "8752c811",
+    "87f22b4a",
+    "88432d0a",
+    "89527b6b",
+    "8979f9ec",
+    "8a2466db",
+    "8aef76bc",
+    "8c18457d",
+    "8cf4d046",
+    "8cf51dda",
+    "8e91e7d9",
+    "8e9d538c",
+    "8ebdbe50",
+    "8fb83627",
+    "91b15a6e",
+    "92a0aa75",
+    "945e3d21",
+    "94f70d80",
+    "95228167",
+    "95bcc1c8",
+    "982b5123",
+    "993da5e2",
+    "9bbe84a2",
+    "9d25d4e0",
+    "9ee3ecd6",
+    "a11281a2",
+    "a1cc6108",
+    "a1eacc2a",
+    "a2f3aa27",
+    "a3332713",
+    "a346bb18",
+    "a3838d2b",
+    "a4996e51",
+    "a82c026e",
+    "a89d7624",
+    "a96c20ee",
+    "a9f6b44c",
+    "aae3761f",
+    "ad7109d1",
+    "af082822",
+    "af8d2e46",
+    "afdc33df",
+    "affe2881",
+    "b01defab",
+    "b0479f84",
+    "b29f3365",
+    "b320f3f8",
+    "b3c15d39",
+    "b46e15ed",
+    "b46e15ee",
+    "b6025781",
+    "b86304ba",
+    "b9cfe692",
+    "ba358f49",
+    "ba61f0b9",
+    "bb7c3b45",
+    "bbf86515",
+    "bc149d6b",
+    "bc8a6e93",
+    "bcbe585f",
+    "c14c00dd",
+    "c18a7dc8",
+    "c19f7a0b",
+    "c4a1ceb8",
+    "c4ea545c",
+    "c4f10528",
+    "c5e8278d",
+    "c6853660",
+    "c7dc5443",
+    "c8090214",
+    "c8c3f81d",
+    "c8f1aeed",
+    "c960da58",
+    "c9f37c46",
+    "caf03d32",
+    "caf9ead2",
+    "cc06de0d",
+    "cc539528",
+    "cc5ded98",
+    "cc6d1ec1",
+    "ccb36322",
+    "ceb54acb",
+    "d01c6aa8",
+    "d23cf73b",
+    "d24813b1",
+    "d52b4f67",
+    "d596882b",
+    "d6233ab6",
+    "d682f1a2",
+    "d905b33f",
+    "db467c8c",
+    "dc439ea3",
+    "dccbc061",
+    "dcfa8644",
+    "dfde3500",
+    "e3038f8c",
+    "e493bb7c",
+    "e4e14d04",
+    "e56a43b9",
+    "e6041065",
+    "e61a7584",
+    "e66b632c",
+    "e831120c",
+    "e8a79c70",
+    "eac54adc",
+    "eac54add",
+    "eace081b",
+    "ec81a493",
+    "edced276",
+    "eeda8a6d",
+    "ef66a6e5",
+    "efc3f7c2",
+    "f0853d11",
+    "f0e564bc",
+    "f4f1d8a4",
+    "f523d9fe",
+    "f685340e",
+    "f8c5f88b",
+    "f9e8c073",
+    "faba32e5",
+    "fca70973",
+    "fca762bc",
+    "gpt4_0a05b494",
+    "gpt4_0b2f1d21",
+    "gpt4_15e38248",
+    "gpt4_18c2b244",
+    "gpt4_194be4b3",
+    "gpt4_1a1dc16d",
+    "gpt4_1d4ab0c9",
+    "gpt4_1e4a8aeb",
+    "gpt4_1e4a8aec",
+    "gpt4_213fd887",
+    "gpt4_21adecb5",
+    "gpt4_2312f94c",
+    "gpt4_2487a7cb",
+    "gpt4_2655b836",
+    "gpt4_2ba83207",
+    "gpt4_2d58bcd6",
+    "gpt4_2f56ae70",
+    "gpt4_2f584639",
+    "gpt4_2f8be40d",
+    "gpt4_31ff4165",
+    "gpt4_372c3eed",
+    "gpt4_385a5000",
+    "gpt4_45189cb4",
+    "gpt4_468eb063",
+    "gpt4_468eb064",
+    "gpt4_4929293a",
+    "gpt4_4929293b",
+    "gpt4_4cd9eba1",
+    "gpt4_4edbafa2",
+    "gpt4_4fc4f797",
+    "gpt4_59149c77",
+    "gpt4_59149c78",
+    "gpt4_59c863d7",
+    "gpt4_61e13b3c",
+    "gpt4_65aabe59",
+    "gpt4_68e94287",
+    "gpt4_68e94288",
+    "gpt4_6ed717ea",
+    "gpt4_70e84552",
+    "gpt4_74aed68e",
+    "gpt4_76048e76",
+    "gpt4_78cf46a3",
+    "gpt4_7abb270c",
+    "gpt4_7ddcf75f",
+    "gpt4_7fce9456",
+    "gpt4_8279ba02",
+    "gpt4_8279ba03",
+    "gpt4_85da3956",
+    "gpt4_88806d6e",
+    "gpt4_8c8961ae",
+    "gpt4_8e165409",
+    "gpt4_93159ced",
+    "gpt4_93f6379c",
+    "gpt4_98f46fc6",
+    "gpt4_9a159967",
+    "gpt4_a1b77f9c",
+    "gpt4_a2d1d1f6",
+    "gpt4_a56e767c",
+    "gpt4_ab202e7f",
+    "gpt4_af6db32f",
+    "gpt4_b0863698",
+    "gpt4_b5700ca0",
+    "gpt4_c27434e8",
+    "gpt4_cd90e484",
+    "gpt4_d12ceb0e",
+    "gpt4_d31cdae3",
+    "gpt4_d6585ce8",
+    "gpt4_d6585ce9",
+    "gpt4_d84a3211",
+    "gpt4_e05b82a6",
+    "gpt4_e061b84f",
+    "gpt4_e072b769",
+    "gpt4_e414231e",
+    "gpt4_e414231f",
+    "gpt4_f2262a51",
+    "gpt4_f420262c",
+    "gpt4_f420262d",
+    "gpt4_f49edff3",
+    "gpt4_fa19884c",
+    "gpt4_fe651585"
+   ],
+   "included_questions": [
+    "1c80a3b1799d",
+    "c17a1745d6d8",
+    "8a0b36d8393a",
+    "755202627f73",
+    "4e20598336e3",
+    "53ac74672cd9",
+    "cc3e5ad5cf06",
+    "3d672834e4c0",
+    "5e5b746cdb77",
+    "2e7001902620",
+    "36d5f37fd50d",
+    "9d8772d78bdd",
+    "1526cd180a82",
+    "8dd45c63b6f3",
+    "1f5d776abf09",
+    "78efb7a4c719",
+    "4e8a77242041",
+    "dc3ba74e02a9",
+    "340d41476506",
+    "01a2c3abb5f1",
+    "c607f80b2cea",
+    "9058ee9bf3e1",
+    "cf680b705933",
+    "89a0398f569b",
+    "363bd3293724",
+    "6449bf72ae52",
+    "28455e20c957",
+    "978613281726",
+    "4b8ca5b40983",
+    "19dd96053035",
+    "07efb45a6ab3",
+    "e92a51db1a37",
+    "659e814ff657",
+    "bc9a6365fc2a",
+    "21014fe54745",
+    "fd1974eda60e",
+    "b395d7d3b9d9",
+    "549f0171f5a7",
+    "16259b47e639",
+    "bba4adf8f767",
+    "f9016057153a",
+    "f03c3abf9c65",
+    "eb911eb05b4a",
+    "d76fe54c8739",
+    "b89352190216",
+    "9db18fa8ae34",
+    "8787ec19e4eb",
+    "689908403234",
+    "33eef5defeba",
+    "318cfab0a15d",
+    "df2ec4fcbb84",
+    "10bb07bf63ee",
+    "9da421ee0f6c",
+    "6258f7aeede8",
+    "57f4c2a59d7b",
+    "fb33236e9007",
+    "fe670a88e6ca",
+    "01b116a48bfa",
+    "fc0fc2ebbaa2",
+    "813a7d810c21",
+    "f82c5d037a06",
+    "077522ed1e25",
+    "d756ed2eebea",
+    "2e2c6b17bd75",
+    "b842d888dcb6",
+    "7ecdee403b9f",
+    "2528a60c2bed",
+    "04a4ffcf956e",
+    "66e96b579789",
+    "5e8a13fc927f",
+    "91fbf5112438",
+    "10a7bef81d85",
+    "62487412c272",
+    "d7c72d1368f3",
+    "5a0084d16f5e",
+    "619efaec8f42",
+    "63a103113626",
+    "0fd74f908490",
+    "0e6bed0d6017",
+    "27099e1be56d",
+    "e088e43f05c8",
+    "bad43b523525",
+    "768eaeb00fb9",
+    "7fc7b30672dc",
+    "3b206ff98cf7",
+    "d18977d8b428",
+    "cb9a6ef735aa",
+    "e99d071592d9",
+    "96b9f58703c5",
+    "338139ba243a",
+    "39a981f25a73",
+    "90b8b062259e",
+    "e958d21cf643",
+    "90a623f2f68f",
+    "4cf2ec1f5d97",
+    "e27faa0b46ea",
+    "66415d0607cc",
+    "aa0b5d124a22",
+    "afdca34c4c78",
+    "390fdb06f072",
+    "b1f023e57b50",
+    "bc8594517f78",
+    "f77b1e12bbed",
+    "8f56c1bbb767",
+    "15672f39f8c8",
+    "a062d7131c2e",
+    "e8c49f8c1c81",
+    "6009b265293e",
+    "e716581f03df",
+    "3766cdba2cac",
+    "ca6b3f8bc509",
+    "c22e38107177",
+    "61a471ef7e0a",
+    "58f1fbc77e98",
+    "b2a402b49d26",
+    "fda8ef4bd7a8",
+    "24fe5f7a6026",
+    "8127803bd70b",
+    "d2335ad27e7a",
+    "d09f39e82ba5",
+    "9b427f151663",
+    "875be3bbeeb7",
+    "18fc5c86a6f9",
+    "09f74b1fa028",
+    "22de5821f077",
+    "3c03c7f020cf",
+    "ec6e573f9ac9",
+    "73fbe2ea5644",
+    "3e22054d35aa",
+    "39c8ffdb88d7",
+    "c7d0de9ccb51",
+    "563b924e48b4",
+    "efc365b411ed",
+    "92902bef4363",
+    "2888f3fd80f2",
+    "6b63d14a3950",
+    "a5b89619cf44",
+    "2477534fa89b",
+    "7d8636d83fad",
+    "7eae8eba2e78",
+    "15ca903ce3b1",
+    "b25a885f40aa",
+    "a9c59dd0db9c",
+    "619ae03a0ab6",
+    "a44c03fc5e6c",
+    "4ba4d15d4c43",
+    "9d47c8163c27",
+    "0003d49bf21a",
+    "9fd9f5970e00",
+    "99dc1841d873",
+    "f00c20453d2d",
+    "aec16a6c0216",
+    "a3b425c3cc9d",
+    "6ce81eb2c170",
+    "fa336d9935f0",
+    "d7985a1ae461",
+    "12afc91ac2f2",
+    "059f3acf0cbf",
+    "64ea62a189fb",
+    "f32318280e61",
+    "38260e98686d",
+    "185062b97bbf",
+    "69341ccfb86d",
+    "0d4191c99644",
+    "ab28959ee77e",
+    "6cc35b3292fd",
+    "0f9d53e6c977",
+    "7d8b22a7899d",
+    "04a705476e17",
+    "b75325f50323",
+    "b0e2a8f0d513",
+    "1951bf5eaf8e",
+    "d301f8642165",
+    "816c7d96e941",
+    "6db96aa792a8",
+    "9b536d0982b7",
+    "e51228fa0a73",
+    "31929fb02727",
+    "1816515b045a",
+    "377aec89cea7",
+    "37e84808884b",
+    "8f356b0376f0",
+    "06ec36160e06",
+    "75211726e178",
+    "835f07f55f28",
+    "d2aa67b29aec",
+    "01cbad994f15",
+    "9f8f0cae965a",
+    "9342058d8c09",
+    "3ec2f555364d",
+    "f2d8f4a6a03c",
+    "d2ec50fcdd45",
+    "8da3633b35fd",
+    "ff99e428539a",
+    "2a099de562c3",
+    "a68f7edc2ce1",
+    "fe0fc7074546",
+    "c4a997975b0b",
+    "486df9ae8b43",
+    "fc62a859decd",
+    "fed1ac76dac0",
+    "4d2d366c6b8a",
+    "62e906278321",
+    "ee2b50634f9e",
+    "106451106091",
+    "afe6136ac2c8",
+    "8f3f55cc7625",
+    "9e79c1e464fb",
+    "a231fc25c2dc",
+    "6ae0c5335386",
+    "4a9b76bb914e",
+    "1e7bd2228ef8",
+    "06165b24da29",
+    "148bf45e0a21",
+    "8f8544dccebd",
+    "f480fb276440",
+    "99a6d56891ca",
+    "e990ac783741",
+    "623b8989d605",
+    "f67e842f2c4b",
+    "605bc16d074a",
+    "7eecc8972af5",
+    "8c301636244e",
+    "fd7a1736aadc",
+    "586302d8eb63",
+    "258455b06753",
+    "cb685fee2bc9",
+    "19adac1445af",
+    "74570ecb845e",
+    "495247b8d495",
+    "39e70b7283ce",
+    "159fd9edaf6a",
+    "fae2e5693bb5",
+    "1f512b356a41",
+    "7b350e2ed619",
+    "5888215a6d3a",
+    "fa9837a95691",
+    "2e480cebd6f4",
+    "f0866f91cbb3",
+    "c4c60cba3ea3",
+    "4f5222963760",
+    "fa21cc9b4d6f",
+    "bead9290f966",
+    "4a6470d913b6",
+    "6d75c36ad335",
+    "f29323aa26eb",
+    "616a2cc00336",
+    "fefb02bf8d3f",
+    "1de8bd8fad35",
+    "a06df46e1583",
+    "1d11693c1915",
+    "37af76063072",
+    "7150bb64f988",
+    "3f769578ce6b",
+    "07be84b9cc5a",
+    "ff7b12250b77",
+    "0dc87d32c7e6",
+    "0c6ea7ed47d5",
+    "5bbc429910e0",
+    "8b29087c46f9",
+    "3e045733fba4",
+    "78956ae4a14f",
+    "6e33999bc180",
+    "64071881836e",
+    "eb255f1873b1",
+    "a218cab4f0e6",
+    "8e3b7b132d39",
+    "7c4b16dc49eb",
+    "ea3d5ca641ec",
+    "9fada4455252",
+    "87db4c1d46c4",
+    "704a7256c86f",
+    "f3dd4888171c",
+    "0d6de73fb622",
+    "e78216217342",
+    "7ef90c781edc",
+    "20a6ccf6f9f0",
+    "37e431163301",
+    "0fc730d0ef78",
+    "ff827c42eb39",
+    "bc8ea52bdb1c",
+    "e341f14ef0fe",
+    "e3675aa6479c",
+    "3106cc8ffff1",
+    "6f23c1735503",
+    "8d6c29d2a737",
+    "263d86863614",
+    "c46549bc8114",
+    "824bcd42d024",
+    "ebae7dd63b51",
+    "5f1c51dd453a",
+    "b0496ac54227",
+    "18eaf0072b9b",
+    "eaf57ade78c0",
+    "92242a48687c",
+    "f840a1b3036c",
+    "45c964883548",
+    "133954c35fcd",
+    "f8e82d5352d4",
+    "3252bd7a7c64",
+    "d799390be8d6",
+    "80700f962dde",
+    "2938556dfaf1",
+    "5bb433b90c47",
+    "dd161dd75760",
+    "c42f2a8c2b0a",
+    "5c797d95db0d",
+    "a01557dff89e",
+    "909150426c91",
+    "ebff0f1f928f",
+    "0f7fb3da2bee",
+    "bb7ade1731e3",
+    "da6d410e78b0",
+    "2b3f06236fcc",
+    "8648bcc4c2a6",
+    "36eee3f1b8c4",
+    "013900948a5a",
+    "c6c27af4bb7d",
+    "dcc8b10d18b0",
+    "1b0cf6204f2d",
+    "c0b87273702a",
+    "5717960f765d",
+    "c49e4a325c9d",
+    "e4ceb9e838b7",
+    "4a2f99ac5f8c",
+    "983ad060b692",
+    "f317b0928aeb",
+    "a9df70c15f8e",
+    "65e3e335d0b4",
+    "a39b8d5ca266",
+    "5486e3c72dd6",
+    "173307ef3d7c",
+    "e0ad512db423",
+    "b430e2f0a58c",
+    "22716cccbb4d",
+    "9409c7f8d098",
+    "0be17c24d03b",
+    "a2dfc9b7b082",
+    "6ea6fbde7e54",
+    "052b492114a3",
+    "106b155da943",
+    "ca7d7e6226e9",
+    "db1b62c13143",
+    "d94828e908d9",
+    "69ab5df195d6",
+    "2902bcfc1f9f",
+    "92d18d0d0cb9",
+    "0397d32d81cb",
+    "490ddc9d41e7",
+    "14e9145c343c",
+    "fbfa4aa425fe",
+    "1842bfdb4ed8",
+    "65e86e8c7522",
+    "a3ceab8c309d",
+    "48ed2d383f66",
+    "bdfecc34cceb",
+    "ef5e8a24d2fe",
+    "f759ad6786f6",
+    "8b6086a04192",
+    "f03860bbd4ab",
+    "5ced2c67e9f6",
+    "02de2415a4d5",
+    "ad85e3d97cc0",
+    "82ca278ff760",
+    "ed3a7aca29df",
+    "c2573aeaa9ba",
+    "86e1dd0f8a48",
+    "0f9710518316",
+    "cf255dc3b341",
+    "10b94806069b",
+    "ae9f031a1b79",
+    "577671665346"
+   ],
+   "n_families": 359,
+   "n_questions": 372,
+   "resamples": 10000,
+   "seed": 42,
+   "share": {
+    "A0": 0.0,
+    "D-all": 0.0,
+    "D1": 0.0,
+    "D2": 0.0,
+    "D3": 0.0,
+    "D4": 0.0,
+    "F1": 0.0,
+    "F1xD-all": 0.0,
+    "L-fts": 0.0,
+    "L-fts-p": 0.0,
+    "L-raw": 0.00095,
+    "L-sem": 0.00095,
+    "L-sem-p": 0.0,
+    "R-k10": 0.0,
+    "R-w2": 0.0,
+    "U1-D4": 0.0,
+    "U1-hyb": 0.0,
+    "U1-raw": 0.49905,
+    "U1-sem": 0.49905
+   }
+  },
+  "trios": {
+   "U1-D4|B-sess": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.001931566336176173,
+       0.02679972262664111
+      ],
+      "computed": true,
+      "diff": 0.012195778151090336,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.16495512646275248,
+      "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.258955591126929,
+       -0.18101192025196275
+      ],
+      "computed": true,
+      "diff": -0.2197685850343895,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.44047332818891155,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.24701383528708257,
+       -0.1685886261085891
+      ],
+      "computed": true,
+      "diff": -0.20757280688329915,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.445736630246898,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.0010846111502591511,
+       0.03322308908297266
+      ],
+      "computed": true,
+      "diff": 0.015902886114225905,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.16878452579269382,
+      "practical": "interval [-0.0011, 0.0332] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       0.006244575824282734,
+       0.03739305181906511
+      ],
+      "computed": true,
+      "diff": 0.021998159870732396,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.15406293959163853,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       0.023817433274793073,
+       0.05217116481110384
+      ],
+      "computed": true,
+      "diff": 0.0379010459849583,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.14162364720762913,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 372
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       0.005792722226606305,
+       0.06941400964714503
+      ],
+      "computed": true,
+      "diff": 0.03675118328933554,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.16864432575163416,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.33793011040025156,
+       -0.16491062664781392
+      ],
+      "computed": true,
+      "diff": -0.2502549861613665,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4576044632092116,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.3019629142297833,
+       -0.1262486295967771
+      ],
+      "computed": true,
+      "diff": -0.21350380287203097,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4614132355081874,
+      "practical": "practically important"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       9.833198346705636e-05,
+       0.07804612770375816
+      ],
+      "computed": true,
+      "diff": 0.03895629720695994,
+      "direction": "higher",
+      "n": 77,
+      "paired_sd": 0.17559546009668778,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.02912432270250933,
+       0.044202614407504844
+      ],
+      "computed": true,
+      "diff": 0.009694508737575049,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.1667876984488033,
+      "practical": "interval [-0.0291, 0.0442] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-R": {
+      "ci95": [
+       0.01597859008445353,
+       0.0835819145434136
+      ],
+      "computed": true,
+      "diff": 0.04865080594453499,
+      "direction": "higher",
+      "n": 77,
+      "paired_sd": 0.15057370647416218,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 77
+    }
+   },
+   "U1-D4|M0": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.028829308304033106,
+       -0.001296740399852012
+      ],
+      "computed": true,
+      "diff": -0.01500275639415118,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.15715787221234537,
+      "practical": "below practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.258955591126929,
+       -0.18101192025196275
+      ],
+      "computed": true,
+      "diff": -0.2197685850343895,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.44047332818891155,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.27227839989272906,
+       -0.19660936303598012
+      ],
+      "computed": true,
+      "diff": -0.23477134142854067,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.434159185173042,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.03258449961589061,
+       -0.0005261682240453649
+      ],
+      "computed": true,
+      "diff": -0.01654961254271393,
+      "direction": "lower",
+      "n": 372,
+      "paired_sd": 0.1579756703352571,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.006244575824282734,
+       0.03739305181906511
+      ],
+      "computed": true,
+      "diff": 0.021998159870732396,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.15406293959163853,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       -0.007151296078708848,
+       0.018234246648265857
+      ],
+      "computed": true,
+      "diff": 0.005448547328018462,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.12681189104811671,
+      "practical": "interval [-0.0072, 0.0182] relative to \u00b10.03: no equivalence claimed"
+     },
+     "n": 372
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       -0.039496492313999154,
+       0.004844743560163545
+      ],
+      "computed": true,
+      "diff": -0.016851749928094822,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.11796102295824548,
+      "practical": "interval [-0.0395, 0.0048] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.33793011040025156,
+       -0.16491062664781392
+      ],
+      "computed": true,
+      "diff": -0.2502549861613665,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4576044632092116,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.354368008344076,
+       -0.18285282245805143
+      ],
+      "computed": true,
+      "diff": -0.2671067360894613,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4517971855035366,
+      "practical": "practically important"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       -0.04941567616684312,
+       0.008213395932659986
+      ],
+      "computed": true,
+      "diff": -0.020032239497746716,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.12954381160928205,
+      "practical": "interval [-0.0494, 0.0082] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.02912432270250933,
+       0.044202614407504844
+      ],
+      "computed": true,
+      "diff": 0.009694508737575049,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.1667876984488033,
+      "practical": "interval [-0.0291, 0.0442] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-R": {
+      "ci95": [
+       -0.04884908972816249,
+       0.020923709505962396
+      ],
+      "computed": true,
+      "diff": -0.010337730760171667,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.1551250065697796,
+      "practical": "interval [-0.0488, 0.0209] relative to \u00b10.03: no equivalence claimed"
+     },
+     "n": 77
+    }
+   },
+   "U1-D4|M0-off": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.06434187436501568,
+       -0.03453449443578888
+      ],
+      "computed": true,
+      "diff": -0.04937470682891767,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.16925721312755132,
+      "practical": "practically important"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.258955591126929,
+       -0.18101192025196275
+      ],
+      "computed": true,
+      "diff": -0.2197685850343895,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.44047332818891155,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.306883051245273,
+       -0.2314072769357922
+      ],
+      "computed": true,
+      "diff": -0.2691432918633072,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4332848445041123,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.07013626611500516,
+       -0.03416744855454577
+      ],
+      "computed": true,
+      "diff": -0.052046587411421735,
+      "direction": "lower",
+      "n": 372,
+      "paired_sd": 0.17631795582694204,
+      "practical": "practically important"
+     },
+     "X-A0": {
+      "ci95": [
+       0.006244575824282734,
+       0.03739305181906511
+      ],
+      "computed": true,
+      "diff": 0.021998159870732396,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.15406293959163853,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       -0.04664890215174886,
+       -0.014758290327803743
+      ],
+      "computed": true,
+      "diff": -0.03004842754068933,
+      "direction": "lower",
+      "n": 372,
+      "paired_sd": 0.1575030095442317,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 372
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       -0.07262224072065758,
+       -0.01978206705231009
+      ],
+      "computed": true,
+      "diff": -0.04522340507645943,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.14142520268267075,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.33793011040025156,
+       -0.16491062664781392
+      ],
+      "computed": true,
+      "diff": -0.2502549861613665,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4576044632092116,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.3800153506039382,
+       -0.21339414136746634
+      ],
+      "computed": true,
+      "diff": -0.29547839123782593,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.43891288346999074,
+      "practical": "practically important"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       -0.08352837490759105,
+       -0.02609504944893804
+      ],
+      "computed": true,
+      "diff": -0.053851718387776464,
+      "direction": "lower",
+      "n": 77,
+      "paired_sd": 0.13247189290957073,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.02912432270250933,
+       0.044202614407504844
+      ],
+      "computed": true,
+      "diff": 0.009694508737575049,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.1667876984488033,
+      "practical": "interval [-0.0291, 0.0442] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-R": {
+      "ci95": [
+       -0.08282511257641323,
+       -0.01149942965609198
+      ],
+      "computed": true,
+      "diff": -0.044157209650201416,
+      "direction": "lower",
+      "n": 77,
+      "paired_sd": 0.16083610118022656,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 77
+    }
+   },
+   "U1-hyb|B-sess": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.001931566336176173,
+       0.02679972262664111
+      ],
+      "computed": true,
+      "diff": 0.012195778151090336,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.16495512646275248,
+      "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.258955591126929,
+       -0.18101192025196275
+      ],
+      "computed": true,
+      "diff": -0.2197685850343895,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.44047332818891155,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.24701383528708257,
+       -0.1685886261085891
+      ],
+      "computed": true,
+      "diff": -0.20757280688329915,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.445736630246898,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.0010846111502591511,
+       0.03322308908297266
+      ],
+      "computed": true,
+      "diff": 0.015902886114225905,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.16878452579269382,
+      "practical": "interval [-0.0011, 0.0332] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       0.006244575824282734,
+       0.03739305181906511
+      ],
+      "computed": true,
+      "diff": 0.021998159870732396,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.15406293959163853,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       0.023817433274793073,
+       0.05217116481110384
+      ],
+      "computed": true,
+      "diff": 0.0379010459849583,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.14162364720762913,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 372
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       0.005792722226606305,
+       0.06941400964714503
+      ],
+      "computed": true,
+      "diff": 0.03675118328933554,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.16864432575163416,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.33793011040025156,
+       -0.16491062664781392
+      ],
+      "computed": true,
+      "diff": -0.2502549861613665,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4576044632092116,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.3019629142297833,
+       -0.1262486295967771
+      ],
+      "computed": true,
+      "diff": -0.21350380287203097,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4614132355081874,
+      "practical": "practically important"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       9.833198346705636e-05,
+       0.07804612770375816
+      ],
+      "computed": true,
+      "diff": 0.03895629720695994,
+      "direction": "higher",
+      "n": 77,
+      "paired_sd": 0.17559546009668778,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.02912432270250933,
+       0.044202614407504844
+      ],
+      "computed": true,
+      "diff": 0.009694508737575049,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.1667876984488033,
+      "practical": "interval [-0.0291, 0.0442] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-R": {
+      "ci95": [
+       0.01597859008445353,
+       0.0835819145434136
+      ],
+      "computed": true,
+      "diff": 0.04865080594453499,
+      "direction": "higher",
+      "n": 77,
+      "paired_sd": 0.15057370647416218,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 77
+    }
+   },
+   "U1-hyb|M0": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.028829308304033106,
+       -0.001296740399852012
+      ],
+      "computed": true,
+      "diff": -0.01500275639415118,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.15715787221234537,
+      "practical": "below practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.258955591126929,
+       -0.18101192025196275
+      ],
+      "computed": true,
+      "diff": -0.2197685850343895,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.44047332818891155,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.27227839989272906,
+       -0.19660936303598012
+      ],
+      "computed": true,
+      "diff": -0.23477134142854067,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.434159185173042,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.03258449961589061,
+       -0.0005261682240453649
+      ],
+      "computed": true,
+      "diff": -0.01654961254271393,
+      "direction": "lower",
+      "n": 372,
+      "paired_sd": 0.1579756703352571,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.006244575824282734,
+       0.03739305181906511
+      ],
+      "computed": true,
+      "diff": 0.021998159870732396,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.15406293959163853,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       -0.007151296078708848,
+       0.018234246648265857
+      ],
+      "computed": true,
+      "diff": 0.005448547328018462,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.12681189104811671,
+      "practical": "interval [-0.0072, 0.0182] relative to \u00b10.03: no equivalence claimed"
+     },
+     "n": 372
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       -0.039496492313999154,
+       0.004844743560163545
+      ],
+      "computed": true,
+      "diff": -0.016851749928094822,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.11796102295824548,
+      "practical": "interval [-0.0395, 0.0048] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.33793011040025156,
+       -0.16491062664781392
+      ],
+      "computed": true,
+      "diff": -0.2502549861613665,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4576044632092116,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.354368008344076,
+       -0.18285282245805143
+      ],
+      "computed": true,
+      "diff": -0.2671067360894613,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4517971855035366,
+      "practical": "practically important"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       -0.04941567616684312,
+       0.008213395932659986
+      ],
+      "computed": true,
+      "diff": -0.020032239497746716,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.12954381160928205,
+      "practical": "interval [-0.0494, 0.0082] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.02912432270250933,
+       0.044202614407504844
+      ],
+      "computed": true,
+      "diff": 0.009694508737575049,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.1667876984488033,
+      "practical": "interval [-0.0291, 0.0442] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-R": {
+      "ci95": [
+       -0.04884908972816249,
+       0.020923709505962396
+      ],
+      "computed": true,
+      "diff": -0.010337730760171667,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.1551250065697796,
+      "practical": "interval [-0.0488, 0.0209] relative to \u00b10.03: no equivalence claimed"
+     },
+     "n": 77
+    }
+   },
+   "U1-hyb|M0-off": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.06434187436501568,
+       -0.03453449443578888
+      ],
+      "computed": true,
+      "diff": -0.04937470682891767,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.16925721312755132,
+      "practical": "practically important"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.258955591126929,
+       -0.18101192025196275
+      ],
+      "computed": true,
+      "diff": -0.2197685850343895,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.44047332818891155,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.306883051245273,
+       -0.2314072769357922
+      ],
+      "computed": true,
+      "diff": -0.2691432918633072,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4332848445041123,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.07013626611500516,
+       -0.03416744855454577
+      ],
+      "computed": true,
+      "diff": -0.052046587411421735,
+      "direction": "lower",
+      "n": 372,
+      "paired_sd": 0.17631795582694204,
+      "practical": "practically important"
+     },
+     "X-A0": {
+      "ci95": [
+       0.006244575824282734,
+       0.03739305181906511
+      ],
+      "computed": true,
+      "diff": 0.021998159870732396,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.15406293959163853,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       -0.04664890215174886,
+       -0.014758290327803743
+      ],
+      "computed": true,
+      "diff": -0.03004842754068933,
+      "direction": "lower",
+      "n": 372,
+      "paired_sd": 0.1575030095442317,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 372
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       -0.07262224072065758,
+       -0.01978206705231009
+      ],
+      "computed": true,
+      "diff": -0.04522340507645943,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.14142520268267075,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.33793011040025156,
+       -0.16491062664781392
+      ],
+      "computed": true,
+      "diff": -0.2502549861613665,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4576044632092116,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.3800153506039382,
+       -0.21339414136746634
+      ],
+      "computed": true,
+      "diff": -0.29547839123782593,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.43891288346999074,
+      "practical": "practically important"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       -0.08352837490759105,
+       -0.02609504944893804
+      ],
+      "computed": true,
+      "diff": -0.053851718387776464,
+      "direction": "lower",
+      "n": 77,
+      "paired_sd": 0.13247189290957073,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.02912432270250933,
+       0.044202614407504844
+      ],
+      "computed": true,
+      "diff": 0.009694508737575049,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.1667876984488033,
+      "practical": "interval [-0.0291, 0.0442] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-R": {
+      "ci95": [
+       -0.08282511257641323,
+       -0.01149942965609198
+      ],
+      "computed": true,
+      "diff": -0.044157209650201416,
+      "direction": "lower",
+      "n": 77,
+      "paired_sd": 0.16083610118022656,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 77
+    }
+   },
+   "U1-raw|B-sess": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.001931566336176173,
+       0.02679972262664111
+      ],
+      "computed": true,
+      "diff": 0.012195778151090336,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.16495512646275248,
+      "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       0.037023075866006776,
+       0.06660893440043128
+      ],
+      "computed": true,
+      "diff": 0.05158227121152606,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.16863965224603633,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       0.04904041954662806,
+       0.07936472112667917
+      ],
+      "computed": true,
+      "diff": 0.0637780493626164,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.17380175766833816,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.001931566336176173,
+       0.02679972262664111
+      ],
+      "computed": true,
+      "diff": 0.012195778151090336,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.16495512646275248,
+      "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       0.037023075866006776,
+       0.06660893440043128
+      ],
+      "computed": true,
+      "diff": 0.05158227121152606,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.16863965224603633,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       0.04904041954662806,
+       0.07936472112667917
+      ],
+      "computed": true,
+      "diff": 0.0637780493626164,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.17380175766833816,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       0.005792722226606305,
+       0.06941400964714503
+      ],
+      "computed": true,
+      "diff": 0.03675118328933554,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.16864432575163416,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.01790240195361871,
+       0.07811782484069203
+      ],
+      "computed": true,
+      "diff": 0.047011545720919576,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.1606612432798501,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       0.05366590676965979,
+       0.11696933598229901
+      ],
+      "computed": true,
+      "diff": 0.08376272901025512,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.1682449274750129,
+      "practical": "practically important"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       0.005792722226606305,
+       0.06941400964714503
+      ],
+      "computed": true,
+      "diff": 0.03675118328933554,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.16864432575163416,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.01790240195361871,
+       0.07811782484069203
+      ],
+      "computed": true,
+      "diff": 0.047011545720919576,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.1606612432798501,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       0.05366590676965979,
+       0.11696933598229901
+      ],
+      "computed": true,
+      "diff": 0.08376272901025512,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.1682449274750129,
+      "practical": "practically important"
+     },
+     "n": 106
+    }
+   },
+   "U1-raw|M0": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.028829308304033106,
+       -0.001296740399852012
+      ],
+      "computed": true,
+      "diff": -0.01500275639415118,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.15715787221234537,
+      "practical": "below practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.037023075866006776,
+       0.06660893440043128
+      ],
+      "computed": true,
+      "diff": 0.05158227121152606,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.16863965224603633,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       0.022855807832128563,
+       0.05101927083242254
+      ],
+      "computed": true,
+      "diff": 0.036579514817374884,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.15957726894533084,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.028829308304033106,
+       -0.001296740399852012
+      ],
+      "computed": true,
+      "diff": -0.01500275639415118,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.15715787221234537,
+      "practical": "below practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.037023075866006776,
+       0.06660893440043128
+      ],
+      "computed": true,
+      "diff": 0.05158227121152606,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.16863965224603633,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       0.022855807832128563,
+       0.05101927083242254
+      ],
+      "computed": true,
+      "diff": 0.036579514817374884,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.15957726894533084,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 500
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       -0.039496492313999154,
+       0.004844743560163545
+      ],
+      "computed": true,
+      "diff": -0.016851749928094822,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.11796102295824548,
+      "practical": "interval [-0.0395, 0.0048] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       0.01790240195361871,
+       0.07811782484069203
+      ],
+      "computed": true,
+      "diff": 0.047011545720919576,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.1606612432798501,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       0.003307377247332089,
+       0.059859869856483096
+      ],
+      "computed": true,
+      "diff": 0.03015979579282476,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.14932840571139727,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       -0.039496492313999154,
+       0.004844743560163545
+      ],
+      "computed": true,
+      "diff": -0.016851749928094822,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.11796102295824548,
+      "practical": "interval [-0.0395, 0.0048] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       0.01790240195361871,
+       0.07811782484069203
+      ],
+      "computed": true,
+      "diff": 0.047011545720919576,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.1606612432798501,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       0.003307377247332089,
+       0.059859869856483096
+      ],
+      "computed": true,
+      "diff": 0.03015979579282476,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.14932840571139727,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 106
+    }
+   },
+   "U1-raw|M0-off": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.06434187436501568,
+       -0.03453449443578888
+      ],
+      "computed": true,
+      "diff": -0.04937470682891767,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.16925721312755132,
+      "practical": "practically important"
+     },
+     "X-A0": {
+      "ci95": [
+       0.037023075866006776,
+       0.06660893440043128
+      ],
+      "computed": true,
+      "diff": 0.05158227121152606,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.16863965224603633,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.003376959647285126,
+       0.007984754947441578
+      ],
+      "computed": true,
+      "diff": 0.0022075643826084007,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.0642602506710841,
+      "practical": "interval [-0.0034, 0.0080] relative to \u00b10.03: no equivalence claimed"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.06434187436501568,
+       -0.03453449443578888
+      ],
+      "computed": true,
+      "diff": -0.04937470682891767,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.16925721312755132,
+      "practical": "practically important"
+     },
+     "X-A0": {
+      "ci95": [
+       0.037023075866006776,
+       0.06660893440043128
+      ],
+      "computed": true,
+      "diff": 0.05158227121152606,
+      "direction": "higher",
+      "n": 500,
+      "paired_sd": 0.16863965224603633,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.003376959647285126,
+       0.007984754947441578
+      ],
+      "computed": true,
+      "diff": 0.0022075643826084007,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.0642602506710841,
+      "practical": "interval [-0.0034, 0.0080] relative to \u00b10.03: no equivalence claimed"
+     },
+     "n": 500
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       -0.07262224072065758,
+       -0.01978206705231009
+      ],
+      "computed": true,
+      "diff": -0.04522340507645943,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.14142520268267075,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.01790240195361871,
+       0.07811782484069203
+      ],
+      "computed": true,
+      "diff": 0.047011545720919576,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.1606612432798501,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       -0.00962852647836917,
+       0.01321029027536248
+      ],
+      "computed": true,
+      "diff": 0.001788140644460153,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.05916439997983672,
+      "practical": "interval [-0.0096, 0.0132] relative to \u00b10.03: no equivalence claimed"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       -0.07262224072065758,
+       -0.01978206705231009
+      ],
+      "computed": true,
+      "diff": -0.04522340507645943,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.14142520268267075,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.01790240195361871,
+       0.07811782484069203
+      ],
+      "computed": true,
+      "diff": 0.047011545720919576,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.1606612432798501,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       -0.00962852647836917,
+       0.01321029027536248
+      ],
+      "computed": true,
+      "diff": 0.001788140644460153,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.05916439997983672,
+      "practical": "interval [-0.0096, 0.0132] relative to \u00b10.03: no equivalence claimed"
+     },
+     "n": 106
+    }
+   },
+   "U1-sem|B-sess": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.001931566336176173,
+       0.02679972262664111
+      ],
+      "computed": true,
+      "diff": 0.012195778151090336,
+      "direction": "no difference shown",
+      "n": 500,
+      "paired_sd": 0.16495512646275248,
+      "practical": "interval [-0.0019, 0.0268] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.23332205731045425,
+       -0.1523987961581563
+      ],
+      "computed": true,
+      "diff": -0.1928395110708675,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4600493198497386,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.22227814229089918,
+       -0.13962687698974408
+      ],
+      "computed": true,
+      "diff": -0.18064373291977717,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.46984594173003075,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.0010846111502591511,
+       0.03322308908297266
+      ],
+      "computed": true,
+      "diff": 0.015902886114225905,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.16878452579269382,
+      "practical": "interval [-0.0011, 0.0332] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       0.04063602381436652,
+       0.07615763912339416
+      ],
+      "computed": true,
+      "diff": 0.058193151757186715,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.17193364310526488,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       0.056436570331143854,
+       0.09266957541866412
+      ],
+      "computed": true,
+      "diff": 0.07409603787141263,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.17774460251682225,
+      "practical": "practically important"
+     },
+     "n": 372
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       0.005792722226606305,
+       0.06941400964714503
+      ],
+      "computed": true,
+      "diff": 0.03675118328933554,
+      "direction": "higher",
+      "n": 106,
+      "paired_sd": 0.16864432575163416,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.3071285068001974,
+       -0.1280385757447655
+      ],
+      "computed": true,
+      "diff": -0.21714126140208237,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4736037312789197,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.27385594204992997,
+       -0.08839278576436028
+      ],
+      "computed": true,
+      "diff": -0.18039007811274682,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.48464445254665084,
+      "practical": "practically important"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       9.833198346705636e-05,
+       0.07804612770375816
+      ],
+      "computed": true,
+      "diff": 0.03895629720695994,
+      "direction": "higher",
+      "n": 77,
+      "paired_sd": 0.17559546009668778,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.021935915187352124,
+       0.08944100160210663
+      ],
+      "computed": true,
+      "diff": 0.05527963632827788,
+      "direction": "higher",
+      "n": 77,
+      "paired_sd": 0.15431884707377444,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       0.0579441157523079,
+       0.1329658805096337
+      ],
+      "computed": true,
+      "diff": 0.09423593353523782,
+      "direction": "higher",
+      "n": 77,
+      "paired_sd": 0.16806458741453512,
+      "practical": "practically important"
+     },
+     "n": 77
+    }
+   },
+   "U1-sem|M0": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.028829308304033106,
+       -0.001296740399852012
+      ],
+      "computed": true,
+      "diff": -0.01500275639415118,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.15715787221234537,
+      "practical": "below practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.23332205731045425,
+       -0.1523987961581563
+      ],
+      "computed": true,
+      "diff": -0.1928395110708675,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4600493198497386,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.24785038034806708,
+       -0.16762741902022207
+      ],
+      "computed": true,
+      "diff": -0.20784226746501866,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4555891895680778,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.03258449961589061,
+       -0.0005261682240453649
+      ],
+      "computed": true,
+      "diff": -0.01654961254271393,
+      "direction": "lower",
+      "n": 372,
+      "paired_sd": 0.1579756703352571,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.04063602381436652,
+       0.07615763912339416
+      ],
+      "computed": true,
+      "diff": 0.058193151757186715,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.17193364310526488,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       0.026220197136759094,
+       0.05822299050515436
+      ],
+      "computed": true,
+      "diff": 0.04164353921447279,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.15477201650476757,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 372
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       -0.039496492313999154,
+       0.004844743560163545
+      ],
+      "computed": true,
+      "diff": -0.016851749928094822,
+      "direction": "no difference shown",
+      "n": 106,
+      "paired_sd": 0.11796102295824548,
+      "practical": "interval [-0.0395, 0.0048] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.3071285068001974,
+       -0.1280385757447655
+      ],
+      "computed": true,
+      "diff": -0.21714126140208237,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4736037312789197,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.3227553131623953,
+       -0.14781468628253777
+      ],
+      "computed": true,
+      "diff": -0.23399301133017722,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.46731502181061546,
+      "practical": "practically important"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       -0.04941567616684312,
+       0.008213395932659986
+      ],
+      "computed": true,
+      "diff": -0.020032239497746716,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.12954381160928205,
+      "practical": "interval [-0.0494, 0.0082] relative to \u00b10.03: no equivalence claimed"
+     },
+     "X-A0": {
+      "ci95": [
+       0.021935915187352124,
+       0.08944100160210663
+      ],
+      "computed": true,
+      "diff": 0.05527963632827788,
+      "direction": "higher",
+      "n": 77,
+      "paired_sd": 0.15431884707377444,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       0.004016268785189844,
+       0.06660807341410203
+      ],
+      "computed": true,
+      "diff": 0.035247396830531165,
+      "direction": "higher",
+      "n": 77,
+      "paired_sd": 0.1395529000275143,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "n": 77
+    }
+   },
+   "U1-sem|M0-off": {
+    "all": {
+     "A0-R": {
+      "ci95": [
+       -0.06434187436501568,
+       -0.03453449443578888
+      ],
+      "computed": true,
+      "diff": -0.04937470682891767,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.16925721312755132,
+      "practical": "practically important"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.23332205731045425,
+       -0.1523987961581563
+      ],
+      "computed": true,
+      "diff": -0.1928395110708675,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.4600493198497386,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.279867888088367,
+       -0.20436862578320786
+      ],
+      "computed": true,
+      "diff": -0.24221421789978512,
+      "direction": "lower",
+      "n": 500,
+      "paired_sd": 0.43121416697645076,
+      "practical": "practically important"
+     },
+     "n": 500
+    },
+    "complete": {
+     "A0-R": {
+      "ci95": [
+       -0.07013626611500516,
+       -0.03416744855454577
+      ],
+      "computed": true,
+      "diff": -0.052046587411421735,
+      "direction": "lower",
+      "n": 372,
+      "paired_sd": 0.17631795582694204,
+      "practical": "practically important"
+     },
+     "X-A0": {
+      "ci95": [
+       0.04063602381436652,
+       0.07615763912339416
+      ],
+      "computed": true,
+      "diff": 0.058193151757186715,
+      "direction": "higher",
+      "n": 372,
+      "paired_sd": 0.17193364310526488,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.0008070053894633612,
+       0.013231504129873185
+      ],
+      "computed": true,
+      "diff": 0.006146564345764996,
+      "direction": "no difference shown",
+      "n": 372,
+      "paired_sd": 0.06861837597306554,
+      "practical": "interval [-0.0008, 0.0132] relative to \u00b10.03: no equivalence claimed"
+     },
+     "n": 372
+    },
+    "conforming": {
+     "A0-R": {
+      "ci95": [
+       -0.07262224072065758,
+       -0.01978206705231009
+      ],
+      "computed": true,
+      "diff": -0.04522340507645943,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.14142520268267075,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       -0.3071285068001974,
+       -0.1280385757447655
+      ],
+      "computed": true,
+      "diff": -0.21714126140208237,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4736037312789197,
+      "practical": "practically important"
+     },
+     "X-R": {
+      "ci95": [
+       -0.34908394465470577,
+       -0.18054470481106485
+      ],
+      "computed": true,
+      "diff": -0.2623646664785418,
+      "direction": "lower",
+      "n": 106,
+      "paired_sd": 0.4410858205673787,
+      "practical": "practically important"
+     },
+     "n": 106
+    },
+    "conforming_complete": {
+     "A0-R": {
+      "ci95": [
+       -0.08352837490759105,
+       -0.02609504944893804
+      ],
+      "computed": true,
+      "diff": -0.053851718387776464,
+      "direction": "lower",
+      "n": 77,
+      "paired_sd": 0.13247189290957073,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-A0": {
+      "ci95": [
+       0.021935915187352124,
+       0.08944100160210663
+      ],
+      "computed": true,
+      "diff": 0.05527963632827788,
+      "direction": "higher",
+      "n": 77,
+      "paired_sd": 0.15431884707377444,
+      "practical": "a difference, of uncertain practical importance"
+     },
+     "X-R": {
+      "ci95": [
+       -0.014413194978123739,
+       0.016548020066532946
+      ],
+      "computed": true,
+      "diff": 0.001427917940501414,
+      "direction": "no difference shown",
+      "n": 77,
+      "paired_sd": 0.06869925325583133,
+      "practical": "interval [-0.0144, 0.0165] relative to \u00b10.03: no equivalence claimed"
+     },
+     "n": 77
+    }
+   }
+  }
+ }
+}

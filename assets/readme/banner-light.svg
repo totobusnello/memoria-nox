@@ -48,7 +48,7 @@
   <!-- ─────────────── LEFT COLUMN: TYPE ─────────────── -->
 
   <!-- Eyebrow micro-label -->
-  <text x="48" y="92" fill="#8B95A2" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', monospace" font-size="11" font-weight="500" letter-spacing="3">MEMORY ENGINE  ·  v3.7</text>
+  <text x="48" y="92" fill="#8B95A2" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', monospace" font-size="11" font-weight="500" letter-spacing="3">MEMORY ENGINE  ·  v3.11</text>
 
   <!-- Wordmark -->
   <text x="48" y="182" fill="#0D1117" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif" font-size="84" font-weight="700" letter-spacing="-3.5">nox-mem</text>
@@ -66,7 +66,7 @@
   <text x="48" y="312" fill="#007458" font-family="'Inter', 'Helvetica Neue', 'Arial', sans-serif" font-size="16" font-weight="500" letter-spacing="0.4">— yours by design.</text>
 
   <!-- Bottom metadata strip -->
-  <text x="48" y="358" fill="#A8B0BC" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', monospace" font-size="10" letter-spacing="2">SQLite · FTS5 · sqlite-vec · Gemini 3072d · RRF · KG · shadow-mode</text>
+  <text x="48" y="358" fill="#A8B0BC" font-family="'JetBrains Mono', 'SF Mono', 'Menlo', monospace" font-size="10" letter-spacing="2">SQLite · FTS5 · sqlite-vec · Gemini 3072d · RRF · KG</text>
 
   <!-- ─────────────── RIGHT COLUMN: PAIN-WEIGHTED MEMORY BARS ─────────────── -->
 

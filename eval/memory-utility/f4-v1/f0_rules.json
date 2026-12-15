@@ -1,0 +1,127 @@
+{
+  "rules_version": "f0-rules.v1",
+  "periods": {
+    "comparator": [
+      "2026-11-17T14:24:00Z",
+      "2026-12-13T14:34:00Z"
+    ],
+    "transition": [
+      "2026-12-13T14:34:00Z",
+      "2026-12-13T14:37:00Z"
+    ],
+    "window": [
+      "2026-12-13T14:37:00Z",
+      "2027-01-03T14:34:00Z"
+    ],
+    "extension": [
+      "2027-01-03T14:34:00Z",
+      "2027-01-17T14:34:00Z"
+    ]
+  },
+  "digest_source_window": [
+    "2026-11-08T17:45:00Z",
+    "2026-11-17T14:24:00Z"
+  ],
+  "expected_block_chars": 1761,
+  "block_prefix": "## nox-mem\n",
+  "horizon_hours": 24,
+  "min_retention_days": 30,
+  "nox_tool_prefix": "mcp__nox-mem__",
+  "nox_server_name": "nox-mem",
+  "nox_search_tool": "nox_mem_search",
+  "nox_get_tool": "nox_mem_get",
+  "edit_tools": [
+    "Edit",
+    "Write",
+    "MultiEdit",
+    "NotebookEdit"
+  ],
+  "agent_tools": [
+    "Agent",
+    "Task"
+  ],
+  "bash_tools": [
+    "Bash"
+  ],
+  "bash_command_position": "(?:^|[;&|(\\n]\\s*|\\b(?:sudo|xargs|then|do|exec|time|nohup|env)\\s+(?:-\\S+\\s+)*)",
+  "bash_mutating_patterns": [
+    "\\bgit\\s+(?:-C\\s+\\S+\\s+)?(?:commit|push|merge|reset|rebase|cherry-pick|revert|tag|checkout|switch|stash|apply|am|rm|mv|restore|clean|worktree\\s+(?:add|remove))\\b",
+    "{CMD}rm\\s",
+    "{CMD}mv\\s",
+    "{CMD}cp\\s",
+    "{CMD}chmod\\s",
+    "\\bsed\\s+(?:-[a-zA-Z]*\\s+)*-i",
+    "\\bperl\\s+-[a-zA-Z]*i",
+    "\\btee\\s",
+    "{CMD}(?:cat|echo|printf)\\b[^;&|\\n]*?\\s>{1,2}\\s*(?!/dev/null\\b)[~./\\w$\"']",
+    "\\bgh\\s+pr\\s+(?:create|merge|close|edit|ready|comment|review)\\b",
+    "\\bgh\\s+(?:issue\\s+(?:create|close|edit|comment)|release\\s+create|repo\\s+(?:create|edit|delete))\\b",
+    "\\bgh\\s+api\\b[^\\n]*(?:-X|--method)\\s*(?:POST|PATCH|PUT|DELETE)\\b",
+    "{CMD}ssh\\s",
+    "{CMD}scp\\s",
+    "{CMD}rsync\\s",
+    "\\b(?:npm|pnpm|yarn)\\s+publish\\b",
+    "\\bcargo\\s+publish\\b",
+    "\\btwine\\s+upload\\b",
+    "\\bcrontab\\s+(?!-l\\b)\\S",
+    "\\blaunchctl\\s+(?:load|unload|bootstrap|bootout|enable|disable|kickstart|start|stop)\\b",
+    "\\b(?:kill|pkill|killall)\\s",
+    "\\bsystemctl\\s+(?:start|stop|restart|reload|enable|disable)\\b",
+    "\\bsqlite3\\b[^\\n]*\\b(?:INSERT|UPDATE|DELETE|DROP|CREATE|ALTER|VACUUM|REPLACE)\\b",
+    "\\bcurl\\b[^\\n]*(?:-X\\s*(?:POST|PUT|PATCH|DELETE)\\b|\\s(?:-d|--data(?:-raw|-binary)?|-F|--form)\\s)",
+    "\\bship\\.sh\\b",
+    "\\bwt\\s+(?:new|done|gc|adota)\\b"
+  ],
+  "mcp_write_tokens": [
+    "create",
+    "update",
+    "delete",
+    "send",
+    "post",
+    "set",
+    "merge",
+    "execute",
+    "write",
+    "edit",
+    "insert",
+    "upload",
+    "publish",
+    "remove",
+    "push",
+    "deploy"
+  ],
+  "mcp_connection_prefixes": [
+    "Connection established with",
+    "Successfully connected"
+  ],
+  "owner_prompt_sources": [
+    "typed"
+  ],
+  "owner_turn_origins": [
+    "human"
+  ],
+  "scheduled_turn_origins": [
+    "scheduled"
+  ],
+  "scheduled_fields": [
+    "scheduledTaskId",
+    "scheduledFireId"
+  ],
+  "excluded_entrypoints": [
+    "sdk-cli"
+  ],
+  "known_entrypoints": [
+    "cli",
+    "claude-desktop",
+    "sdk-cli"
+  ],
+  "tmp_cwd_prefixes": [
+    "/tmp/",
+    "/private/tmp/",
+    "/private/var/folders/"
+  ],
+  "eval_cwd_substring": "nox-skill-eval",
+  "rule1108_exclude_cwd_substring": "/nox-skill-eval",
+  "result_line_pattern": "^#\\d+ \\[",
+  "empty_result_text": "No results found."
+}

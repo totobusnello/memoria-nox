@@ -11,7 +11,7 @@ Architectural Decision Records (ADRs) document every significant choice and what
 
 **Decision:** FTS5 BM25 + Gemini semantic embeddings + Reciprocal Rank Fusion (k=60).
 
-**Rationale:** FTS5 provides zero-cost keyword recall with AND-strict semantics. Vector search covers semantic similarity. RRF fusion is provably better than linear combination for heterogeneous ranked lists. Neither FTS alone (nDCG=0.000 on NL queries) nor vector alone (misses keyword-exact matches) is sufficient.
+**Rationale:** FTS5 provides zero-cost keyword recall. Since nox-mem 3.11.3 the keyword leg matches any content word of the query (OR of tokens) and query expansion is off by default; earlier versions required every word. Vector search covers semantic similarity. RRF fusion fuses the two ranked lists without having to calibrate their score scales. Keyword and vector retrieval each miss cases the other catches.
 
 **Rejected:** Linear weighted combination of BM25 and cosine scores — multiplicative boost accumulation is poison (caused incident v3.4).
 

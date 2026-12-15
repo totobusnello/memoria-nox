@@ -1,0 +1,14 @@
+{
+ "U1-D4_technical_failures": 128,
+ "U1-hyb_technical_failures": 128,
+ "failures_equal_the_stores_over_512_chunks": true,
+ "ingest_committed_usd": 11.8,
+ "limit_that_loses_the_dense_leg": "limit above 512",
+ "max_chunks_among_valid": 512,
+ "min_chunks_among_failed": 513,
+ "package_warning_form": "[WARN] Semantic search failed, falling back to FTS: k value in knn query too large",
+ "requested_k_is": "8 x chunks (searchHybrid with limit = chunks, no temporal filter)",
+ "sqlite_vec_knn_k_limit": 4096,
+ "stores": 500,
+ "stores_over_512_chunks": 128
+}

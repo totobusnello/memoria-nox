@@ -16,10 +16,10 @@ Full source: [`CHANGELOG.md`](https://github.com/totobusnello/memoria-nox/blob/m
 
 ### Quality
 
-- **E14 language-aware RRF** — +1.92pp nDCG, zero regression (Wave 1)
+- **E14 language-aware RRF** — research-harness experiment; not part of the npm package (see the README flag note)
 - **graph-memory parse failure** — 19.7% → 0% via bracket-balance matcher (fix #1b4f7ec)
-- **Q1 LoCoMo / Q2 LongMemEval** — eval harness scaffolds live
-- **Q4 COMPARISON** — public benchmark framework published
+- **Q1 LoCoMo / Q2 LongMemEval** — eval harnesses added
+- **Q4 COMPARISON** — public benchmark framework published (cross-system claims later superseded by erratum v1.0.7)
 
 ### Autonomy
 

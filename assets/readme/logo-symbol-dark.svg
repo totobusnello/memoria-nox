@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80" width="80" height="80" role="img" aria-label="nox-mem symbol">
   <title>nox-mem</title>
-  <desc>Crescent shadow over three stacked memory layers — hybrid retrieval (lexical, semantic, graph) under shadow discipline.</desc>
+  <desc>Crescent shadow over three stacked memory layers — hybrid retrieval (lexical, semantic, graph).</desc>
 
   <defs>
     <!-- Clip: full canvas minus outer crescent circle. Bars only show OUTSIDE the moon. -->

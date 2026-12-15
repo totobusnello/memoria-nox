@@ -1,7 +1,7 @@
 # Nox Neural Memory — Visão
 
 > Documento de visão — **v16 (2026-09-10)**
-> Tagline: *"Pain-weighted hybrid memory with shadow discipline — yours by design."*
+> Tagline: *"Pain-weighted hybrid memory — yours by design."* (até 2026-12-07: "… with shadow discipline …"; saiu depois da errata v1.0.7, E20)
 > Substitui v15 (2026-05-18, pós-D40 + D41), que ficou **115 dias** sem revisão. O que a v16
 > muda: os *marcos* (a v15 anunciava "2026 Q3 — GTM Phase 2 launched", que não aconteceu) e o
 > reconhecimento de que **os dois papers são o veículo de adoção hoje** — a v15 não os
@@ -31,9 +31,9 @@ Quatro frentes compõem o moat — cada uma é defensável sozinha, e juntas for
 
 **Data autonomy.** O arquivo `nox-mem.db` é seu. Roda na VPS, no Mac, num server alugado, num laptop sem rede — escolha sua. Nenhum daemon proprietário precisa estar vivo pra você ler o próprio dado: `sqlite3 nox-mem.db "SELECT * FROM chunks WHERE ..."` funciona pra sempre. Export plaintext e encrypted-by-default (AES-256-GCM + scrypt KDF, opt-out via `--unencrypted`) garantem portabilidade real. Esse é o terreno onde nem memanto (SaaS Moorcheh) nem agentmemory (iii-engine runtime lock-in) nem gbrain (focused on personal brain, não autonomy guarantee) competem.
 
-**Qualidade-first.** Embeddings Gemini 3072d (não 768 baratos, não 1536 default), hybrid retrieval (FTS5 + dense + RRF language-aware), salience pain-weighted (`recency × pain × importance`), KG com edge typing tipado, compiled-truth + timeline pra entities (temporalidade epistêmica — o sistema sabe que "X era verdade ontem mas hoje mudou"). Cada decisão de ranking passa por shadow-mode antes de virar produto. Não nascemos pra disputar "feature breadth"; nascemos pra disputar "numbers that lead" em benchmarks honestos.
+**Qualidade-first.** Embeddings Gemini 3072d (não 768 baratos, não 1536 default), hybrid retrieval (FTS5 + dense + RRF language-aware), salience pain-weighted (aditiva: importance, recency, pain, access), KG com edge typing tipado, compiled-truth + timeline pra entities (temporalidade epistêmica — o sistema sabe que "X era verdade ontem mas hoje mudou"). Cada decisão de ranking passa por shadow-mode antes de virar produto. Não nascemos pra disputar "feature breadth"; nascemos pra disputar "numbers that lead" em benchmarks honestos.
 
-**Shadow discipline.** Mudança que afeta retrieval ou ranking nunca vai pra produção sem ≥1 semana de baseline em shadow-mode, comparando A/B contra a produção atual via `/api/health`. Já evitou regressões silenciosas mais de uma vez (salience formula, section_boost, language-aware RRF, FTS5 tuning). Disciplina não é overhead — é o que permite mudar rápido com confiança. É **paciência arquitetural como vantagem competitiva**: enquanto competidor que faz `if (new_thing) better` ship-and-pray, a gente mede e só toca o ranking quando o número justifica.
+**Shadow discipline.** Mudança que afeta retrieval ou ranking nunca vai pra produção sem ≥1 semana de baseline em shadow-mode, comparando A/B contra a produção atual via `/api/health`. Já evitou regressões silenciosas mais de uma vez (salience formula, section_boost, language-aware RRF, FTS5 tuning). Disciplina não é overhead — é o que permite mudar rápido com confiança. É **paciência arquitetural como vantagem competitiva**: enquanto competidor que faz `if (new_thing) better` ship-and-pray, a gente mede e só toca o ranking quando o número justifica. **Registro (2026-12-07):** em maio de 2026 a saliência aditiva e a pilha de boosts entraram em produção sem passar pelo shadow (errata v1.0.7 do relatório, E20). A regra continua; o histórico de cumpri-la não é limpo.
 
 **Transparent benchmarks.** Quando ganharmos um benchmark público (LoCoMo, LongMemEval, latência, e o nosso `COMPARISON.md` head-to-head com memanto + agentmemory + mem0 + Letta), publicamos. **E só publicamos quando ganhamos.** Não vamos virar mais um README com gráfico maquiado. Empate aceita publicação se a metodologia limpa for honest signal; perda aceita publicação interna pra calibrar próximo move, nunca marketing.
 
@@ -114,7 +114,7 @@ Linhas vermelhas. Não negociáveis. São a contrapartida do moat — se você v
 - **Nunca publicamos benchmark que perdemos como se tivéssemos ganhado.** Se o número não está lá, COMPARISON.md não sai. Marketing baseado em métrica massageada destrói credibilidade técnica, e credibilidade técnica é o ativo desse projeto. Honest by construction.
 - **Nunca aceitamos "primeiro em benchmark" se exige UX hostil.** Se ganhar LoCoMo exigir que usuário rode 7 comandos pré-query, não vale. Métrica boa + UX boa, ou não publica.
 - **Nunca competimos em breadth shallow.** Doze adapters de IDE feitos no fim de semana > três adapters profundos? Não. Tier A profundo (Claude Code + Codex + Cursor) é onde a gente investe. Tier B (passive MCP) cobre o resto sem prometer profundidade. Breadth without depth é PR-spam que dilui marca.
-- **Nunca atalhamos shadow discipline em mudança de ranking.** Já evitou regressão custosa mais de uma vez. Cada ranking change passa por baseline 1 semana mínimo em `/api/health`, comparando A/B contra produção. "Foi um fix pequeno" não é exceção; é o cenário onde o bug entra escondido.
+- **Não atalhar o shadow em mudança de ranking** (atalhamos em maio de 2026, E20). Já evitou regressão custosa mais de uma vez. Cada ranking change passa por baseline 1 semana mínimo em `/api/health`, comparando A/B contra produção. "Foi um fix pequeno" não é exceção; é o cenário onde o bug entra escondido.
 
 ---
 
@@ -132,7 +132,7 @@ Nox-mem é construído por uma pessoa (Toto) operando como advisor / board membe
 
 ## Fechamento
 
-*Pain-weighted hybrid memory with shadow discipline — yours by design.*
+*Pain-weighted hybrid memory — yours by design.*
 
 Em 18 meses o sucesso parece com isso: dev sério configurando Claude Code roda `nox-mem connect claude-code`, faz pergunta, recebe resposta com fonte citada de uma SQLite que mora no laptop dele, com numbers que lideram o leaderboard público, sem nunca ter pensado em "qual SaaS posso usar pra memória do meu agente". O arquivo é dele. A latência é dele. O controle é dele. A gente entregou o engine + a UX + os benchmarks; ele entregou o uso. E todo mundo sabe — porque está em `COMPARISON.md` com método auditável — que essa é a opção que ganha em qualidade **e** em autonomia, não escolhendo um dos dois.
 

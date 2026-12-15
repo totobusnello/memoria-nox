@@ -1,0 +1,15 @@
+{
+ "gate": "G7 (Q)",
+ "questions": "all",
+ "arms": {
+  "M0": {
+   "units": 246595,
+   "over_2048_bytes": 49300,
+   "over_limit": 181,
+   "token_count_unknown": 0,
+   "count_errors": 0,
+   "chars_cut_by_client": 0
+  }
+ },
+ "at": "2026-12-05T19:47:29Z"
+}

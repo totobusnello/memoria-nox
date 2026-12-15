@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 80" width="300" height="80" role="img" aria-label="nox-mem">
   <title>nox-mem</title>
-  <desc>Pain-weighted hybrid memory with shadow discipline — yours by design.</desc>
+  <desc>Pain-weighted hybrid memory — yours by design.</desc>
 
   <defs>
     <clipPath id="outside-moon-wm-light" clipPathUnits="userSpaceOnUse">

@@ -1,0 +1,88 @@
+{
+ "created": "2026-12-12T15:08:35Z",
+ "source_root": "/root/confirm-beam",
+ "repo_commit": "0fe5ac4e",
+ "pieces": {
+  "out-attempts": {
+   "paths": [
+    "full-0fe5ac4e/out/attempts"
+   ],
+   "n_files": 21645,
+   "bytes": 383049613,
+   "archive": "out-attempts.tar.zst",
+   "archive_bytes": 61270438,
+   "archive_sha256": "39dabd9ebc6c3de00b60b5e92b531bea40996ad9189e722f7444216b6459dfd4"
+  },
+  "out-rest": {
+   "paths": [
+    "full-0fe5ac4e/out/embed.jsonl",
+    "full-0fe5ac4e/out/full-report.json",
+    "full-0fe5ac4e/out/ingest.jsonl",
+    "full-0fe5ac4e/out/maps",
+    "full-0fe5ac4e/out/progress.json",
+    "full-0fe5ac4e/out/queries",
+    "full-0fe5ac4e/out/search-states.jsonl",
+    "full-0fe5ac4e/out/vectors"
+   ],
+   "n_files": 3140,
+   "bytes": 208518535,
+   "archive": "out-rest.tar.zst",
+   "archive_bytes": 82785801,
+   "archive_sha256": "69815edec0a30d70522dd4fa26209298f309fc9def88c6e50e693b39f5e9c94f"
+  },
+  "root-stores": {
+   "paths": [
+    "full-0fe5ac4e/root/stores"
+   ],
+   "n_files": 110184,
+   "bytes": 11451599199,
+   "archive": "root-stores.tar.zst",
+   "archive_bytes": 8558506293,
+   "archive_sha256": "b15bd3a3e855899df28c8f06ccf9f917f394697880b5cb8b16723b638bd5731b"
+  },
+  "root-rest": {
+   "paths": [
+    "full-0fe5ac4e/root/index.json",
+    "full-0fe5ac4e/root/queries",
+    "full-0fe5ac4e/root/redaction-gate.json",
+    "full-0fe5ac4e/root/scorer"
+   ],
+   "n_files": 251,
+   "bytes": 542880946,
+   "archive": "root-rest.tar.zst",
+   "archive_bytes": 101368079,
+   "archive_sha256": "3094d85671f855ae371864a418612e7d3967702231cd31f4430d256a6ea3d021"
+  },
+  "ledger": {
+   "paths": [
+    "full-0fe5ac4e/ledger",
+    "ledger"
+   ],
+   "n_files": 4,
+   "bytes": 75206443,
+   "archive": "ledger.tar.zst",
+   "archive_bytes": 5797347,
+   "archive_sha256": "94812fc7595ea4b7f8ce865a28b18e2c75230fbb9bc182f94db27c95b995ac81"
+  },
+  "scored-logs-inputs": {
+   "paths": [
+    "full-0fe5ac4e/scored",
+    "full-0fe5ac4e/full.log",
+    "full-0fe5ac4e/launch.sh",
+    "full-0fe5ac4e/parse.json",
+    "full-0fe5ac4e/pack-integrity.txt",
+    "full-0fe5ac4e/repo",
+    "pkg/nox-mem-3.11.6.tgz",
+    "raw"
+   ],
+   "n_files": 182,
+   "bytes": 114104779,
+   "archive": "scored-logs-inputs.tar.zst",
+   "archive_bytes": 93860629,
+   "archive_sha256": "1129b6a3aca9ce0174a244129c6cb63390212cf5026753ef411b3541ba70323b"
+  }
+ },
+ "files_manifest": "FILES-SHA256.tsv",
+ "files_manifest_sha256": "6e9771115e480f4980b6da402f8953c1857a42b2c955f3c356414a1e5b94cab8",
+ "finished": "2026-12-12T15:13:55Z"
+}

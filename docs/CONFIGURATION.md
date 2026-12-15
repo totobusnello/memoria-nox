@@ -139,7 +139,7 @@ Required keys by provider:
 | **Controls** | Which embedding model is called — overrides the provider default |
 | **When to change** | When testing a new embedding model against the golden eval set |
 
-Shadow-mode discipline applies: change embedding models only after running `eval/golden/` and confirming `nDCG@10` does not regress.
+Changing the embedding model means re-embedding the store. Run `eval/golden/` first and confirm `nDCG@10` does not regress.
 
 ```bash
 NOX_EMBEDDING_MODEL=text-embedding-3-large
@@ -210,13 +210,13 @@ NOX_PROVIDER_HEALTH_FAIL_FAST=1
 | | |
 |---|---|
 | **Default** | `shadow` |
-| **Type** | enum: `shadow` \| `active` |
-| **Controls** | Whether salience scores (`recency × pain × importance`) influence live query ranking |
+| **Type** | enum: `shadow` \| `active` \| `off` |
+| **Controls** | Whether the additive salience score (`0.55·importance + 0.15·recency + 0.10·pain + 0.20·access`) influences live query ranking |
 | **When to change** | After ≥7 days of shadow-mode baseline showing positive eval delta |
 
-In `shadow` mode, salience is computed and exposed on `/api/health.salience` but does not affect the ranking of results returned to callers. In `active` mode, salience composes with the RRF score at query time.
+In `shadow` mode, salience is computed and exposed on `/api/health.salience` but does not affect the ranking of results returned to callers. In `active` mode, salience is added as a bounded delta to each candidate's score in each list, before RRF fusion. `off` skips it (ablations).
 
-**The bar for flipping to `active` is non-negotiable:** ≥7 days of baseline + `+1.0pp nDCG@10` over the current golden set. See rule #5 in [`CLAUDE.md`](../CLAUDE.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md) Shadow Discipline section.
+**The recommended bar for flipping to `active`:** ≥7 days of baseline + `+1.0pp nDCG@10` over the current golden set. In May 2026 the reference deployment went active without it (report erratum v1.0.7, E20). See rule #5 in [`CLAUDE.md`](../CLAUDE.md) and [`CONTRIBUTING.md`](../CONTRIBUTING.md) Shadow Discipline section.
 
 ```bash
 NOX_SALIENCE_MODE=shadow    # default — safe

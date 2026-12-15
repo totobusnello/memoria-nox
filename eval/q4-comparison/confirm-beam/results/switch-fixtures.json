@@ -1,0 +1,36 @@
+{
+ "checks": {
+  "fusion": {
+   "default_keys": 1,
+   "id_keys": 2,
+   "pass": true
+  },
+  "k10": {
+   "contributions_ok": true,
+   "default_rank": {
+    "A": 16,
+    "B": 15
+   },
+   "k10_rank": {
+    "A": 11,
+    "B": 16
+   },
+   "pass": true
+  },
+  "parity": {
+   "fx-default": true,
+   "fx-id": true,
+   "fx-k10": true,
+   "fx-wfts0": true,
+   "pass": true
+  },
+  "wfts0": {
+   "fts_weights_zero": true,
+   "pass": true,
+   "planted_final_rank": null,
+   "planted_fused": 0,
+   "planted_on_final_list": false
+  }
+ },
+ "pass": true
+}

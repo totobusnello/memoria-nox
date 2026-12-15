@@ -1,0 +1,289 @@
+{
+ "frozen_copy_sha256": "8ef30dbb2442aadbc2df78be21a0aa88f6bb7221228d2d49683cbfdf5b37da06",
+ "kinds": {
+  "daily-note": 1763,
+  "decision": 123,
+  "doc": 680,
+  "entity-compiled": 239,
+  "entity-frontmatter": 239,
+  "entity-timeline": 387,
+  "event-log": 2173,
+  "graph-node": 1046,
+  "import": 9363,
+  "lesson": 322,
+  "ocr-cache": 10806,
+  "other": 102,
+  "personal-doc": 27166,
+  "report-digest": 360,
+  "session": 9313,
+  "shared-other": 1123,
+  "typed-memory": 1002
+ },
+ "n_chunks": 66207,
+ "seed": 20261214,
+ "span_samples_per_stratum": 150,
+ "strata": {
+  "import": {
+   "chunks": 9363,
+   "chunks_eligible_for_span_probe": 7495,
+   "chunks_per_file_max": 657,
+   "chunks_per_file_median": 5,
+   "chunks_per_file_p90": 29,
+   "exact_duplicate_rows": 503,
+   "files": 703,
+   "files_with_10_or_more_chunks": 252,
+   "files_with_one_chunk": 73,
+   "len_median": 453,
+   "len_p10": 183,
+   "len_p90": 1940,
+   "rows_whose_text_occurs_in_another_stratum": 4,
+   "share_of_chunks": 0.1414,
+   "share_under_200_chars": 0.1265,
+   "share_with_source_date": 1.0,
+   "share_with_vector": 1.0,
+   "span_uniqueness": {
+    "len_120": {
+     "in_several_files": 16,
+     "probed": 147,
+     "too_short_after_trim": 3,
+     "unique": 131
+    },
+    "len_160": {
+     "in_several_files": 19,
+     "probed": 148,
+     "too_short_after_trim": 2,
+     "unique": 129
+    },
+    "len_80": {
+     "in_several_files": 20,
+     "probed": 147,
+     "too_short_after_trim": 3,
+     "unique": 127
+    },
+    "other_stratum_hits_at_120": {}
+   }
+  },
+  "notes-entities": {
+   "chunks": 7731,
+   "chunks_eligible_for_span_probe": 5557,
+   "chunks_per_file_max": 217,
+   "chunks_per_file_median": 1,
+   "chunks_per_file_p90": 6,
+   "exact_duplicate_rows": 532,
+   "files": 2635,
+   "files_with_10_or_more_chunks": 127,
+   "files_with_one_chunk": 1892,
+   "len_median": 442,
+   "len_p10": 116,
+   "len_p90": 3895,
+   "rows_whose_text_occurs_in_another_stratum": 7,
+   "share_of_chunks": 0.1168,
+   "share_under_200_chars": 0.2154,
+   "share_with_source_date": 0.7617,
+   "share_with_vector": 1.0,
+   "span_uniqueness": {
+    "len_120": {
+     "in_several_files": 26,
+     "probed": 145,
+     "repeated_within_one_file": 12,
+     "too_short_after_trim": 5,
+     "unique": 107
+    },
+    "len_160": {
+     "in_several_files": 26,
+     "probed": 149,
+     "repeated_within_one_file": 12,
+     "too_short_after_trim": 1,
+     "unique": 111
+    },
+    "len_80": {
+     "in_several_files": 32,
+     "probed": 143,
+     "repeated_within_one_file": 13,
+     "too_short_after_trim": 7,
+     "unique": 98
+    },
+    "other_stratum_hits_at_120": {}
+   }
+  },
+  "ocr-cache": {
+   "chunks": 10806,
+   "chunks_eligible_for_span_probe": 10645,
+   "chunks_per_file_max": 165,
+   "chunks_per_file_median": 1,
+   "chunks_per_file_p90": 6,
+   "exact_duplicate_rows": 107,
+   "files": 2821,
+   "files_with_10_or_more_chunks": 169,
+   "files_with_one_chunk": 1857,
+   "len_median": 3133,
+   "len_p10": 1054,
+   "len_p90": 3984,
+   "rows_whose_text_occurs_in_another_stratum": 8,
+   "share_of_chunks": 0.1632,
+   "share_under_200_chars": 0.0119,
+   "share_with_source_date": 0.0,
+   "share_with_vector": 1.0,
+   "span_uniqueness": {
+    "len_120": {
+     "also_in_another_stratum": 55,
+     "in_several_files": 90,
+     "probed": 148,
+     "repeated_within_one_file": 1,
+     "too_short_after_trim": 2,
+     "unique": 57
+    },
+    "len_160": {
+     "also_in_another_stratum": 39,
+     "in_several_files": 69,
+     "probed": 148,
+     "repeated_within_one_file": 6,
+     "too_short_after_trim": 2,
+     "unique": 73
+    },
+    "len_80": {
+     "also_in_another_stratum": 67,
+     "in_several_files": 96,
+     "probed": 147,
+     "repeated_within_one_file": 11,
+     "too_short_after_trim": 3,
+     "unique": 40
+    },
+    "other_stratum_hits_at_120": {
+     "personal-doc": 420
+    }
+   }
+  },
+  "other": {
+   "chunks": 1828,
+   "chunks_eligible_for_span_probe": 872,
+   "chunks_per_file_max": 311,
+   "chunks_per_file_median": 1,
+   "chunks_per_file_p90": 1,
+   "exact_duplicate_rows": 0,
+   "files": 1074,
+   "files_with_10_or_more_chunks": 13,
+   "files_with_one_chunk": 1051,
+   "len_median": 220,
+   "len_p10": 98,
+   "len_p90": 1761,
+   "rows_whose_text_occurs_in_another_stratum": 1,
+   "share_of_chunks": 0.0276,
+   "share_under_200_chars": 0.4765,
+   "share_with_source_date": 0.5826,
+   "share_with_vector": 1.0,
+   "span_uniqueness": {
+    "len_120": {
+     "in_several_files": 2,
+     "probed": 150,
+     "unique": 148
+    },
+    "len_160": {
+     "in_several_files": 1,
+     "probed": 148,
+     "too_short_after_trim": 2,
+     "unique": 147
+    },
+    "len_80": {
+     "in_several_files": 3,
+     "probed": 143,
+     "too_short_after_trim": 7,
+     "unique": 140
+    },
+    "other_stratum_hits_at_120": {}
+   }
+  },
+  "personal-doc": {
+   "chunks": 27166,
+   "chunks_eligible_for_span_probe": 25564,
+   "chunks_per_file_max": 898,
+   "chunks_per_file_median": 1,
+   "chunks_per_file_p90": 9,
+   "exact_duplicate_rows": 310,
+   "files": 4832,
+   "files_with_10_or_more_chunks": 461,
+   "files_with_one_chunk": 2444,
+   "len_median": 3080,
+   "len_p10": 482,
+   "len_p90": 3930,
+   "rows_whose_text_occurs_in_another_stratum": 9,
+   "share_of_chunks": 0.4103,
+   "share_under_200_chars": 0.0472,
+   "share_with_source_date": 0.1486,
+   "share_with_vector": 1.0,
+   "span_uniqueness": {
+    "len_120": {
+     "also_in_another_stratum": 25,
+     "in_several_files": 49,
+     "probed": 143,
+     "repeated_within_one_file": 13,
+     "too_short_after_trim": 7,
+     "unique": 81
+    },
+    "len_160": {
+     "also_in_another_stratum": 23,
+     "in_several_files": 49,
+     "probed": 137,
+     "repeated_within_one_file": 14,
+     "too_short_after_trim": 13,
+     "unique": 74
+    },
+    "len_80": {
+     "also_in_another_stratum": 31,
+     "in_several_files": 68,
+     "probed": 138,
+     "repeated_within_one_file": 16,
+     "too_short_after_trim": 12,
+     "unique": 54
+    },
+    "other_stratum_hits_at_120": {
+     "ocr-cache": 144
+    }
+   }
+  },
+  "session": {
+   "chunks": 9313,
+   "chunks_eligible_for_span_probe": 1116,
+   "chunks_per_file_max": 337,
+   "chunks_per_file_median": 8,
+   "chunks_per_file_p90": 37,
+   "exact_duplicate_rows": 6,
+   "files": 538,
+   "files_with_10_or_more_chunks": 214,
+   "files_with_one_chunk": 46,
+   "len_median": 144,
+   "len_p10": 84,
+   "len_p90": 250,
+   "rows_whose_text_occurs_in_another_stratum": 0,
+   "share_of_chunks": 0.1407,
+   "share_under_200_chars": 0.769,
+   "share_with_source_date": 1.0,
+   "share_with_vector": 0.9988,
+   "span_uniqueness": {
+    "len_120": {
+     "in_several_files": 25,
+     "probed": 148,
+     "repeated_within_one_file": 3,
+     "too_short_after_trim": 2,
+     "unique": 120
+    },
+    "len_160": {
+     "in_several_files": 23,
+     "probed": 149,
+     "repeated_within_one_file": 3,
+     "too_short_after_trim": 1,
+     "unique": 123
+    },
+    "len_80": {
+     "also_in_another_stratum": 1,
+     "in_several_files": 31,
+     "probed": 144,
+     "repeated_within_one_file": 3,
+     "too_short_after_trim": 6,
+     "unique": 110
+    },
+    "other_stratum_hits_at_120": {}
+   }
+  }
+ }
+}

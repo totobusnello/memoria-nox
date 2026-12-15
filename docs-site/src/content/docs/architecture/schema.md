@@ -34,7 +34,7 @@ The canonical text store. Every ingestible piece of content becomes one or more 
 FTS5 virtual table. Populated by triggers on `chunks` INSERT/UPDATE/DELETE.
 
 :::note
-FTS5 uses AND-strict semantics by default. Multi-word natural language queries may return zero FTS results — this is by design, not a bug. Hybrid search always runs the vector layer alongside FTS, so recall remains high.
+Since nox-mem 3.11.3 the keyword leg queries FTS5 with the OR of the query's content words, so multi-word natural-language questions return results. Before 3.11.3 every word was required and such queries could return zero FTS results. Hybrid search runs the vector layer alongside FTS.
 :::
 
 ### `vec_chunks`

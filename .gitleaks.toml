@@ -57,6 +57,8 @@ paths = [
   '''staged[-/]privacy/edits/privacy/__tests__/filter\.test\.ts''',
   '''paper2-interventional/_sprint-2026-10-04/A-recon-evidence/zenodo-[a-z]+-[0-9]+\.json''',
   '''paper2-interventional/_sprint-2026-10-04/B-rc1[89]/zenodo-[0-9]+-(files|record)\.json''',
+  # 2026-12-12 (BEAM confirmation): chaves opacas de 12 hex (qkey, store_key), sem texto BEAM
+  '''eval/q4-comparison/confirm-beam/results-full/(full-report\.json|per-question\.jsonl)''',
 ]
 # 2026-10-07 (Paper B): valor SINTÉTICO do controle positivo do gate de privacidade
 # (deposit/paperB/build-package.py) e um pin sha256 (B-rc23/parity-rc23.py). Ancorados no valor exato.

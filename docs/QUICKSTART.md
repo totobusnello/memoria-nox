@@ -117,7 +117,7 @@ nox-mem kg-path "entity A" "entity B"
 
 ### MCP server (Claude Code, Cursor, Cline, ...)
 
-`nox-mem-mcp` starts the MCP server over stdio: 21 tools (`nox_mem_search` and `nox_mem_answer` with `as_of` / `changed_since`, `nox_mem_ingest`, `nox_mem_stats`, `nox_mem_kg_query`, `nox_mem_kg_path`, `nox_mem_reflect`, `nox_mem_decision_*`, ...).
+`nox-mem-mcp` starts the MCP server over stdio: 22 tools (`nox_mem_search` and `nox_mem_answer` with `as_of` / `changed_since`, `nox_mem_ingest`, `nox_mem_stats`, `nox_mem_kg_query`, `nox_mem_kg_path`, `nox_mem_reflect`, `nox_mem_decision_*`, ...).
 
 ```bash
 # Claude Code

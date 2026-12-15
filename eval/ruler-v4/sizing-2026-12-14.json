@@ -1,0 +1,96 @@
+{
+ "allocation": {
+  "import": 60,
+  "notes-entities": 60,
+  "ocr-cache": 60,
+  "other": 60,
+  "personal-doc": 60,
+  "session": 60
+ },
+ "cells_per_query": {
+  "L10": 6,
+  "L5": 7,
+  "production_dist_parity_cells_per_L": 4
+ },
+ "check_n240_pd20": 0.0566,
+ "generate_candidates": 515,
+ "halfwidth_95": {
+  "pd10": {
+   "per_stratum": 0.08,
+   "pooled": 0.0327
+  },
+  "pd20": {
+   "per_stratum": 0.1132,
+   "pooled": 0.0462
+  },
+  "pd30": {
+   "per_stratum": 0.1386,
+   "pooled": 0.0566
+  }
+ },
+ "halfwidth_95_by_view": {
+  "contrast": {
+   "all_levels_per_stratum": 0.1132,
+   "all_levels_pooled": 0.0462,
+   "headline_per_stratum": 0.1386,
+   "headline_pooled": 0.0566,
+   "one_level_pooled": 0.08,
+   "stratum_x_level": 0.196
+  },
+  "interaction_if_uncorrelated": {
+   "all_levels_per_stratum": 0.16,
+   "all_levels_pooled": 0.0653,
+   "headline_per_stratum": 0.196,
+   "headline_pooled": 0.08,
+   "one_level_pooled": 0.1132,
+   "stratum_x_level": 0.2772
+  },
+  "items": {
+   "all_levels_per_stratum": 60,
+   "all_levels_pooled": 360,
+   "headline_per_stratum": 40,
+   "headline_pooled": 240,
+   "one_level_pooled": 120,
+   "stratum_x_level": 20
+  },
+  "pd": 0.2
+ },
+ "inputs": {
+  "attrition_planned": 0.3,
+  "judged_per_query_planned": 20,
+  "per_stratum": 60,
+  "pilot_per_stratum": 6,
+  "price_in_per_m_assumed": 0.1,
+  "price_out_per_m_assumed": 0.4,
+  "strata": [
+   "personal-doc",
+   "ocr-cache",
+   "notes-entities",
+   "session",
+   "import",
+   "other"
+  ]
+ },
+ "items": 360,
+ "owner_minutes": {
+  "approve_protocol": 10,
+  "discordant_case_audit_40_pairs": 30,
+  "pilot_audit_36_items": 27,
+  "total": 67
+ },
+ "pilot_items": 36,
+ "spend_ceiling_usd": 10,
+ "spend_estimate_usd_assumed_prices": 2.23,
+ "tokens_planned": {
+  "closed_book_in": 110200,
+  "closed_book_out": 33060,
+  "generation_in": 1377500,
+  "generation_out": 82650,
+  "judge_in": 17280000,
+  "judge_out": 288000,
+  "specificity_in": 1487700,
+  "specificity_out": 22040,
+  "sufficiency_in": 220400,
+  "sufficiency_out": 22040
+ }
+}

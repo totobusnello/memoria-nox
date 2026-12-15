@@ -1,0 +1,33 @@
+{
+  "arms": [
+    "N-3.11.3",
+    "N-3.11.2",
+    "M0",
+    "M0-off",
+    "N-core",
+    "B-sess"
+  ],
+  "n_questions": 500,
+  "ok": true,
+  "target_a": {
+    "metric_differences": {},
+    "ok": true,
+    "pairs": 3000,
+    "record_difference_counts": {
+      "B-sess": 0,
+      "M0": 0,
+      "M0-off": 0,
+      "N-3.11.2": 0,
+      "N-3.11.3": 0,
+      "N-core": 0
+    },
+    "record_differences": {}
+  },
+  "target_b": {
+    "restored_report_json": {
+      "difference_count": 0,
+      "differences": [],
+      "ok": true
+    }
+  }
+}

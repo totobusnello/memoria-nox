@@ -74,7 +74,17 @@ Quando produtizar (Hotmart/instalador/marketing) → migra pra `nox-supermem/`.
 | Plans antigos (25 arquivos) | `plans/_archive/` |
 | Handoffs antigos | `handoffs/_archive/` |
 
-## Estado atual nox-mem (v3.8, sincronizado 2026-05-24)
+## Estado atual nox-mem (atualizado 2026-12-14; blocos de schema/KG abaixo com a data de cada medição)
+
+**Atualização 2026-12-14** (fontes: `docs/HANDOFF.md` entradas de 05–14/12 e as notas de memória do projeto):
+- **Versão:** pacote npm `nox-mem` **3.11.6** (latest, 2026-12-09; clamp de k no vec0 a 4096 + `NOX_FUSION_KEY` opt-in). Produção roda o fork `nox-workspace`; o código do pacote vive no repo `nox-mem`, não aqui (este repo é o laboratório: paper, eval, specs).
+- **Busca:** híbrida com OR e expansão desligada desde 3.11.3 (em produção desde 2026-11-30, +0,22 na régua v3); saliência lê a tabela canônica de retenção (3.11.4, 2026-12-07).
+- **MCP:** as `instructions` T2 (escopo) foram restauradas em produção em 2026-12-13 (nox-workspace#88); estavam perdidas desde 2026-11-17 (cache do shim).
+- **Estudo F0 de utilidade da memória:** em andamento (protocolo v2.3, Emenda 2 em #825). Janela de leitura até 2027-01-03/17: **sem mudança de busca/MCP em produção durante ela**; deploy do conserto de `access_count` (nox-workspace#89, rascunho) só depois. Censo do dono: 1º lote em 2026-12-20.
+- **Estudos e notas recentes:** LME_S fechado 2026-12-08 (3.11.3 − Mem0 raw turns −0,0150 [−0,0288; −0,0013]); leg-ablation fechado 2026-12-09 (perda = unidade de ingestão + fusão); confirmação BEAM 2026-12-12 (C-k10 − B +0,2601 EC@4k [0,2407; 0,2797]). Nota «Ingestion unit and search settings in three retrieval studies» publicada 2026-12-14, doi:10.5281/zenodo.25206370. Régua v4: diagnóstico de engenharia v1.1 congelado em 2026-12-14 (#830), sem chamada ao provider antes de 2027-01-17.
+- **Lastros dos papers:** cópia única na VPS de Pesquisa (`/var/backups/nox-mem/`), por decisão do dono em 2026-12-14; as cópias do Mac foram apagadas (ver §13 e o cabeçalho dos `copy_verify.sh`).
+- ⚠️ **Contagens abaixo (chunks, KG, cobertura) são de set/2026 e não foram remedidas hoje** (stale, as of 2026-09-30; rodar `/api/health` para o valor atual). A linha «Schema (V7)» é rótulo histórico: o schema é mais novo (v10+; produção v18 segundo as notas de memória).
+
 
 **Path na VPS:** `/root/.openclaw/workspace/tools/nox-mem/`
 **Stack:** TypeScript, better-sqlite3, FTS5, sqlite-vec, Gemini embeddings (3072d), inotifywait
@@ -88,8 +98,8 @@ Quando produtizar (Hotmart/instalador/marketing) → migra pra `nox-supermem/`.
 - **P5 (Dashboard + monitoring):** Deferred to Phase B (GTM Phase 2 dependent)
 - **Canary test (PR #280):** Plaintext → encrypted migration validated. Key lesson: PRAGMA key cannot retrofit existing DB — must migrate via atomic VACUUM INTO
 
-### Schema (V7)
-- `chunks` + `chunks_fts` (FTS5) — **43.255 chunks** ativos (sincronizado 2026-09-30). Trajetória: 66.878 → 60.158 (duplicatas no mesmo arquivo, ops_audit 317) → 51.919 (duplicatas entre arquivos, 318) → 43.255 (importação estática de abril removida: `shared/imports/Claude/skills/` + as 2 cópias dos planos do memoria-nox, 322; 34 protegidos ficaram). ⚠️ O watcher **ignora arquivo apagado** — tirar arquivo do disco não tira o chunk do banco. Histórico: 94.9k em 2026-06-04 pós-limpeza _retired; jun teve bulk import Mac workspace +34k via watcher sem allowlist → 5.6k de skills aposentadas removidos com snapshot — ver INCIDENTS 2026-06-04)
+### Schema (rótulo histórico V7; ver aviso acima)
+- `chunks` + `chunks_fts` (FTS5) — **43.255 chunks** ativos (stale, as of 2026-09-30). Trajetória: 66.878 → 60.158 (duplicatas no mesmo arquivo, ops_audit 317) → 51.919 (duplicatas entre arquivos, 318) → 43.255 (importação estática de abril removida: `shared/imports/Claude/skills/` + as 2 cópias dos planos do memoria-nox, 322; 34 protegidos ficaram). ⚠️ O watcher **ignora arquivo apagado** — tirar arquivo do disco não tira o chunk do banco. Histórico: 94.9k em 2026-06-04 pós-limpeza _retired; jun teve bulk import Mac workspace +34k via watcher sem allowlist → 5.6k de skills aposentadas removidos com snapshot — ver INCIDENTS 2026-06-04)
 - `vec_chunks` + `vec_chunk_map` (sqlite-vec, 3072d) — ~99.97% coverage
 - `kg_entities` (**15.620**) + `kg_relations` (**17.753**) — sincronizado **2026-09-29** (em 2026-07-25: 15.615 / 17.934). O número antigo (~21.5k) ficou 2 meses defasado enquanto o grafo drenava para **554** por bug de compounding no decaimento (`pruneKnowledgeGraph`); ver `docs/INCIDENTS.md#2026-07-25`. Manutenção agora tem duas vias distintas: **`kg-build --limit`** (LLM, descobre relação nova, amostrado) e **`kg-confirm`** (JOIN por `evidence_chunk_id`, mantém relação existente, exaustivo e sem LLM)
 - **Schema v10** (2026-04-23): `retention_days` v8 + `pain` v9 + `section` v10
@@ -100,7 +110,7 @@ Quando produtizar (Hotmart/instalador/marketing) → migra pra `nox-supermem/`.
 - **Trigger `trg_chunks_delete_cascade`** — DELETE em chunks limpa vetores (não remover)
 
 ### Hybrid Search (3 camadas)
-FTS5 BM25 → Gemini semantic (gemini-embedding-001) → RRF fusion (k=60)
+FTS5 BM25 → Gemini semantic (gemini-embedding-001) → RRF fusion (k=60 na descrição original; o padrão atual do pacote 3.11.x está no README do `nox-mem`, não reconferido aqui, as of 2026-12-14)
 
 ### Interfaces
 - **CLI (26+ cmds):** search/ingest/**ingest-entity**/reindex/vectorize/kg-*/cross-*/reflect/crystallize... (`nox-mem --help`). **Entry point é `dist/index.js`** (package.json.bin), não cli.js — confusão comum. `ingest-entity <file>` adicionado 2026-04-24.
