@@ -1,0 +1,44 @@
+name: Ruler v4 design
+
+on:
+  pull_request:
+    paths:
+      - 'eval/ruler-v4/**'
+      - '.github/workflows/ruler-v4.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'eval/ruler-v4/**'
+      - '.github/workflows/ruler-v4.yml'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ruler-v4:
+    name: "Ruler v4: privacy guard, kind rule, sizing reproducible"
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Tests (fixtures only, no real data, no provider)
+        run: python3 -I -m unittest discover -s eval/ruler-v4/tests -v
+
+      - name: Sizing reproduces the committed JSON
+        run: |
+          python3 -I eval/ruler-v4/plan_sizing.py > /tmp/ruler-v4-sizing.json
+          diff /tmp/ruler-v4-sizing.json eval/ruler-v4/sizing-2026-12-14.json
+
+      - name: Committed aggregates pass the privacy guard
+        run: |
+          cd eval/ruler-v4
+          python3 -I -c "import json,sys; sys.path.insert(0,'.'); import feasibility_counts as f; [f.assert_aggregate_only(json.load(open(p))) for p in ('feasibility-counts.json','exposure-counts.json')]; print('ok')"
