@@ -137,9 +137,24 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
           # Fetch or create the benchmark-history branch.
-          if git ls-remote --exit-code --heads origin "${HISTORY_BRANCH}" > /dev/null 2>&1; then
+          # `ls-remote --exit-code` returns 2 ONLY when the ref is absent; any other
+          # non-zero is a network/auth failure. Treating every failure as "absent"
+          # recreated the branch as an orphan and the push was rejected (2026-12-15).
+          # Retry transient failures, then fail loudly instead of re-initialising.
+          LS_RC=1
+          for attempt in 1 2 3; do
+            LS_RC=0
+            git ls-remote --exit-code --heads origin "${HISTORY_BRANCH}" > /dev/null || LS_RC=$?
+            case "$LS_RC" in 0|2) break ;; esac
+            echo "::warning::git ls-remote failed (exit ${LS_RC}), attempt ${attempt}/3"
+            sleep $((attempt * 5))
+          done
+          if [ "$LS_RC" -eq 0 ]; then
             git fetch origin "${HISTORY_BRANCH}"
             git checkout -B "${HISTORY_BRANCH}" "origin/${HISTORY_BRANCH}"
+          elif [ "$LS_RC" -ne 2 ]; then
+            echo "::error::cannot tell whether ${HISTORY_BRANCH} exists (git ls-remote exit ${LS_RC}); refusing to re-initialise it"
+            exit 1
           else
             # First run — create orphan branch so history is self-contained.
             git checkout --orphan "${HISTORY_BRANCH}"
