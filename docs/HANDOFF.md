@@ -1,3 +1,13 @@
+## ▶ Terça 15/12, ~16h BRT — dois guardas consertados (a agenda abaixo segue valendo)
+
+- **Lastro do Paper 1, cópia local:** `~/Backups/memoria-nox-lastro-2026-09-12/` estava VAZIA desde a troca de Mac (~15/11;
+  diretório recriado 17/11) e o `verifica-backup-lastro` saía 1 todo dia, 29 dias sem ninguém ver. Toto (15/12): restaurar.
+  Restaurado da origem no repo com `backup-lastro.sh` (12/12, 506,4 MB, sha256 conferido no destino); launchd disparado
+  à mão: exit 0, perdidos 0, remota 14/14. Não confundir com os lastros dos estudos de dezembro (cópia única na VPS, 14/12).
+- **Perf Nightly (15/12 03:01 UTC vermelho):** `ls-remote` falhou passageiro no runner, lido como «branch não existe» ⇒
+  orphan ⇒ push recusado. #835 (`f39d73ca`): só exit 2 = ausente; outros códigos 3 tentativas e falha alta. Rodada manual
+  verde, linha de 15/12 entrou no `benchmark-history`.
+
 ## ▶ FIM DE SEGUNDA 14/12, ~22h BRT — começar aqui
 
 **Estado:** nada rodando (nenhum agente); dois jobs launchd no Mac (`com.toto.memory-utility.f0-calendar`,
