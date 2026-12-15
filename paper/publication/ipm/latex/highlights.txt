@@ -1,5 +1,5 @@
-A single-file SQLite memory for LLM agents, with BM25 and dense retrieval fused
-Pre-specified retrieval comparison against five memory systems on one corpus
-The nox-mem and Mem0 ordering flips between native and matched-embedder runs
-EverOS, which needs a cross-encoder re-ranker, leads on full-set nDCG@10
-The severity signal in the salience score shows no significant isolated effect
+Against Mem0 with LLM fact extraction, the released nox-mem package showed no overall retrieval difference on 2,482 LoCoMo and LongMemEval queries, under a pre-published protocol.
+Extraction drove the indexing cost, raising provider spend about 60-fold; on one host, post-hoc, the extracting Mem0 configurations took 1.78 and 4.23 times as long per query.
+Without extraction, Mem0 on its own hybrid store outperformed the released package by 0.0516 nDCG@10 (exploratory), at the same indexing spend; nox-mem's retrieval core showed no overall difference.
+Mem0's BM25 leg added 0.056 nDCG@10, and in three of four extraction contrasts the order reversed between turn-labelled LoCoMo and session-labelled LongMemEval; comparisons must name every retrieval leg.
+Mem0's extraction misattributed sources: 16 of 40 audited LoCoMo facts cited a turn that does not state them, against none of 20 on LongMemEval.

@@ -21,6 +21,7 @@ Generated: 2026-06-28. Regenerate with `python scripts/build_categorized_queries
   - Gold construction: split on `[;\s]+`, filter `D\d+:\d+`, normalize leading zeros, prefix `{sample_id}::`
 - Total QA records in raw: 1986
 - After GOLD-MATCH GUARD: **1982 emitted** (4 guard_miss — compound/malformed evidence with no corpus hit)
+  - ⚠️ Errata 2026-11-29: the four are `conv-26::q30`, `conv-26::q46`, `conv-50::q39`, `conv-50::q42`, all category 3, and their `evidence` list is **empty**; they are not compound or malformed. Checked against `cache/raw/locomo10.json`.
 
 ### 1.2 LongMemEval (`cache/raw/longmemeval_oracle.json`)
 

@@ -7,7 +7,7 @@
 
 # Supplement — Wave 2 closure and cross-backbone analysis (§S5.1.11–S5.1.12, §S5.5.4–S5.5.8)
 
-> Removed from `paper/paper-tecnico-nox-mem.md` on 2026-09-10 and preserved here
+> Removed from the technical report (S1) on 2026-09-10 and preserved here
 > **verbatim**. Nothing was rewritten or condensed. The body keeps every section anchor
 > as a stub carrying the headline number, so the manuscript's ~21 internal references to
 > these subsections still resolve.
@@ -63,6 +63,14 @@
 > the reader, not retrieval. (17) Table 2 and its footnote: LightRAG's default storage is in-process
 > (`JsonKVStorage`, `NanoVectorDBStorage`, `NetworkXStorage`, `JsonDocStatusStorage`), so 1 service, RAM and
 > cold start not estimated (was 2 services, ~1 GB, ~20 s).
+
+> **Erratum (IP&M revision, 2026-12-01).** Two statements of §S5.1.9 below are wrong as written and are
+> left in place, like the earlier errata. (R1) KG and MAP do not "compose additively": their standalone lifts
+> on F_MH are +2.81 pp and +4.02 pp, whose sum is +6.83 pp, and KG+MAP measured +4.04 pp, so the composition
+> is **sub-additive**, as §5.2 of the main paper says. The heading, the table label "(additive on F_MH)",
+> point 2 of the triangulation summary and the stub of §5.1.9 should all read "sub-additive". (R2) "+7.25 pp"
+> wherever it names the Wave C "ceiling" is a level, not a lift: KG+MAP and the triple reach an F_MH of about
+> 7.25% from a 3.21% baseline, a lift of about +4.04 pp.
 
 ## Why these were moved out
 
