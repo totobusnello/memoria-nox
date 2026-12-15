@@ -1,3 +1,33 @@
+## ▶ FIM DE SEGUNDA 14/12, ~22h BRT — começar aqui
+
+**Estado:** nada rodando (nenhum agente); dois jobs launchd no Mac (`com.toto.memory-utility.f0-calendar`,
+`com.toto.memory-utility.vshadow`). PRs abertos de propósito: memoria-nox#777 (Paper 1, rascunho, NÃO mergear),
+nox-workspace#89 e nox-mem#83 (conserto do `access_count`, rascunho; deploy/publish só depois da janela do F0).
+
+**Agenda (o que vem, em ordem):**
+1. **dom 20/12** — 1º lote do censo do F0 (Toto, ~1 h; comando e passo a passo em `~/memory-utility-data/STAGE0-OWNER.md`,
+   seção do censo; rodar no Terminal.app, fora do Claude Code). Lembrar o Toto ANTES. No mesmo dia o launchd roda as
+   extrações (comparador, transição, janela) e notifica se falhar: conferir os recibos em `~/memory-utility-data/runs/`.
+2. 27/12 e 03/01 — lotes 2 e 3 + extrações; 28/12 o observador V-shadow encerra sozinho.
+3. 04/01 ≥ 14:34 UTC — extração de fechamento + decisão automática de extensão (mínimo de 08/11 só com sessões L5/pré-braço,
+   #828); lote 4 do censo até 10/01; depois `census_export.py close`.
+4. **11/01 — leitura do F0** (limit 10 sim/não; prioridade do laboratório U).
+5. Depois de 17/01 — deploy do nox-workspace#89 + publish do nox-mem#83 (incluir antes o caso `answer` que busca 2×topK e
+   conta os descartados, anotado nos dois PRs); Toto decide se zera o histórico de acessos. Rodar o diagnóstico da régua v4
+   (#830): nenhuma chamada ao Gemini antes de 2027-01-17 14:34 UTC.
+6. 18/05/2027 — releitura pré-registrada do Paper A (lastro em cópia única na VPS de Pesquisa).
+
+**Feito hoje (14/12), além das entradas abaixo:**
+- Nota técnica PUBLICADA (doi:10.5281/zenodo.25206370) + card labf.bio (site-labf#88).
+- Helper das vozes envia `reasoning_effort` a DeepSeek e Grok (Claude#223); default das duas APIs já era `high`; DeepSeek
+  é voz LEVE (memória `feedback_deepseek_is_a_light_voice`); em revisão importante, `--effort max`.
+- Faxina: HANDOFF compactado (histórico em `handoffs/_archive/HANDOFF-until-2026-12-04.md`, 4 nomes de host redigidos),
+  CLAUDE.md com estado de dezembro (#833/#834 — o #833 entrou com `proveniencia` vermelho e foi consertado no #834).
+- Lastros dos papers: cópia ÚNICA na VPS de Pesquisa (decisão do Toto); Mac −46 GB. VPS de Pesquisa: −14 GB depois de
+  conferir por sha256 que o lastro do BEAM contém os 135.406 arquivos (77% → 74%); relatório privado
+  `~/Backups/disco-pesquisa-2026-12-14/REPORT.md`. Não existe `daily-main` na VPS de Pesquisa: os bancos em
+  `/root/diag-notas` e `/root/frente-b` são as cópias congeladas disponíveis — não apagar.
+
 ## ▶ Segunda 14/12, ~21h10 BRT — card no ar; régua v4 virou diagnóstico CONGELADO; access_count em PR
 
 - **Card labf.bio** da nota da unidade de ingestão mergeado (site-labf#88, `f5c79bee`), preview aprovado pelo Toto.
