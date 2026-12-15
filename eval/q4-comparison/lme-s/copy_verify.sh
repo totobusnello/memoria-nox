@@ -1,8 +1,15 @@
 #!/bin/bash
+# NOTE (2026-12-14): the Mac copy this script verified was removed by the owner's decision on 2026-12-14.
+# The evidence now lives as a SINGLE copy on the research host under /var/backups/nox-mem/. This script is kept
+# only to document how the copy was verified; it cannot run as-is.
 # Second copy of the LME_S §6 preservation on the Mac, verified by sha256 at the destination.
 set -euo pipefail
 SRC=${LME_S_PRESERVE_HOST:?set LME_S_PRESERVE_HOST}:/var/backups/nox-mem/lme-s-full-2026-12-08/
 DST="$HOME/Backups/memoria-nox-lme-s-full-2026-12-08"
+if [ ! -d "$DST" ]; then
+  echo "ERROR: destination $DST does not exist. The Mac copy was removed by the owner on 2026-12-14; the single copy now lives on the research host under /var/backups/nox-mem/. Verify there, not here." >&2
+  exit 1
+fi
 mkdir -p "$DST/recibos"
 rsync -a --partial "$SRC" "$DST/"
 cd "$DST"
