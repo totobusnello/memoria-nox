@@ -1,3 +1,15 @@
+## ▶ Segunda 14/12, ~21h10 BRT — card no ar; régua v4 virou diagnóstico CONGELADO; access_count em PR
+
+- **Card labf.bio** da nota da unidade de ingestão mergeado (site-labf#88, `f5c79bee`), preview aprovado pelo Toto.
+- **Régua v4 → diagnóstico de engenharia v1.1 CONGELADO** (#830 `84aa2e36`, Toto 21:02): fatorial pool denso × saliência,
+  360 itens, só descritivo (sem adoção), auditoria piloto ≥ 90% por estrato; **nenhuma chamada ao provider antes de
+  2027-01-17 14:34 UTC** (cota compartilhada com o F0). Vozes: Codex/Kimi redesenhar o v0; Grok congelar após mudanças
+  no v1 (`~/Backups/vozes-regua-v4-2026-12-14/`). Limit 10 é decidido pelo F0.
+- **access_count:** nox-workspace#89 (rascunho, `tune(search):`): conta só ids devolvidos, uma vez; eval e dedup não contam.
+  Deploy só depois da janela do F0; zerar histórico = decisão pendente do Toto. Pacote npm tem o mesmo bug (pendente).
+- **Vozes:** helper passou a enviar `reasoning_effort` ao DeepSeek e ao Grok (Claude#223); recibo traz requested/sent.
+- **Próximo do Toto:** censo do F0, 1º lote dom 20/12 (~1 h).
+
 ## ▶ Segunda 14/12, ~16h55 BRT — nota da unidade de ingestão PUBLICADA no Zenodo (doi:10.5281/zenodo.25206370)
 
 - Publicada pelo Toto em 14/12; concept doi:10.5281/zenodo.25206369; md5 dos 4 arquivos do registro = build local.
