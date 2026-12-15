@@ -538,7 +538,7 @@
    "date": "2026-11-15",
    "artifact": "handoffs/_archive/HANDOFF-until-2026-12-04.md",
    "locator": "2 buscaram (P = 0,053)",
-   "commit": "b3ca58d",
+   "commit": "da8a32b",
    "superseded_by": null,
    "note": ""
   },
@@ -550,7 +550,7 @@
    "date": "2026-11-15",
    "artifact": "handoffs/_archive/HANDOFF-until-2026-12-04.md",
    "locator": "contra 0 de 269 antes",
-   "commit": "b3ca58d",
+   "commit": "da8a32b",
    "superseded_by": null,
    "note": ""
   },
@@ -638,7 +638,7 @@
    "date": "2026-10-14",
    "artifact": "handoffs/_archive/HANDOFF-until-2026-12-04.md",
    "locator": "4 chamadas MCP no total",
-   "commit": "b3ca58d",
+   "commit": "da8a32b",
    "superseded_by": null,
    "note": ""
   },
