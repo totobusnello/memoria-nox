@@ -1,6 +1,7 @@
 # Ruler v4, engineering diagnostic: dense pool depth × salience on span-anchored gold, protocol v1.1
 
-> **Status: DRAFT v1.1, NOT APPROVED, NOT FROZEN.** Nothing in this directory has been generated, labelled or run on a
+> **Status: v1.1, FROZEN. Approved by the owner on 2026-12-14 at 21:02 BRT («pode seguir tb o resto», answering «Congelo o diagnóstico v1.1 com o limiar de 90%?»); pilot-audit threshold set at approval (§8). Nothing has been generated, labelled or run; no provider call before 2027-01-17 14:34 UTC (§6).**
+> Earlier status line: Nothing in this directory has been generated, labelled or run on a
 > real query. v1 replaced v0.1 (an adoption ruler for four candidates) after three external reviews (§9, round 1) and
 > the owner's decision of 2026-12-14 15:38 BRT («sim segue», answering the proposal to turn the ruler into a smaller
 > engineering diagnostic, decide the MCP limit by F0, and fix `access_count` separately with tests). v1.1 applies the
@@ -273,8 +274,9 @@ Steps:
 5. Judge, discordant-case audit.
 6. Report (aggregates only) in this directory.
 
-The pilot audit has no failure threshold in this text; the owner may set one at approval (a stratum that fails it
-stops generation), and the report states whichever was set, or that none was.
+**Pilot-audit threshold (owner, at approval, 2026-12-14 21:02 BRT): at least 90% of the audited pilot items of each
+stratum valid.** A stratum below it stops generation for that stratum; the generator is fixed and re-piloted on new
+items before it resumes. The report states the threshold and each stratum's audited n and pass count.
 
 ## 9. Review findings: applied, moot under this scope, or deferred
 
