@@ -23,7 +23,21 @@ rascunho; o #89 já traz o script de reconstrução; deploy/publish só depois d
 
 ---
 
-## ▶ Sábado 19/12, ~12h30 BRT — histórico do access_count: RECONSTRUIR pela telemetria (decisão do Toto); script no #89
+## ▶ Sábado 19/12, ~12h20 BRT — faxina dos documentos (a agenda do topo segue valendo)
+
+- **CLAUDE.md 28 → 11 KB** (`a07c4ed4`): regras 1–13 em versão curta; o texto inteiro das regras 6–13 foi para
+  `docs/REGRAS-CRITICAS.md` sem edição; o arquivo antigo, verbatim, em `docs/_archive/CLAUDE-md-2026-12-19.md`. Saíram o
+  resumo de 24/05 (uma das lições contradizia a regra atual de worktree), o status A2 de maio e as contagens de setembro.
+  Piloto de regressão (`~/Claude/scripts/claude-md-piloto.sh`, 8 cenários × 3): PASSOU; cenários em
+  `tools/claude-md-piloto/cenarios.tsv` (`65f62565`).
+- **HANDOFF:** agenda no topo; entradas de 05–12/12 em `handoffs/_archive/HANDOFF-2026-12-05-a-2026-12-12.md` (`4369e71d`).
+- **`docs/DOCS.md`** reescrito (estava parado em 18/05); README com VISION v16 e a nota de 14/12; `BLOCKED.md` da raiz
+  arquivado (`5d04a468`). **DECISIONS:** D79 (lastros de dezembro em cópia única) e D80 (reconstrução do histórico de
+  acessos), mais um mapa no cabeçalho (`99eed276`).
+- **ROADMAP:** estado de cada item em 19/12 no início da §4, sem reordenar. A fila venceu em 30/11: **a v8 é decisão do
+  Toto**. Sem dono visível: leitura do shadow do C2 (A6), onboarding observado (B1), npm × produção (B6), lançamento (B8).
+
+## ▶ Sábado 19/12, ~12h BRT — histórico do access_count: RECONSTRUIR pela telemetria (decisão do Toto); script no #89
 
 - **Decisão** (Toto, 19/12 ~11:50 BRT: «não é melhor fazer o item 2 ao invés do 1?», «sim, registra e escreve o script de
   reconstrução»; nox-mem decision `access-count-history-rebuild-from-telemetry`): no deploy do #89, o histórico é
@@ -43,7 +57,7 @@ rascunho; o #89 já traz o script de reconstrução; deploy/publish só depois d
   registrado da leitura (§ «Before any result»: taxas, níveis, classes de exposição, rótulos do censo), mas é parente do
   desfecho: fica declarado aqui. Nenhuma outra consulta à telemetria de dezembro até a leitura de 11/01.
 
-## ▶ Sábado 19/12, ~12h BRT — caso `answer` do access_count fechado nos dois PRs (a agenda do topo segue valendo)
+## ▶ Sábado 19/12, ~11h20 BRT — caso `answer` do access_count fechado nos dois PRs (a agenda do topo segue valendo)
 
 - **O que era:** o `answer` pede `topK*2` ao `searchHybrid` e fica com `topK`; a metade cortada ganhava `access_count`
   +1 sem chegar à resposta. Agora busca com `SearchCaller.deferAccess` (o `searchHybrid` não grava acesso, mas mantém o

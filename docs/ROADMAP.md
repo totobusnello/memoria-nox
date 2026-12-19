@@ -7,6 +7,10 @@
 >
 > Estado vivo e próxima ação: `docs/HANDOFF.md`. Porquês e NÃO FAZEMOS: `docs/DECISIONS.md`.
 > Estado verificado de cada spec: `specs/INDEX.md`.
+>
+> **Atualização de 19/12 (só estado, sem reordenar):** a fila «AGORA (até 30/11)» e «PRÓXIMO (dezembro)» venceu. O estado
+> de cada item, levantado em 19/12 com fonte, está no início da §4. A ordem nova (v8) é decisão do Toto; até lá, o que vem
+> é a agenda do topo do `docs/HANDOFF.md` (janela do estudo F0 até 17/01/2027: nada de busca ou MCP muda em produção).
 
 ---
 
@@ -28,6 +32,9 @@
 ---
 
 ## 1. Estado medido (2026-10-14, fim do dia; não reconferido em bloco desde então)
+
+Atualização parcial em 19/12: **66.567 chunks** (banco vivo); npm **`nox-mem@3.11.6`** = latest (09/12); a busca
+híbrida consulta o FTS com OR e sem expansão desde 30/11 (D78). As demais linhas abaixo não foram remedidas.
 
 | o quê | valor | fonte |
 |---|---|---|
@@ -86,6 +93,35 @@ metade».
 ---
 
 ## 4. A fila
+
+### Estado da fila em 19/12
+
+| # | estado em 19/12 | fonte |
+|---|---|---|
+| A1 | ✅ feito: `compact` exige `--destructive` (3.10.0, 08/11) | nox-mem#60 |
+| A2 | ✅ histórico reescrito em 08/11; em 26/11 o Toto decidiu não reescrever de novo (backup dos privados em duas cópias; o gate barra menção nova) | D-2026-11-08c, #729, #739, #745 |
+| A3 | ✅ feito em 08/11 | #719 |
+| A4 | encerrado em 17/11: o bloco saiu do morning report e o cron foi desligado | openclaw-vps#88, #89 |
+| A5 | ✅ lido em 15/11: 2 de 38 sessões buscaram, sem mudança visível. A leitura tinha o T2: ele sumiu do cliente em 17/11 e voltou em 13/12 | nox-workspace#88, `docs/INCIDENTS.md` |
+| A6 | etapa 1 feita (distiller de produção no pacote, Groq fora, 3.11.0–3.11.1, tag do pré-registro do shadow). **Leitura do shadow do C2 e etapa 2 (janela + C2 como opção experimental): sem registro depois de 22/11** | nox-mem#66, #67, #69; #762 |
+| A7 | mudou de forma: Paper 1 submetido à IP&M em 28/11, devolvido em 29/11, errata v1.0.7 e reenvio em 02/12; aguardando a revista | #777 (rascunho, não mergear), doi:10.5281/zenodo.24753587 |
+| A8 | ✅ H-A2 rodado em 18/11 (não testado: exposição 1/120); Paper A publicado em 20/11; nova leitura em 18/05/2027 | #724, #727, doi:10.5281/zenodo.24400443 |
+| B1 | sem registro de atividade | — |
+| B2 | parcial: escopo derivado testado em 26/11, passa a regra do T2 por pouco (falso gatilho 8/60 contra 1/60); outro modelo e outro cliente, não | #766 |
+| B3 | parado, espera decisão | — |
+| B4 | resultado positivo em 26/11: o Stop hook faz o agente gravar 30/30 (sem ele, 1/30); falta levar a produção ou ao pacote | #766 |
+| B5 | parcial: L4 e reranker fora do npm (3.10.0); a produção e os demais órfãos, sem registro | nox-mem#60 |
+| B6 | sem registro (a D78 foi portada para produção em 30/11, nox-workspace#86) | — |
+| B7 | parado. Os estudos de dezembro (LME_S, leg-ablation, confirmação BEAM) mostraram que o ganho vem da unidade de ingestão, o que muda a pergunta | nota de 14/12, doi:10.5281/zenodo.25206369 |
+| B8 | pricing suspenso; sem registro de lançamento em dezembro nem da auditoria dos `docs/launch-*.md` | — |
+| B9 | o brief das sessões do Claude Code foi desligado em 30/11; a análise não foi feita; o conserto do `access_count` (D80) e o estudo F0 cobrem parte da pergunta | D80 |
+
+**Fora da fila, o que ocupou 30/11–19/12:** a D78 em produção (30/11); nox-mem 3.11.3 a 3.11.6; LME_S, leg-ablation e
+confirmação BEAM fechados (08–12/12) e a nota da unidade de ingestão publicada (14/12); o T2 religado (13/12); o estudo F0
+de utilidade da memória em andamento (leitura em 11/01); a régua v4 congelada como diagnóstico (#830); o conserto do
+`access_count` em rascunho (nox-workspace#89, nox-mem#83) com a reconstrução do histórico decidida (D80). Pesquisa (§5): o
+item 1 virou a nota #723, publicada em 20/11; o item 2 não tem leitura registrada; o item 3 virou os estudos de dezembro;
+o item 4 segue congelado.
 
 ### AGORA (até 30/11)
 
