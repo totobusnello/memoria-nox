@@ -21,9 +21,10 @@
   ids que a busca devolve, uma vez por busca; o `answer` conta só o topK que usa. O histórico é reconstruído pela
   telemetria (D80) e a faixa `core` é rebaixada pela regra do próprio código na mesma operação (D81), com
   `rebuild-access-from-telemetry.mjs --rebaixar-core`.
-- **Em aberto** (D81): a fase 5 segue rodando depois do deploy; com as contagens reais ela manda 8.450 chunks `working`
-  para `peripheral` e 62 decisões para a revisão semanal do Nox, e os rebaixamentos de `core` que fizer não devolvem a
-  retenção.
+- **Depois do deploy** (D81): a fase 5 segue rodando (decisão do Toto); com as contagens reais ela manda 8.450 chunks
+  `working` para `peripheral` e 62 decisões para a revisão semanal do Nox. O `evaluateTiers` passou a devolver a
+  retenção ao rebaixar `core` (nox-workspace#89 `0bd6a1ad`, nox-mem#83 `cfa9582`); antes, um chunk promovido nunca
+  mais decaía.
 
 ### Lições
 

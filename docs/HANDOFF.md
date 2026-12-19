@@ -22,7 +22,8 @@ rascunho; o #89 já traz o script de reconstrução; deploy/publish só depois d
    4. faixa core, no mesmo comando do passo 3 (D81, Toto 19/12: opção B): `--rebaixar-core --workspace …` (`d4449a1f`);
       dry-run de 19/12 em produção: saem 3.389 dos 3.420, 2.782 voltam a decair. **A avaliação de faixas roda toda
       segunda** (fase 5 do `nightly-maintenance.sh`): na 1ª segunda depois do deploy ela manda 8.450 `working` para
-      `peripheral` e 62 decisões para a revisão semanal do Nox; decisão do Toto antes do deploy (D81).
+      `peripheral` e 62 decisões para a revisão semanal do Nox. Toto 19/12: deixar rodar; e o `evaluateTiers` agora
+      devolve a retenção ao rebaixar `core` (#89 `0bd6a1ad`, #83 `cfa9582`).
 6. 18/05/2027 — releitura pré-registrada do Paper A (lastro em cópia única na VPS de Pesquisa).
 
 ---
@@ -36,12 +37,13 @@ rascunho; o #89 já traz o script de reconstrução; deploy/publish só depois d
   nox-mem decision `core-band-after-access-rebuild` (v2).
 - 🔴 **Correção:** eu disse que a avaliação de faixas estava desligada; desligado está só o job do gateway. A fase 5 do
   `nightly-maintenance.sh` roda `nox-mem tiers evaluate` toda segunda. Na 1ª segunda depois do deploy: 8.450 `working`
-  → `peripheral` (sem efeito no ranking) e 62 decisões na revisão semanal do Nox (hoje 7). **Decisão do Toto antes do
-  deploy:** o que fazer com a fase 5 e com a assimetria do `evaluateTiers` (rebaixa `core` sem devolver a retenção).
+  → `peripheral` (sem efeito no ranking) e 62 decisões na revisão semanal do Nox (hoje 7). **Toto ~13h05: a fase 5
+  segue rodando; a assimetria foi consertada** (o `evaluateTiers` devolve a retenção ao rebaixar `core`): #89
+  `0bd6a1ad` (1.840 testes, 0 falhas) e #83 `cfa9582` (713 testes, 0 falhas), com testes de mutação.
 - **Documentado:** incidente do `access_count` inflado no `docs/INCIDENTS.md` (faltava); D81 com a correção; corpo do
   #89 (seção «Core band», correção e roteiro). Pacote `nox-mem-3.11.3-….tgz` da raiz apagado (shasum igual ao do npm).
 - **Em aberto, sem dono:** passo concreto da medição antes/depois na régua v4 (o roteiro só diz «medir»); notas de
-  versão do pacote para quem tem o histórico inflado (o pacote não traz migração); os órfãos de arquivo apagado
+  versão do pacote para quem tem o histórico inflado (o pacote não traz migração; anotado no corpo do #83); os órfãos de arquivo apagado
   (1.928 só entre os `core`; total não medido).
 
 ## ▶ Sábado 19/12, ~12h20 BRT — faxina dos documentos (a agenda do topo segue valendo)

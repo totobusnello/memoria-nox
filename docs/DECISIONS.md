@@ -3596,3 +3596,8 @@ a primeira tentativa abortou assim, sem efeito.
   `TIER_BOOST` desligado) e 62 decisões passam a entrar na revisão semanal de decisões do Nox (hoje 7). Os rebaixamentos
   `core → working` que ela fizer dali em diante não devolvem a retenção (assimetria do `evaluateTiers`, no fork e no
   pacote). O que fazer com a fase 5 e com a assimetria fica para decisão do Toto antes do deploy.
+- **Decidido em 19/12 ~13h05** (Toto: «1. ok 2. consertar»): a fase 5 **segue rodando** depois do deploy (a revisão
+  semanal de decisões volta a funcionar como foi desenhada, até 3 por semana); a assimetria foi **consertada** no fork
+  (nox-workspace#89, `0bd6a1ad`) e no pacote (nox-mem#83, `cfa9582`): ao rebaixar `core → working`, o `evaluateTiers`
+  devolve a retenção da ingestão, como o `--rebaixar-core` (override do arquivo, senão tabela por tipo; retenção já
+  posta fica). No fork, `distilled → null` entrou no `retention.ts`, como já estava no pacote.
