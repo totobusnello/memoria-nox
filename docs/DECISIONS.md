@@ -1,7 +1,12 @@
 # nox-mem DECISIONS LOG
 
 > **Append-only.** Não edite entries antigas — adicione novas. Histórico de "por quê" para qualquer decisão arquitetural.
-> Para "o que fazer agora" → `docs/ROADMAP.md`. Para estado atual → `docs/HANDOFF.md`. Para regras operacionais 1-15 → `CLAUDE.md`.
+> Para "o que fazer agora" → `docs/ROADMAP.md`. Para estado atual → `docs/HANDOFF.md`. Para regras operacionais 1-13 → `CLAUDE.md`
+> (detalhe em `docs/REGRAS-CRITICAS.md`).
+>
+> **Mapa:** §1 NÃO FAZEMOS (inventário consolidado) · §3 decisões arquiteturais válidas · §5 constraints permanentes ·
+> §6 append log. As decisões mais novas estão no **fim** do arquivo (a de 2026-10-27 ficou no topo). Arquivo grande:
+> buscar por `D-2026-`, `D7`/`D8` ou pelo tema, em vez de ler inteiro.
 
 ---
 
@@ -3526,3 +3531,40 @@ a primeira tentativa abortou assim, sem efeito.
 - **NÃO FAZEMOS:** religar a expansão sem medir na régua v3 com ela; reportar os números de produção
   como estimativa do paper (o paper mantém 3.11.2 como braço pré-especificado; o conserto foi escolhido
   olhando as consultas do paper e entra como exploratório e versão posterior).
+
+### 2026-12-14 — D79: os lastros dos estudos de dezembro ficam em cópia ÚNICA na VPS de Pesquisa
+
+- **Decisão** (Toto, 14/12 14:09 BRT: «pode deixar copia unica na vps»): os lastros do LME_S (08/12), do leg-ablation
+  (09/12), da confirmação BEAM (11/12) e o snapshot do Paper A de 04/11 ficam só na VPS de Pesquisa, em
+  `/var/backups/nox-mem/{lme-s-full-2026-12-08,leg-ablation-2026-12-09,confirm-beam-full-2026-12-11}` e
+  `/root/backups/mac-lab-2026-11-15/Backups/paper-a-snapshot-2026-11-04/`; as cópias do Mac (46 GB) foram apagadas.
+- **Antes de apagar:** sha256 dos 67 arquivos de dados igual nas duas pontas (0 divergentes); os 9 arquivos que só
+  existiam no Mac (scripts e recibos de cópia) foram levados à VPS e conferidos; nenhum job da VPS poda essas pastas.
+- **Não inclui o lastro do Paper 1**, que voltou a ter cópia local em 15/12 (`backup-lastro.sh`, conferida no destino)
+  além da remota.
+- O snapshot do Paper A sustenta a releitura pré-registrada de 18/05/2027.
+- **NÃO FAZEMOS:** apagar ou mover essas pastas sem nova cópia conferida por sha256. Os `copy_verify.sh` do repo apontam
+  para caminhos do Mac que não existem mais (cabeçalho datado e falha rápida desde #833).
+
+### 2026-12-19 — D80: o histórico do `access_count` é RECONSTRUÍDO pela telemetria no deploy do conserto
+
+- **Decisão** (Toto, 19/12 ~11:50 BRT: «não é melhor fazer o item 2 ao invés do 1?», depois «sim, registra e escreve o
+  script de reconstrução»; também no nox-mem, decision `access-count-history-rebuild-from-telemetry`): no deploy do
+  conserto do `access_count` (nox-workspace#89 e nox-mem#83), o histórico de `access_count`/`last_accessed_at` é
+  reconstruído a partir do `search_telemetry`, nem zerado nem mantido.
+- **Por quê.** Medido em 19/12, só leitura, no banco vivo: 256.987 acessos acumulados contra 722 vindos das 125 buscas
+  reais desde 2026-10-14 02:39:47 UTC (a primeira linha da telemetria com `requesting_agent` rotulado), em 460 chunks.
+  O resto é artefato: as pernas contavam os candidatos antes da fusão, e buscas que não eram uso também contavam
+  (ROADMAP B9). Com o histórico inflado, nenhum dos 20 chunks de maior saliência continua no top 20 depois de qualquer
+  correção, e o termo de acesso (20% da saliência, log saturando perto de 1.000) não decai. Zerar apagaria o uso real
+  desse período; manter deixaria o brief decidido pelo artefato.
+- **Como:** `tools/nox-mem/rebuild-access-from-telemetry.mjs` (nox-workspace#89, `2b1cab2a`): cada busca real (não
+  `probe:`) desde o corte dá um acesso a cada id do seu `top_chunk_ids`, uma vez por busca; `last_accessed_at` = o `ts`
+  mais recente, em ISO UTC; os demais chunks ficam 0/NULL. Ensaio na cópia do `daily-main` de 19/12 03:00 UTC: plano de
+  683 acessos em 425 chunks, execução em 1 s, idempotente, `quick_check` ok.
+- **Ordem, só depois da janela do estudo F0 (17/01/2027):** cópia congelada da régua v4 → deploy do #89 → script (dry-run,
+  depois `--executar --op-audit`). O protocolo da régua v4 diz que a cópia dela carrega o histórico inflado.
+- **Fora desta decisão:** a faixa e a retenção dos 3.420 chunks em `core`, promovidos por `access_count >= 10` com
+  `retention_days` NULL em 3.187 (só 125 tiveram busca real). Decisão separada, não tomada.
+- **NÃO FAZEMOS:** podar o `search_telemetry` antes do deploy (a reconstrução depende das linhas desde 14/10); rodar o
+  script antes do deploy do #89 (com `--op-audit` ele recusa um `dist` sem o conserto).
