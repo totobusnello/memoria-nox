@@ -1,3 +1,15 @@
+## ▶ Sábado 19/12, ~12h BRT — caso `answer` do access_count fechado nos dois PRs (a agenda abaixo segue valendo)
+
+- **O que era:** o `answer` pede `topK*2` ao `searchHybrid` e fica com `topK`; a metade cortada ganhava `access_count`
+  +1 sem chegar à resposta. Agora busca com `SearchCaller.deferAccess` (o `searchHybrid` não grava acesso, mas mantém o
+  rótulo `answer:` na telemetria; `trackAccess=false` rotularia `probe:`) e conta uma vez cada chunk entregue
+  (`recordAccessForIds`). Com busca injetada (testes), o acesso só vai a um recorder injetado.
+- **Onde:** nox-workspace#89 `190683be` (1.826 testes, 1.815 passam, 0 falham, 11 pulados; guarda do banco do repo ok)
+  e nox-mem#83 `a932b77` (711/707/0/4; CHANGELOG em Unreleased). CI verde nos dois. Mutação: comportamento antigo,
+  `trackAccess=false` no lugar de `deferAccess` e recorder removido reprovam.
+- **Continua fora:** `top_chunk_ids` da telemetria do `answer` lista os `topK*2`, não os `topK` usados (anotado nos PRs).
+- Os dois seguem em rascunho; deploy/publish só depois de 17/01 (item 5 da agenda, agora sem o caso `answer`).
+
 ## ▶ Terça 15/12, ~16h BRT — dois guardas consertados (a agenda abaixo segue valendo)
 
 - **Lastro do Paper 1, cópia local:** `~/Backups/memoria-nox-lastro-2026-09-12/` estava VAZIA desde a troca de Mac (~15/11;
@@ -22,8 +34,8 @@ nox-workspace#89 e nox-mem#83 (conserto do `access_count`, rascunho; deploy/publ
 3. 04/01 ≥ 14:34 UTC — extração de fechamento + decisão automática de extensão (mínimo de 08/11 só com sessões L5/pré-braço,
    #828); lote 4 do censo até 10/01; depois `census_export.py close`.
 4. **11/01 — leitura do F0** (limit 10 sim/não; prioridade do laboratório U).
-5. Depois de 17/01 — deploy do nox-workspace#89 + publish do nox-mem#83 (incluir antes o caso `answer` que busca 2×topK e
-   conta os descartados, anotado nos dois PRs); Toto decide se zera o histórico de acessos. Rodar o diagnóstico da régua v4
+5. Depois de 17/01 — deploy do nox-workspace#89 + publish do nox-mem#83 (caso `answer` já incluído em 19/12);
+   Toto decide se zera o histórico de acessos. Rodar o diagnóstico da régua v4
    (#830): nenhuma chamada ao Gemini antes de 2027-01-17 14:34 UTC.
 6. 18/05/2027 — releitura pré-registrada do Paper A (lastro em cópia única na VPS de Pesquisa).
 
