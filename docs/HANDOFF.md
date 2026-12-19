@@ -18,7 +18,11 @@ rascunho; o #89 já traz o script de reconstrução; deploy/publish só depois d
       que a cópia carrega o histórico de acessos inflado; o diagnóstico pode rodar depois, sobre essa cópia;
    2. deploy do nox-workspace#89 + publish do nox-mem#83 (caso `answer` incluído em 19/12);
    3. reconstrução do histórico de acessos pela telemetria (decisão do Toto, 19/12): `rebuild-access-from-telemetry.mjs`,
-      dry-run e depois `--executar --op-audit`; roteiro no corpo do #89.
+      dry-run e depois `--executar --op-audit`; roteiro no corpo do #89;
+   4. faixa core (**decisão do Toto pendente**; números de 19/12 no corpo do #89, seção «Core band»): dos 3.420 core,
+      só 3 têm ≥ 10 acessos reais; a regra de rebaixamento do próprio código tira 3.392 e devolve a retenção a 2.811.
+      O job agendado que roda `nox-mem tiers evaluate` fica DESLIGADO até a decisão: religado depois da reconstrução,
+      ele rebaixa sem devolver a retenção e manda o corpus inteiro sem acesso para `peripheral`.
 6. 18/05/2027 — releitura pré-registrada do Paper A (lastro em cópia única na VPS de Pesquisa).
 
 ---
