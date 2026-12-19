@@ -3568,3 +3568,27 @@ a primeira tentativa abortou assim, sem efeito.
   `retention_days` NULL em 3.187 (só 125 tiveram busca real). Decisão separada, não tomada.
 - **NÃO FAZEMOS:** podar o `search_telemetry` antes do deploy (a reconstrução depende das linhas desde 14/10); rodar o
   script antes do deploy do #89 (com `--op-audit` ele recusa um `dist` sem o conserto).
+
+### 2026-12-19 — D81: a faixa `core` é rebaixada pela regra do próprio código no deploy da reconstrução (opção B)
+
+- **Decisão** (Toto, 19/12 tarde, opção «B: regra do código» entre manter, regra do código e refazer do zero; também no
+  nox-mem, decision `core-band-after-access-rebuild`): fecha o item que a D80 deixou de fora. Na mesma transação da
+  reconstrução, cada chunk `core` com menos de 5 acessos reais reconstruídos e nenhum nos 60 dias anteriores vai para
+  `working`, a regra do `evaluateTiers`. Se o `retention_days` dele for NULL, volta a retenção que a ingestão daria:
+  o override do arquivo de origem (`<!-- retention: ... -->`) ou a tabela por tipo de `dist/retention.js`, com `distilled`
+  mantido NULL (backfill v8 do `db.ts`). Quem já decaía mantém os dias.
+- **Por quê.** Nenhum chunk nasce `core` (`getInitialTier` dá `working` ou `peripheral`): os 3.420 chegaram lá por
+  `access_count >= 10`, com as contagens que a D80 declarou artefato, e a promoção zerou a retenção (nunca decaem). Pela
+  reconstrução, só 3 têm 10 ou mais acessos reais. A faixa não mexe no ranking pelo `tier` (`TIER_BOOST` desligado no
+  processo de produção), só pela recência 1,0 na saliência (peso 0,15, saliência `active`).
+- **Números** (dry-run só leitura no banco de produção, 19/12, com `--agora 2027-01-17T15:00:00Z`): saem 3.389, ficam 31;
+  2.782 voltam a decair, 375 seguem sem decair, 232 já decaíam; 36 pegam override do arquivo; 1.928 não têm mais arquivo
+  de origem no disco (órfãos que o watcher não remove) e ficam com a tabela por tipo. Na simulação da saliência para a
+  mesma data: top-20 igual, top-100 96/100, core no top-1000 de 95 para 55; queda média de 0,095 na saliência dos
+  rebaixados. Efeito colateral aceito: o `already_expired` do relatório de saúde ganha ~2.370 (não é falha, 22/11).
+- **Como:** `--rebaixar-core` no `rebuild-access-from-telemetry.mjs` (nox-workspace#89, `d4449a1f`), com 4 testes e 5
+  mutações conferidas; roteiro no corpo do #89. É mudança de ranking: `tune(search):`, depois de 17/01, medida na cópia
+  da régua v4 antes e depois.
+- **NÃO FAZEMOS:** religar o job agendado que roda `nox-mem tiers evaluate` (desligado desde ~01/11) sem nova decisão.
+  Religado depois da reconstrução, ele rebaixa sem devolver a retenção e manda para `peripheral` todo chunk `working` sem
+  acesso há mais de 30 dias, no corpus inteiro.
