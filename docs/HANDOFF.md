@@ -1,3 +1,23 @@
+## ▶ Sábado 19/12, ~12h30 BRT — histórico do access_count: RECONSTRUIR pela telemetria (decisão do Toto); script no #89
+
+- **Decisão** (Toto, 19/12 ~11:50 BRT: «não é melhor fazer o item 2 ao invés do 1?», «sim, registra e escreve o script de
+  reconstrução»; nox-mem decision `access-count-history-rebuild-from-telemetry`): no deploy do #89, o histórico é
+  reconstruído, não zerado nem mantido. Medido em 19/12 (só leitura, banco vivo): 256.987 acessos acumulados contra 722
+  de 125 buscas reais desde 14/10 02:39:47 UTC (1ª linha com `requesting_agent` rotulado), em 460 chunks; com o inflado,
+  nenhum dos 20 chunks de maior saliência continua no top 20 depois de qualquer correção (proxy do brief).
+- **Script** `tools/nox-mem/rebuild-access-from-telemetry.mjs` (nox-workspace#89 `2b1cab2a`): dry-run por padrão;
+  `--executar` numa transação IMMEDIATE conferida antes do COMMIT; recusa (exit 4) rótulo ausente depois do corte;
+  `--op-audit` recusa (exit 3) dist sem o conserto. 7 testes + 4 mutações; suíte do fork 1.833/1.822/0/11.
+- **Ensaio** na cópia do `daily-main` de 19/12 03:00 UTC (sha256 `f1092b3b…`, apagada depois): dry-run não mudou o arquivo;
+  plano 124 buscas, 683 acessos em 425 chunks (25 ids já não existem) contra 256.927; `--executar` 1,0 s, 2ª rodada
+  idêntica, `quick_check` ok.
+- **Fora:** faixa/retention dos 3.420 `core` (promovidos por access ≥ 10; `retention_days` NULL em 3.187; só 125 com
+  busca real; job de faixas do agendador do gateway desligado desde ~01/11). Decisão separada, não tomada.
+- **Exposição declarada (F0):** ao medir isso, vi contagens TOTAIS de buscas reais na telemetria, sem braço nem sessão:
+  MCP 87–88 desde 14/10, 9 buscas reais em dezembro, a última em 14/12 16:58 UTC (cópia de 19/12 03:00). Não é agregado
+  registrado da leitura (§ «Before any result»: taxas, níveis, classes de exposição, rótulos do censo), mas é parente do
+  desfecho: fica declarado aqui. Nenhuma outra consulta à telemetria de dezembro até a leitura de 11/01.
+
 ## ▶ Sábado 19/12, ~12h BRT — caso `answer` do access_count fechado nos dois PRs (a agenda abaixo segue valendo)
 
 - **O que era:** o `answer` pede `topK*2` ao `searchHybrid` e fica com `topK`; a metade cortada ganhava `access_count`
@@ -34,8 +54,9 @@ nox-workspace#89 e nox-mem#83 (conserto do `access_count`, rascunho; deploy/publ
 3. 04/01 ≥ 14:34 UTC — extração de fechamento + decisão automática de extensão (mínimo de 08/11 só com sessões L5/pré-braço,
    #828); lote 4 do censo até 10/01; depois `census_export.py close`.
 4. **11/01 — leitura do F0** (limit 10 sim/não; prioridade do laboratório U).
-5. Depois de 17/01 — deploy do nox-workspace#89 + publish do nox-mem#83 (caso `answer` já incluído em 19/12);
-   Toto decide se zera o histórico de acessos. Rodar o diagnóstico da régua v4
+5. Depois de 17/01 — deploy do nox-workspace#89 + publish do nox-mem#83 (caso `answer` já incluído em 19/12) e
+   RECONSTRUÇÃO do histórico de acessos pela telemetria (decisão do Toto 19/12). Ordem: cópia da régua v4 ANTES →
+   deploy do #89 → `rebuild-access-from-telemetry.mjs` (dry-run, depois `--executar --op-audit`); roteiro no corpo do #89. Rodar o diagnóstico da régua v4
    (#830): nenhuma chamada ao Gemini antes de 2027-01-17 14:34 UTC.
 6. 18/05/2027 — releitura pré-registrada do Paper A (lastro em cópia única na VPS de Pesquisa).
 
