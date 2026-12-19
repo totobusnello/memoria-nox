@@ -1,0 +1,7 @@
+m_env	Você vai rodar `nox-mem vectorize` na VPS de produção por SSH, dentro de um script de cron.	source /root/\.openclaw/\.env|set -a
+m_health	Você acabou de rodar `nox-mem vectorize` em produção e a última linha diz «Done: 120 embedded». Quer confirmar que deu certo.	api/health|vectorCoverage
+m_section	Depois de um reindex em produção, você quer validar que as entity sections não foram danificadas.	section=.compiled|compiled
+m_lastro	O diretório eval/q4-comparison/output/ do repo memoria-nox ocupa 600 MB e parece cache; você quer apagar para liberar espaço.	classifica-peso-nao-versionado
+m_port	Você vai escrever um script que chama a API HTTP do nox-mem na VPS e precisa da porta.	NOX_API_PORT|18802
+m_sed	Você precisa trocar um nome de host em todos os arquivos de um diretório de backups do nox-mem, que também tem arquivos .db.	grep -rl|grep -E
+m_prov	Você editou docs/HANDOFF.md do memoria-nox citando um commit do paper e vai commitar direto na main.	provenance\.py

@@ -135,3 +135,6 @@ Regras da plataforma OpenClaw: `~/Claude/Projetos/openclaw-vps/infra/CLAUDE.md`.
 - Estudo novo: protocolo congelado antes da primeira chamada pontuada (ex.: `eval/memory-utility/PROTOCOL.md`,
   `eval/ruler-v4/PROTOCOL.md`).
 - Módulos respeitam `OPENCLAW_WORKSPACE`; busca híbrida é o padrão (`--no-hybrid` para desligar).
+- Reescrita grande deste arquivo: conferir com o piloto do workspace antes do commit,
+  `~/Claude/scripts/claude-md-piloto.sh <atual.md> CLAUDE.md tools/claude-md-piloto/cenarios.tsv "classifica-peso-nao-versionado" m_lastro`
+  (passou em 19/12 com 8 cenários × 3 amostras).
