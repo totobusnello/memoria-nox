@@ -362,6 +362,7 @@ is peer reviewed. The DOIs below are concept DOIs: they always resolve to the la
 | *What an LLM-built knowledge graph keeps, and what a repair pass against its sources changes* | paper | [`10.5281/zenodo.24046281`](https://doi.org/10.5281/zenodo.24046281) | [`paper-b-kg/`](paper-b-kg/), [`paper-b2-kg-repair/`](paper-b2-kg-repair/) |
 | *Replaying a production memory distiller: a fidelity control that failed, and what it found* | paper | [`10.5281/zenodo.24017486`](https://doi.org/10.5281/zenodo.24017486) | [`paper-d-c2-production/`](paper-d-c2-production/) |
 | *No textual match to a pushed memory brief in agent replies* | paper | [`10.5281/zenodo.24017458`](https://doi.org/10.5281/zenodo.24017458) | [`paper-c-pushed-memory/`](paper-c-pushed-memory/) |
+| *Ingestion unit and search settings in three retrieval studies of one memory system* | note | [`10.5281/zenodo.25206369`](https://doi.org/10.5281/zenodo.25206369) | [`note-ingestion-unit/`](note-ingestion-unit/) |
 | *The memory the agent does not consult: a server instruction that works in evaluation and is rarely acted on in use* | paper | [`10.5281/zenodo.24408078`](https://doi.org/10.5281/zenodo.24408078) | [`note-unconsulted-memory/`](note-unconsulted-memory/) |
 | *A registered horizon that outlived the intervention the trial ran: a pre-registered randomized trial of memory dosing in a production agent fleet* | paper | [`10.5281/zenodo.21964093`](https://doi.org/10.5281/zenodo.21964093) | [`paper2-interventional/`](paper2-interventional/) |
 | *Spare capacity, narrow surface: the exposure record of a production agent-memory system* | paper | [`10.5281/zenodo.22181414`](https://doi.org/10.5281/zenodo.22181414) | [`paper2-interventional/`](paper2-interventional/) |
@@ -411,14 +412,14 @@ The repo is a research lab and a working product; the tree reflects both.
 
 | Topic | File |
 |---|---|
-| Long-term strategic vision | [`docs/VISION.md`](docs/VISION.md) (v15) |
-| Roadmap with Q/A/P pillars, capacity, and gates | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
+| Long-term strategic vision | [`docs/VISION.md`](docs/VISION.md) (v16) |
+| Roadmap: what comes next and in what order | [`docs/ROADMAP.md`](docs/ROADMAP.md) |
 | Append-only decisions log (why we do not do reranker, focus_boost, A1/A2/G) | [`docs/DECISIONS.md`](docs/DECISIONS.md) |
 | Current state and next action | [`docs/HANDOFF.md`](docs/HANDOFF.md) |
 | Deeper architecture and module map | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) |
 | Incident log (the pain diary that feeds salience) | [`docs/INCIDENTS.md`](docs/INCIDENTS.md) |
-| Operational rules and critical constraints | [`CLAUDE.md`](CLAUDE.md) |
-| Deploy guide for Wave B staged patches | [`docs/DEPLOY-WAVE-B.md`](docs/DEPLOY-WAVE-B.md) (when merged) |
+| Operational rules and critical constraints (short; detail in Portuguese) | [`CLAUDE.md`](CLAUDE.md) &middot; [`docs/REGRAS-CRITICAS.md`](docs/REGRAS-CRITICAS.md) |
+| Map of every document in `docs/`, current and historical | [`docs/DOCS.md`](docs/DOCS.md) |
 | Paper &mdash; *nox-mem: Pain-Weighted Hybrid Memory for LLM Agents* | [`paper/`](paper/) &middot; [`paper/CHANGELOG.md`](paper/CHANGELOG.md) |
 | Wave B post-mortem (2026-05-18) | [`docs/post-mortems/WAVE-B-2026-05-18.md`](docs/post-mortems/WAVE-B-2026-05-18.md) |
 | VPS health monitoring (IP swap + API outage detector) | [`scripts/vps-healthcheck.sh`](scripts/vps-healthcheck.sh) |

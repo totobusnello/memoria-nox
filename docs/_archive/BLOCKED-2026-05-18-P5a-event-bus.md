@@ -1,3 +1,7 @@
+> **Arquivado em 2026-12-19.** Estava na raiz do repo desde 2026-05-18. O P5 (viewer) está em produção (ROADMAP v7,
+> §2), então esta nota de bloqueio não descreve mais o estado. Fica aqui como registro. Não confundir com
+> `benchmark/BLOCKED.md`, que continua vivo.
+
 # BLOCKED — Prerequisites Before Starting Listed Work
 
 > Filed during overnight automode push. Items here block downstream impl kickoffs.
