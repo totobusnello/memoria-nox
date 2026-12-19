@@ -119,7 +119,8 @@ metade».
 **Fora da fila, o que ocupou 30/11–19/12:** a D78 em produção (30/11); nox-mem 3.11.3 a 3.11.6; LME_S, leg-ablation e
 confirmação BEAM fechados (08–12/12) e a nota da unidade de ingestão publicada (14/12); o T2 religado (13/12); o estudo F0
 de utilidade da memória em andamento (leitura em 11/01); a régua v4 congelada como diagnóstico (#830); o conserto do
-`access_count` em rascunho (nox-workspace#89, nox-mem#83) com a reconstrução do histórico decidida (D80). Pesquisa (§5): o
+`access_count` em rascunho (nox-workspace#89, nox-mem#83) com a reconstrução do histórico decidida (D80) e a faixa `core`
+rebaixada na mesma operação (D81). Pesquisa (§5): o
 item 1 virou a nota #723, publicada em 20/11; o item 2 não tem leitura registrada; o item 3 virou os estudos de dezembro;
 o item 4 segue congelado.
 

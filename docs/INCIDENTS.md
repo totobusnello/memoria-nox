@@ -2,6 +2,35 @@
 
 > Histórico de incidents do **nox-mem core** (chunks, vectorize, reindex, schema migration, semantic layer) e **graph-memory plugin** (KG extract/recall, plugin custom v1.5.8). Incidents de plataforma OpenClaw (gateway, fratricide, RelayPlane, credentials) ficam em `~/Claude/Projetos/openclaw-vps/infra/docs/INCIDENTS.md`.
 
+## início não estabelecido → descoberto 2026-12-13 — o `access_count` contava os candidatos das pernas antes da fusão: 99,7% do histórico é artefato
+
+### Severity: yellow — a busca funciona; o termo de acesso da saliência (20%, modo `active`) e a promoção à faixa `core` foram decididos pelo artefato
+
+### TL;DR
+
+- **Causa.** `recordAccess` somava um acesso a todo candidato de cada perna (FTS e densa) ANTES da fusão, e as buscas
+  de duplicata do ingest/consolidate e as corridas de avaliação também contavam como acesso.
+- **Descoberta.** 13/12, nas checagens rápidas da frente de ganhos: o top 1% dos chunks concentrava 53,5% dos acessos.
+- **Tamanho** (19/12, só leitura, banco vivo): 256.987 acessos acumulados contra 722 vindos das 125 buscas reais desde
+  2026-10-14 02:39:47 UTC, a primeira linha da telemetria que diz quem buscou, em 460 chunks.
+- **Efeito.** Nenhum dos 20 chunks de maior saliência continua no top 20 depois da correção, e o brief escolhe por
+  saliência. A avaliação de faixas (`evaluateTiers`, hoje pela fase 5 do `nightly-maintenance.sh`, segundas) promoveu 3.420 chunks a
+  `core` (`retention_days` NULL: nunca decaem); só 3 têm 10 ou mais acessos reais. A promoção continua até o deploy
+  (431 dos `core` foram criados depois de 01/11).
+- **Conserto** (rascunhos, deploy só depois da janela do F0, 17/01/2027): nox-workspace#89 e nox-mem#83 contam só os
+  ids que a busca devolve, uma vez por busca; o `answer` conta só o topK que usa. O histórico é reconstruído pela
+  telemetria (D80) e a faixa `core` é rebaixada pela regra do próprio código na mesma operação (D81), com
+  `rebuild-access-from-telemetry.mjs --rebaixar-core`.
+- **Em aberto** (D81): a fase 5 segue rodando depois do deploy; com as contagens reais ela manda 8.450 chunks `working`
+  para `peripheral` e 62 decisões para a revisão semanal do Nox, e os rebaixamentos de `core` que fizer não devolvem a
+  retenção.
+
+### Lições
+
+- Contador que alimenta ranking precisa de teste que prove O QUE ele conta (os ids finais, uma vez), não só que sobe.
+- «Job desligado» no gateway não prova que a operação parou: em 19/12 a avaliação de faixas foi dada como desligada
+  por ~20 min, e ela roda pelo `nightly-maintenance.sh`. Procurar pelo comando nos scripts do cron, não pelo nome do job.
+
 ## 2026-11-17 → 2026-12-13 — as `instructions` T2 do MCP sumiram da produção num rebuild a partir do `src`
 
 ### Severity: yellow — busca intacta; as sessões do Claude Code perderam o texto que diz quando consultar a memória (a intervenção medida no eval da skill: +0,46 na taxa de acerto)

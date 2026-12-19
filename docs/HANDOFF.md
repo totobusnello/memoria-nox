@@ -20,11 +20,29 @@ rascunho; o #89 já traz o script de reconstrução; deploy/publish só depois d
    3. reconstrução do histórico de acessos pela telemetria (decisão do Toto, 19/12): `rebuild-access-from-telemetry.mjs`,
       dry-run e depois `--executar --op-audit`; roteiro no corpo do #89;
    4. faixa core, no mesmo comando do passo 3 (D81, Toto 19/12: opção B): `--rebaixar-core --workspace …` (`d4449a1f`);
-      dry-run de 19/12 em produção: saem 3.389 dos 3.420, 2.782 voltam a decair. O job agendado que roda
-      `nox-mem tiers evaluate` fica DESLIGADO (religado, rebaixa sem devolver a retenção).
+      dry-run de 19/12 em produção: saem 3.389 dos 3.420, 2.782 voltam a decair. **A avaliação de faixas roda toda
+      segunda** (fase 5 do `nightly-maintenance.sh`): na 1ª segunda depois do deploy ela manda 8.450 `working` para
+      `peripheral` e 62 decisões para a revisão semanal do Nox; decisão do Toto antes do deploy (D81).
 6. 18/05/2027 — releitura pré-registrada do Paper A (lastro em cópia única na VPS de Pesquisa).
 
 ---
+
+## ▶ Sábado 19/12, ~13h BRT — faixa `core`: opção B decidida e implementada; a avaliação de faixas RODA
+
+- **D81** (Toto, opção «B: regra do código»): na reconstrução, cada `core` com < 5 acessos reais e nenhum em 60 dias vai
+  para `working` e recebe de volta a retenção da ingestão (override do arquivo, senão tabela por tipo; `distilled`
+  segue NULL). `--rebaixar-core` no script do #89 (`d4449a1f`, 4 testes, 5 mutações). Dry-run só leitura em produção
+  para 17/01: saem 3.389 dos 3.420, 2.782 voltam a decair, 36 pegam override, 1.928 sem arquivo de origem no disco.
+  nox-mem decision `core-band-after-access-rebuild` (v2).
+- 🔴 **Correção:** eu disse que a avaliação de faixas estava desligada; desligado está só o job do gateway. A fase 5 do
+  `nightly-maintenance.sh` roda `nox-mem tiers evaluate` toda segunda. Na 1ª segunda depois do deploy: 8.450 `working`
+  → `peripheral` (sem efeito no ranking) e 62 decisões na revisão semanal do Nox (hoje 7). **Decisão do Toto antes do
+  deploy:** o que fazer com a fase 5 e com a assimetria do `evaluateTiers` (rebaixa `core` sem devolver a retenção).
+- **Documentado:** incidente do `access_count` inflado no `docs/INCIDENTS.md` (faltava); D81 com a correção; corpo do
+  #89 (seção «Core band», correção e roteiro). Pacote `nox-mem-3.11.3-….tgz` da raiz apagado (shasum igual ao do npm).
+- **Em aberto, sem dono:** passo concreto da medição antes/depois na régua v4 (o roteiro só diz «medir»); notas de
+  versão do pacote para quem tem o histórico inflado (o pacote não traz migração); os órfãos de arquivo apagado
+  (1.928 só entre os `core`; total não medido).
 
 ## ▶ Sábado 19/12, ~12h20 BRT — faxina dos documentos (a agenda do topo segue valendo)
 

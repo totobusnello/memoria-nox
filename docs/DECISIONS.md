@@ -3589,6 +3589,10 @@ a primeira tentativa abortou assim, sem efeito.
 - **Como:** `--rebaixar-core` no `rebuild-access-from-telemetry.mjs` (nox-workspace#89, `d4449a1f`), com 4 testes e 5
   mutações conferidas; roteiro no corpo do #89. É mudança de ranking: `tune(search):`, depois de 17/01, medida na cópia
   da régua v4 antes e depois.
-- **NÃO FAZEMOS:** religar o job agendado que roda `nox-mem tiers evaluate` (desligado desde ~01/11) sem nova decisão.
-  Religado depois da reconstrução, ele rebaixa sem devolver a retenção e manda para `peripheral` todo chunk `working` sem
-  acesso há mais de 30 dias, no corpus inteiro.
+- **A avaliação de faixas segue rodando** (corrigido no mesmo dia, 19/12 ~13h: a primeira versão desta entrada dizia que
+  ela estava desligada; desligado está só o job do gateway). A fase 5 do `nightly-maintenance.sh` roda
+  `nox-mem tiers evaluate` toda segunda às 23h. Na primeira segunda depois do deploy, com o histórico reconstruído,
+  simulado em 19/12: 8.450 chunks `working` sem acesso e com mais de 30 dias vão para `peripheral` (sem efeito no ranking,
+  `TIER_BOOST` desligado) e 62 decisões passam a entrar na revisão semanal de decisões do Nox (hoje 7). Os rebaixamentos
+  `core → working` que ela fizer dali em diante não devolvem a retenção (assimetria do `evaluateTiers`, no fork e no
+  pacote). O que fazer com a fase 5 e com a assimetria fica para decisão do Toto antes do deploy.
