@@ -1,4 +1,4 @@
-## ▶ AGENDA VIGENTE (atualizada 19/12) — começar aqui
+## ▶ AGENDA VIGENTE (atualizada 23/12) — começar aqui
 
 **Estado (19/12):** nada rodando além de três jobs launchd no Mac (`com.toto.memory-utility.f0-calendar`,
 `com.toto.memory-utility.vshadow`, `com.toto.nox-mem.verifica-lastro`; os três saíram 0 em 19/12). PRs abertos de
@@ -9,7 +9,9 @@ rascunho; o #89 já traz o script de reconstrução; deploy/publish só depois d
 1. **dom 20/12** — 1º lote do censo do F0 (Toto, ~1 h; comando e passo a passo em `~/memory-utility-data/STAGE0-OWNER.md`,
    seção do censo; rodar no Terminal.app, fora do Claude Code). Lembrar o Toto ANTES. No mesmo dia o launchd roda as
    extrações (comparador, transição, janela) e notifica se falhar: conferir os recibos em `~/memory-utility-data/runs/`.
-2. 27/12 e 03/01 — lotes 2 e 3 + extrações; 28/12 o observador V-shadow encerra sozinho.
+2. 27/12 e 03/01 — lotes 2 e 3 + extrações; 28/12 o observador V-shadow encerra sozinho. **Depois de 28/12 00:10 UTC:**
+   deploy do nox-workspace#90 (moldura «dados, não instruções» no brief; decisão do Toto em 23/12), com o roteiro no
+   HANDOFF da infra.
 3. 04/01 ≥ 14:34 UTC — extração de fechamento + decisão automática de extensão (mínimo de 08/11 só com sessões L5/pré-braço,
    #828); lote 4 do censo até 10/01; depois `census_export.py close`.
 4. **11/01 — leitura do F0** (limit 10 sim/não; prioridade do laboratório U).
@@ -24,6 +26,9 @@ rascunho; o #89 já traz o script de reconstrução; deploy/publish só depois d
       segunda** (fase 5 do `nightly-maintenance.sh`): na 1ª segunda depois do deploy ela manda 8.450 `working` para
       `peripheral` e 62 decisões para a revisão semanal do Nox. Toto 19/12: deixar rodar; e o `evaluateTiers` agora
       devolve a retenção ao rebaixar `core` (#89 `0bd6a1ad`, #83 `cfa9582`).
+   5. `session-distill` (decisão do Toto, 23/12): passar pelo filtro de segredos (`redact()`), registrar a origem de
+      cada item (usuário, agente, conteúdo externo) e descartar instrução vinda de conteúdo externo. Origem: auditoria
+      de injeção via memória de 23/12, no repo da infra.
 6. 18/05/2027 — releitura pré-registrada do Paper A (lastro em cópia única na VPS de Pesquisa).
 
 ---
