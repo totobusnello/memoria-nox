@@ -7,10 +7,12 @@ rascunho; o #89 já traz o script de reconstrução; deploy/publish só depois d
 
 **Agenda (o que vem, em ordem):**
 1. **Censo do F0: o lote 1 NÃO rodou em 20/12** (conferido em 25/12: `~/memory-utility-data/census/` não existe). As
-   extrações do launchd de 20/12 rodaram (`health: pass`). Plano: **um lote só, juntando o 1 e o 2, em 25/12 ou 27/12**
+   extrações do launchd de 20/12 rodaram (`health: pass`). Plano (Toto, 25/12): **seg 28/12, tudo junto** — um lote só do censo, juntando o 1 e o 2
    (Toto, ~2 h, divisível; comando e passo a passo em `~/memory-utility-data/STAGE0-OWNER.md`, seção do censo; rodar no
    Terminal.app, fora do Claude Code). **Prazo-limite: qua 06/01**, o 25º dia das sessões de 13/12. Lembrar o Toto
    ANTES de cada lote.
+   No mesmo dia 28/12: o Toto tira o nox-workspace#90 de rascunho e mergeia; a sessão faz o deploy (roteiro no topo
+   do HANDOFF da infra). O V-shadow fecha antes, em 27/12 21h10 BRT.
 2. 27/12 e 03/01 — extrações do launchd (conferir os recibos em `~/memory-utility-data/runs/`) e o lote 3 por volta de
    03/01; o lote 4 fica entre 04/01 11h34 BRT e 10/01; 28/12 o observador V-shadow encerra sozinho. **Depois de 28/12 00:10 UTC:**
    deploy do nox-workspace#90 (moldura «dados, não instruções» no brief; decisão do Toto em 23/12), com o roteiro no
