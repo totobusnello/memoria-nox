@@ -6,10 +6,13 @@ propósito: memoria-nox#777 (Paper 1, rascunho, NÃO mergear), nox-workspace#89 
 rascunho; o #89 já traz o script de reconstrução; deploy/publish só depois da janela do F0).
 
 **Agenda (o que vem, em ordem):**
-1. **dom 20/12** — 1º lote do censo do F0 (Toto, ~1 h; comando e passo a passo em `~/memory-utility-data/STAGE0-OWNER.md`,
-   seção do censo; rodar no Terminal.app, fora do Claude Code). Lembrar o Toto ANTES. No mesmo dia o launchd roda as
-   extrações (comparador, transição, janela) e notifica se falhar: conferir os recibos em `~/memory-utility-data/runs/`.
-2. 27/12 e 03/01 — lotes 2 e 3 + extrações; 28/12 o observador V-shadow encerra sozinho. **Depois de 28/12 00:10 UTC:**
+1. **Censo do F0: o lote 1 NÃO rodou em 20/12** (conferido em 25/12: `~/memory-utility-data/census/` não existe). As
+   extrações do launchd de 20/12 rodaram (`health: pass`). Plano: **um lote só, juntando o 1 e o 2, em 25/12 ou 27/12**
+   (Toto, ~2 h, divisível; comando e passo a passo em `~/memory-utility-data/STAGE0-OWNER.md`, seção do censo; rodar no
+   Terminal.app, fora do Claude Code). **Prazo-limite: qua 06/01**, o 25º dia das sessões de 13/12. Lembrar o Toto
+   ANTES de cada lote.
+2. 27/12 e 03/01 — extrações do launchd (conferir os recibos em `~/memory-utility-data/runs/`) e o lote 3 por volta de
+   03/01; o lote 4 fica entre 04/01 11h34 BRT e 10/01; 28/12 o observador V-shadow encerra sozinho. **Depois de 28/12 00:10 UTC:**
    deploy do nox-workspace#90 (moldura «dados, não instruções» no brief; decisão do Toto em 23/12), com o roteiro no
    HANDOFF da infra.
 3. 04/01 ≥ 14:34 UTC — extração de fechamento + decisão automática de extensão (mínimo de 08/11 só com sessões L5/pré-braço,
