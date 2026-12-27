@@ -51,7 +51,9 @@ Para retomar, nesta ordem: **`docs/HANDOFF.md`** (estado vivo, agenda, próxima 
   set/2026 estão no arquivo de 19/12 em `docs/_archive/`). Schema de produção v18 segundo as notas de memória;
   `user_version` igual não prova schema igual entre o fork e o pacote.
 - **Lastros:** o do Paper 1 tem duas cópias (Mac `~/Backups/memoria-nox-lastro-2026-09-12/`, restaurada em 15/12, e VPS
-  de Pesquisa); os dos estudos de dezembro estão em cópia ÚNICA na VPS de Pesquisa (decisão do Toto, 14/12).
+  de Pesquisa); o do RC5 (Paper 1, protocolo v2) foi selado em 27/12 em Mac + VPS de Pesquisa, com manifesto
+  `paper/publication/ipm/data/rc5/LASTRO-MANIFEST-2026-12-27.json`; os demais estudos de dezembro (LME-S, leg-ablation,
+  BEAM) seguem só na VPS de Pesquisa (decisão do Toto, 14/12).
 
 ### Stack, interfaces e schema (referência)
 
@@ -133,7 +135,8 @@ Regras da plataforma OpenClaw: `~/Claude/Projetos/openclaw-vps/infra/CLAUDE.md`.
   `PROVENANCE.json` antes do commit, e citar só commit que está na `main` (o squash troca o hash).
 - Artefato de pesquisa (manuscrito, protocolo, nota, corpo de PR) em inglês; conversa e docs operacionais em PT-BR.
 - Estudo novo: protocolo congelado antes da primeira chamada pontuada (ex.: `eval/memory-utility/PROTOCOL.md`,
-  `eval/ruler-v4/PROTOCOL.md`).
+  `eval/ruler-v4/PROTOCOL.md`). **Estudo e paper novos passam pelos gates G1 (antes de rodar) e G2 (antes de submeter)
+  de `docs/LICOES-IPM-2026-12-27.md`** (rejeição do Paper 1 no IP&M; 15 erros catalogados, cada um com a regra que o impede).
 - Módulos respeitam `OPENCLAW_WORKSPACE`; busca híbrida é o padrão (`--no-hybrid` para desligar).
 - Reescrita grande deste arquivo: conferir com o piloto do workspace antes do commit,
   `~/Claude/scripts/claude-md-piloto.sh <atual.md> CLAUDE.md tools/claude-md-piloto/cenarios.tsv "classifica-peso-nao-versionado" m_lastro`

@@ -1,0 +1,109 @@
+{
+ "what": "Lastro (evidence preservation) of protocol v2 (rc5) runs of the IP&M revision: Mem0 and nox-mem arms",
+ "sealed_utc": "2026-12-27",
+ "run_clone_commit": "4a3d23995b7e19c7bc0b5bb3cc832f8ea14d4a92",
+ "analysis_script_commit": "242ee8880aff16cfd98a14e6b4c5badcd03fc331",
+ "pieces": {
+  "code-config.tar.zst": {
+   "sha256": "8697a5b2bcc6b36f1705dfd299303eb7d36027d9698c7f7f3d2d92d5a71a5bd9",
+   "bytes": 19976676
+  },
+  "data.tar.zst": {
+   "sha256": "f7fcaf95944db19cba6bf406fe39592a1ed7189ca9a53e7634c4ea86d29083c2",
+   "bytes": 3884721
+  },
+  "runs-rest.tar.zst": {
+   "sha256": "f4f44371186238b716aecb32a27f2a837a36522f38332a2709f49c47a8176388",
+   "bytes": 2186975049
+  },
+  "stores-M0.tar.zst": {
+   "sha256": "90ae727edf3016810f7bd850ce9a7c6d2ac673f41b13046ce9034e65d8bc6824",
+   "bytes": 185862509
+  },
+  "stores-M1.tar.zst": {
+   "sha256": "89c0a52b20ae01b71f2b135d63edc420345e053a7f5b6d786bbe9c19ebd3d698",
+   "bytes": 490720294
+  },
+  "stores-M1s.tar.zst": {
+   "sha256": "db87d441bd0ba9f9e0f02b2f69077f0a1db7bcbc9c5c96938b63ade13131089c",
+   "bytes": 240753713
+  },
+  "stores-Mdefault.tar.zst": {
+   "sha256": "ec6c8ad0e865d3c35a90c406b41e691e7f30f4b0089109d92f48d900214558bc",
+   "bytes": 359732349
+  },
+  "stores-Nprod-s.tar.zst": {
+   "sha256": "7841a927823352776f9865b6d8550bd030ccac8eaed3af4eec5cc6a11e9b25cf",
+   "bytes": 69163028
+  },
+  "stores-Nprod.tar.zst": {
+   "sha256": "cd6f28ad0221d04a5bf4ba0d17a00287944b434ef9a9f0cc85fd0818f29ef183",
+   "bytes": 134738361
+  },
+  "environment.txt": {
+   "sha256": "8f2eb3335712f0c2a93c81ee782cae3091e1ecf919b69c1186ebd890a794294b",
+   "bytes": 2047
+  },
+  "SOURCE-FILES-SHA256.tsv": {
+   "sha256": "ed6b5c7895cc9fc2593ecd5db9951496dfd3feb6084602ff0b8ade1c2560b88f",
+   "bytes": 1410191
+  },
+  "mac-origin.tar.zst": {
+   "sha256": "509df8dff203b51a8ffe81f5cc4265e49a2c5ff29dc5e9ca83adea1c267a275b",
+   "bytes": 138661669
+  }
+ },
+ "source_files_hashed": 13889,
+ "verification": {
+  "who": "all checks below were run by the author's assistant (Claude Code) on two machines controlled by the author; none is independent",
+  "pieces": "12 preserved pieces: 9 server archives (6 store archives, runs-rest, data, code-config), environment.txt, SOURCE-FILES-SHA256.tsv, mac-origin.tar.zst",
+  "archives_tested": "zstd -t on all 10 .tar.zst archives (9 server archives and mac-origin)",
+  "off_host_copy_sha256": "all 12 pieces re-hashed on the second machine against the sha256 recorded on the first (11 against ARCHIVES-SHA256.tsv; mac-origin against mac-origin.sha256, in both directions)",
+  "not_done": "no functional restore (opening the stores and running a search); mac-origin members were hash-checked at the archive level, not file by file",
+  "scored_outputs_vs_frozen_report": "the 9 ORIGINAL per-query outputs (kept in the restricted record) match the source_sha256 recorded in report-final.json (see scored_outputs). The deposited copies are transformed (question text and local paths removed): their sha256 are in TRANSFORMS.tsv, not in report-final.json",
+  "analysis_rerun": "see reproduction-check.txt in the public record",
+  "regular_file_hash_roundtrip": "all 9 server archives (not mac-origin) extracted on the second machine; the sha256 of each of the 13889 source files was recomputed and compared with SOURCE-FILES-SHA256.tsv: 13889 equal, 0 differ. 13888 were compared after extraction; 1 (runs/nprod.log) was compared by streaming it from the archive, because on a case-insensitive filesystem runs/nprod.log and runs/Nprod.log collide. Extract on a case-sensitive filesystem. Symlinks (8, in node_modules) are not followed or compared."
+ },
+ "scored_outputs": {
+  "M0": {
+   "file": "M0.json",
+   "sha256_in_frozen_report": "78b8e4655bfee00d9deca76c5af6e18c525f58a1e29faabec1add1ef0945d217"
+  },
+  "M0-off": {
+   "file": "M0-off.json",
+   "sha256_in_frozen_report": "ccc8f54d5679601ec72ec513b9b1c96769baf24cd2ef3bc6c99584d7412784aa"
+  },
+  "M1": {
+   "file": "M1.json",
+   "sha256_in_frozen_report": "3cc58c824dfd236aa74355edcdad912f6e58ecac37156702e2a3e67e02a26cfe"
+  },
+  "M-default": {
+   "file": "Mdefault.json",
+   "sha256_in_frozen_report": "e9c7ad8c33fea59d8569644bfe876f815399161ec5125f0954ee4d0423d3b0ca"
+  },
+  "N-core": {
+   "file": "Ncore-union.json",
+   "sha256_in_frozen_report": "26fc3f9b6d6366311919a8afccafd26e8252078eab757687fa112ab26d34919a"
+  },
+  "N-prod": {
+   "file": "Nprod.json",
+   "sha256_in_frozen_report": "583c4cc5ad905bd6d066517695fea3619df0a74602d94c96ecec03ad717b1bd5"
+  },
+  "M1s": {
+   "file": "M1s.json",
+   "sha256_in_frozen_report": "465b5632778cd583fcc54c910ccce9194ff3c1074f3043368b0b16ac5732e58b"
+  },
+  "N-core-s": {
+   "file": "Ncore-conversation.json",
+   "sha256_in_frozen_report": "581fbb0c5d9640c19f0840591a6cb39d91818514d59c2ae9c105b3e650011ceb"
+  },
+  "N-prod-s": {
+   "file": "Nprod-s-merged.json",
+   "sha256_in_frozen_report": "9df4d294c4788f9176c374bc6a5760b5a152b7739d977b228483668bb7a58b2f"
+  }
+ },
+ "not_preserved_here": [
+  "BEAM, LME-S and leg-ablation stores (separate studies, preserved on the research host only)"
+ ],
+ "public_record_files": "sha256 of the public record files and of each member of its bundle: PUBLIC-SHA256SUMS.txt"
+}
