@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
-W, H = 1024, 560
+W, H = 1024, 632
 INK, MUTED, LINE, FILL, STORE, ACC = "#1b1f23", "#555b61", "#3a4046", "#f3f4f5", "#e6eef0", "#1f5f66"
 FONT = "Helvetica, Arial, sans-serif"
 
@@ -58,35 +58,39 @@ box(295, 314, 270, 36, "Audit table + pre-operation snapshot", [], fill="#ffffff
 arrow(230, 150, 278, 150)
 
 # --- retrieval (right column) ---
-box(640, 20, 340, 40, "Query", [])
-box(640, 84, 160, 76, "Lexical layer", ["BM25 over the FTS5 index", "(text, path, type)", "boosts summed (Σδ)"])
-box(820, 84, 160, 76, "Dense layer", ["exact L2 search over", "the sqlite-vec index", "boosts summed (Σδ)"])
-box(640, 186, 340, 44, "Reciprocal Rank Fusion (k = 60)", ["ranked chunks, each with chunk id and source file"])
-box(640, 252, 340, 58, "Salience delta, bounded to [−0.5, +0.5]", ["0.55 importance + 0.15 recency + 0.10 pain + 0.20 access",
+box(640, 20, 340, 36, "Query", [])
+box(640, 74, 160, 74, "Query expansion", ["LLM: up to two variants,", "each one more lexical list;", "on by default, May–Sep 2026"], dash=True)
+box(640, 168, 160, 76, "Lexical layer", ["BM25 over the FTS5 index", "(text, path, type); every", "query word required; Σδ"])
+box(820, 168, 160, 76, "Dense layer", ["exact L2 search over", "the sqlite-vec index", "boosts summed (Σδ)"])
+box(640, 266, 340, 44, "Reciprocal Rank Fusion (k = 60)", ["up to four ranked lists: query and variants (lexical), query (dense)"])
+box(640, 324, 340, 44, "Diversity filter", ["≤ 2 per file · near-duplicates dropped · no type above 60%"])
+box(640, 384, 340, 58, "Salience delta, bounded to [−0.5, +0.5]", ["0.55 importance + 0.15 recency + 0.10 pain + 0.20 access",
                                                                ], fill="#ffffff", stroke=ACC)
-parts.append(f'<text x="650" y="302" font-size="10.5" fill="{ACC}">shadow: logged only · active: added to both layers’ boosts</text>')
-arrow(720, 60, 720, 82)
-arrow(900, 60, 900, 82)
-arrow(720, 160, 720, 184)
-arrow(900, 160, 900, 184)
-poly([(980, 281), (992, 281), (992, 122), (982, 122)], color=ACC, dash=True)
-poly([(640, 281), (628, 281), (628, 142), (638, 142)], color=ACC, dash=True)
+parts.append(f'<text x="650" y="434" font-size="10.5" fill="{ACC}">shadow: logged only · active: added to both layers’ boosts</text>')
+arrow(720, 56, 720, 72)
+arrow(720, 148, 720, 166)
+arrow(900, 56, 900, 166)
+arrow(720, 244, 720, 264)
+arrow(900, 244, 900, 264)
+arrow(810, 310, 810, 322)
+poly([(980, 413), (994, 413), (994, 206), (982, 206)], color=ACC, dash=True)
+poly([(640, 413), (626, 413), (626, 226), (638, 226)], color=ACC, dash=True)
 # store feeds both layers
-arrow(580, 104, 638, 104, "reads", 588, 98)
+arrow(580, 188, 638, 188, "reads", 588, 182)
 
 # --- side paths (bottom) ---
-box(280, 400, 300, 58, "Knowledge-graph path", ["entity queries: SQL and regular", "expressions over relations; no model call"])
-box(640, 400, 340, 58, "Session brief (read-only)", ["top chunks by salience within a scope;", "does not update access counts"])
-arrow(430, 360, 430, 398)
-poly([(530, 360), (530, 380), (810, 380), (810, 398)])
+box(280, 470, 300, 58, "Knowledge-graph path", ["entity queries: SQL and regular", "expressions over relations; no model call"])
+box(640, 470, 340, 58, "Session brief (read-only)", ["top chunks by salience within a scope;", "does not update access counts"])
+arrow(430, 360, 430, 468)
+poly([(530, 360), (530, 452), (810, 452), (810, 468)])
 
 # --- interfaces ---
-box(20, 500, 960, 52, "Interfaces: command line · HTTP API · Model Context Protocol server", [
+box(20, 570, 960, 52, "Interfaces: command line · HTTP API · Model Context Protocol server", [
     "search (hybrid) · answer (8 chunks, inline citations, one retry if a citation falls outside them) · temporal filter (--as-of, --changed-since) as an SQL pre-filter"])
-arrow(430, 458, 430, 498)
-poly([(980, 208), (1010, 208), (1010, 526), (982, 526)])
-parts.append(f'<text x="1004" y="470" font-size="10.5" fill="{MUTED}" font-style="italic" transform="rotate(-90 1004 470)">search results</text>')
-arrow(810, 458, 810, 498)
+arrow(430, 528, 430, 568)
+poly([(980, 346), (1012, 346), (1012, 596), (982, 596)])
+parts.append(f'<text x="1006" y="540" font-size="10.5" fill="{MUTED}" font-style="italic" transform="rotate(-90 1006 540)">search results</text>')
+arrow(810, 528, 810, 568)
 
 svg = f'''<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" font-family="{FONT}">
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="{LINE}"/></marker></defs>
