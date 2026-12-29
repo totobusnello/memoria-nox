@@ -1,7 +1,8 @@
 # Protocol v3: retrieval of supporting turns, nox-mem package vs Mem0, on MemBench
 
-Status: **DRAFT v0 (2026-12-28). Not frozen, not deposited, nothing run.** It becomes binding when it is deposited with an
-external timestamp (Zenodo DOI) before the first scored call. Gates: `docs/LICOES-IPM-2026-12-27.md` (G1 below).
+Status: **DRAFT v1 (2026-12-29), revised after two adversarial reviews of v0 (Codex, Kimi). Not frozen, not deposited,
+nothing run.** It becomes binding when it is deposited with an external timestamp (Zenodo DOI) before the first scored
+call. Gates: `docs/LICOES-IPM-2026-12-27.md` (G1 below).
 
 ## 0. Who is testing what
 
@@ -10,10 +11,14 @@ designed against its Major issues 1, 2, 4 and 6.
 
 ## 1. Question
 
-Does the released nox-mem package retrieve the turns that support an answer better than, worse than, or equivalently to
-Mem0, with and without Mem0's LLM extraction?
+**Confirmatory.** On the retained factual histories of one MemBench file, ingested as one document per turn, is the
+released nox-mem package equivalent to Mem0 without LLM extraction, same embedder, in retrieving the marked turns?
 
-Nothing here is about answer quality, other datasets, Portuguese, production corpora or long histories.
+**Exploratory.** What does Mem0 as documented (its own extraction and embedder) retrieve on a sample of the same
+histories?
+
+Nothing here is about answer quality, other datasets, other ingestion units, Portuguese, production corpora, long
+histories, the effect of extraction, or either product in general.
 
 ## 2. Data
 
@@ -26,10 +31,15 @@ Nothing here is about answer quality, other datasets, Portuguese, production cor
 - **Categories.** The seven factual ones: simple, conditional, comparative, aggregative, post_processing,
   knowledge_update, noisy. `lowlevel_rec` and `RecMultiSession` are excluded: their content derives from third-party
   recommendation datasets with their own terms. The high-level file is not used.
-- **Population.** All factual histories not opened during dataset selection: 700 minus those whose question text is in
-  `dev-inspected.json` (about 649). Arms N and M0 run on all of them. Arm M1 runs on 200 of them (below).
-- **M1 sample.** 200 histories, allocated to the seven categories in proportion to their eligible counts. Inside a category,
-  eligible histories are ordered by `sha256("v3|" + category + "|" + tid + "|" + question)` and the first ones taken.
+- **Population.** The factual histories of this file that are retained after exclusion (about 649, exact number in the
+  manifest). `dev-inspected.json` lists the items opened during dataset selection as positions in the `100k` files. A
+  history of this file is excluded when its `(tid, question text)` equals that of an opened item. A script applies the
+  rule without anyone reading the items and writes a manifest: per history a stable id (source index), `tid`, category,
+  question hash and gold indices; per exclusion the reason and the matching opened item; counts of unique, ambiguous and
+  unmatched opened items. The flow 700 to retained is published. No claim extends to the 700 or to MemBench as a whole.
+- **Exploratory sample.** 200 retained histories, allocated to the seven categories by largest remainder over their
+  retained counts. Inside a category they are ordered by `sha256("v3|" + category + "|" + tid + "|" + question)` and the
+  first ones taken. The list is in the manifest.
 - **Exploration already done (not evidence).** Plain BM25 on opened histories: recall@10 0.60 on this file. The choice
   of dataset, file and categories was made after seeing these numbers on development items only.
 - **Unit.** One document per turn (the user message and the agent reply together), identical for both systems. Gold =
@@ -38,91 +48,114 @@ Nothing here is about answer quality, other datasets, Portuguese, production cor
   0.33 against 0.02) but no message. There are 50 clusters.
 
 One document per turn is also the setting in which nox-mem did best in an earlier study on another dataset (BEAM,
-2026-12). It is used here because it is the unit Mem0 receives.
+2026-12). It is used here because it is the unit Mem0 receives. That choice may favour nox-mem; every conclusion is
+therefore limited to this unit, and its origin is stated with the result.
+
+The dataset is public, so the models used may have seen it. Ingestion never receives the question, choices, answer or
+gold indices.
 
 ## 3. Arms
 
-| Arm | System | Configuration |
-|---|---|---|
-| N | nox-mem, npm package 3.11.6 | package defaults; one file per turn; one store per history |
-| M0 | Mem0, raw turns (`infer=False`) | same embedder as N; BM25 leg proven active by smoke |
-| M1 | Mem0 with extraction | same embedder; default extraction model; one `add` per turn |
+| Arm | Name used in every report | Configuration | Histories |
+|---|---|---|---|
+| N | nox-mem 3.11.6 | npm package defaults; one file per turn; one store per history | all retained |
+| M0 | Mem0, no extraction, same embedder | `infer=False`; embedder of N; BM25 leg proven active by smoke | all retained |
+| MN | Mem0 as documented | documented OSS ingestion path with its default extraction model and default embedder; one `add` per turn | 200 sample |
 
-The Mem0 version, embedder, extraction model and vector store are pinned at freeze and written into every output. The
+The Mem0 version, embedders, extraction model, vector store, `top_k`, threshold, message roles and dependencies are
+pinned before the pilot and written into every output; a later change requires a new pilot. The pilot proves, for each
+Mem0 arm, that ingestion stores memories and that the dense, lexical and entity legs of that version are active. The
 harness core is not an arm: every statement is about the released package.
 
-**Not included:** Mem0 with its own default embedder. It would answer "Mem0 as documented" at the price of a second
-extraction run; see §10.
+MN is run **once**. Extraction is stochastic and three realisations do not fit the budget, so MN is exploratory and the
+single realisation is stated in the abstract. MN differs from M0 in both extraction and embedder, so no difference
+between them is attributed to either.
 
-**M1 attribution.** A memory counts for the turns whose `add` call created or updated it. This is by construction and
-does not show that the fact is stated in that turn; see §6.
+**MN attribution.** A memory counts for the turns whose `add` call created or updated it. This is by construction and
+does not show that the fact is stated in that turn.
 
 ## 4. Outcomes
 
-- **Primary:** nDCG@10 over turn ids, per question (a turn counted once, at its first position).
-- **Secondary (descriptive):** recall@10; nDCG@10 by category.
-- A failed or empty search scores 0 and is counted. Write failures are counted from the store, not from the adapter.
+- **Primary:** nDCG@10 against the turns marked in `target_step_id` ("retrieval of marked turns"), per question.
+  Binary gain; ideal DCG over `min(|gold|, 10)`. Each system is asked for 10 results. A result carrying several turn ids
+  is expanded in ascending turn order at its rank; repeated turns count at their first position; the list is then cut at
+  10 and not refilled.
+- **Secondary (descriptive):** recall@10; nDCG@10 by category; MN.
+- A search that fails or returns nothing after two retries scores 0 and is counted; so does a history whose ingestion is
+  incomplete. A sensitivity table repeats the analysis without technical failures; it never replaces the primary one. A
+  question with no gold index is removed by the gate of §8 and counted. Write failures are counted from the store.
 
 ## 5. Analysis, fixed here
 
-- **Two primary contrasts**, paired over questions, Holm correction over the two:
-  - **M0 − N** on all eligible histories: difference and **equivalence** (two one-sided tests, margin **0.05** nDCG@10,
-    90% interval inside ±0.05).
-  - **M1 − N** on the 200-history sample: **difference only**. No equivalence, "no difference" or "no cost" claim is made
-    for M1: the sample cannot support it.
-- **Intervals:** 95%, cluster bootstrap over `tid`, 10,000 resamples, seed 1. An interval that includes zero reads "no
-  difference shown", never "equivalent".
-- **Power.** Paired-difference SD 0.35 and intra-cluster correlation 0.02, from the published RC5 outputs
-  (10.5281/zenodo.25685603). M0 − N, 649 histories: a margin of about 0.045 can be shown with 80% power if the true
-  difference is zero (0.051 at a correlation of 0.05). M1 − N, 200 histories: 95% half-width about 0.05, so a true
-  difference smaller than that can go unnoticed.
+- **One confirmatory test:** equivalence of M0 and N on all retained histories, by two one-sided tests at 5% each, margin
+  **0.05** nDCG@10 (equivalent if the 90% interval of the paired mean difference M0 − N lies inside ±0.05). No multiplicity
+  correction: there is one test.
+- **Margin.** For a question with one marked turn, losing that turn from the top 10 costs 1.0. A mean difference of 0.05
+  is therefore at most as large as one question in twenty losing its evidence entirely. (Proposed criterion; the owner
+  approves it before deposit.)
+- **Estimand and intervals.** Mean per question; paired cluster bootstrap over `tid`, percentile interval, 10,000
+  resamples, seed 1. The 95% interval of the difference is also reported. If equivalence is not shown the reading is
+  "equivalence not shown", plus the direction only when the 95% interval excludes zero.
+- **MN** is reported as MN − N on the 200 sample with its 95% interval, labelled exploratory. No equivalence, difference
+  or cost claim is made from it.
+- **Power.** Paired-difference SD 0.35 and intra-cluster correlation 0.02, taken from the RC5 outputs on other datasets
+  (10.5281/zenodo.25685603), 649 histories, normal approximation: 90% if the true difference is zero and 62% if it is
+  0.02 (at a correlation of 0.05: 78% and 52%). **An inconclusive result is a likely outcome and is reported as such.**
+- The analyser and scorer, with synthetic fixtures for the cases in §4, are on `main` before deposit, and their hashes
+  are recorded with it.
 - Everything not listed in this section is exploratory and labelled so.
 
-## 6. Dependence on attribution (conditional)
+## 6. Removed
 
-Run only if the 95% interval of M1 − N lies entirely below zero, to check whether the attribution rule explains the gap.
-A blind panel of three LLM families, outside the author's family and the extractor's family, judges whether the text each
-of the two arms returned in its top 10 is sufficient to answer, on a random subset of the M1 sample. Rubric, cut-off and
-subset size are fixed in an amendment before any judgement; validity is measured against a blind human subset. If the
-condition does not hold, the panel is not run and the reason is this rule.
+v0 had a conditional LLM panel on attribution. It was removed: it would run only after seeing a result and measures a
+different thing (sufficiency of text) from the primary outcome.
 
 ## 7. Cost and latency
 
 Measured by meter, not by rule of thumb; every LLM and embedding call of each system counted. Same host, arms run
 sequentially in rotating order, network time recorded apart. Descriptive only. Projection from RC5 (about US$ 0.0036 per
-extracted turn): about US$ 90 for M1, about US$ 100 in all. Cap: US$ 130; the run stops for the owner if the pilot projects more.
+extracted turn, measured in another configuration): about US$ 90 for MN, about US$ 100 in all. Cap: US$ 130, retries
+included; the run stops for the owner if the pilot projects more or the spend reaches the cap.
 
 ## 8. Pilot and gates before the first scored call
 
-1. Pilot on 5 development histories (never test): cost per turn, duration, each retrieval leg active (positive BM25
-   score in Mem0), effective configuration read back.
-2. Step-index gate over all test histories (structure only, no search).
-3. All run and analysis code committed and on `main`.
-4. This file deposited; DOI and sha256 written below.
+1. Manifest built (§2) and reproducible from the pinned files.
+2. Pilot on 5 development histories (never test), short and long: cost per turn over the planned turns, duration, legs
+   active, effective configuration read back. Pilot scores are exploratory and recorded as such.
+3. Step-index gate over all retained histories (structure only, no search).
+4. All run, scoring and analysis code committed and on `main`.
+5. This file deposited. DOI, date and sha256 go in a separate `DEPOSIT.json`; any later change is a new external version,
+   labelled as before or after results.
 
 ## 9. What is deposited after the run
 
-Per-question ids and scores, store hashes, configuration, code, spend and logs. **No dataset text**, so stores are not
-deposited: they are kept in two copies with a sha256 manifest. This is a stated departure from the lab rule of
-depositing stores.
+Per question and arm: the ranked turn ids, gold ids and score; MN memory-to-turn provenance; failure flags; effective
+configuration; sanitised logs; hash manifests; scorer and analyser. Enough to recompute every table. **No dataset text**,
+so stores are not deposited: they are kept in two copies with a sha256 manifest. This is a stated departure from the lab
+rule of depositing stores. Aborted runs are listed.
+
+The author develops nox-mem, builds the adapters and runs the analysis; no independent party re-runs it. This is stated
+as a limitation. The package is installed in a clean environment with the tarball integrity and lockfile recorded, and
+adapters are not changed after the first scored call.
 
 ## 10. Decisions
 
-Owner, 2026-12-28: M0 and N on the whole population, M1 on 200 histories, about US$ 100; no fourth arm (Mem0 with its
-own default embedder), which is stated as a limitation; the panel of §6 only under its condition.
-Open: whether Codex and Kimi challenge this draft before freeze.
+- Owner, 2026-12-28: about US$ 100; MemBench only; no second dataset.
+- Owner, 2026-12-29, after the Codex and Kimi reviews: one confirmatory test (M0 against N); the extraction arm becomes
+  Mem0 as documented, exploratory.
+- Open: the margin criterion of §5.
 
 ## G1 checklist
 
 | Gate | State |
 |---|---|
-| Protocol deposited with external timestamp and hash | pending (§8.4) |
-| Dev and test separated; test queries unseen by whoever diagnoses | done for dataset selection: `dev-inspected.json` |
+| Protocol deposited with external timestamp and hash | pending (§8.5) |
+| Dev and test separated; test queries unseen by whoever diagnoses | pending: rule written (§2), manifest not built |
 | System-under-test manifest resolved at run time | planned (§3) |
-| Smoke per baseline with every leg active | pilot (§8.1) |
-| All code that runs already on `main` | pending (§8.3) |
-| Primary outcome per dataset, margin, power, multiplicity | §4, §5 (one dataset; margin for M0 only) |
-| Blind panel for label-based measures | §6, conditional; primary outcome is id-based |
+| Smoke per baseline with every leg active | pilot (§8.2) |
+| All code that runs already on `main` | pending (§8.4) |
+| Primary outcome per dataset, margin, power, multiplicity | §4, §5 (one test) |
+| Blind panel for label-based measures | not used: the outcome is defined as retrieval of marked turns |
 | Ablation arms prove their switch changes output | not applicable: no ablation |
 | Cost meter, one host, rotating order, network apart | §7 |
 | Credit and quota checked; failures counted from the store | §4, pilot |

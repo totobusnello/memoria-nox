@@ -5,7 +5,9 @@
 - **#777 mergeado** (`33cedd5a`, versão reenviada em 02/12 e rejeitada em 27/12). Tags
   `paper1-ipm-resubmission-2026-12-02` e `paper1-ipm-revision-final`; a branch remota foi mantida (o envio a cita).
 - **nox-workspace#90 no ar** (29/12 11h07, `29357da7`): moldura conferida nos 7 briefs. **#836 mergeado.**
-- **Em andamento:** Codex e Kimi contestando o rascunho do protocolo v3 (seção abaixo).
+- **Protocolo v3 → rascunho v1** (Codex e Kimi devolveram o v0): um teste confirmatório (nox-mem × Mem0 sem extração) e
+  Mem0 nativo exploratório em 200. Próximo: script do manifesto de exclusão, piloto, scorer/analisador na `main`,
+  depósito. Aberto: o Toto aprovar o critério da margem (§5). O texto do v0 abaixo está superado.
 
 ## ▶ Segunda 28/12, ~22h30 BRT — protocolo v3 desenhado (RASCUNHO; nada rodou)
 
