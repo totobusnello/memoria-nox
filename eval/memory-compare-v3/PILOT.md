@@ -29,7 +29,7 @@ MN) was based on `gpt-5-mini` prices and no longer holds. Nothing about MN's cos
   lockfile sha256 `962ec69d45cdb8a47096b65d901d0446ad05669cd7cc72c7b908ba319d0bad8e`.
 - Python packages: `requirements-v3.txt` (qdrant-client 1.20.0, spaCy 3.8.18, en_core_web_sm 3.8.0, fastembed 0.9.1,
   google-genai 3.6.1, openai 3.60.0).
-- **Mem0 version:** 2.2.1 (latest on PyPI); RC5 used 2.0.10 (owner side decided to keep 2.2.1).
+- **Mem0 version:** 2.2.1 (latest on PyPI); RC5 used 2.0.10; 2.2.1 was kept when the pilot was resumed.
 - **MN, prepared but not proven:** `is_reasoning_model=True` is the only LLM option set, two-role messages.
 
 ## Measured
