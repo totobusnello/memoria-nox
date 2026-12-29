@@ -4,8 +4,8 @@
   Próximos: lote 3 ~03/01; lote 4 entre 04/01 11h34 e 10/01. O prazo de 06/01 deixou de valer.
 - **#777 mergeado** (`33cedd5a`, versão reenviada em 02/12 e rejeitada em 27/12). Tags
   `paper1-ipm-resubmission-2026-12-02` e `paper1-ipm-revision-final`; a branch remota foi mantida (o envio a cita).
-- **Pendente:** nox-workspace#90 (Toto tira de rascunho e mergeia; sessão faz o deploy) e memoria-nox#836 (merge do
-  Toto; depois apagar as cópias untracked dos 5 scripts antes do pull). Protocolo v3: seção abaixo.
+- **nox-workspace#90 no ar** (29/12 11h07, `29357da7`): moldura conferida nos 7 briefs. **#836 mergeado.**
+- **Em andamento:** Codex e Kimi contestando o rascunho do protocolo v3 (seção abaixo).
 
 ## ▶ Segunda 28/12, ~22h30 BRT — protocolo v3 desenhado (RASCUNHO; nada rodou)
 
