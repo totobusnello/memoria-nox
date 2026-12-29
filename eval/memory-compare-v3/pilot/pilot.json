@@ -1,0 +1,1459 @@
+{
+ "code_sha256": {
+  "common.py": "f2fc3824281e5a4f69afeadd46365a92550dae9e406a15d6b258a4ea40bf2a99",
+  "mem0_arm.py": "7f6fae7b24c05f17a4c96d70cc451d334e829b72b81bd4de9bb6af9b07a1f1b8",
+  "meter.py": "d0f2bc7e4149761cc349bec84cff8fc54b7ca534e0aa882cbc71d9e429dfffc2",
+  "nox_arm.mjs": "d2c2e716907330ccada57f6f2b05e57f51c09f93c707ca91b9c5a74766694ba4",
+  "run_pilot.py": "d25cc3803a4b8e0df6a4a7132c17ac12c2458601cc19084f1ab1dda0e06feb16"
+ },
+ "environment": {
+  "node": "v22.23.2",
+  "nox_mem": {
+   "integrity": "sha512-r2HJjSPdlpCJfLE13SqtcKxqZS6yrZuPTpi0QksKGwbLEbO9xaZcEso7OB4P0sGB3jqP4TKi6o5/tGSI8sJC3A==",
+   "lockfile_sha256": "962ec69d45cdb8a47096b65d901d0446ad05669cd7cc72c7b908ba319d0bad8e",
+   "version": "3.11.6"
+  },
+  "python": "3.12.16"
+ },
+ "finished_at": "2026-12-29T16:33:50Z",
+ "histories": {
+  "107": {
+   "arm_order": [
+    "N",
+    "M0"
+   ],
+   "arms": {
+    "M0": {
+     "config": {
+      "arm": "M0",
+      "distance": "Cosine",
+      "embedder_class": "GoogleGenAIEmbedding",
+      "embedder_model": "gemini-embedding-001",
+      "embedding_dims": 3072,
+      "entity_records": 0,
+      "infer": false,
+      "llm_is_reasoning_model": null,
+      "llm_model": null,
+      "message_roles": [
+       "user"
+      ],
+      "rerank": false,
+      "sparse_slots": [
+       "bm25"
+      ],
+      "threshold": 0.1,
+      "top_k": 10,
+      "vector_store": "Qdrant",
+      "versions": {
+       "en_core_web_sm": "3.8.0",
+       "fastembed": "0.9.1",
+       "google-genai": "3.6.1",
+       "mem0ai": "2.2.1",
+       "openai": "3.60.0",
+       "qdrant-client": "1.20.0",
+       "spacy": "3.8.18"
+      }
+     },
+     "ingest": {
+      "calls": 177,
+      "embed_calls": 177,
+      "failed_calls": 0,
+      "llm_calls": 0,
+      "llm_tokens_cached": 0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "other_hosts": {},
+      "process_wall_s": 69.91,
+      "provider_seconds": 61.02,
+      "seconds": 67.14,
+      "usd": 0.002572,
+      "warnings": {}
+     },
+     "search": {
+      "calls": 4,
+      "failed_calls": 0,
+      "queries": {
+       "probe": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": null,
+        "max_leg_score": {
+         "dense": 0.9999999999999998,
+         "entity": 0.0,
+         "lexical": 1.0
+        },
+        "ms": 1013.2,
+        "ranked_turns": [
+         4,
+         12,
+         13,
+         3,
+         16,
+         14,
+         5,
+         46,
+         120,
+         17
+        ],
+        "scores": [
+         0.9999999999999999,
+         0.9111857635940932,
+         0.9064296401348548,
+         0.8975764525669754,
+         0.8975534025934896,
+         0.8876217316550254,
+         0.8865798594478373,
+         0.8490617049877747,
+         0.7899181175870313,
+         0.7575225338403022
+        ]
+       },
+       "question": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": null,
+        "max_leg_score": {
+         "dense": 0.7164118601967657,
+         "entity": 0.0,
+         "lexical": 0.9999988957746803
+        },
+        "ms": 2100.8,
+        "ranked_turns": [
+         9,
+         159,
+         85,
+         134,
+         111,
+         101,
+         113,
+         4,
+         175,
+         165
+        ],
+        "scores": [
+         0.858205377985723,
+         0.843537680976338,
+         0.8400169353375837,
+         0.832575349613871,
+         0.8295607406841123,
+         0.697581715102471,
+         0.6526406189182644,
+         0.4175500178604277,
+         0.414546295396376,
+         0.41447807620698274
+        ]
+       }
+      },
+      "usd": 2.3e-05
+     },
+     "store": {
+      "records": 177,
+      "turns_with_record": 177
+     },
+     "turns": 177,
+     "turns_processed": 177,
+     "turns_retried": 0,
+     "write_errors": 0
+    },
+    "N": {
+     "config": {
+      "embedding_dims": [
+       3072
+      ],
+      "env_switches": "none",
+      "package_version": "3.11.6",
+      "switches": {
+       "dedupSkip": [],
+       "ftsCandidates": 20,
+       "rrf": {
+        "k": 60,
+        "wFts": 1,
+        "wSem": 1
+       },
+       "variants": 1
+      },
+      "top_k": 10
+     },
+     "ingest": {
+      "calls": 177,
+      "embed_calls": 177,
+      "failed_calls": 0,
+      "llm_calls": 0,
+      "llm_tokens_cached": 0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "other_hosts": {},
+      "process_wall_s": 74.47,
+      "provider_seconds": 71.47,
+      "seconds": 74.24,
+      "usd": 0.002572,
+      "warnings": {}
+     },
+     "search": {
+      "calls": 2,
+      "failed_calls": 0,
+      "queries": {
+       "probe": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": {
+         "dense": [
+          "ran"
+         ],
+         "lexical": [
+          [
+           "ran"
+          ]
+         ]
+        },
+        "max_leg_score": {
+         "dense": 0.01639344262295082,
+         "lexical": 0.01639344262295082
+        },
+        "ms": 780,
+        "ranked_turns": [
+         4,
+         12,
+         13,
+         139,
+         119,
+         16,
+         69,
+         5,
+         11,
+         17
+        ],
+        "scores": [
+         32.79,
+         31.28,
+         29.2,
+         28.99,
+         28.53,
+         28.45,
+         28.37,
+         27.44,
+         27.35,
+         26.32
+        ]
+       },
+       "question": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": {
+         "dense": [
+          "ran"
+         ],
+         "lexical": [
+          [
+           "ran"
+          ]
+         ]
+        },
+        "max_leg_score": {
+         "dense": 0.01639344262295082,
+         "lexical": 0.01639344262295082
+        },
+        "ms": 589,
+        "ranked_turns": [
+         9,
+         159,
+         85,
+         134,
+         111,
+         101,
+         155,
+         165,
+         66,
+         113
+        ],
+        "scores": [
+         32.79,
+         32.26,
+         31.5,
+         31.26,
+         30.78,
+         29.47,
+         27.65,
+         27.31,
+         26.02,
+         25.78
+        ]
+       }
+      },
+      "usd": 1.8e-05
+     },
+     "store": {
+      "chunks": 177,
+      "chunks_without_vector": 0,
+      "records": 177,
+      "turns_with_record": 177
+     },
+     "turns": 177,
+     "turns_processed": 177,
+     "turns_retried": 0,
+     "write_errors": 0
+    }
+   },
+   "chars_per_token": 2.824,
+   "probe_turn": 4,
+   "turns": 177
+  },
+  "259": {
+   "arm_order": [
+    "M0",
+    "N"
+   ],
+   "arms": {
+    "M0": {
+     "config": {
+      "arm": "M0",
+      "distance": "Cosine",
+      "embedder_class": "GoogleGenAIEmbedding",
+      "embedder_model": "gemini-embedding-001",
+      "embedding_dims": 3072,
+      "entity_records": 0,
+      "infer": false,
+      "llm_is_reasoning_model": null,
+      "llm_model": null,
+      "message_roles": [
+       "user"
+      ],
+      "rerank": false,
+      "sparse_slots": [
+       "bm25"
+      ],
+      "threshold": 0.1,
+      "top_k": 10,
+      "vector_store": "Qdrant",
+      "versions": {
+       "en_core_web_sm": "3.8.0",
+       "fastembed": "0.9.1",
+       "google-genai": "3.6.1",
+       "mem0ai": "2.2.1",
+       "openai": "3.60.0",
+       "qdrant-client": "1.20.0",
+       "spacy": "3.8.18"
+      }
+     },
+     "ingest": {
+      "calls": 110,
+      "embed_calls": 110,
+      "failed_calls": 0,
+      "llm_calls": 0,
+      "llm_tokens_cached": 0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "other_hosts": {},
+      "process_wall_s": 51.0,
+      "provider_seconds": 42.58,
+      "seconds": 48.15,
+      "usd": 0.001539,
+      "warnings": {}
+     },
+     "search": {
+      "calls": 4,
+      "failed_calls": 0,
+      "queries": {
+       "probe": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": null,
+        "max_leg_score": {
+         "dense": 1.0000000000000002,
+         "entity": 0.0,
+         "lexical": 0.9999999999999749
+        },
+        "ms": 981.9,
+        "ranked_turns": [
+         77,
+         66,
+         88,
+         99,
+         12,
+         84,
+         33,
+         44,
+         56,
+         0
+        ],
+        "scores": [
+         0.9999999999999876,
+         0.9700524971053535,
+         0.9572963119669924,
+         0.9528957755756594,
+         0.9491775415007841,
+         0.9476850927161189,
+         0.944650888119127,
+         0.9356632546008963,
+         0.9325613485284785,
+         0.9321994476119093
+        ]
+       },
+       "question": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": null,
+        "max_leg_score": {
+         "dense": 0.6571548164023309,
+         "entity": 0.0,
+         "lexical": 0.9999957969627831
+        },
+        "ms": 2198.0,
+        "ranked_turns": [
+         0,
+         11,
+         10,
+         3,
+         15,
+         12,
+         55,
+         100,
+         86,
+         109
+        ],
+        "scores": [
+         0.8249144917673586,
+         0.8212813589287594,
+         0.8170274571582881,
+         0.8166969501921278,
+         0.796979980453997,
+         0.775767512874415,
+         0.7532606430376256,
+         0.6912942444285501,
+         0.37863895942294734,
+         0.376225779146593
+        ]
+       }
+      },
+      "usd": 2e-05
+     },
+     "store": {
+      "records": 110,
+      "turns_with_record": 110
+     },
+     "turns": 110,
+     "turns_processed": 110,
+     "turns_retried": 0,
+     "write_errors": 0
+    },
+    "N": {
+     "config": {
+      "embedding_dims": [
+       3072
+      ],
+      "env_switches": "none",
+      "package_version": "3.11.6",
+      "switches": {
+       "dedupSkip": [],
+       "ftsCandidates": 20,
+       "rrf": {
+        "k": 60,
+        "wFts": 1,
+        "wSem": 1
+       },
+       "variants": 1
+      },
+      "top_k": 10
+     },
+     "ingest": {
+      "calls": 110,
+      "embed_calls": 110,
+      "failed_calls": 0,
+      "llm_calls": 0,
+      "llm_tokens_cached": 0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "other_hosts": {},
+      "process_wall_s": 46.32,
+      "provider_seconds": 44.35,
+      "seconds": 46.09,
+      "usd": 0.001539,
+      "warnings": {}
+     },
+     "search": {
+      "calls": 2,
+      "failed_calls": 0,
+      "queries": {
+       "probe": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": {
+         "dense": [
+          "ran"
+         ],
+         "lexical": [
+          [
+           "ran"
+          ]
+         ]
+        },
+        "max_leg_score": {
+         "dense": 0.01639344262295082,
+         "lexical": 0.01639344262295082
+        },
+        "ms": 330,
+        "ranked_turns": [
+         77,
+         66,
+         84,
+         33,
+         88,
+         99,
+         12,
+         44,
+         0,
+         74
+        ],
+        "scores": [
+         32.79,
+         32,
+         31.51,
+         30.78,
+         29.76,
+         29.32,
+         28.99,
+         28.99,
+         28.38,
+         28.26
+        ]
+       },
+       "question": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": {
+         "dense": [
+          "ran"
+         ],
+         "lexical": [
+          [
+           "ran"
+          ]
+         ]
+        },
+        "max_leg_score": {
+         "dense": 0.01639344262295082,
+         "lexical": 0.01639344262295082
+        },
+        "ms": 483,
+        "ranked_turns": [
+         0,
+         3,
+         10,
+         12,
+         11,
+         15,
+         55,
+         50,
+         88,
+         32
+        ],
+        "scores": [
+         32,
+         31.54,
+         31.51,
+         31.32,
+         31.25,
+         30.54,
+         29.39,
+         24.7,
+         24.39,
+         24.39
+        ]
+       }
+      },
+      "usd": 1.5e-05
+     },
+     "store": {
+      "chunks": 110,
+      "chunks_without_vector": 0,
+      "records": 110,
+      "turns_with_record": 110
+     },
+     "turns": 110,
+     "turns_processed": 110,
+     "turns_retried": 0,
+     "write_errors": 0
+    }
+   },
+   "chars_per_token": 2.765,
+   "probe_turn": 77,
+   "turns": 110
+  },
+  "350": {
+   "arm_order": [
+    "N",
+    "M0"
+   ],
+   "arms": {
+    "M0": {
+     "config": {
+      "arm": "M0",
+      "distance": "Cosine",
+      "embedder_class": "GoogleGenAIEmbedding",
+      "embedder_model": "gemini-embedding-001",
+      "embedding_dims": 3072,
+      "entity_records": 0,
+      "infer": false,
+      "llm_is_reasoning_model": null,
+      "llm_model": null,
+      "message_roles": [
+       "user"
+      ],
+      "rerank": false,
+      "sparse_slots": [
+       "bm25"
+      ],
+      "threshold": 0.1,
+      "top_k": 10,
+      "vector_store": "Qdrant",
+      "versions": {
+       "en_core_web_sm": "3.8.0",
+       "fastembed": "0.9.1",
+       "google-genai": "3.6.1",
+       "mem0ai": "2.2.1",
+       "openai": "3.60.0",
+       "qdrant-client": "1.20.0",
+       "spacy": "3.8.18"
+      }
+     },
+     "ingest": {
+      "calls": 110,
+      "embed_calls": 110,
+      "failed_calls": 0,
+      "llm_calls": 0,
+      "llm_tokens_cached": 0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "other_hosts": {
+       "huggingface.co": 59
+      },
+      "process_wall_s": 53.54,
+      "provider_seconds": 43.48,
+      "seconds": 50.63,
+      "usd": 0.001508,
+      "warnings": {}
+     },
+     "search": {
+      "calls": 3,
+      "failed_calls": 0,
+      "queries": {
+       "probe": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": null,
+        "max_leg_score": {
+         "dense": 1.0,
+         "entity": 0.0,
+         "lexical": 1.0
+        },
+        "ms": 1263.3,
+        "ranked_turns": [
+         4,
+         79,
+         75,
+         93,
+         15,
+         84,
+         77,
+         83,
+         8,
+         106
+        ],
+        "scores": [
+         1.0,
+         0.9006286313232341,
+         0.8858578683565382,
+         0.8831331627742263,
+         0.8036570269720567,
+         0.6546680648191218,
+         0.6337950789703632,
+         0.5691872028814456,
+         0.5400632456989651,
+         0.5242168741439837
+        ]
+       },
+       "question": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": null,
+        "max_leg_score": {
+         "dense": 0.6521664861393115,
+         "entity": 0.0,
+         "lexical": 0.9715604361685728
+        },
+        "ms": 2797.5,
+        "ranked_turns": [
+         60,
+         71,
+         77,
+         99,
+         52,
+         16,
+         36,
+         47,
+         46,
+         51
+        ],
+        "scores": [
+         0.79001311940284,
+         0.782471694082311,
+         0.4557064016613065,
+         0.45308969052146686,
+         0.44129114523315405,
+         0.4397128495623881,
+         0.43932074050226716,
+         0.4353965810562842,
+         0.4332060049909695,
+         0.42780513046031116
+        ]
+       }
+      },
+      "usd": 2.2e-05
+     },
+     "store": {
+      "records": 110,
+      "turns_with_record": 110
+     },
+     "turns": 110,
+     "turns_processed": 110,
+     "turns_retried": 0,
+     "write_errors": 0
+    },
+    "N": {
+     "config": {
+      "embedding_dims": [
+       3072
+      ],
+      "env_switches": "none",
+      "package_version": "3.11.6",
+      "switches": {
+       "dedupSkip": [],
+       "ftsCandidates": 20,
+       "rrf": {
+        "k": 60,
+        "wFts": 1,
+        "wSem": 1
+       },
+       "variants": 1
+      },
+      "top_k": 10
+     },
+     "ingest": {
+      "calls": 110,
+      "embed_calls": 110,
+      "failed_calls": 0,
+      "llm_calls": 0,
+      "llm_tokens_cached": 0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "other_hosts": {},
+      "process_wall_s": 44.68,
+      "provider_seconds": 42.6,
+      "seconds": 44.45,
+      "usd": 0.001508,
+      "warnings": {}
+     },
+     "search": {
+      "calls": 2,
+      "failed_calls": 0,
+      "queries": {
+       "probe": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": {
+         "dense": [
+          "ran"
+         ],
+         "lexical": [
+          [
+           "ran"
+          ]
+         ]
+        },
+        "max_leg_score": {
+         "dense": 0.01639344262295082,
+         "lexical": 0.01639344262295082
+        },
+        "ms": 493,
+        "ranked_turns": [
+         4,
+         93,
+         84,
+         79,
+         96,
+         75,
+         107,
+         88,
+         106,
+         91
+        ],
+        "scores": [
+         32.79,
+         31.75,
+         30.37,
+         29.24,
+         28.67,
+         27.25,
+         26.69,
+         26.4,
+         26.15,
+         26.13
+        ]
+       },
+       "question": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": {
+         "dense": [
+          "ran"
+         ],
+         "lexical": [
+          [
+           "ran"
+          ]
+         ]
+        },
+        "max_leg_score": {
+         "dense": 0.01639344262295082,
+         "lexical": 0.01639344262295082
+        },
+        "ms": 617,
+        "ranked_turns": [
+         31,
+         11,
+         60,
+         47,
+         52,
+         18,
+         97,
+         94,
+         46,
+         64
+        ],
+        "scores": [
+         31.78,
+         30.78,
+         30.48,
+         29.64,
+         29.63,
+         28.85,
+         28.61,
+         28.59,
+         28.22,
+         28.08
+        ]
+       }
+      },
+      "usd": 1.8e-05
+     },
+     "store": {
+      "chunks": 110,
+      "chunks_without_vector": 0,
+      "records": 110,
+      "turns_with_record": 110
+     },
+     "turns": 110,
+     "turns_processed": 110,
+     "turns_retried": 0,
+     "write_errors": 0
+    }
+   },
+   "chars_per_token": 2.796,
+   "probe_turn": 4,
+   "turns": 110
+  },
+  "404": {
+   "arm_order": [
+    "M0",
+    "N"
+   ],
+   "arms": {
+    "M0": {
+     "config": {
+      "arm": "M0",
+      "distance": "Cosine",
+      "embedder_class": "GoogleGenAIEmbedding",
+      "embedder_model": "gemini-embedding-001",
+      "embedding_dims": 3072,
+      "entity_records": 0,
+      "infer": false,
+      "llm_is_reasoning_model": null,
+      "llm_model": null,
+      "message_roles": [
+       "user"
+      ],
+      "rerank": false,
+      "sparse_slots": [
+       "bm25"
+      ],
+      "threshold": 0.1,
+      "top_k": 10,
+      "vector_store": "Qdrant",
+      "versions": {
+       "en_core_web_sm": "3.8.0",
+       "fastembed": "0.9.1",
+       "google-genai": "3.6.1",
+       "mem0ai": "2.2.1",
+       "openai": "3.60.0",
+       "qdrant-client": "1.20.0",
+       "spacy": "3.8.18"
+      }
+     },
+     "ingest": {
+      "calls": 172,
+      "embed_calls": 172,
+      "failed_calls": 0,
+      "llm_calls": 0,
+      "llm_tokens_cached": 0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "other_hosts": {},
+      "process_wall_s": 69.75,
+      "provider_seconds": 59.72,
+      "seconds": 66.87,
+      "usd": 0.002512,
+      "warnings": {}
+     },
+     "search": {
+      "calls": 4,
+      "failed_calls": 0,
+      "queries": {
+       "probe": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": null,
+        "max_leg_score": {
+         "dense": 0.9999999999999998,
+         "entity": 0.0,
+         "lexical": 1.0
+        },
+        "ms": 1220.9,
+        "ranked_turns": [
+         152,
+         111,
+         45,
+         25,
+         131,
+         145,
+         133,
+         153,
+         137,
+         168
+        ],
+        "scores": [
+         0.9999999999999999,
+         0.9353782575471452,
+         0.9134970702373478,
+         0.9096699314101947,
+         0.8329759079669279,
+         0.7475246527299548,
+         0.7208121310538987,
+         0.7178997548967806,
+         0.7177538065895308,
+         0.6808487581251623
+        ]
+       },
+       "question": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": null,
+        "max_leg_score": {
+         "dense": 0.6945305465209802,
+         "entity": 0.0,
+         "lexical": 0.999628123883889
+        },
+        "ms": 2123.4,
+        "ranked_turns": [
+         126,
+         52,
+         143,
+         105,
+         23,
+         66,
+         121,
+         148,
+         86,
+         64
+        ],
+        "scores": [
+         0.8457601952626281,
+         0.8337301389295789,
+         0.8263348073048569,
+         0.8255415923666807,
+         0.8229172903939455,
+         0.8105330758225897,
+         0.7969555262013951,
+         0.7931324286694812,
+         0.7890929700928321,
+         0.6427054650949375
+        ]
+       }
+      },
+      "usd": 2.1e-05
+     },
+     "store": {
+      "records": 172,
+      "turns_with_record": 172
+     },
+     "turns": 172,
+     "turns_processed": 172,
+     "turns_retried": 0,
+     "write_errors": 0
+    },
+    "N": {
+     "config": {
+      "embedding_dims": [
+       3072
+      ],
+      "env_switches": "none",
+      "package_version": "3.11.6",
+      "switches": {
+       "dedupSkip": [],
+       "ftsCandidates": 20,
+       "rrf": {
+        "k": 60,
+        "wFts": 1,
+        "wSem": 1
+       },
+       "variants": 1
+      },
+      "top_k": 10
+     },
+     "ingest": {
+      "calls": 172,
+      "embed_calls": 172,
+      "failed_calls": 0,
+      "llm_calls": 0,
+      "llm_tokens_cached": 0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "other_hosts": {},
+      "process_wall_s": 66.37,
+      "provider_seconds": 63.61,
+      "seconds": 66.17,
+      "usd": 0.002512,
+      "warnings": {}
+     },
+     "search": {
+      "calls": 2,
+      "failed_calls": 0,
+      "queries": {
+       "probe": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": {
+         "dense": [
+          "ran"
+         ],
+         "lexical": [
+          [
+           "ran"
+          ]
+         ]
+        },
+        "max_leg_score": {
+         "dense": 0.01639344262295082,
+         "lexical": 0.01639344262295082
+        },
+        "ms": 343,
+        "ranked_turns": [
+         152,
+         111,
+         145,
+         25,
+         45,
+         154,
+         153,
+         156,
+         143,
+         134
+        ],
+        "scores": [
+         32.79,
+         32.26,
+         31.02,
+         31.01,
+         29.76,
+         28.85,
+         26.55,
+         26.26,
+         23.8,
+         15.63
+        ]
+       },
+       "question": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": {
+         "dense": [
+          "ran"
+         ],
+         "lexical": [
+          [
+           "ran"
+          ]
+         ]
+        },
+        "max_leg_score": {
+         "dense": 0.01639344262295082,
+         "lexical": 0.01639344262295082
+        },
+        "ms": 475,
+        "ranked_turns": [
+         126,
+         105,
+         52,
+         23,
+         143,
+         121,
+         66,
+         148,
+         64,
+         86
+        ],
+        "scores": [
+         32.27,
+         31.51,
+         31.51,
+         30.8,
+         30.33,
+         30.28,
+         29.42,
+         29.32,
+         28.78,
+         28.67
+        ]
+       }
+      },
+      "usd": 1.7e-05
+     },
+     "store": {
+      "chunks": 172,
+      "chunks_without_vector": 0,
+      "records": 172,
+      "turns_with_record": 172
+     },
+     "turns": 172,
+     "turns_processed": 172,
+     "turns_retried": 0,
+     "write_errors": 0
+    }
+   },
+   "chars_per_token": 2.91,
+   "probe_turn": 152,
+   "turns": 172
+  },
+  "516": {
+   "arm_order": [
+    "N",
+    "M0"
+   ],
+   "arms": {
+    "M0": {
+     "config": {
+      "arm": "M0",
+      "distance": "Cosine",
+      "embedder_class": "GoogleGenAIEmbedding",
+      "embedder_model": "gemini-embedding-001",
+      "embedding_dims": 3072,
+      "entity_records": 0,
+      "infer": false,
+      "llm_is_reasoning_model": null,
+      "llm_model": null,
+      "message_roles": [
+       "user"
+      ],
+      "rerank": false,
+      "sparse_slots": [
+       "bm25"
+      ],
+      "threshold": 0.1,
+      "top_k": 10,
+      "vector_store": "Qdrant",
+      "versions": {
+       "en_core_web_sm": "3.8.0",
+       "fastembed": "0.9.1",
+       "google-genai": "3.6.1",
+       "mem0ai": "2.2.1",
+       "openai": "3.60.0",
+       "qdrant-client": "1.20.0",
+       "spacy": "3.8.18"
+      }
+     },
+     "ingest": {
+      "calls": 172,
+      "embed_calls": 172,
+      "failed_calls": 0,
+      "llm_calls": 0,
+      "llm_tokens_cached": 0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "other_hosts": {},
+      "process_wall_s": 73.52,
+      "provider_seconds": 61.56,
+      "seconds": 69.79,
+      "usd": 0.002519,
+      "warnings": {}
+     },
+     "search": {
+      "calls": 3,
+      "failed_calls": 0,
+      "queries": {
+       "probe": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": null,
+        "max_leg_score": {
+         "dense": 0.9999999999999997,
+         "entity": 0.0,
+         "lexical": 1.0
+        },
+        "ms": 1374.7,
+        "ranked_turns": [
+         117,
+         118,
+         119,
+         161,
+         26,
+         136,
+         100,
+         71,
+         122,
+         72
+        ],
+        "scores": [
+         0.9999999999999998,
+         0.9007463029231563,
+         0.8889655412202195,
+         0.8799470674964979,
+         0.8646097858215913,
+         0.8625313433987335,
+         0.8407586875170787,
+         0.8396325719646146,
+         0.8363155623556091,
+         0.8331697497328798
+        ]
+       },
+       "question": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": null,
+        "max_leg_score": {
+         "dense": 0.7281032979828839,
+         "entity": 0.0,
+         "lexical": 0.9962360433903039
+        },
+        "ms": 1830.1,
+        "ranked_turns": [
+         135,
+         142,
+         95,
+         110,
+         75,
+         30,
+         123,
+         8,
+         92,
+         156
+        ],
+        "scores": [
+         0.8621696706865939,
+         0.859024541771606,
+         0.8442120520691894,
+         0.8142440760846721,
+         0.8028592811132629,
+         0.8023768398953892,
+         0.7854558601494135,
+         0.3370800413393776,
+         0.33202647825072773,
+         0.32814614231825756
+        ]
+       }
+      },
+      "usd": 2.4e-05
+     },
+     "store": {
+      "records": 172,
+      "turns_with_record": 172
+     },
+     "turns": 172,
+     "turns_processed": 172,
+     "turns_retried": 0,
+     "write_errors": 0
+    },
+    "N": {
+     "config": {
+      "embedding_dims": [
+       3072
+      ],
+      "env_switches": "none",
+      "package_version": "3.11.6",
+      "switches": {
+       "dedupSkip": [],
+       "ftsCandidates": 20,
+       "rrf": {
+        "k": 60,
+        "wFts": 1,
+        "wSem": 1
+       },
+       "variants": 1
+      },
+      "top_k": 10
+     },
+     "ingest": {
+      "calls": 172,
+      "embed_calls": 172,
+      "failed_calls": 0,
+      "llm_calls": 0,
+      "llm_tokens_cached": 0,
+      "llm_tokens_in": 0,
+      "llm_tokens_out": 0,
+      "other_hosts": {},
+      "process_wall_s": 65.93,
+      "provider_seconds": 62.65,
+      "seconds": 65.54,
+      "usd": 0.002519,
+      "warnings": {}
+     },
+     "search": {
+      "calls": 2,
+      "failed_calls": 0,
+      "queries": {
+       "probe": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": {
+         "dense": [
+          "ran"
+         ],
+         "lexical": [
+          [
+           "ran"
+          ]
+         ]
+        },
+        "max_leg_score": {
+         "dense": 0.01639344262295082,
+         "lexical": 0.01639344262295082
+        },
+        "ms": 509,
+        "ranked_turns": [
+         117,
+         118,
+         161,
+         119,
+         127,
+         26,
+         108,
+         107,
+         136,
+         115
+        ],
+        "scores": [
+         32.79,
+         31.75,
+         31.51,
+         31.5,
+         30.37,
+         28.85,
+         28.79,
+         27.12,
+         27.01,
+         26.74
+        ]
+       },
+       "question": {
+        "attempts": 1,
+        "error": null,
+        "leg_states": {
+         "dense": [
+          "ran"
+         ],
+         "lexical": [
+          [
+           "ran"
+          ]
+         ]
+        },
+        "max_leg_score": {
+         "dense": 0.01639344262295082,
+         "lexical": 0.01639344262295082
+        },
+        "ms": 573,
+        "ranked_turns": [
+         135,
+         142,
+         95,
+         110,
+         30,
+         8,
+         151,
+         75,
+         82,
+         92
+        ],
+        "scores": [
+         32.79,
+         32.26,
+         31.75,
+         31.01,
+         30.33,
+         15.38,
+         15.15,
+         15.15,
+         14.93,
+         14.93
+        ]
+       }
+      },
+      "usd": 1.8e-05
+     },
+     "store": {
+      "chunks": 172,
+      "chunks_without_vector": 0,
+      "records": 172,
+      "turns_with_record": 172
+     },
+     "turns": 172,
+     "turns_processed": 172,
+     "turns_retried": 0,
+     "write_errors": 0
+    }
+   },
+   "chars_per_token": 2.9,
+   "probe_turn": 117,
+   "turns": 172
+  }
+ },
+ "price_usd_per_token": {
+  "gemini-embedding-001": 1.5e-07,
+  "llm_cached": 2.5e-08,
+  "llm_in": 2.5e-07,
+  "llm_out": 2e-06,
+  "text-embedding-3-small": 2e-08
+ },
+ "projection": {
+  "M0": {
+   "planned_turns": 92273,
+   "projected_hours_sequential": 10.5,
+   "projected_usd": 1.33,
+   "seconds_per_turn": 0.408,
+   "usd_per_turn": 1.437246963562753e-05
+  },
+  "N": {
+   "planned_turns": 92273,
+   "projected_hours_sequential": 10.3,
+   "projected_usd": 1.33,
+   "seconds_per_turn": 0.4,
+   "usd_per_turn": 1.437246963562753e-05
+  },
+  "arms_in_total": [
+   "N",
+   "M0"
+  ],
+  "total_hours_sequential": 20.8,
+  "total_usd": 2.66
+ },
+ "spent_usd": 0.0215,
+ "study": "v3 pilot (development histories; scores exploratory)"
+}

@@ -66,8 +66,10 @@ gold indices.
 
 The Mem0 version, embedders, extraction model, vector store, `top_k`, threshold, message roles and dependencies are
 pinned before the pilot and written into every output; a later change requires a new pilot. The pilot proves, for each
-Mem0 arm, that ingestion stores memories and that the dense, lexical and entity legs of that version are active. The
-harness core is not an arm: every statement is about the released package.
+Mem0 arm, that ingestion stores memories and that the legs that arm can have are active: dense and lexical for M0,
+because Mem0 2.2.1 with `infer=False` links no entity, so its entity leg is empty by construction; dense, lexical and
+entity for MN. "Same embedder" means same model and dimension: nox-mem sends a `task_type` (document at ingestion,
+query at search) and Mem0 sends none. The harness core is not an arm: every statement is about the released package.
 
 MN is run **once**. Extraction is stochastic and three realisations do not fit the budget, so MN is exploratory and the
 single realisation is stated in the abstract. MN differs from M0 in both extraction and embedder, so no difference

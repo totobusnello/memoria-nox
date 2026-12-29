@@ -77,9 +77,9 @@ def summarise(arm: str, ingest: dict, search: dict, cpt: float) -> dict:
     }
 
 
-def project(histories: dict, planned: dict) -> dict:
+def project(histories: dict, planned: dict, ran=common.ARMS) -> dict:
     out = {}
-    for arm in common.ARMS:
+    for arm in ran:
         rows = [h["arms"][arm] for h in histories.values()]
         n = sum(r["turns_processed"] for r in rows)
         usd = sum(r["ingest"]["usd"] for r in rows) / n
@@ -87,8 +87,9 @@ def project(histories: dict, planned: dict) -> dict:
         out[arm] = {"planned_turns": planned[arm], "usd_per_turn": usd, "seconds_per_turn": round(sec, 3),
                     "projected_usd": round(usd * planned[arm], 2),
                     "projected_hours_sequential": round(sec * planned[arm] / 3600, 1)}
-    out["total_usd"] = round(sum(out[a]["projected_usd"] for a in common.ARMS), 2)
-    out["total_hours_sequential"] = round(sum(out[a]["projected_hours_sequential"] for a in common.ARMS), 1)
+    out["total_usd"] = round(sum(out[a]["projected_usd"] for a in ran), 2)
+    out["arms_in_total"] = list(ran)
+    out["total_hours_sequential"] = round(sum(out[a]["projected_hours_sequential"] for a in ran), 1)
     return out
 
 
@@ -98,6 +99,7 @@ def main():
         ap.add_argument(f"--{name}", required=True, type=Path)
     ap.add_argument("--budget", type=float, default=4.0)
     ap.add_argument("--ids", type=int, nargs="*", default=list(common.PILOT_IDS))
+    ap.add_argument("--arms", nargs="*", choices=common.ARMS, default=list(common.ARMS))
     a = ap.parse_args()
     manifest = json.loads((HERE / "manifest.json").read_text())
     pilot = common.load_pilot(a.data, manifest, a.ids)
@@ -117,7 +119,7 @@ def main():
         (base / "queries.json").write_text(json.dumps([{"qkey": "question", "query": question},
                                                         {"qkey": "probe", "query": docs[probe]}]))
         cpt = chars_per_token(docs)
-        order = [common.ARMS[(k + j) % 3] for j in range(3)]
+        order = [x for x in (common.ARMS[(k + j) % 3] for j in range(3)) if x in a.arms]
         arms = {}
         for arm in order:
             left = a.budget - spent
@@ -158,7 +160,7 @@ def main():
                         "nox_mem": {"version": package["version"], "integrity": package["integrity"],
                                     "lockfile_sha256": hashlib.sha256(lock.read_bytes()).hexdigest()}},
         "price_usd_per_token": common.PRICE,
-        "spent_usd": round(spent, 4), "histories": histories, "projection": project(histories, planned),
+        "spent_usd": round(spent, 4), "histories": histories, "projection": project(histories, planned, [x for x in common.ARMS if x in a.arms]),
     }
     a.out.write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
     print(json.dumps(result["projection"], indent=1))
