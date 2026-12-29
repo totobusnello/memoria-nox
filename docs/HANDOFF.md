@@ -1,3 +1,13 @@
+## ▶ Segunda 28/12, ~22h BRT — lastro RC5 PUBLICADO no Zenodo (Paper 1 rejeitado no IP&M em 27/12)
+
+- **Público:** doi 10.5281/zenodo.25685603 (13 arquivos, CC BY-NC 4.0). **Restrito:** doi 10.5281/zenodo.25685802
+  (22 arquivos, acesso a pedido; o Toto aprova cada um). Conferidos por md5 depois de publicados.
+- O restrito leva `mac-origin-ncore` (lista de permitidos); o `mac-origin` original tinha material privado e fica só nos
+  backups. **Regra:** nunca depositar pacote «de trabalho» inteiro; varrer o conteúdo de todo arquivo antes.
+- Rejeição: erros e gates em `docs/LICOES-IPM-2026-12-27.md`.
+- **Próximo (não iniciado):** protocolo v3 (BEAM 100K, Mem0 × nox-mem, painel de famílias), depositado antes de rodar
+  (perguntar se Codex e Kimi contestam); depois reescrita + carta de resposta + G2.
+
 ## ▶ AGENDA VIGENTE (atualizada 23/12) — começar aqui
 
 **Estado (19/12):** nada rodando além de três jobs launchd no Mac (`com.toto.memory-utility.f0-calendar`,

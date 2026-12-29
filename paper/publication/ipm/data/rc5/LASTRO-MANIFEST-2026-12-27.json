@@ -62,7 +62,7 @@
   "not_done": "no functional restore (opening the stores and running a search); mac-origin members were hash-checked at the archive level, not file by file",
   "scored_outputs_vs_frozen_report": "the 9 ORIGINAL per-query outputs (kept in the restricted record) match the source_sha256 recorded in report-final.json (see scored_outputs). The deposited copies are transformed (question text and local paths removed): their sha256 are in TRANSFORMS.tsv, not in report-final.json",
   "analysis_rerun": "see reproduction-check.txt in the public record",
-  "regular_file_hash_roundtrip": "all 9 server archives (not mac-origin) extracted on the second machine; the sha256 of each of the 13889 source files was recomputed and compared with SOURCE-FILES-SHA256.tsv: 13889 equal, 0 differ. 13888 were compared after extraction; 1 (runs/nprod.log) was compared by streaming it from the archive, because on a case-insensitive filesystem runs/nprod.log and runs/Nprod.log collide. Extract on a case-sensitive filesystem. Symlinks (8, in node_modules) are not followed or compared."
+  "regular_file_hash_roundtrip": "scope: the 13889 regular files of runs/ and data/ listed in SOURCE-FILES-SHA256.tsv (store archives, runs-rest and data). Their sha256 was recomputed on the second machine: 13889 equal, 0 differ; 13888 after extraction, 1 (runs/nprod.log) by streaming, because runs/nprod.log and runs/Nprod.log collide on a case-insensitive filesystem. NOT in that list: the members of code-config (879 regular files, 5 symlinks) and of mac-origin (3887 regular files, 2086 of them macOS ._ metadata files; 12 symlinks), which are covered only by their archive sha256. Symlinks are not followed or compared (8 in runs-rest)."
  },
  "scored_outputs": {
   "M0": {
@@ -105,5 +105,10 @@
  "not_preserved_here": [
   "BEAM, LME-S and leg-ablation stores (separate studies, preserved on the research host only)"
  ],
- "public_record_files": "sha256 of the public record files and of each member of its bundle: PUBLIC-SHA256SUMS.txt"
+ "public_record_files": "sha256 of the public record files and of each member of its bundle: PUBLIC-SHA256SUMS.txt",
+ "restricted_distribution": {
+  "date": "2026-12-28",
+  "note": "The restricted record does not ship mac-origin.tar.zst as sealed. It ships mac-origin-ncore.tar.zst, an allow-listed subset (N-core and N-prod outputs, latency runs, smoke) with the local account path and a host name replaced in text files; per-file digests before and after are in MAC-ORIGIN-NCORE-FILES.tsv. Left out: files unrelated to the scored runs or holding private material. The sealed original is kept by the author.",
+  "mac-origin-ncore.tar.zst_sha256": "6b8ed18bf9fbfeeee75f761302c4638f0624e62d460bec8d237e0822173e3132"
+ }
 }
