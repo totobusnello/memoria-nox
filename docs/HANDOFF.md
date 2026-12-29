@@ -1,3 +1,22 @@
+## ▶ Segunda 28/12, ~22h30 BRT — protocolo v3 desenhado (RASCUNHO; nada rodou) — COMEÇAR AQUI em 29/12
+
+**Desenho fechado pelo Toto:** MemBench (versão curta 0-10k, 1a pessoa, 7 categorias factuais), pacote nox-mem 3.11.6 × Mem0.
+Mem0 sem extração em todos os ~649 históricos (equivalência, margem 0,05); Mem0 com extração em 200 sorteados (só diferença);
+painel de LLMs só se o com-extração sair pior. ~US$ 100, teto US$ 130. Sem quarto braço, sem segundo dataset, sem email aos
+autores. Rascunho: `eval/memory-compare-v3/PROTOCOL.md` (+ `dev-inspected.json`, itens fora do teste). Os dois commitados em 29/12.
+
+**Próximos passos:** (1) Toto decide se Codex e Kimi contestam o rascunho; (2) piloto em 5 históricos de dev (~US$ 2);
+(3) gate dos índices e código na `main`; (4) depósito do protocolo no Zenodo (Publish é do Toto); só então pontuar.
+Depois: reescrita do manuscrito + carta de resposta + G2.
+
+**Toto, 28/12 22h30: «deixa as pendências pra amanhã e fazemos tudo na paralela».** Em 29/12, abrir as frentes juntas:
+a sessão toca o protocolo (vozes, se ele pedir; piloto; gate dos índices) enquanto o Toto roda o censo do F0 no Terminal.app
+e tira o #90 de rascunho e mergeia; depois a sessão faz o deploy do #90 e o envio dos commits e scripts.
+
+**Pendências fora do protocolo:** censo do F0 NÃO rodou (prazo-limite qua 06/01, ~2 h do Toto); nox-workspace#90 em rascunho
+(Toto mergeia, sessão faz o deploy); memoria-nox#836 (scripts do depósito) aberto, merge do Toto; `main` local com 2 commits
+sem push (`0ac68f45`, `2bf6e1b9`). Antes do pull depois do #836: apagar as cópias untracked dos 5 scripts no clone principal.
+
 ## ▶ Segunda 28/12, ~22h BRT — lastro RC5 PUBLICADO no Zenodo (Paper 1 rejeitado no IP&M em 27/12)
 
 - **Público:** doi 10.5281/zenodo.25685603 (13 arquivos, CC BY-NC 4.0). **Restrito:** doi 10.5281/zenodo.25685802
