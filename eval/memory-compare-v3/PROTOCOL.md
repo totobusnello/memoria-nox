@@ -91,8 +91,8 @@ does not show that the fact is stated in that turn.
   **0.05** nDCG@10 (equivalent if the 90% interval of the paired mean difference M0 − N lies inside ±0.05). No multiplicity
   correction: there is one test.
 - **Margin.** For a question with one marked turn, losing that turn from the top 10 costs 1.0. A mean difference of 0.05
-  is therefore at most as large as one question in twenty losing its evidence entirely. (Proposed criterion; the owner
-  approves it before deposit.)
+  is therefore at most as large as one question in twenty losing its evidence entirely. (Criterion approved by the owner
+  on 2026-12-29, before any scored call.)
 - **Estimand and intervals.** Mean per question; paired cluster bootstrap over `tid`, percentile interval, 10,000
   resamples, seed 1. The 95% interval of the difference is also reported. If equivalence is not shown the reading is
   "equivalence not shown", plus the direction only when the 95% interval excludes zero.
@@ -143,7 +143,7 @@ adapters are not changed after the first scored call.
 - Owner, 2026-12-28: about US$ 100; MemBench only; no second dataset.
 - Owner, 2026-12-29, after the Codex and Kimi reviews: one confirmatory test (M0 against N); the extraction arm becomes
   Mem0 as documented, exploratory.
-- Open: the margin criterion of §5.
+- Owner, 2026-12-29: margin of 0.05 nDCG@10 approved with the criterion of §5.
 
 ## G1 checklist
 
