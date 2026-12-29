@@ -31,12 +31,14 @@ histories, the effect of extraction, or either product in general.
 - **Categories.** The seven factual ones: simple, conditional, comparative, aggregative, post_processing,
   knowledge_update, noisy. `lowlevel_rec` and `RecMultiSession` are excluded: their content derives from third-party
   recommendation datasets with their own terms. The high-level file is not used.
-- **Population.** The factual histories of this file that are retained after exclusion (about 649, exact number in the
-  manifest). `dev-inspected.json` lists the items opened during dataset selection as positions in the `100k` files. A
+- **Population.** The factual histories of this file that are retained after exclusion (652; `manifest.json`, built by
+  `build_manifest.py`). `dev-inspected.json` lists the items opened during dataset selection as positions in the `100k` files. A
   history of this file is excluded when its `(tid, question text)` equals that of an opened item. A script applies the
   rule without anyone reading the items and writes a manifest: per history a stable id (source index), `tid`, category,
   question hash and gold indices; per exclusion the reason and the matching opened item; counts of unique, ambiguous and
-  unmatched opened items. The flow 700 to retained is published. No claim extends to the 700 or to MemBench as a whole.
+  unmatched opened items. The flow 700 to retained is published. The file holds 900 histories, 700 of them in the seven
+  categories; 48 of those were opened. The 15 opened high-level items match nothing in this file, as expected. No claim
+  extends beyond the 652.
 - **Exploratory sample.** 200 retained histories, allocated to the seven categories by largest remainder over their
   retained counts. Inside a category they are ordered by `sha256("v3|" + category + "|" + tid + "|" + question)` and the
   first ones taken. The list is in the manifest.
@@ -99,7 +101,7 @@ does not show that the fact is stated in that turn.
 - **MN** is reported as MN − N on the 200 sample with its 95% interval, labelled exploratory. No equivalence, difference
   or cost claim is made from it.
 - **Power.** Paired-difference SD 0.35 and intra-cluster correlation 0.02, taken from the RC5 outputs on other datasets
-  (10.5281/zenodo.25685603), 649 histories, normal approximation: 90% if the true difference is zero and 62% if it is
+  (10.5281/zenodo.25685603), 652 histories, normal approximation: 90% if the true difference is zero and 62% if it is
   0.02 (at a correlation of 0.05: 78% and 52%). **An inconclusive result is a likely outcome and is reported as such.**
 - The analyser and scorer, with synthetic fixtures for the cases in §4, are on `main` before deposit, and their hashes
   are recorded with it.
@@ -150,7 +152,7 @@ adapters are not changed after the first scored call.
 | Gate | State |
 |---|---|
 | Protocol deposited with external timestamp and hash | pending (§8.5) |
-| Dev and test separated; test queries unseen by whoever diagnoses | pending: rule written (§2), manifest not built |
+| Dev and test separated; test queries unseen by whoever diagnoses | done: rule in §2, `manifest.json` (48 excluded as opened) |
 | System-under-test manifest resolved at run time | planned (§3) |
 | Smoke per baseline with every leg active | pilot (§8.2) |
 | All code that runs already on `main` | pending (§8.4) |
