@@ -1,4 +1,13 @@
-## ▶ Segunda 28/12, ~22h30 BRT — protocolo v3 desenhado (RASCUNHO; nada rodou) — COMEÇAR AQUI em 29/12
+## ▶ Terça 29/12, ~11h10 BRT — censo do F0 rodado, #777 mergeado — COMEÇAR AQUI
+
+- **Censo do F0:** o Toto rodou o lote (1+2) em 29/12; estado gravado às 11h03 e cópia idêntica em `~/Backups/`.
+  Próximos: lote 3 ~03/01; lote 4 entre 04/01 11h34 e 10/01. O prazo de 06/01 deixou de valer.
+- **#777 mergeado** (`33cedd5a`, versão reenviada em 02/12 e rejeitada em 27/12). Tags
+  `paper1-ipm-resubmission-2026-12-02` e `paper1-ipm-revision-final`; a branch remota foi mantida (o envio a cita).
+- **Pendente:** nox-workspace#90 (Toto tira de rascunho e mergeia; sessão faz o deploy) e memoria-nox#836 (merge do
+  Toto; depois apagar as cópias untracked dos 5 scripts antes do pull). Protocolo v3: seção abaixo.
+
+## ▶ Segunda 28/12, ~22h30 BRT — protocolo v3 desenhado (RASCUNHO; nada rodou)
 
 **Desenho fechado pelo Toto:** MemBench (versão curta 0-10k, 1a pessoa, 7 categorias factuais), pacote nox-mem 3.11.6 × Mem0.
 Mem0 sem extração em todos os ~649 históricos (equivalência, margem 0,05); Mem0 com extração em 200 sorteados (só diferença);
