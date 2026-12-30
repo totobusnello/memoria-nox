@@ -5,8 +5,15 @@ Research host only, everything under `/root/v3`. Nothing here touches production
 ## Before the first launch (§8)
 
 1. Run, scoring and analysis code merged into `main`.
-2. `PROTOCOL.md` deposited. Write `DEPOSIT.json`: `{"doi": "...", "date": "...", "protocol_sha256": "..."}`. The driver
-   refuses to start without it, or if the sha256 is not that of the `PROTOCOL.md` next to the code.
+2. `PROTOCOL.md` deposited. From the clean checkout of `main`, write `DEPOSIT.json` (the date is that of the deposit):
+
+```sh
+cd eval/memory-compare-v3 && python3 -B -c 'import json, run_full as r; print(json.dumps({"doi": "DOI", "date": "YYYY-MM-DD",
+  "protocol_sha256": r.sha_file(r.HERE / "PROTOCOL.md"), "code_sha256": r.hashes(r.FROZEN)}, indent=1))' > DEPOSIT.json
+```
+
+   The driver refuses to start without it, without a date, or if any sha256 differs from the files next to the code.
+   Check by hand that the DOI resolves and that its timestamp precedes the launch.
 3. Credit and quota of both provider accounts checked by the owner (not checked by any script).
 4. From a clean checkout of `main`, on the Mac:
 
@@ -18,7 +25,8 @@ ssh $R 'cd /root/v3 && venv/bin/python run-code/gate_gold.py --data data && df -
 ```
 
 The host already holds `data/` (pinned MemBench file), `pkg/` (nox-mem 3.11.6, lockfile of the pilot) and `venv/`
-(`requirements-v3.txt`). Stores take about 5 MB per unit of N, M0 and MN (some 10 GB in all; B is negligible). The driver stops if packages, Node, Python or the lockfile differ from the pilot.
+(`requirements-v3.txt`). Before the first ingestion the driver also reads back the configuration of both Mem0 arms
+(`runs/full/configcheck/`) and stops if it differs from the pilot. Stores take about 5 MB per unit of N, M0 and MN (some 10 GB in all; B is negligible). The driver stops if packages, Node, Python or the lockfile differ from the pilot.
 
 ## Launch and resume (same command)
 
@@ -35,8 +43,13 @@ unset GEMINI OPENAI
 ```
 
 After a crash or a reboot run it again, unchanged. Finished units are skipped; inside a unit, journaled turns are not
-paid again. The turn in flight is redone, and its unanswered request is charged at an upper bound. Nothing restarts by
-itself, because the keys are not on the host.
+paid again. The turn in flight is redone, and its unanswered request is charged at a bound (up to about US$ 0.60 for an
+LLM request). **Each resume in the middle of a step uses one of its three attempts**; a step started three times without
+success is not run again and the unit scores 0. So do not stop and restart it without need. Nothing restarts by itself,
+because the keys are not on the host.
+
+`--cap` (at most 130) and `--prior-usd` are fixed at the first start: pass the same values on every resume, or neither.
+Decide before the first launch whether the pilot counts (`--prior-usd 1.6`).
 
 ## Follow
 
@@ -54,8 +67,8 @@ The last line says how the job ended. **No `JOB_FIM` and lock free = the job die
 |---|---|---|
 | 0 | complete | score and analyse |
 | 1 | unexpected error (type and place in the line) | read it; a driver fix needs `--allow-driver-change` |
-| 2 | refused to start | the line says why |
-| 3 | spend cap (US$ 130) | owner decides; `--cap` is the only way past |
+| 2 | refused to start, or effective configuration differs from the pilot | the line says why |
+| 3 | spend cap reached | final: the cap cannot be changed on resume; owner decides what to report |
 | 4 | provider check failed, or 3 units failed in a row | check keys, quota, credit; units already recorded stay scored 0 |
 | 5 | interrupted (signal) | relaunch |
 
@@ -79,13 +92,15 @@ ssh "$RESEARCH_HOST" 'cd /root/v3 && venv/bin/python run-code/score.py --work ru
 ```
 
 - `full-deposit/` is what §9 deposits (with `full-analysis/`): ids, turn indices, scores, flags, configuration, calls,
-  costs, run history, hash manifests. No dataset text.
+  costs, run history, hash manifests and, in `code/`, the sources. No dataset text.
+- `score.py` refuses a manifest or code other than the run's; a corrected scorer or analyser needs a new external version
+  and `--amended-deposit NEW_DEPOSIT.json`. `analyse.py` refuses scores that differ from `SHA256SUMS`.
 - `runs/full/` (stores and dataset text) is not published. Keep two copies (research host and Mac) and check the copy
   against `full-deposit/stores.sha256` before deleting anything.
 
 ## Offline tests
 
-`python3 -m pytest -q test_full_run.py test_score.py test_bm25.py test_arms.py test_build_manifest.py` (needs pytest
+`python3 -m pytest -q test_full_run.py test_hardening.py test_score.py test_bm25.py test_arms.py test_build_manifest.py` (needs pytest
 and rank-bm25 0.2.2).
 
 ## Offline smoke

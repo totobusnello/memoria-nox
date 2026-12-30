@@ -95,11 +95,12 @@ single realisation is stated in the abstract. MN differs from M0 in both extract
 between them is attributed to either.
 
 **Resume (limitation).** After a crash, finished turns are not repeated and the turn in flight is redone, after the
-memories it left in the store are deleted. In MN, Mem0's recent-message context may by then hold that turn's own
+memories it left in the store are deleted. A resume after a crash uses up one attempt (§4). In MN, Mem0's recent-message context may by then hold that turn's own
 messages, so its extraction can differ from an uninterrupted one.
 
 **MN attribution.** A memory counts for the turns whose `add` call created or updated it. This is by construction and
-does not show that the fact is stated in that turn.
+does not show that the fact is stated in that turn. It applies to MN only: a result of N, M0 or B counts for the turn
+the store itself gives it.
 
 ## 4. Outcomes
 
@@ -114,6 +115,11 @@ does not show that the fact is stated in that turn.
 - **Technical failure**, for the sensitivity table: ingestion incomplete, empty store, adapter that fails after its two
   retries, search that fails, and search that returns nothing after its retries. The last one includes a question that
   shares no token with any turn in arm B.
+- **Attempts.** Ingestion and search of a unit have three attempts each, counted when the adapter is started. A crash, a
+  reboot or a stop by signal during a step therefore uses one up. After three, the step is not run again: the unit has
+  an adapter failure and scores 0. An output counts only if its adapter ended with exit code 0; any other output is set
+  aside and never scored.
+- A unit whose ingestion is incomplete or left an empty store already scores 0 and is not searched.
 - **recall@10** is the number of marked turns in the top 10 divided by all distinct marked turns (not capped at 10).
 - **Stop rule.** The job stops for the owner after 3 units (one history, one arm) in a row fail in a way other than
   "returns nothing", so that a provider outage does not zero the rest of the run. It does not change scoring: units
@@ -156,7 +162,14 @@ stops for the owner if the pilot projects more or the spend reaches the cap.
 history among those with the same set of arms, so each arm of a set goes first about equally often.
 
 **What the cap counts.** The metered spend of the full run's work directory, plus a request left unanswered by a crash
-at an upper bound. Spend outside it, the pilot included (about US$ 1.6), counts only if passed with `--prior-usd`.
+at a bound: one input token per byte of the request and, for the LLM, the model's maximum output (128,000 tokens; the
+request sets no limit), at list price. Spend outside it, the pilot included (about US$ 1.6), counts only if passed with
+`--prior-usd`.
+
+**Fixed at the first start.** The cap (above 0, at most US$ 130) and `--prior-usd` (0 or more) cannot be changed by a
+resume. Ingestion and search both receive what is left of the cap, and the spend is checked before every step and after
+every unit, the last one included, so it passes the cap by at most the operation in flight. A run that reached the cap
+never ends as complete (exit code 3) and is not resumed.
 
 Projection from the pilot (741 turns, list prices of 2026-12-29: US$ 0.75 input, US$ 0.075 cached input, US$ 4.50
 output per million tokens):
@@ -180,13 +193,19 @@ any caching MN would be about US$ 190; the total passes US$ 120 below roughly 44
    active, effective configuration read back. Pilot scores are exploratory and recorded as such.
 3. Step-index gate over all retained histories (structure only, no search).
 4. All run, scoring and analysis code committed and on `main`.
-5. This file deposited. DOI, date and sha256 go in a separate `DEPOSIT.json`; any later change is a new external version,
-   labelled as before or after results.
+5. This file deposited. `DEPOSIT.json`, a separate file, holds the DOI, the date, the sha256 of this file and the sha256
+   of the manifest, the requirements, the pilot record and every file of run, scoring, analysis and scoring fixtures.
+   The driver refuses to start without it or with different files; the owner checks that the DOI resolves and that its
+   timestamp precedes the run. Any later change is a new external version, labelled as before or after results. A scorer
+   or analyser changed after the run started is accepted only with such a new version, which is recorded in the output.
+6. The effective configuration of each Mem0 arm is read back on an empty store before the first ingestion, and that of
+   every step after it (N included), and compared with the pilot's; a difference stops the run.
 
 ## 9. What is deposited after the run
 
 Per question and arm: the ranked turn ids, gold ids and score; MN memory-to-turn provenance; failure flags; effective
-configuration; sanitised logs; hash manifests; scorer and analyser. Enough to recompute every table. **No dataset text**,
+configuration; sanitised logs; hash manifests; the sources of the run, scorer and analyser. An error is deposited as its
+type name only, never its message. Scorer and analyser refuse a manifest other than the one the run started with. Enough to recompute every table. **No dataset text**,
 so stores are not deposited: they are kept in two copies with a sha256 manifest. This is a stated departure from the lab
 rule of depositing stores. Aborted runs are listed.
 
