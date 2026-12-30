@@ -77,8 +77,10 @@ The full-run driver has to meter the spend and stop at the cap.
   through ssh stdin into the process environment only.
 - §3 was amended in this change (entity leg of M0; `task_type`; extraction model of MN).
 - The pilot runner stops if a store is empty. The full run must instead score such a history 0 (§4): the full-run
-  driver is not written.
-- The ranked turn ids of the pilot are in the JSON; no scorer exists yet (§5, §8.4).
+  driver (`run_full.py`, `RUNBOOK.md`) was written after the pilot and does that.
+- The ranked turn ids of the pilot are in the JSON; they were not scored. After the pilot the adapters gained a resume
+  journal, a call log and retries of a failed `ingestFile`, with the configuration unchanged; `pilot.json` records the
+  hashes of the code that ran.
 
 ## Reproduce
 

@@ -4,6 +4,8 @@
 //   search --pkg P --store DIR --queries FILE --out FILE  FILE: [{qkey, query}]
 // The package's getDb() is a per-process singleton, so one process per store and step. No NOX_* switch is set
 // except the database path and, in search, the observational NOX_SEARCH_TRACE. No text is written to --out.
+// Optional: --calls FILE logs every request before and after it is sent; --journal FILE makes ingest resumable;
+// --budget USD with --usd-per-char X stops (exit 3) before the next paid operation once the budget is spent.
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -18,6 +20,7 @@ const arg = (n) => {
 const PKG_VERSION = "3.11.6";
 const TOP_K = 10;
 const RETRIES = 2;
+const BUDGET_EXIT = 3;
 const turnFile = (i) => `t${String(i).padStart(4, "0")}.md`;
 export const turnOf = (source) => Number(/(?:^|\/)t(\d{4})\.md$/.exec(source)?.[1] ?? NaN);
 
@@ -26,6 +29,31 @@ const version = JSON.parse(fs.readFileSync(path.join(pkg, "package.json"), "utf8
 if (version !== PKG_VERSION) throw new Error(`needs nox-mem ${PKG_VERSION}, got ${version}`);
 const stray = Object.keys(process.env).filter((k) => k.startsWith("NOX_"));
 if (stray.length) throw new Error(`NOX_ variables set: ${stray}`);
+
+const opt = (n) => (argv.includes(`--${n}`) ? argv[argv.indexOf(`--${n}`) + 1] : null);
+// crash-safe append, same format as journal.py
+const append = (file, row) => {
+  const fd = fs.openSync(file, "a");
+  fs.writeSync(fd, `${JSON.stringify(row)}\n`);
+  fs.fsyncSync(fd);
+  fs.closeSync(fd);
+};
+const readLines = (file) => {
+  if (!file || !fs.existsSync(file)) return [];
+  const raw = fs.readFileSync(file, "utf8");
+  const whole = raw.slice(0, raw.lastIndexOf("\n") + 1);
+  if (whole !== raw) fs.truncateSync(file, Buffer.byteLength(whole));
+  return whole.split("\n").filter(Boolean).map((l) => JSON.parse(l));
+};
+const writeAtomic = (file, text) => {
+  fs.writeFileSync(`${file}.tmp`, text);
+  fs.renameSync(`${file}.tmp`, file);
+};
+const callLog = opt("calls");
+const budget = opt("budget") === null ? Infinity : Number(opt("budget"));
+const usdPerChar = Number(opt("usd-per-char") ?? 0);
+let spent = 0;
+const overBudget = () => spent >= budget;
 
 // meter: every HTTP request of the process
 let calls = [];
@@ -40,6 +68,8 @@ globalThis.fetch = async (url, init) => {
     chars: items.reduce((a, r) => a + (r.content?.parts ?? []).reduce((b, p) => b + (p.text?.length ?? 0), 0), 0),
   };
   calls.push(rec);
+  const cid = `${process.pid}-${calls.length}-${process.hrtime.bigint()}`;
+  if (callLog) append(callLog, { cid, phase: "start", kind: rec.kind === "embed" ? "embed" : "llm" });
   const t = Date.now();
   try {
     const res = await realFetch(url, init);
@@ -47,12 +77,20 @@ globalThis.fetch = async (url, init) => {
     return res;
   } finally {
     rec.ms = Date.now() - t;
+    if (rec.status >= 200 && rec.status < 300) spent += rec.chars * usdPerChar;
+    if (callLog) append(callLog, { cid, phase: "end", ...rec });
   }
 };
 const take = () => calls.splice(0);
 
 const store = arg("store");
-if (mode === "ingest" && fs.existsSync(store)) throw new Error(`${store} exists: refusing to ingest twice`);
+const journalFile = opt("journal");
+if (mode === "ingest" && fs.existsSync(store)) {
+  if (!journalFile) throw new Error(`${store} exists: refusing to ingest twice`);
+  if (!readLines(journalFile).length) fs.rmSync(store, { recursive: true }); // nothing finished in it
+} else if (mode === "ingest" && readLines(journalFile).length) {
+  throw new Error("the journal has turns but the store is gone");
+}
 const corpus = path.join(store, "ws", "corpus");
 process.env.NOX_DB_PATH = path.join(store, "nox.db");
 process.env.OPENCLAW_WORKSPACE = path.join(store, "ws");
@@ -69,18 +107,37 @@ async function ingest() {
   const docs = JSON.parse(fs.readFileSync(arg("docs"), "utf8"));
   const { ingestFile } = await imp("ingest.js");
   const { vectorize } = await imp("vectorize.js");
+  // resume: a journaled turn is not paid again, unless the crash took its chunks. Re-ingesting the turn that was in
+  // flight is idempotent (the package syncs chunks by source file; a missing vector is filled by the pass below).
+  const stored = () => new Set(db.prepare("SELECT DISTINCT source_file FROM chunks").all().map((r) => turnOf(r.source_file)));
+  const have = stored();
+  const done = new Map(readLines(journalFile).filter((r) => r.error || have.has(r.turn)).map((r) => [r.turn, r]));
+  take();
   const perTurn = [];
   for (const [i, doc] of docs.entries()) {
+    if (done.has(i)) {
+      perTurn.push(done.get(i));
+      continue;
+    }
     const file = path.join(corpus, turnFile(i));
     fs.writeFileSync(file, doc);
     const t = Date.now();
-    let error = null;
-    try {
-      await ingestFile(file);
-    } catch (e) {
-      error = e.constructor.name;
+    const rec = { turn: i, attempts: 0, error: null, calls: [] };
+    for (let n = 0; n <= RETRIES; n++) {
+      if (overBudget()) process.exit(BUDGET_EXIT);
+      rec.attempts++;
+      rec.error = null;
+      try {
+        await ingestFile(file);
+      } catch (e) {
+        rec.error = e.constructor.name;
+      }
+      rec.calls.push(...take());
+      if (!rec.error) break;
     }
-    perTurn.push({ turn: i, ms: Date.now() - t, error, calls: take() });
+    rec.ms = Date.now() - t;
+    perTurn.push(rec);
+    if (journalFile) append(journalFile, rec);
   }
   const hasVec = () => !!db.prepare("SELECT 1 FROM sqlite_master WHERE name = 'vec_chunk_map'").get();
   const missing = () => (hasVec()
@@ -89,6 +146,7 @@ async function ingest() {
   // chunks whose inline embedding failed: the package's own completion pass, up to two times
   const completion = [];
   for (let n = 0; n < RETRIES && missing() > 0; n++) {
+    if (overBudget()) process.exit(BUDGET_EXIT);
     const t = Date.now();
     await vectorize({});
     completion.push({ ms: Date.now() - t, calls: take() });
@@ -152,4 +210,4 @@ async function search() {
 
 const result = mode === "ingest" ? await ingest() : await search();
 closeDb();
-fs.writeFileSync(arg("out"), JSON.stringify(result));
+writeAtomic(arg("out"), JSON.stringify(result));

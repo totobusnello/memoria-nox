@@ -2,6 +2,9 @@
 retries included. Records sizes, status, usage and time; never text or headers."""
 import json
 import time
+import uuid
+
+import journal
 
 PROVIDERS = {"api.openai.com": "openai", "generativelanguage.googleapis.com": "gemini"}
 
@@ -29,8 +32,9 @@ def describe(host: str, path: str, body: bytes, response: bytes) -> dict:
 
 
 class Meter:
-    def __init__(self):
-        self.calls, self.other_hosts = [], {}
+    def __init__(self, log=None):
+        """log: optional JSON-lines file; each provider request is written there before it is sent and after."""
+        self.calls, self.other_hosts, self.log = [], {}, log
 
     def install(self):
         import importlib
@@ -50,6 +54,10 @@ class Meter:
                 return send(client, request, *a, **kw)
             t = time.time()
             rec = {"status": None}
+            cid = uuid.uuid4().hex
+            if self.log:
+                kind = "embed" if "embed" in request.url.path.lower() else "llm"
+                journal.append(self.log, {"cid": cid, "phase": "start", "kind": kind})
             try:
                 response = send(client, request, *a, **kw)
                 response.read()
@@ -63,6 +71,8 @@ class Meter:
                 rec.setdefault("kind", "failed")
                 rec["ms"] = round((time.time() - t) * 1000, 1)
                 self.calls.append(rec)
+                if self.log:
+                    journal.append(self.log, {"cid": cid, "phase": "end", **rec})
         return metered
 
     def take(self) -> list:
