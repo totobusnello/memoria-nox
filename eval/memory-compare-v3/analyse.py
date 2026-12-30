@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Analyser of protocol v3 (§5). One confirmatory test (M0 against N); everything else is labelled exploratory or
-descriptive (arm B, plain BM25, included: no test). Refuses an incomplete run.
+descriptive (arm B, plain BM25, included: no test). Refuses an incomplete run, a manifest other than the run's, and
+scores or an analyser that do not match the hashes the scorer recorded.
 
 usage: analyse.py --scores DEPOSIT_DIR/per_question.jsonl --out DIR [--manifest manifest.json]"""
 import argparse
 import collections
+import hashlib
 import json
 import random
 from pathlib import Path
@@ -155,14 +157,30 @@ def markdown(a: dict) -> str:
     return "\n".join(out) + "\n"
 
 
+def load(scores: Path, manifest: Path) -> tuple:
+    """(rows, manifest, hashes of the inputs), checked against what score.py wrote beside the scores."""
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    sums = dict(reversed(line.split("  ", 1)) for line in (scores.parent / "SHA256SUMS").read_text().splitlines())
+    for p in (scores, scores.parent / "config.json"):
+        if sums.get(p.name) != sha(p):
+            raise SystemExit(f"{p.name} differs from SHA256SUMS")
+    config = json.loads((scores.parent / "config.json").read_text())
+    if sha(manifest) != config["pins"]["manifest_sha256"]:
+        raise SystemExit("this manifest is not the one the run started with")
+    if sha(HERE / "analyse.py") != config["scoring_code_sha256"]["analyse.py"]:
+        raise SystemExit("this analyser is not the one recorded by the scorer")
+    inputs = {"manifest_sha256": sha(manifest), "scores_sha256": sha(scores), "analyser_sha256": sha(HERE / "analyse.py")}
+    return [json.loads(x) for x in scores.read_text().splitlines()], json.loads(manifest.read_text()), inputs
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--scores", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--manifest", type=Path, default=HERE / "manifest.json")
     a = ap.parse_args()
-    questions = [json.loads(line) for line in a.scores.read_text().splitlines()]
-    result = analyse(questions, json.loads(a.manifest.read_text()))
+    questions, manifest, inputs = load(a.scores, a.manifest)
+    result = {**analyse(questions, manifest), "inputs": inputs}
     a.out.mkdir(parents=True, exist_ok=True)
     (a.out / "analysis.json").write_text(json.dumps(result, indent=1, sort_keys=True) + "\n")
     (a.out / "analysis.md").write_text(markdown(result))

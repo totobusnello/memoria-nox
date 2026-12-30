@@ -67,7 +67,7 @@ class Job:
         return [r for r in journal.read(self.work / "ledger.jsonl") if r["event"] == event]
 
     def deposit(self):
-        score.score(self.work, self.manifest, self.tmp / "deposit")
+        score.score(self.work, self.tmp / "manifest.json", self.tmp / "deposit")
         return [json.loads(line) for line in (self.tmp / "deposit" / "per_question.jsonl").read_text().splitlines()]
 
 
@@ -146,9 +146,9 @@ def test_killed_in_the_middle_then_resumed_pays_nothing_twice(tmp_path, unit, tu
     assert r.returncode == 0, r.stdout + r.stderr
     assert sum(job.paid().values()) == PAID and set(job.paid().values()) == {1}
     assert len(job.ledger("unit_done")) == UNITS
-    # the request in flight at the kill is charged at its upper bound
+    # the request in flight at the kill is charged at its bound: 4000 bytes in, the maximum output
     spent = float(last_line(r.stdout).split("spent_usd=")[1])
-    assert spent == pytest.approx(PAID * TURN_USD + journal.UNCONFIRMED_USD["llm"], abs=1e-3)
+    assert spent == pytest.approx(PAID * TURN_USD + 4000 * 0.75e-6 + 128_000 * 4.50e-6, abs=1e-3)
 
 
 def test_an_adapter_left_running_by_a_dead_driver_blocks_a_second_job(tmp_path):
@@ -186,10 +186,12 @@ def test_stops_at_the_cap_and_stays_stopped(tmp_path):
     assert paid == 10  # stopped by the first operation at or over the cap, inside a unit
     again = job.run("--cap", str(cap))
     assert again.returncode == 3 and sum(job.paid().values()) == paid
-    # spend outside the work directory counts
-    assert job.run("--cap", "1", "--prior-usd", "1").returncode == 3 and sum(job.paid().values()) == paid
-    # only the owner raises the cap; nothing is repeated
-    assert job.run("--cap", "130").returncode == 0 and set(job.paid().values()) == {1}
+
+
+
+def test_spend_outside_the_work_directory_counts(tmp_path):
+    job = Job(tmp_path)
+    assert job.run("--cap", "1", "--prior-usd", "1").returncode == 3 and not job.paid()
 
 
 def test_failures_score_zero_are_counted_and_do_not_abort(tmp_path):

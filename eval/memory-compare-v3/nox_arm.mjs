@@ -46,7 +46,10 @@ const readLines = (file) => {
   return whole.split("\n").filter(Boolean).map((l) => JSON.parse(l));
 };
 const writeAtomic = (file, text) => {
-  fs.writeFileSync(`${file}.tmp`, text);
+  const fd = fs.openSync(`${file}.tmp`, "w");
+  fs.writeFileSync(fd, text);
+  fs.fsyncSync(fd);
+  fs.closeSync(fd);
   fs.renameSync(`${file}.tmp`, file);
 };
 const callLog = opt("calls");
@@ -69,7 +72,8 @@ globalThis.fetch = async (url, init) => {
   };
   calls.push(rec);
   const cid = `${process.pid}-${calls.length}-${process.hrtime.bigint()}`;
-  if (callLog) append(callLog, { cid, phase: "start", kind: rec.kind === "embed" ? "embed" : "llm" });
+  if (callLog) append(callLog, { cid, phase: "start", kind: rec.kind === "embed" ? "embed" : "llm",
+    bytes: Buffer.byteLength(init?.body ?? "") });
   const t = Date.now();
   try {
     const res = await realFetch(url, init);
@@ -176,6 +180,7 @@ async function search() {
     const rec = { qkey: q.qkey, attempts: 0, error: null, results: [] };
     const t = Date.now();
     for (let n = 0; n <= RETRIES && !rec.results.length; n++) {
+      if (overBudget()) process.exit(BUDGET_EXIT);
       rec.attempts++;
       rec.error = null;
       fs.rmSync(tracePath, { force: true });

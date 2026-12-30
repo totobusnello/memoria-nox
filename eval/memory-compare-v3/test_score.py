@@ -204,9 +204,10 @@ def test_an_unanswered_request_is_charged_and_an_answered_one_priced(tmp_path):
     path = tmp_path / "calls.jsonl"
     journal.append(path, {"cid": "1", "phase": "start", "kind": "llm"})
     journal.append(path, {"cid": "1", "phase": "end", "kind": "llm", "status": 200, "in": 1000, "out": 0})
-    journal.append(path, {"cid": "2", "phase": "start", "kind": "llm"})
+    journal.append(path, {"cid": "2", "phase": "start", "kind": "llm", "bytes": 1000})
     calls = journal.calls(path)
-    assert [journal.cost(c, 4) for c in calls] == [pytest.approx(0.00075), journal.UNCONFIRMED_USD["llm"]]
+    bound = 0.00075 + journal.MAX_OUTPUT_TOKENS * 4.50e-6
+    assert [journal.cost(c, 4) for c in calls] == [pytest.approx(0.00075), pytest.approx(bound)]
 
 
 def test_the_meter_logs_before_sending_and_after_without_text(tmp_path):

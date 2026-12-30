@@ -3,7 +3,8 @@
 one process per step.
 
   ingest --arm M0|MN --store DIR --turns FILE --out FILE [--budget USD --chars-per-token X]
-  search --arm M0|MN --store DIR --queries FILE --out FILE
+  search --arm M0|MN --store DIR --queries FILE --out FILE [--budget USD --chars-per-token X]
+  config --arm M0|MN --store DIR --out FILE
 
 With --journal, `ingest` can be resumed after a crash: every finished turn is journaled and not paid for again.
 --calls logs every provider request as it happens.
@@ -181,11 +182,14 @@ def cmd_search(a, meter):
     if not before:
         sys.exit("store is empty")
     meter.take()
-    out_q = []
+    out_q, spent = [], 0.0
+    cost = lambda calls: sum(common.call_cost(c, a.chars_per_token) for c in calls)
     for q in json.loads(Path(a.queries).read_text()):
         rec = {"qkey": q["qkey"], "attempts": 0, "error": None, "results": []}
         t = time.time()
         for _ in range(1 + common.RETRIES):
+            if a.budget is not None and spent + cost(meter.calls) >= a.budget:
+                sys.exit(journal.BUDGET_EXIT)
             rec["attempts"] += 1
             rec["error"] = None
             try:
@@ -199,6 +203,7 @@ def cmd_search(a, meter):
                 break
         rec["ms"] = round((time.time() - t) * 1000, 1)
         rec["calls"] = meter.take()
+        spent += cost(rec["calls"])
         rec["ranked_turns"] = common.ranked_turns(rec["results"])
         out_q.append(rec)
     if sorted(str(p.id) for p in points(m.vector_store)) != before:
@@ -207,9 +212,17 @@ def cmd_search(a, meter):
                                             "warnings": warnings.count, "other_hosts": meter.other_hosts}))
 
 
+def cmd_config(a, meter):
+    """The effective configuration of an empty store, read before anything is ingested. No provider request."""
+    store = Path(a.store)
+    store.mkdir(parents=True, exist_ok=True)
+    m, _ = new_memory(a.arm, store)
+    journal.write_atomic(a.out, json.dumps({"config": effective_config(m, a.arm)}))
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("cmd", choices=["ingest", "search"])
+    p.add_argument("cmd", choices=["ingest", "search", "config"])
     p.add_argument("--arm", required=True, choices=["M0", "MN"])
     p.add_argument("--store", required=True)
     p.add_argument("--turns")
@@ -221,7 +234,7 @@ def main():
     p.add_argument("--chars-per-token", type=float, default=4.0)
     a = p.parse_args()
     meter = Meter(a.calls).install()
-    {"ingest": cmd_ingest, "search": cmd_search}[a.cmd](a, meter)
+    {"ingest": cmd_ingest, "search": cmd_search, "config": cmd_config}[a.cmd](a, meter)
 
 
 if __name__ == "__main__":

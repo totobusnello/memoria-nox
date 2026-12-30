@@ -57,7 +57,8 @@ class Meter:
             cid = uuid.uuid4().hex
             if self.log:
                 kind = "embed" if "embed" in request.url.path.lower() else "llm"
-                journal.append(self.log, {"cid": cid, "phase": "start", "kind": kind})
+                journal.append(self.log, {"cid": cid, "phase": "start", "kind": kind,
+                                          "bytes": len(request.content)})
             try:
                 response = send(client, request, *a, **kw)
                 response.read()

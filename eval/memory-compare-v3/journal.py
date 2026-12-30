@@ -1,12 +1,14 @@
 """Crash-safe append-only JSON lines and the per-request call log. No dataset text goes into either."""
+import hashlib
 import json
 import os
 from pathlib import Path
 
 import common
 
-# Upper bound charged for a request that was sent and never answered (the process died in flight): it may be billed.
-UNCONFIRMED_USD = {"llm": 0.01, "embed": 0.001}
+# A request sent and never answered (the process died in flight) may be billed: it is charged at a bound. A token is
+# at least one byte of the request body; MN sends no output limit, so the model's documented maximum is used.
+MAX_OUTPUT_TOKENS = 128_000  # gpt-5.4-mini
 BUDGET_EXIT = 3
 
 
@@ -40,6 +42,17 @@ def write_atomic(path, text: str) -> None:
     os.replace(tmp, path)
 
 
+def marker(out) -> Path:
+    return Path(out).with_suffix(".ok")
+
+
+def confirmed(out) -> bool:
+    """True when the driver saw the adapter that wrote `out` end with rc 0 and the file is still that one."""
+    out = Path(out)
+    return (out.exists() and marker(out).exists()
+            and marker(out).read_text() == hashlib.sha256(out.read_bytes()).hexdigest())
+
+
 def calls(path) -> list:
     """One record per request: the answered ones as metered; the unanswered ones marked "unconfirmed"."""
     open_, done = {}, []
@@ -55,5 +68,8 @@ def calls(path) -> list:
 
 def cost(call: dict, chars_per_token: float) -> float:
     if call.get("unconfirmed"):
-        return UNCONFIRMED_USD.get(call.get("kind"), UNCONFIRMED_USD["llm"])
+        size = call["bytes"]
+        if call.get("kind") == "embed":
+            return size * max(common.PRICE["gemini-embedding-001"], common.PRICE["text-embedding-3-small"])
+        return size * common.PRICE["llm_in"] + MAX_OUTPUT_TOKENS * common.PRICE["llm_out"]
     return common.call_cost(call, chars_per_token)

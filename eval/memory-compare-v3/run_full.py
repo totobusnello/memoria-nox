@@ -2,7 +2,7 @@
 """Full run of protocol v3: every retained history, arms in rotating order, one host. Resumable: rerun the same
 command after a crash or a reboot. See RUNBOOK.md.
 
-usage: run_full.py --data DIR --pkg DIR/node_modules/nox-mem --work DIR --deposit DEPOSIT.json [--cap 130]
+usage: run_full.py --data DIR --pkg DIR/node_modules/nox-mem --work DIR --deposit DEPOSIT.json [--cap USD<=130]
 Needs GEMINI_API_KEY and OPENAI_API_KEY in the environment (never on the command line, never written).
 --work holds dataset text and stores.
 
@@ -10,12 +10,15 @@ Exit codes, repeated on the last log line `JOB_FIM rc=...`: 0 complete; 1 unexpe
 3 spend cap reached; 4 stopped for the owner (provider check, or units failing in a row); 5 interrupted.
 A process killed outright (SIGKILL, reboot) writes no JOB_FIM."""
 import argparse
+import datetime
 import fcntl
 import hashlib
 import json
+import math
 import os
 import platform
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -35,11 +38,24 @@ CAP_USD = 130.0
 BREAKER = 3  # units failing in a row that stop the job: a provider outage must not zero the rest of the run
 ADAPTER_CODE = ("common.py", "journal.py", "meter.py", "mem0_arm.py", "nox_arm.mjs", "bm25_arm.py")
 DRIVER_CODE = ("run_full.py", "gate_gold.py", "run_pilot.py", "build_manifest.py")
+SCORING_CODE = ("score.py", "analyse.py", "test_score.py")  # scorer, analyser and their synthetic fixtures
+# what DEPOSIT.json pins by sha256, besides PROTOCOL.md
+FROZEN = ADAPTER_CODE + DRIVER_CODE + SCORING_CODE + ("manifest.json", "requirements-v3.txt", "pilot/pilot.json")
 MN_MODEL = "gpt-5.4-mini-2026-03-17"
 
 
 def sha_file(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def hashes(names) -> dict:
+    return {p: sha_file(HERE / p) for p in names}
+
+
+def piloted_config(arm: str) -> dict:
+    """The effective configuration the pilot read back for this arm (pilot/pilot.json)."""
+    histories = json.loads((HERE / "pilot" / "pilot.json").read_text())["histories"]
+    return next(iter(histories.values()))["arms"][arm]["config"]
 
 
 class Stop(Exception):
@@ -62,10 +78,7 @@ def arm_order(manifest: dict, skip=()) -> list:
     return out
 
 
-def unit_flags(arm: str, ingest, search) -> list:
-    """§4 failure flags of one unit from the adapter outputs (None: the adapter never produced one)."""
-    if ingest is None:
-        return ["adapter_failed", "ingestion_incomplete"]
+def ingestion_flags(arm: str, ingest: dict) -> list:
     flags, store = [], ingest["store"]
     if store["records"] == 0:
         flags.append("empty_store")
@@ -75,7 +88,15 @@ def unit_flags(arm: str, ingest, search) -> list:
         incomplete = store["turns_with_record"] < ingest["turns"] or store.get("chunks_without_vector", 0) > 0
     if incomplete or len(ingest["per_turn"]) < ingest["turns"]:
         flags.append("ingestion_incomplete")
-    if store["records"] == 0:
+    return flags
+
+
+def unit_flags(arm: str, ingest, search) -> list:
+    """§4 failure flags of one unit from the adapter outputs (None: the adapter never produced one)."""
+    if ingest is None:
+        return ["adapter_failed", "ingestion_incomplete"]
+    flags = ingestion_flags(arm, ingest)
+    if flags:  # already scores 0: it is not searched (§4)
         return flags
     if search is None:
         return flags + ["adapter_failed", "search_error"]
@@ -120,8 +141,8 @@ class Run:
         a = self.a
         pins = {"host": socket.gethostname(), "manifest_sha256": sha_file(a.manifest),
                 "protocol_sha256": sha_file(HERE / "PROTOCOL.md"),
-                "adapter_code_sha256": {p: sha_file(HERE / p) for p in ADAPTER_CODE},
-                "driver_code_sha256": {p: sha_file(HERE / p) for p in DRIVER_CODE},
+                "cap": a.cap, "prior_usd": a.prior_usd, "scoring_code_sha256": hashes(SCORING_CODE),
+                "adapter_code_sha256": hashes(ADAPTER_CODE), "driver_code_sha256": hashes(DRIVER_CODE),
                 "python": platform.python_version(), "fake_arms": bool(a.fake_arms)}
         if a.fake_arms:
             return pins
@@ -159,14 +180,45 @@ class Run:
             raise Stop(2, f"this work directory was started with a different {', '.join(changed)}")
 
     def check_deposit(self):
-        if self.a.fake_arms:
-            return None
         if not self.a.deposit:
+            if self.a.fake_arms:
+                return None
             raise Stop(2, "no --deposit: the protocol is deposited before the first scored call (§8.5)")
         deposit = json.loads(self.a.deposit.read_text())
         if not deposit.get("doi") or deposit.get("protocol_sha256") != sha_file(HERE / "PROTOCOL.md"):
             raise Stop(2, "DEPOSIT.json needs a doi and the sha256 of this PROTOCOL.md")
+        try:
+            date = datetime.date.fromisoformat(str(deposit.get("date"))[:10])
+        except ValueError:
+            raise Stop(2, "DEPOSIT.json needs the date of the deposit (YYYY-MM-DD)")
+        if date > datetime.datetime.now(datetime.timezone.utc).date():
+            raise Stop(2, "DEPOSIT.json is dated in the future")
+        frozen, have = deposit.get("code_sha256") or {}, hashes(FROZEN)
+        differ = [p for p in have if frozen.get(p) != have[p]
+                  and not (self.a.allow_driver_change and p in DRIVER_CODE)]
+        if differ:
+            raise Stop(2, f"code_sha256 of DEPOSIT.json lacks or differs for: {', '.join(differ)}")
         return deposit
+
+    def check_config(self, arm: str, config: dict):
+        """§3: the effective configuration of a step is the piloted one. Values that depend on the data are skipped."""
+        piloted = piloted_config(arm)
+        differ = [k for k, v in config.items()
+                  if k != "entity_records" and not (k == "switches" and v is None)
+                  and not (k == "embedding_dims" and v == []) and v != piloted.get(k)]
+        if differ:
+            raise Stop(2, f"effective configuration of {arm} differs from the pilot: {', '.join(differ)}")
+
+    def check_configs(self):
+        """Before the first ingestion: the Mem0 arms on an empty store (free). N is checked at its first steps."""
+        for arm in ("M0", "MN"):
+            d = self.work / "configcheck" / arm
+            shutil.rmtree(d, ignore_errors=True)
+            d.mkdir(parents=True)
+            cmd, env = self.command(arm, "config", d, d, 1.0)
+            if self.execute(cmd, env, d / "config.log") or not (d / "config.json").exists():
+                raise Stop(2, f"cannot read the effective configuration of {arm} (configcheck/{arm}/config.log)")
+            self.check_config(arm, json.loads((d / "config.json").read_text())["config"])
 
     def preflight(self):
         """Free calls that fail on a rejected key, before any history is ingested."""
@@ -205,6 +257,10 @@ class Run:
     # -- one step of one unit ------------------------------------------------------------------------------------
     def command(self, arm, step, base: Path, d: Path, cpt: float) -> tuple:
         out, store, calls = d / f"{step}.json", d / "store", d / f"calls-{step}.jsonl"
+        keys = ["GEMINI_API_KEY"] if arm == "N" else ["GEMINI_API_KEY", "OPENAI_API_KEY"]
+        if step == "config":
+            cmd = [sys.executable, HERE / "mem0_arm.py", step, "--arm", arm, "--store", store, "--out", out]
+            return [str(x) for x in cmd], child_env(self.work, keys)
         plain = arm in ("N", "B")  # these take one string per turn
         data = base / ("queries.json" if step == "search" else "docs.json" if plain else "turns.json")
         flag = "--queries" if step == "search" else "--docs" if plain else "--turns"
@@ -212,21 +268,18 @@ class Run:
             cmd = [sys.executable, HERE / "bm25_arm.py", step, "--store", store, "--out", out, flag, data]
             return [str(x) for x in cmd], child_env(self.work, [])
         common_args = ["--store", store, "--out", out, "--calls", calls, flag, data]
+        common_args += ["--budget", self.a.cap - self.spent()]
         if step == "ingest":
-            common_args += ["--journal", d / "journal.jsonl", "--budget", self.a.cap - self.spent()]
-        keys = ["GEMINI_API_KEY"] if arm == "N" else ["GEMINI_API_KEY", "OPENAI_API_KEY"]
+            common_args += ["--journal", d / "journal.jsonl"]
         if self.a.fake_arms:
             cmd = [sys.executable, self.a.fake_arms.resolve(), step, "--arm", arm, *common_args,
                    "--chars-per-token", cpt]
             keys = [k for k in keys if k in os.environ] + [k for k in os.environ if k.startswith("FAKE_")]
         elif arm == "N":
             cmd = ["node", HERE / "nox_arm.mjs", step, "--pkg", self.a.pkg.resolve(), *common_args]
-            if step == "ingest":
-                cmd += ["--usd-per-char", common.PRICE["gemini-embedding-001"] / cpt]
+            cmd += ["--usd-per-char", common.PRICE["gemini-embedding-001"] / cpt]
         else:
-            cmd = [sys.executable, HERE / "mem0_arm.py", step, "--arm", arm, *common_args]
-            if step == "ingest":
-                cmd += ["--chars-per-token", cpt]
+            cmd = [sys.executable, HERE / "mem0_arm.py", step, "--arm", arm, *common_args, "--chars-per-token", cpt]
         return [str(x) for x in cmd], child_env(self.work, keys)
 
     def execute(self, cmd, env, log: Path) -> int:
@@ -244,16 +297,24 @@ class Run:
         self.child = None
         return rc
 
+    def discard(self, out: Path):
+        """An output whose adapter was not seen to succeed is set aside, never read."""
+        journal.marker(out).unlink(missing_ok=True)
+        if out.exists():
+            os.replace(out, out.with_name(f"{out.stem}.rejected-{time.time_ns()}"))
+
     def step(self, hid, arm, step, base, d, cpt):
-        """The output of the step, run now or before. None: the adapter failed on every attempt."""
+        """The output of the step, run now or before. None: every attempt started failed or died."""
         out = d / f"{step}.json"
-        while not out.exists():
-            failed = sum(r["event"] == "attempt_failed" and (r["id"], r["arm"], r["step"]) == (hid, arm, step)
-                         for r in journal.read(self.ledger))
-            if failed > common.RETRIES:
+        while not journal.confirmed(out):
+            started = sum(r["event"] == "attempt_started" and (r["id"], r["arm"], r["step"]) == (hid, arm, step)
+                          for r in journal.read(self.ledger))
+            self.discard(out)
+            if started > common.RETRIES:
                 return None
             self.check_cap()
             cmd, env = self.command(arm, step, base, d, cpt)
+            self.event("attempt_started", id=hid, arm=arm, step=step)
             try:
                 rc = self.execute(cmd, env, d / f"{step}.log")
             finally:
@@ -267,16 +328,26 @@ class Run:
             if rc or not out.exists():
                 self.event("attempt_failed", id=hid, arm=arm, step=step, rc=rc)
                 self.log(f"attempt failed h{hid} {arm} {step} rc={rc} (log in the unit directory)")
+                self.discard(out)
+            else:
+                journal.write_atomic(journal.marker(out), sha_file(out))
         return json.loads(out.read_text())
 
     def unit(self, hid, arm, base, cpt) -> list:
         d = base / arm
         d.mkdir(exist_ok=True)
-        ingest = self.step(hid, arm, "ingest", base, d, cpt)
-        search = None
-        if ingest is not None and ingest["store"]["records"]:
-            search = self.step(hid, arm, "search", base, d, cpt)
+        ingest, search = self.step(hid, arm, "ingest", base, d, cpt), None
+        if ingest is not None:
+            self.check_step_config(arm, ingest)
+            if not ingestion_flags(arm, ingest):
+                search = self.step(hid, arm, "search", base, d, cpt)
+        if search is not None:
+            self.check_step_config(arm, search)
         return unit_flags(arm, ingest, search)
+
+    def check_step_config(self, arm: str, output: dict):
+        if not self.a.fake_arms and arm != "B":
+            self.check_config(arm, output["config"])
 
     # -- the job ---------------------------------------------------------------------------------------------------
     def prepare(self, hid, history) -> tuple:
@@ -292,6 +363,8 @@ class Run:
 
     def run(self):
         a = self.a
+        if not (math.isfinite(a.cap) and 0 < a.cap <= CAP_USD and math.isfinite(a.prior_usd) and a.prior_usd >= 0):
+            raise Stop(2, f"need 0 < --cap <= {CAP_USD:g} and --prior-usd >= 0")
         manifest = json.loads(a.manifest.read_text())
         if a.fake_arms and manifest["source_sha256"] == common.SHORT_SHA:
             raise Stop(2, "--fake-arms is for synthetic data: it refuses the MemBench manifest")
@@ -314,9 +387,11 @@ class Run:
         self.log(f"JOB_INICIO pid={os.getpid()} units={self.done}/{self.total} spent_usd={self.spent():.4f} "
                  f"cap={a.cap} questions_without_gold={len(gate['empty_gold'])}")
         self.check_cap()
-        if self.done < self.total:
-            self.preflight()
         (self.work / "home").mkdir(exist_ok=True)
+        if self.done < self.total:
+            if not a.fake_arms:
+                self.check_configs()
+            self.preflight()
         in_a_row = 0
         for hid, arms in plan:
             if all((hid, arm) in done for arm in arms):
@@ -333,6 +408,7 @@ class Run:
                 in_a_row = in_a_row + 1 if set(flags) - {"no_results"} else 0
                 if in_a_row >= BREAKER:
                     raise Stop(4, f"{in_a_row} units failed in a row: check providers before rerunning")
+                self.check_cap()  # also after the last unit: a run over the cap never ends as rc 0
 
     def main(self) -> int:
         self.work.mkdir(parents=True, exist_ok=True)
@@ -380,7 +456,7 @@ def parser():
     ap.add_argument("--deposit", type=Path)
     ap.add_argument("--manifest", type=Path, default=HERE / "manifest.json")
     ap.add_argument("--cap", type=float, default=CAP_USD)
-    ap.add_argument("--prior-usd", type=float, default=0.0, help="spend outside this work directory that counts")
+    ap.add_argument("--prior-usd", type=float, default=0.0, help="spend outside this work directory that counts; fixed at the first start")
     ap.add_argument("--fake-arms", type=Path, help="tests only: a fake adapter; refuses the MemBench manifest")
     ap.add_argument("--allow-driver-change", action="store_true", help="resume after a fix to the driver (logged)")
     return ap

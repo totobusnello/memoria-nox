@@ -2,20 +2,30 @@
 """Scorer of protocol v3 (§4) and builder of the deposit of §9. Copies ids, numbers and code names only, field by
 field: no dataset text reaches --out.
 
-usage: score.py --work DIR --out NEW_DIR [--manifest manifest.json]"""
+Refuses a manifest, or scoring code, other than the ones the run started with. A scorer or analyser changed after the
+run started needs a new deposit (--amended-deposit), recorded in the output.
+
+usage: score.py --work DIR --out NEW_DIR [--manifest manifest.json] [--amended-deposit DEPOSIT.json]"""
 import argparse
 import collections
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 import common
 import journal
+import run_full
 
 HERE = common.HERE
 TECHNICAL = ("adapter_failed", "ingestion_incomplete", "empty_store", "search_error", "no_results")
-CALL_KEYS = ("kind", "model", "status", "in", "cached", "out", "chars", "ms", "error", "unconfirmed")
+CALL_KEYS = ("kind", "model", "status", "in", "cached", "out", "chars", "bytes", "ms", "error", "unconfirmed")
+
+
+def type_only(error: str) -> str:
+    """An error is deposited as a type name; anything else could quote dataset text."""
+    return error if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]{0,63}", str(error)) else "unsanitised"
 
 
 def provenance(ingest: dict) -> dict:
@@ -46,7 +56,7 @@ def recall(order: list, gold: list) -> float:
 
 def question_row(meta: dict, arm: str, flags: list, ingest, search) -> dict:
     query = search["queries"][0] if search else {"results": [], "attempts": 0}
-    memories = provenance(ingest) if ingest and arm != "N" else {}
+    memories = provenance(ingest) if ingest and arm == "MN" else {}
     order = ranked(query["results"], memories)
     failed = bool(set(flags) & set(TECHNICAL))
     return {"id": meta["id"], "tid": meta["tid"], "category": meta["category"], "arm": arm, "gold": meta["gold"],
@@ -76,8 +86,29 @@ def unit_row(meta: dict, unit: dict, ingest, search, calls: dict, cpt: float) ->
             "usd": round(sum(journal.cost(c, cpt) for c in everything), 8)}
 
 
-def score(work: Path, manifest: dict, out: Path) -> dict:
+def check_frozen(pins: dict, manifest_path: Path, amended) -> dict:
+    """The hashes of the scoring code used, after checking manifest and code against the run."""
+    if run_full.sha_file(manifest_path) != pins["manifest_sha256"]:
+        raise SystemExit("this manifest is not the one the run started with")
+    used = run_full.hashes(run_full.SCORING_CODE)
+    shared = run_full.hashes(("common.py", "journal.py"))
+    want = {**pins["scoring_code_sha256"], **{p: pins["adapter_code_sha256"][p] for p in shared}}
+    have = {**used, **shared}
+    if amended:
+        want.update(amended["code_sha256"])
+    differ = [p for p in have if have[p] != want[p]]
+    if differ:
+        raise SystemExit(f"code differs from the deposited one: {', '.join(differ)}")
+    return used
+
+
+def score(work: Path, manifest_path: Path, out: Path, amended: dict = None) -> dict:
     ledger = journal.read(work / "ledger.jsonl")
+    starts = [r for r in ledger if r["event"] == "job_start"]
+    if not starts:
+        raise SystemExit(f"no run in {work}")
+    used = check_frozen(starts[0]["pins"], manifest_path, amended)
+    manifest = json.loads(manifest_path.read_text())
     meta = {r["id"]: r for r in manifest["retained"]}
     cpt = {r["id"]: r["chars_per_token"] for r in ledger if r["event"] == "history"}
     units = {(r["id"], r["arm"]): r for r in ledger if r["event"] == "unit_done"}
@@ -85,12 +116,13 @@ def score(work: Path, manifest: dict, out: Path) -> dict:
     questions, rows, all_calls, memories = [], [], [], {}
     for (hid, arm), unit in sorted(units.items()):
         d = work / f"h{hid}" / arm
-        load = lambda p: json.loads(p.read_text()) if p.exists() else None
+        load = lambda p: json.loads(p.read_text()) if journal.confirmed(p) else None
         ingest, search = load(d / "ingest.json"), load(d / "search.json")
         calls = {s: journal.calls(d / f"calls-{s}.jsonl") for s in ("ingest", "search")}
         questions.append(question_row(meta[hid], arm, unit["flags"], ingest, search))
         rows.append(unit_row(meta[hid], unit, ingest, search, calls, cpt[hid]))
-        all_calls += [{"id": hid, "arm": arm, "step": s, **{k: c[k] for k in CALL_KEYS if k in c}}
+        all_calls += [{"id": hid, "arm": arm, "step": s,
+                       **{k: type_only(c[k]) if k == "error" else c[k] for k in CALL_KEYS if k in c}}
                       for s, v in calls.items() for c in v]
         if arm == "MN" and ingest:
             memories[str(hid)] = provenance(ingest)
@@ -111,16 +143,16 @@ def score(work: Path, manifest: dict, out: Path) -> dict:
         for step in ("ingest", "search"):
             c[f"provider_s_{step}"] = round(sum(r["provider_s"][step] for r in rows if r["arm"] == arm), 2)
     dump("costs.json", costs)
-    dump("runs.json", [r for r in ledger if r["event"] in ("job_end", "attempt_failed")]
-         + [{k: r[k] for k in ("event", "at", "cap", "prior_usd")} for r in ledger if r["event"] == "job_start"])
-    starts = [r for r in ledger if r["event"] == "job_start"]
-    pins = {k: v for k, v in starts[0]["pins"].items() if k != "host"} if starts else None  # the host name is private
-    dump("config.json", {"pins": pins,
-                         "deposit": starts[0]["deposit"] if starts else None,
-                         "gate": starts[0]["gate"] if starts else None, "price_usd_per_token": common.PRICE,
-                         "unconfirmed_usd": journal.UNCONFIRMED_USD,
-                         "scoring_code_sha256": {p: hashlib.sha256((HERE / p).read_bytes()).hexdigest()
-                                                 for p in ("score.py", "analyse.py")}})
+    dump("runs.json", [r for r in ledger if r["event"] in ("job_end", "attempt_started", "attempt_failed")]
+         + [{"event": r["event"], "at": r["at"], "cap": r["cap"], "prior_usd": r["prior_usd"]} for r in starts])
+    pins = {k: v for k, v in starts[0]["pins"].items() if k != "host"}  # the host name is private
+    dump("config.json", {"pins": pins, "deposit": starts[0]["deposit"], "amended_deposit": amended,
+                         "gate": starts[0]["gate"], "price_usd_per_token": common.PRICE,
+                         "unconfirmed_bound": {"input": "request bytes", "llm_output_tokens": journal.MAX_OUTPUT_TOKENS},
+                         "scoring_code_sha256": used})
+    for name in run_full.FROZEN + ("PROTOCOL.md",):  # the sources used, scorer and analyser included
+        (out / "code" / name).parent.mkdir(parents=True, exist_ok=True)
+        (out / "code" / name).write_bytes((HERE / name).read_bytes())
     log = work / "driver.log"  # written by the driver alone: ids, counts and error types
     (out / "driver.log").write_text(log.read_text() if log.exists() else "")
     # stores are not deposited (they hold text): their manifest is, to check the two copies kept
@@ -128,8 +160,8 @@ def score(work: Path, manifest: dict, out: Path) -> dict:
     (out / "stores.sha256").write_text("".join(
         f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(work)}\n" for p in stores))
     (out / "SHA256SUMS").write_text("".join(
-        f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}\n" for p in sorted(out.iterdir())
-        if p.name != "SHA256SUMS"))
+        f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(out)}\n" for p in sorted(out.rglob("*"))
+        if p.is_file() and p.name != "SHA256SUMS"))
     return {"units": len(units), "store_files": len(stores)}
 
 
@@ -138,8 +170,10 @@ def main():
     ap.add_argument("--work", required=True, type=Path)
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--manifest", type=Path, default=HERE / "manifest.json")
+    ap.add_argument("--amended-deposit", type=Path)
     a = ap.parse_args()
-    print(json.dumps(score(a.work.resolve(), json.loads(a.manifest.read_text()), a.out)))
+    amended = json.loads(a.amended_deposit.read_text()) if a.amended_deposit else None
+    print(json.dumps(score(a.work.resolve(), a.manifest, a.out, amended)))
 
 
 if __name__ == "__main__":

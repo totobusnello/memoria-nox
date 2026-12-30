@@ -27,10 +27,10 @@ tokens = plan.get("tokens", 1000)
 spent = 0.0
 
 
-def pay(what):
+def pay(what, tokens=tokens):
     global spent
     cid = f"{os.getpid()}-{what}-{time.time_ns()}"
-    journal.append(a.calls, {"cid": cid, "phase": "start", "kind": "llm"})
+    journal.append(a.calls, {"cid": cid, "phase": "start", "kind": "llm", "bytes": 4000})
     hang = plan.get("hang")
     if hang and [unit, what] == [hang["unit"], hang["turn"]] and not Path(hang["marker"]).exists():
         Path(hang["marker"]).write_text(str(os.getpid()))
@@ -69,7 +69,8 @@ if a.step == "ingest":
     out = {"arm": a.arm, "turns": len(items), "per_turn": per_turn, "config": {"arm": a.arm}, "leak": items,
            "store": {"records": stored, "turns_with_record": stored, "chunks_without_vector": 0}}
 else:
-    pay("search")
+    big = plan.get("big_search", {})
+    pay("search", big.get("tokens", tokens) if big.get("unit") == unit else tokens)
     queries = json.loads(Path(a.queries).read_text())
     results = [{"id": f"m{hid}-{i}", "turns": [i], "score": 1.0, "text": queries[0]["query"]} for i in (1, 0, 2)]
     out = {"arm": a.arm, "config": {}, "queries": [{
@@ -77,3 +78,5 @@ else:
         "error": "Timeout" if fault == "search_error" else None,
         "results": [] if fault in ("search_error", "no_results") else results}]}
 journal.write_atomic(a.out, json.dumps(out))
+if fault == "output_then_fail":
+    sys.exit(1)

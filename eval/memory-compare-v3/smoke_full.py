@@ -137,8 +137,11 @@ def setup(root: Path) -> None:
     rows = [{"id": i, "tid": i, "category": "simple", "gold": [i], "turns": TURNS} for i in range(3)]
     (code / "manifest.json").write_text(json.dumps(
         {"source_sha256": hashlib.sha256(raw).hexdigest(), "retained": rows, "sample_ids": [0, 1, 2]}))
+    sys.path.insert(0, str(code))
+    import run_full  # the copy: its hashes are those of the synthetic manifest
     (root / "DEPOSIT.json").write_text(json.dumps(
-        {"doi": "SMOKE", "protocol_sha256": hashlib.sha256((code / "PROTOCOL.md").read_bytes()).hexdigest()}))
+        {"doi": "SMOKE", "date": "2026-12-30", "protocol_sha256": run_full.sha_file(code / "PROTOCOL.md"),
+         "code_sha256": run_full.hashes(run_full.FROZEN)}))
     (code / "py_shim.py").write_text(PY_SHIM.replace("@CONTROL@", repr(str(control))))
     (code / "node_shim.mjs").write_text(NODE_SHIM.replace("@CONTROL@", json.dumps(str(control))))
     (code / "smoke_driver.py").write_text(DRIVER.replace("@NODE_SHIM@", repr(str(code / "node_shim.mjs")))
@@ -178,12 +181,9 @@ def main():
     assert proc.returncode == 0, f"driver rc={proc.returncode}, see {root}/console.log"
     (control / "hang").unlink(missing_ok=True)
 
-    sys.path.insert(0, str(root / "code"))
     import analyse, journal, score  # noqa: E401
-    manifest = json.loads((root / "code" / "manifest.json").read_text())
-    score.score(root / "work", manifest, root / "deposit")
-    analyse.HERE = root / "code"
-    questions = [json.loads(x) for x in (root / "deposit" / "per_question.jsonl").read_text().splitlines()]
+    score.score(root / "work", root / "code" / "manifest.json", root / "deposit")
+    questions, manifest, _ = analyse.load(root / "deposit" / "per_question.jsonl", root / "code" / "manifest.json")
     result = analyse.analyse(questions, manifest)
     units = [json.loads(x) for x in (root / "deposit" / "units.jsonl").read_text().splitlines()]
     problems = []
@@ -198,7 +198,7 @@ def main():
     needles = [b"smoke-gemini-key", b"smoke-openai-key"]
     leaked = [str(p) for p in root.joinpath("work").rglob("*") if p.is_file()
               and any(n in p.read_bytes() for n in needles)]
-    deposit = b"".join(p.read_bytes() for p in (root / "deposit").iterdir())
+    deposit = b"".join(p.read_bytes() for p in (root / "deposit").rglob("*") if p.is_file())
     calls = [json.loads(x) for x in (root / "deposit" / "calls.jsonl").read_text().splitlines()]
     summary = {"kills": kills, "units": len(units), "flags": flags, "store_problems": problems,
                "key_files": leaked, "text_in_deposit": b"Lisbon" in deposit,
