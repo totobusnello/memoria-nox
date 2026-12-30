@@ -8,7 +8,8 @@ from build_manifest import SHORT, SHORT_SHA, traverse
 HERE = Path(__file__).resolve().parent
 TOP_K = 10
 RETRIES = 2
-ARMS = ("N", "M0", "MN")
+ARMS = ("N", "M0", "MN")  # the piloted arms
+FULL_ARMS = ARMS + ("B",)  # plus plain BM25, descriptive, full run only
 # Development histories of the pilot: excluded from the test as "opened" (manifest.json); two of the shortest,
 # three of the longest, five categories.
 PILOT_IDS = (350, 259, 107, 516, 404)

@@ -1,7 +1,8 @@
 # Protocol v3: retrieval of supporting turns, nox-mem package vs Mem0, on MemBench
 
 Status: **DRAFT v1 (2026-12-29), revised after two adversarial reviews of v0 (Codex, Kimi). Not frozen, not deposited.
-Only the pilot on development histories has run (`PILOT.md`); no retained history has been ingested or scored.** It
+Only the pilot on development histories has run (`PILOT.md`); no retained history has been ingested or scored.
+Amended on 2026-12-30, before any scored call: descriptive arm B, plain BM25 (§10).** It
 becomes binding when it is deposited with an external timestamp (Zenodo DOI) before the first scored call. Gates:
 `docs/LICOES-IPM-2026-12-27.md` (G1 below).
 
@@ -17,6 +18,8 @@ released nox-mem package equivalent to Mem0 without LLM extraction, same embedde
 
 **Exploratory.** What does Mem0 as documented (its own extraction, with the model of §3, and its default embedder) retrieve on a sample of the same
 histories?
+
+**Descriptive.** What does plain BM25 retrieve on the same retained histories? No test is attached to it.
 
 Nothing here is about answer quality, other datasets, other ingestion units, Portuguese, production corpora, long
 histories, the effect of extraction, or either product in general.
@@ -45,7 +48,8 @@ histories, the effect of extraction, or either product in general.
   US$ 120; the pilot gives 200 (28,315 turns). Inside a category they are ordered by `sha256("v3|" + category + "|" + tid + "|" + question)` and the
   first ones taken. The list is in the manifest.
 - **Exploration already done (not evidence).** Plain BM25 on opened histories: recall@10 0.60 on this file. The choice
-  of dataset, file and categories was made after seeing these numbers on development items only.
+  of dataset, file and categories was made after seeing these numbers on development items only. They were seen
+  before arm B was added and do not come from its implementation.
 - **Unit.** One document per turn (the user message and the agent reply together), identical for both systems. Gold =
   the turns in `target_step_id`. A gate checks that every gold index exists before any search.
 - **Clusters.** `tid` identifies the user: histories with the same `tid` share people and places (proper-name overlap
@@ -65,6 +69,7 @@ gold indices.
 | N | nox-mem 3.11.6 | npm package defaults; one file per turn; one store per history | all retained |
 | M0 | Mem0, no extraction, same embedder | `infer=False`; embedder of N; BM25 leg proven active by smoke | all retained |
 | MN | Mem0 as documented | documented OSS ingestion path with `gpt-5.4-mini-2026-03-17` as extraction model and the default embedder; one `add` per turn | 200 sample |
+| B | BM25 (descriptive) | `rank-bm25` 0.2.2, `BM25Okapi` at its defaults (k1 1.5, b 0.75, epsilon 0.25); no model, no API call | all retained |
 
 The Mem0 version, embedders, extraction model, vector store, `top_k`, threshold, message roles and dependencies are
 pinned before the pilot and written into every output; a later change requires a new pilot. The pilot proves, for each
@@ -72,6 +77,12 @@ Mem0 arm, that ingestion stores memories and that the legs that arm can have are
 because Mem0 2.2.1 with `infer=False` links no entity, so its entity leg is empty by construction; dense, lexical and
 entity for MN. "Same embedder" means same model and dimension: nox-mem sends a `task_type` (document at ingestion,
 query at search) and Mem0 sends none. The harness core is not an arm: every statement is about the released package.
+
+**Arm B.** The same document per turn, one index per history, 10 results. The library has no tokenizer, so the text is
+lower-cased and split into runs of word characters (`\w+`): no stemming, no stopword list. A result is a turn that
+shares at least one token with the question (the list is not filled up to 10 with turns that share none); ties go to
+the earlier turn. Nothing is tuned, before or after results. B runs in the same rotation as the other arms. It was not
+in the pilot; it was checked on synthetic turns only.
 
 **Extraction model of MN.** The default of Mem0 2.2.1, `gpt-5-mini`, was shut down by OpenAI on 2026-12-11
 (deprecations page, notice of 2026-06-11; on 2026-12-29 the API answered 404). The listed replacement is
@@ -83,19 +94,39 @@ MN is run **once**. Extraction is stochastic and three realisations do not fit t
 single realisation is stated in the abstract. MN differs from M0 in both extraction and embedder, so no difference
 between them is attributed to either.
 
+**Resume (limitation).** After a crash, finished turns are not repeated and the turn in flight is redone, after the
+memories it left in the store are deleted. A resume after a crash uses up one attempt (§4). In MN, Mem0's recent-message context may by then hold that turn's own
+messages, so its extraction can differ from an uninterrupted one.
+
 **MN attribution.** A memory counts for the turns whose `add` call created or updated it. This is by construction and
-does not show that the fact is stated in that turn.
+does not show that the fact is stated in that turn. The `ADD` and `UPDATE` events are the only source: there is no
+fallback to what the search result says about itself. A returned memory with neither event counts for no turn, keeps its
+position in the ranking and is counted per question (`results_without_provenance`) and reported. Attribution by events
+applies to MN only: a result of N, M0 or B counts for the turn the store itself gives it.
 
 ## 4. Outcomes
 
 - **Primary:** nDCG@10 against the turns marked in `target_step_id` ("retrieval of marked turns"), per question.
   Binary gain; ideal DCG over `min(|gold|, 10)`. Each system is asked for 10 results. A result carrying several turn ids
   is expanded in ascending turn order at its rank; repeated turns count at their first position; the list is then cut at
-  10 and not refilled.
-- **Secondary (descriptive):** recall@10; nDCG@10 by category; MN.
+  10 and not refilled. An MN memory without provenance (§3) occupies one position of that list with no turn: it gains
+  nothing and the results below it do not move up.
+- **Secondary (descriptive):** recall@10; nDCG@10 by category; MN; B.
 - A search that fails or returns nothing after two retries scores 0 and is counted; so does a history whose ingestion is
   incomplete. A sensitivity table repeats the analysis without technical failures; it never replaces the primary one. A
   question with no gold index is removed by the gate of §8 and counted. Write failures are counted from the store.
+- **Technical failure**, for the sensitivity table: ingestion incomplete, empty store, adapter that fails after its two
+  retries, search that fails, and search that returns nothing after its retries. The last one includes a question that
+  shares no token with any turn in arm B.
+- **Attempts.** Ingestion and search of a unit have three attempts each, counted when the adapter is started. A crash, a
+  reboot or a stop by signal during a step therefore uses one up. After three, the step is not run again: the unit has
+  an adapter failure and scores 0. An output counts only if its adapter ended with exit code 0 and it decodes into the
+  expected fields; otherwise the attempt failed and the output is set aside and never scored.
+- A unit whose ingestion is incomplete or left an empty store already scores 0 and is not searched.
+- **recall@10** is the number of marked turns in the top 10 divided by all distinct marked turns (not capped at 10).
+- **Stop rule.** The job stops for the owner after 3 units (one history, one arm) in a row fail in a way other than
+  "returns nothing", so that a provider outage does not zero the rest of the run. It does not change scoring: units
+  already recorded stay scored 0, and the run can be resumed, which restarts the count.
 
 ## 5. Analysis, fixed here
 
@@ -113,6 +144,11 @@ does not show that the fact is stated in that turn.
 - **Power.** Paired-difference SD 0.35 and intra-cluster correlation 0.02, taken from the RC5 outputs on other datasets
   (10.5281/zenodo.25685603), 652 histories, normal approximation: 90% if the true difference is zero and 62% if it is
   0.02 (at a correlation of 0.05: 78% and 52%). **An inconclusive result is a likely outcome and is reported as such.**
+- **B** is descriptive. N − B and M0 − B are reported on all retained histories, each with its 95% interval (same
+  bootstrap). There is no test and no claim of equivalence or superiority from either.
+- **Only a complete run is tested.** The analyser reports nothing unless the last job that started ended with exit code
+  0. A run that was killed, stopped or reached the cap, at the last unit included, is aborted: it is scored and listed
+  (§9) with its exit code, and no test is computed from it.
 - The analyser and scorer, with synthetic fixtures for the cases in §4, are on `main` before deposit, and their hashes
   are recorded with it.
 - Everything not listed in this section is exploratory and labelled so.
@@ -125,8 +161,22 @@ different thing (sufficiency of text) from the primary outcome.
 ## 7. Cost and latency
 
 Measured by meter, not by rule of thumb; every LLM and embedding call of each system counted. Same host, arms run
-sequentially in rotating order, network time recorded apart. Descriptive only. Cap: US$ 130, retries included; the run
-stops for the owner if the pilot projects more or the spend reaches the cap.
+sequentially in rotating order, network time recorded apart. Descriptive only. Cap: US$ 130, retries included. The run
+does not start when the pilot's projected total (`pilot/pilot.json`) plus `--prior-usd` is above the cap, and stops for
+the owner when the spend reaches it.
+
+**Rotating order.** The arm list (N, M0, MN, B, without MN outside the sample) is rotated cyclically by the rank of the
+history among those with the same set of arms, so each arm of a set goes first about equally often.
+
+**What the cap counts.** The metered spend of the full run's work directory, plus a request left unanswered by a crash
+at a bound: one input token per byte of the request and, for the LLM, the model's maximum output (128,000 tokens; the
+request sets no limit), at list price. A request identifier that appears twice keeps both requests. Spend outside it, the pilot included (about US$ 1.6), counts only if passed with
+`--prior-usd`.
+
+**Fixed at the first start.** The cap (above 0, at most US$ 130) and `--prior-usd` (0 or more) cannot be changed by a
+resume. Ingestion and search both receive what is left of the cap, and the spend is checked before every step and after
+every unit, the last one included, so it passes the cap by at most the operation in flight. A run that reached the cap
+never ends as complete (exit code 3) and is not resumed.
 
 Projection from the pilot (741 turns, list prices of 2026-12-29: US$ 0.75 input, US$ 0.075 cached input, US$ 4.50
 output per million tokens):
@@ -136,6 +186,7 @@ output per million tokens):
 | N | 92,273 | 1.33 | 10.2 h |
 | M0 | 92,273 | 1.33 | 10.2 h |
 | MN (N = 200) | 28,315 | 60.06 | 17.0 h |
+| B | 92,273 | 0 | not measured in the pilot; local computation |
 | **Total** | | **62.72** | **37.4 h** |
 
 No turn was retried and no provider call failed in the pilot, so the projection carries no retry surcharge; the
@@ -149,15 +200,26 @@ any caching MN would be about US$ 190; the total passes US$ 120 below roughly 44
    active, effective configuration read back. Pilot scores are exploratory and recorded as such.
 3. Step-index gate over all retained histories (structure only, no search).
 4. All run, scoring and analysis code committed and on `main`.
-5. This file deposited. DOI, date and sha256 go in a separate `DEPOSIT.json`; any later change is a new external version,
-   labelled as before or after results.
+5. This file deposited. `DEPOSIT.json`, a separate file, holds the DOI, the date, the sha256 of this file and the sha256
+   of the manifest, the requirements, the pilot record and every file of run, scoring, analysis and scoring fixtures.
+   The driver refuses to start without it or with different files; the owner checks that the DOI resolves and that its
+   timestamp precedes the run. Any later change is a new external version: a `DEPOSIT.json` with its own DOI and date,
+   `supersedes` (the DOI it replaces), `label` (`before results` or `after results`) and the hashes of every file. No
+   option skips this. A resume accepts a changed driver only with such a version (protocol, manifest, cap, adapters and
+   scoring code cannot change in a work directory); a scorer or analyser changed after the run started is accepted only
+   with one. Every version used is recorded in the output.
+6. The effective configuration of each Mem0 arm is read back on an empty store before the first ingestion, and that of
+   every step after it (N included), and compared with the pilot's; a difference stops the run, and so does a missing or
+   an extra field. Three values depend on the data: `entity_records` (any value), `embedding_dims` (empty only when
+   nothing was embedded) and N's `switches` (absent only when the search failed). B has no pilot record.
 
 ## 9. What is deposited after the run
 
 Per question and arm: the ranked turn ids, gold ids and score; MN memory-to-turn provenance; failure flags; effective
-configuration; sanitised logs; hash manifests; scorer and analyser. Enough to recompute every table. **No dataset text**,
+configuration; sanitised logs; hash manifests; the sources of the run, scorer and analyser. An error is deposited as its
+type name only, never its message. Scorer and analyser refuse a manifest other than the one the run started with. Enough to recompute every table. **No dataset text**,
 so stores are not deposited: they are kept in two copies with a sha256 manifest. This is a stated departure from the lab
-rule of depositing stores. Aborted runs are listed.
+rule of depositing stores. Aborted runs are listed with their exit code.
 
 The author develops nox-mem, builds the adapters and runs the analysis; no independent party re-runs it. This is stated
 as a limitation. The package is installed in a clean environment with the tarball integrity and lockfile recorded, and
@@ -166,6 +228,10 @@ adapters are not changed after the first scored call.
 ## 10. Decisions
 
 - Owner, 2026-12-28: about US$ 100; MemBench only; no second dataset.
+- Owner, 2026-12-30, before any scored call: add plain BM25 as descriptive arm B. Motivation: QMemBench (Shen et al.,
+  arXiv:2612.33267), where a plain RAG baseline is competitive with dedicated memory systems (highest slot F1; Mem0
+  higher on parameter F1 and weighted slot score). That is another task (e-commerce preference memory) and its
+  baseline is not this BM25. The fourth arm ruled out on 2026-12-28 was a different one, Mem0 with its own embedder.
 - Owner, 2026-12-29, after the Codex and Kimi reviews: one confirmatory test (M0 against N); the extraction arm becomes
   Mem0 as documented, exploratory.
 - Owner, 2026-12-29: margin of 0.05 nDCG@10 approved with the criterion of §5.

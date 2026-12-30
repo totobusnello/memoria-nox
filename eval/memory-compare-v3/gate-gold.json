@@ -1,0 +1,11 @@
+{
+ "empty_gold": [],
+ "gold_out_of_range": [],
+ "histories": 652,
+ "manifest_mismatch": [],
+ "manifest_sha256": "86e7eddf4676b3a9e7c28feecc9e8835ce8b23018770e1e3ad4b08841193cc78",
+ "more_than_10_gold": [],
+ "passed": true,
+ "repeated_gold": [],
+ "source_sha256": "230db3d72db4dd75f8dd9d0ff81fdb31171ede0721db6ee4b18a171560beee34"
+}

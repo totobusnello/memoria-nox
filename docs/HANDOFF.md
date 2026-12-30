@@ -13,7 +13,8 @@
 
 **Desenho fechado pelo Toto:** MemBench (versão curta 0-10k, 1a pessoa, 7 categorias factuais), pacote nox-mem 3.11.6 × Mem0.
 Mem0 sem extração em todos os ~649 históricos (equivalência, margem 0,05); Mem0 com extração em 200 sorteados (só diferença);
-painel de LLMs só se o com-extração sair pior. ~US$ 100, teto US$ 130. Sem quarto braço, sem segundo dataset, sem email aos
+painel de LLMs só se o com-extração sair pior. ~US$ 100, teto US$ 130. Sem quarto braço (o
+Mem0 com embedder próprio; em 30/12 o Toto acrescentou o braço B, BM25 puro, só descritivo), sem segundo dataset, sem email aos
 autores. Rascunho: `eval/memory-compare-v3/PROTOCOL.md` (+ `dev-inspected.json`, itens fora do teste). Os dois commitados em 29/12.
 
 **Próximos passos:** (1) Toto decide se Codex e Kimi contestam o rascunho; (2) piloto em 5 históricos de dev (~US$ 2);
