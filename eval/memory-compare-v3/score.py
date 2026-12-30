@@ -89,6 +89,8 @@ def unit_row(meta: dict, unit: dict, ingest, search, calls: dict, cpt: float) ->
             "turns_without_record": meta["turns"] - ingest["store"]["turns_with_record"] if ingest else meta["turns"],
             "turns_retried": sum(t.get("attempts", 1) > 1 for t in per_turn),
             "ingest_wall_s": round(sum(t.get("ms", 0) for t in per_turn) / 1000, 3),
+            # as timed by the adapter around the whole search call; None: no search, or the adapter does not time it
+            "search_ms": search["queries"][0].get("ms") if search else None, "chars_per_token": cpt,
             "provider_s": {k: round(sum(c.get("ms", 0) for c in v) / 1000, 3) for k, v in calls.items()},
             "calls": len(everything),
             "failed_calls": sum(not 200 <= (c.get("status") or 0) < 300 for c in everything),
@@ -137,19 +139,34 @@ def score(work: Path, manifest_path: Path, out: Path, amended: dict = None) -> d
     cpt = {r["id"]: r["chars_per_token"] for r in ledger if r["event"] == "history"}
     units = {(r["id"], r["arm"]): r for r in ledger if r["event"] == "unit_done"}
     out.mkdir(parents=True)
+
+    def call_rows(hid, arm, calls, done):
+        return [{"id": hid, "arm": arm, "step": s, "unit_done": done,
+                 **{k: type_only(c[k]) if k == "error" else c[k] for k in CALL_KEYS if k in c}}
+                for s, v in calls.items() for c in v]
+
+    def unit_calls(d):
+        return {s: journal.calls(d / f"calls-{s}.jsonl") for s in ("ingest", "search")}
+
     questions, rows, all_calls, memories = [], [], [], {}
     for (hid, arm), unit in sorted(units.items()):
         d = work / f"h{hid}" / arm
         load = lambda p: json.loads(p.read_text()) if journal.confirmed(p) else None
         ingest, search = load(d / "ingest.json"), load(d / "search.json")
-        calls = {s: journal.calls(d / f"calls-{s}.jsonl") for s in ("ingest", "search")}
+        calls = unit_calls(d)
         questions.append(question_row(meta[hid], arm, unit["flags"], ingest, search))
         rows.append(unit_row(meta[hid], unit, ingest, search, calls, cpt[hid]))
-        all_calls += [{"id": hid, "arm": arm, "step": s,
-                       **{k: type_only(c[k]) if k == "error" else c[k] for k in CALL_KEYS if k in c}}
-                      for s, v in calls.items() for c in v]
+        all_calls += call_rows(hid, arm, calls, True)
         if arm == "MN" and ingest:
             memories[str(hid)] = provenance(ingest)
+
+    # calls of units that never reached unit_done (the run stopped inside them) are spend as well
+    unfinished = {arm: 0.0 for arm in common.FULL_ARMS}
+    for d in sorted(work.glob("h*/*")):
+        if d.parent.name[1:].isdigit() and d.name in unfinished and (int(d.parent.name[1:]), d.name) not in units:
+            hid, calls = int(d.parent.name[1:]), unit_calls(d)
+            all_calls += call_rows(hid, d.name, calls, False)
+            unfinished[d.name] += sum(journal.cost(c, cpt[hid]) for v in calls.values() for c in v)
 
     def jsonl(name, items):
         (out / name).write_text("".join(json.dumps(i, sort_keys=True) + "\n" for i in items))
@@ -166,7 +183,9 @@ def score(work: Path, manifest_path: Path, out: Path, amended: dict = None) -> d
     for arm, c in costs.items():
         for step in ("ingest", "search"):
             c[f"provider_s_{step}"] = round(sum(r["provider_s"][step] for r in rows if r["arm"] == arm), 2)
+        c["usd_unfinished_units"] = round(unfinished[arm], 4)
     dump("costs.json", costs)
+    dump("chars-per-token.json", {str(h): v for h, v in cpt.items()})
     dump("runs.json", [r for r in ledger if r["event"] in ("job_end", "attempt_started", "attempt_failed")]
          + [{"event": r["event"], "at": r["at"], "cap": r["cap"], "prior_usd": r["prior_usd"]} for r in starts])
     pins = {k: v for k, v in starts[0]["pins"].items() if k != "host"}  # the host name is private

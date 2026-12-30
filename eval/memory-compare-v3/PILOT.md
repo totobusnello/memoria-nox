@@ -71,6 +71,12 @@ Sequential ingestion is under 72 h, so no parallel run is proposed.
 **Cache risk.** Without prompt caching MN would cost about US$ 190; the total passes US$ 120 below roughly 44% cached.
 The full-run driver has to meter the spend and stop at the cap.
 
+## Update of 2026-12-30 (after this pilot)
+
+The sections above are the record of 2026-12-29 and keep its numbers. On 2026-12-30 three retained histories whose
+question text equals that of an opened item were excluded (PROTOCOL.md §2): 649 retained, 91,772 turns, MN sample of
+200 with 28,271 turns. The same per-turn costs give US$ 62.61 and 37.3 h (PROTOCOL.md §7). `pilot.json` is unchanged.
+
 ## Deviations and open points
 
 - Keys: the two keys in the host's env file were rejected (Gemini 400, OpenAI 401). The runs used valid keys passed
@@ -83,6 +89,11 @@ The full-run driver has to meter the spend and stop at the cap.
   hashes of the code that ran.
 
 ## Reproduce
+
+The five hashes in `pilot.json` (`code_sha256`) are those of the files at commit `cecb32bc` of the repository; the
+adapters changed afterwards. In the Zenodo record `pilot.json` and `package-lock.json` are flat files: put both in a
+directory `pilot/` next to the code (`pilot/pilot.json`, `pilot/package-lock.json`). The lockfile is that of the clean
+npm install of the pilot (sha256 `962ec69d…0bad8e`).
 
 ```
 python3 run_pilot.py --data DATA --pkg PKG/node_modules/nox-mem --work NEW_DIR --out pilot.json --budget 1.9

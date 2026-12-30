@@ -8,6 +8,7 @@ A result is a turn that shares at least one token with the query; ties go to the
 import argparse
 import json
 import re
+import time
 from importlib import metadata
 from pathlib import Path
 
@@ -56,8 +57,10 @@ def main():
         docs = json.loads((a.store / "docs.json").read_text())
         queries = []
         for q in json.loads(a.queries.read_text()):
+            start = time.time()  # the index is built at each search: its time is included
             results = [{"turns": [i], "score": s, "legs": {"lexical": s}} for i, s in rank(docs, q["query"])[0]]
-            queries.append({"qkey": q["qkey"], "attempts": 1, "error": None, "results": results})
+            queries.append({"qkey": q["qkey"], "attempts": 1, "error": None, "results": results,
+                            "ms": round((time.time() - start) * 1000, 1)})
         out = {"arm": "B", "queries": queries, "config": config()}
     journal.write_atomic(a.out, json.dumps(out))
 

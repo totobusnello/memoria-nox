@@ -19,7 +19,7 @@ LEGS = {"N": ("dense", "lexical"), "M0": ("dense", "lexical"), "MN": ("dense", "
 # List prices, USD per token (LLM: gpt-5.4-mini, standard tier, checked 2026-12-29; embeddings: 2026-11-29).
 PRICE = {"llm_in": 0.75e-6, "llm_cached": 0.075e-6, "llm_out": 4.50e-6,
          "text-embedding-3-small": 0.02e-6, "gemini-embedding-001": 0.15e-6}
-PLANNED_TURNS = {"N": 92273, "M0": 92273, "MN": 28315}  # recomputed from the manifest by run_pilot
+PLANNED_TURNS = {"N": 91772, "M0": 91772, "MN": 28271}  # recomputed from the manifest by run_pilot
 USER_ID = "v3"
 
 
