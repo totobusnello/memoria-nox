@@ -1,8 +1,9 @@
 # Protocol v3: retrieval of supporting turns, nox-mem package vs Mem0, on MemBench
 
-Status: **DRAFT v1 (2026-12-29), revised after two adversarial reviews of v0 (Codex, Kimi). Not frozen, not deposited,
-nothing run.** It becomes binding when it is deposited with an external timestamp (Zenodo DOI) before the first scored
-call. Gates: `docs/LICOES-IPM-2026-12-27.md` (G1 below).
+Status: **DRAFT v1 (2026-12-29), revised after two adversarial reviews of v0 (Codex, Kimi). Not frozen, not deposited.
+Only the pilot on development histories has run (`PILOT.md`); no retained history has been ingested or scored.** It
+becomes binding when it is deposited with an external timestamp (Zenodo DOI) before the first scored call. Gates:
+`docs/LICOES-IPM-2026-12-27.md` (G1 below).
 
 ## 0. Who is testing what
 
@@ -14,7 +15,7 @@ designed against its Major issues 1, 2, 4 and 6.
 **Confirmatory.** On the retained factual histories of one MemBench file, ingested as one document per turn, is the
 released nox-mem package equivalent to Mem0 without LLM extraction, same embedder, in retrieving the marked turns?
 
-**Exploratory.** What does Mem0 as documented (its own extraction and embedder) retrieve on a sample of the same
+**Exploratory.** What does Mem0 as documented (its own extraction, with the model of §3, and its default embedder) retrieve on a sample of the same
 histories?
 
 Nothing here is about answer quality, other datasets, other ingestion units, Portuguese, production corpora, long
@@ -40,7 +41,8 @@ histories, the effect of extraction, or either product in general.
   categories; 48 of those were opened. The 15 opened high-level items match nothing in this file, as expected. No claim
   extends beyond the 652.
 - **Exploratory sample.** 200 retained histories, allocated to the seven categories by largest remainder over their
-  retained counts. Inside a category they are ordered by `sha256("v3|" + category + "|" + tid + "|" + question)` and the
+  retained counts. The size is the largest multiple of 10, up to 200, whose projected total spend (§7) stays within
+  US$ 120; the pilot gives 200 (28,315 turns). Inside a category they are ordered by `sha256("v3|" + category + "|" + tid + "|" + question)` and the
   first ones taken. The list is in the manifest.
 - **Exploration already done (not evidence).** Plain BM25 on opened histories: recall@10 0.60 on this file. The choice
   of dataset, file and categories was made after seeing these numbers on development items only.
@@ -62,12 +64,20 @@ gold indices.
 |---|---|---|---|
 | N | nox-mem 3.11.6 | npm package defaults; one file per turn; one store per history | all retained |
 | M0 | Mem0, no extraction, same embedder | `infer=False`; embedder of N; BM25 leg proven active by smoke | all retained |
-| MN | Mem0 as documented | documented OSS ingestion path with its default extraction model and default embedder; one `add` per turn | 200 sample |
+| MN | Mem0 as documented | documented OSS ingestion path with `gpt-5.4-mini-2026-03-17` as extraction model and the default embedder; one `add` per turn | 200 sample |
 
 The Mem0 version, embedders, extraction model, vector store, `top_k`, threshold, message roles and dependencies are
 pinned before the pilot and written into every output; a later change requires a new pilot. The pilot proves, for each
-Mem0 arm, that ingestion stores memories and that the dense, lexical and entity legs of that version are active. The
-harness core is not an arm: every statement is about the released package.
+Mem0 arm, that ingestion stores memories and that the legs that arm can have are active: dense and lexical for M0,
+because Mem0 2.2.1 with `infer=False` links no entity, so its entity leg is empty by construction; dense, lexical and
+entity for MN. "Same embedder" means same model and dimension: nox-mem sends a `task_type` (document at ingestion,
+query at search) and Mem0 sends none. The harness core is not an arm: every statement is about the released package.
+
+**Extraction model of MN.** The default of Mem0 2.2.1, `gpt-5-mini`, was shut down by OpenAI on 2026-12-11
+(deprecations page, notice of 2026-06-11; on 2026-12-29 the API answered 404). The listed replacement is
+`gpt-6.1-terra`; the owner chose `gpt-5.4-mini` instead. Reason: it is in the same small-model class as the retired default. MN is therefore Mem0 as documented **except for the extraction
+model**, and every report of MN says so. The only LLM option set is `is_reasoning_model=True`, which makes Mem0 send
+messages and response format only (reasoning effort stays at the model default, `none`).
 
 MN is run **once**. Extraction is stochastic and three realisations do not fit the budget, so MN is exploratory and the
 single realisation is stated in the abstract. MN differs from M0 in both extraction and embedder, so no difference
@@ -115,9 +125,22 @@ different thing (sufficiency of text) from the primary outcome.
 ## 7. Cost and latency
 
 Measured by meter, not by rule of thumb; every LLM and embedding call of each system counted. Same host, arms run
-sequentially in rotating order, network time recorded apart. Descriptive only. Projection from RC5 (about US$ 0.0036 per
-extracted turn, measured in another configuration): about US$ 90 for MN, about US$ 100 in all. Cap: US$ 130, retries
-included; the run stops for the owner if the pilot projects more or the spend reaches the cap.
+sequentially in rotating order, network time recorded apart. Descriptive only. Cap: US$ 130, retries included; the run
+stops for the owner if the pilot projects more or the spend reaches the cap.
+
+Projection from the pilot (741 turns, list prices of 2026-12-29: US$ 0.75 input, US$ 0.075 cached input, US$ 4.50
+output per million tokens):
+
+| Arm | Turns | US$ | Ingestion, sequential |
+|---|---|---|---|
+| N | 92,273 | 1.33 | 10.2 h |
+| M0 | 92,273 | 1.33 | 10.2 h |
+| MN (N = 200) | 28,315 | 60.06 | 17.0 h |
+| **Total** | | **62.72** | **37.4 h** |
+
+No turn was retried and no provider call failed in the pilot, so the projection carries no retry surcharge; the
+US$ 57 between it and US$ 120 absorbs retries. It assumes prompt caching as measured (79% of MN input tokens). Without
+any caching MN would be about US$ 190; the total passes US$ 120 below roughly 44% cached. The cap rule above applies.
 
 ## 8. Pilot and gates before the first scored call
 
@@ -146,6 +169,8 @@ adapters are not changed after the first scored call.
 - Owner, 2026-12-29, after the Codex and Kimi reviews: one confirmatory test (M0 against N); the extraction arm becomes
   Mem0 as documented, exploratory.
 - Owner, 2026-12-29: margin of 0.05 nDCG@10 approved with the criterion of §5.
+- Owner, 2026-12-29: measure `gpt-5.4-mini` for MN on the five development histories (under US$ 2) and set the MN
+  sample from the measured cost. Result: N = 200, the sample already in `manifest.json` (§2, §7).
 
 ## G1 checklist
 
@@ -153,13 +178,13 @@ adapters are not changed after the first scored call.
 |---|---|
 | Protocol deposited with external timestamp and hash | pending (§8.5) |
 | Dev and test separated; test queries unseen by whoever diagnoses | done: rule in §2, `manifest.json` (48 excluded as opened) |
-| System-under-test manifest resolved at run time | planned (§3) |
-| Smoke per baseline with every leg active | pilot (§8.2) |
+| System-under-test manifest resolved at run time | done in the pilot (§3, `pilot/pilot.json`); MN model `gpt-5.4-mini-2026-03-17` |
+| Smoke per baseline with every leg active | done: pilot, 3 arms x 5 development histories |
 | All code that runs already on `main` | pending (§8.4) |
 | Primary outcome per dataset, margin, power, multiplicity | §4, §5 (one test) |
 | Blind panel for label-based measures | not used: the outcome is defined as retrieval of marked turns |
 | Ablation arms prove their switch changes output | not applicable: no ablation |
-| Cost meter, one host, rotating order, network apart | §7 |
-| Credit and quota checked; failures counted from the store | §4, pilot |
+| Cost meter, one host, rotating order, network apart | done in the pilot; projection US$ 62.72, MN sample 200 (§7) |
+| Credit and quota checked; failures counted from the store | pilot: 0 failed calls, stores counted; account credit and quota for the full run not checked |
 | Evidence destination: deposit and two copies | §9 |
 | Comparators on the same questions; exclusions by reason | §2, §4 |
