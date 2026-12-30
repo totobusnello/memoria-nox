@@ -1,0 +1,32 @@
+<p>Protocol of a retrieval study on MemBench (Tan et al., Findings of ACL 2025; first-person factual histories of one file),
+deposited before its first scored call. It compares the released npm package nox-mem 3.11.6 with Mem0 2.2.1. The outcome is
+nDCG@10 against the turns the dataset marks as supporting the question.</p>
+<p><strong>Conflict of interest and choice of unit.</strong> The author develops nox-mem, one of the compared systems, builds the
+adapters and runs the analysis. No independent party re-runs it. The confirmatory comparison ingests one document per turn,
+which is also the unit in which nox-mem did best in an earlier study by the author on another dataset (BEAM); that choice may
+favour nox-mem.</p>
+<p><strong>Confirmatory.</strong> One test: equivalence of Mem0 without LLM extraction and nox-mem on the 649 retained histories
+(same embedding model and dimension, different task settings), margin 0.05 nDCG@10, paired cluster bootstrap over users. The
+conclusion is limited to the mean difference in nDCG@10 of the marked turns, with failures counted as zero. The power figures in
+the protocol are a normal approximation with parameters from other datasets, and the result may be inconclusive.</p>
+<p><strong>Not confirmatory.</strong> Mem0 OSS with extraction, one realisation, on a sample of 200 histories, is exploratory:
+model snapshot <code>gpt-5.4-mini-2026-03-17</code> (not the library default, which was shut down), <code>is_reasoning_model=True</code>,
+default embedder <code>text-embedding-3-small</code>, local Qdrant, one <code>add</code> with two messages per turn, so a memory
+may count for several turns. Plain BM25 on all retained histories, recall@10 and results by category are descriptive.
+No claim is made about answer quality, other datasets or ingestion units, long histories, or either product in general.</p>
+<p><strong>Test set.</strong> Histories whose <code>(tid, question text)</code>, or question text alone, equals that of an item
+opened during dataset selection are excluded. 216 of the 649 retained histories share a user id (<code>tid</code>) with an opened
+item; paraphrases and single shared messages were not checked.</p>
+<p><strong>State at deposit.</strong> No retained history has been ingested or scored. A pilot ran the adapters of nox-mem and both
+Mem0 configurations on 5 development histories, excluded from the test set, and was not scored against gold. The BM25 arm was
+added after the pilot and checked on synthetic turns only. The choice of dataset, file and categories was made after seeing BM25
+recall on opened development items.</p>
+<p><strong>Files and licences.</strong> <code>FILES.md</code> lists every file with its sha256 and licence: the text and records
+are under CC BY 4.0, the code under MIT (notice in <code>LICENSE</code>). The files are the protocol; the pilot report and record
+(<code>pilot.json</code>); the run, scoring and analysis code with its synthetic fixtures; the test manifest (ids, categories,
+hashes and gold turn indices) and the list of opened items; the pinned Python requirements and the npm lockfile; and
+<code>DEPOSIT.json</code>, with the sha256 of the protocol and of the files the driver checks. The code reads
+<code>pilot.json</code> and <code>package-lock.json</code> from a directory <code>pilot/</code>. No dataset text is included;
+fields derived from MemBench carry no licence grant over that dataset. The repository is
+<a href="https://github.com/totobusnello/memoria-nox">github.com/totobusnello/memoria-nox</a>, directory
+<code>eval/memory-compare-v3</code>.</p>

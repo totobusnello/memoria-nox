@@ -30,6 +30,15 @@
   },
   {
    "category": "simple",
+   "group": "roles",
+   "id": 44,
+   "opened_item": "FirstAgentDataLowLevel_multiple_100.json#201",
+   "question_sha256": "1f6ee0139904afd154543847e1be89cef47aa089a7fb1dfad37e037faa862722",
+   "reason": "opened_question",
+   "tid": 44
+  },
+  {
+   "category": "simple",
    "group": "events",
    "id": 58,
    "opened_item": "FirstAgentDataLowLevel_multiple_100.json#28",
@@ -180,6 +189,15 @@
    "question_sha256": "9b01b7032a249476593d08e6f4a95d1aa43f36fc33b3fccbed96380672b3e2fc",
    "reason": "opened",
    "tid": 9
+  },
+  {
+   "category": "aggregative",
+   "group": "roles",
+   "id": 305,
+   "opened_item": "FirstAgentDataLowLevel_multiple_100.json#129",
+   "question_sha256": "56437f75a5664143a2df94817b967ba4bad96545bdfde9a2144251e83931b9b4",
+   "reason": "opened_question",
+   "tid": 5
   },
   {
    "category": "aggregative",
@@ -342,6 +360,15 @@
    "question_sha256": "0fb26d004941056d4c1be5d989dcf82e749e7ad9bdbf6f10e22eb2ec312e80cf",
    "reason": "opened",
    "tid": 16
+  },
+  {
+   "category": "knowledge_update",
+   "group": "roles",
+   "id": 517,
+   "opened_item": "FirstAgentDataLowLevel_multiple_100.json#209",
+   "question_sha256": "3c693c24af0dbecd7ef2a5350c8f844edfc4507389b52f36551e5077f3020663",
+   "reason": "opened_question",
+   "tid": 17
   },
   {
    "category": "knowledge_update",
@@ -2037,24 +2064,29 @@
  "flow": {
   "excluded": {
    "category": 200,
-   "opened": 48
+   "opened": 48,
+   "opened_question": 3
   },
   "histories_in_file": 900,
   "opened_items": 74,
   "opened_matched_many": 0,
   "opened_matched_once": 59,
   "opened_unmatched": 15,
-  "retained": 652,
+  "retained": 649,
   "retained_by_category": {
-   "aggregative": 93,
+   "aggregative": 92,
    "comparative": 94,
    "conditional": 92,
-   "knowledge_update": 92,
+   "knowledge_update": 91,
    "noisy": 94,
    "post_processing": 93,
-   "simple": 94
+   "simple": 93
   },
-  "retained_sharing_messages_with_opened": 0
+  "retained_clusters": 50,
+  "retained_sharing_messages_with_opened": 0,
+  "retained_sharing_tid_with_opened": 216,
+  "retained_turns": 91772,
+  "sample_turns": 28271
  },
  "retained": [
   {
@@ -2548,18 +2580,6 @@
    "shares_messages_with_opened": false,
    "tid": 43,
    "turns": 163
-  },
-  {
-   "category": "simple",
-   "gold": [
-    100
-   ],
-   "group": "roles",
-   "id": 44,
-   "question_sha256": "1f6ee0139904afd154543847e1be89cef47aa089a7fb1dfad37e037faa862722",
-   "shares_messages_with_opened": false,
-   "tid": 44,
-   "turns": 164
   },
   {
    "category": "simple",
@@ -5701,25 +5721,6 @@
   {
    "category": "aggregative",
    "gold": [
-    8,
-    29,
-    49,
-    80,
-    100,
-    118,
-    123,
-    155
-   ],
-   "group": "roles",
-   "id": 305,
-   "question_sha256": "56437f75a5664143a2df94817b967ba4bad96545bdfde9a2144251e83931b9b4",
-   "shares_messages_with_opened": false,
-   "tid": 5,
-   "turns": 164
-  },
-  {
-   "category": "aggregative",
-   "gold": [
     19,
     37,
     46,
@@ -8830,18 +8831,6 @@
   {
    "category": "knowledge_update",
    "gold": [
-    129
-   ],
-   "group": "roles",
-   "id": 517,
-   "question_sha256": "3c693c24af0dbecd7ef2a5350c8f844edfc4507389b52f36551e5077f3020663",
-   "shares_messages_with_opened": false,
-   "tid": 17,
-   "turns": 173
-  },
-  {
-   "category": "knowledge_update",
-   "gold": [
     41
    ],
    "group": "roles",
@@ -11008,6 +10997,7 @@
   23,
   24,
   25,
+  27,
   30,
   31,
   32,
@@ -11016,7 +11006,6 @@
   36,
   37,
   41,
-  44,
   47,
   48,
   59,
@@ -11088,7 +11077,6 @@
   299,
   302,
   304,
-  305,
   310,
   316,
   320,
@@ -11134,6 +11122,7 @@
   458,
   462,
   473,
+  475,
   477,
   479,
   485,
@@ -11202,12 +11191,12 @@
   899
  ],
  "sample_quota": {
-  "aggregative": 29,
+  "aggregative": 28,
   "comparative": 29,
   "conditional": 28,
   "knowledge_update": 28,
   "noisy": 29,
-  "post_processing": 28,
+  "post_processing": 29,
   "simple": 29
  },
  "source_sha256": "230db3d72db4dd75f8dd9d0ff81fdb31171ede0721db6ee4b18a171560beee34"

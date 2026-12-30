@@ -106,6 +106,24 @@ def test_complete_run_scores_and_analyses_without_text_or_keys(tmp_path):
     assert again.returncode == 0 and sum(job.paid().values()) == PAID
 
 
+def test_the_export_keeps_chars_per_token_search_time_and_calls_of_unfinished_units(tmp_path):
+    job = Job(tmp_path)
+    proc, _ = start_and_hang(job, "1:M0", 2)  # two turns paid, the third in flight
+    os.killpg(proc.pid, signal.SIGKILL)
+    proc.wait()
+    job.deposit()
+    read = lambda name: [json.loads(x) for x in (tmp_path / "deposit" / name).read_text().splitlines()]
+    aborted = [c for c in read("calls.jsonl") if not c["unit_done"]]
+    assert {(c["id"], c["arm"]) for c in aborted} == {(1, "M0")} and len(aborted) == 3
+    assert sum(bool(c.get("unconfirmed")) for c in aborted) == 1
+    cpt = json.loads((tmp_path / "deposit" / "chars-per-token.json").read_text())
+    assert cpt["1"] == 4.0
+    units = read("units.jsonl")
+    assert units and all(u["chars_per_token"] == cpt[str(u["id"])] and "search_ms" in u for u in units)
+    costs = json.loads((tmp_path / "deposit" / "costs.json").read_text())
+    assert costs["M0"]["usd_unfinished_units"] > 2 * TURN_USD and costs["N"]["usd_unfinished_units"] == 0
+
+
 def test_arm_order_rotates_within_the_histories_that_have_the_same_arms():
     manifest = {"retained": [{"id": i} for i in range(12)], "sample_ids": [0, 2, 4, 6, 8, 10]}
     plan = run_full.arm_order(manifest)

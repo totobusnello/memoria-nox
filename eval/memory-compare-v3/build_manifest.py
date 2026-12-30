@@ -47,6 +47,11 @@ def build(short, opened_files, sample=SAMPLE):
             opened[key(items[p][2])] = f"{name}#{p}"
     seen_messages = {sha(json.dumps(h["message_list"], sort_keys=True)) for c, g, h in short if key(h) in opened}
     matches = collections.Counter(key(h) for _, _, h in short if key(h) in opened)
+    # the question text of an opened item also excludes, whatever the tid (owner, 2026-12-30)
+    opened_questions = {}
+    for (_, question), item in opened.items():
+        opened_questions.setdefault(sha(question), item)
+    opened_tids = {tid for tid, _ in opened}
     retained, excluded = [], []
     for i, (category, group, h) in enumerate(short):
         row = {"id": i, "tid": h["tid"], "category": category, "group": group,
@@ -55,6 +60,9 @@ def build(short, opened_files, sample=SAMPLE):
             excluded.append({**row, "reason": "category"})
         elif key(h) in opened:
             excluded.append({**row, "reason": "opened", "opened_item": opened[key(h)]})
+        elif row["question_sha256"] in opened_questions:
+            excluded.append({**row, "reason": "opened_question",
+                             "opened_item": opened_questions[row["question_sha256"]]})
         else:
             row["gold"] = h["QA"]["target_step_id"]
             row["turns"] = len(h["message_list"])
@@ -75,7 +83,12 @@ def build(short, opened_files, sample=SAMPLE):
             "opened_matched_once": sum(v == 1 for v in matches.values()),
             "opened_matched_many": sum(v > 1 for v in matches.values()),
             "opened_unmatched": len(opened) - len(matches),
-            "retained_sharing_messages_with_opened": sum(r["shares_messages_with_opened"] for r in retained)}
+            "retained_sharing_messages_with_opened": sum(r["shares_messages_with_opened"] for r in retained),
+            # declared, not excluded: same user (`tid`) as an opened item
+            "retained_sharing_tid_with_opened": sum(r["tid"] in opened_tids for r in retained),
+            "retained_clusters": len({r["tid"] for r in retained}),
+            "retained_turns": sum(r["turns"] for r in retained),
+            "sample_turns": sum(r["turns"] for r in retained if r["id"] in set(chosen))}
     return {"flow": flow, "sample_quota": quota, "sample_ids": sorted(chosen),
             "retained": retained, "excluded": excluded}
 

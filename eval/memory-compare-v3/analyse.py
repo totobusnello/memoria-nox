@@ -123,7 +123,9 @@ def analyse(questions: list, manifest: dict) -> dict:
                               "questions_scored_zero_by_failure": sum(bool(rows[i, arm]["flags"]) for i in v)}
                         for arm, v in scope.items()},
         "sensitivity_without_technical_failures": {
-            "label": "never replaces the primary analysis; a pair is dropped when either arm failed",
+            "label": "never replaces the primary analysis; a pair is dropped when either arm failed. For B, a search that "
+                     "returns nothing follows from the arm's own rule (no token shared with the question), so dropping "
+                     "those pairs conditions the comparisons with B on lexical coverage",
             "M0_minus_N": sensitivity, "MN_minus_N": mn_sensitivity,
             "N_minus_B": against_b("N", without_failures=True), "M0_minus_B": against_b("M0", without_failures=True)},
     }
