@@ -94,6 +94,10 @@ MN is run **once**. Extraction is stochastic and three realisations do not fit t
 single realisation is stated in the abstract. MN differs from M0 in both extraction and embedder, so no difference
 between them is attributed to either.
 
+**Resume (limitation).** After a crash, finished turns are not repeated and the turn in flight is redone, after the
+memories it left in the store are deleted. In MN, Mem0's recent-message context may by then hold that turn's own
+messages, so its extraction can differ from an uninterrupted one.
+
 **MN attribution.** A memory counts for the turns whose `add` call created or updated it. This is by construction and
 does not show that the fact is stated in that turn.
 
@@ -107,6 +111,13 @@ does not show that the fact is stated in that turn.
 - A search that fails or returns nothing after two retries scores 0 and is counted; so does a history whose ingestion is
   incomplete. A sensitivity table repeats the analysis without technical failures; it never replaces the primary one. A
   question with no gold index is removed by the gate of §8 and counted. Write failures are counted from the store.
+- **Technical failure**, for the sensitivity table: ingestion incomplete, empty store, adapter that fails after its two
+  retries, search that fails, and search that returns nothing after its retries. The last one includes a question that
+  shares no token with any turn in arm B.
+- **recall@10** is the number of marked turns in the top 10 divided by all distinct marked turns (not capped at 10).
+- **Stop rule.** The job stops for the owner after 3 units (one history, one arm) in a row fail in a way other than
+  "returns nothing", so that a provider outage does not zero the rest of the run. It does not change scoring: units
+  already recorded stay scored 0, and the run can be resumed, which restarts the count.
 
 ## 5. Analysis, fixed here
 
@@ -140,6 +151,12 @@ different thing (sufficiency of text) from the primary outcome.
 Measured by meter, not by rule of thumb; every LLM and embedding call of each system counted. Same host, arms run
 sequentially in rotating order, network time recorded apart. Descriptive only. Cap: US$ 130, retries included; the run
 stops for the owner if the pilot projects more or the spend reaches the cap.
+
+**Rotating order.** The arm list (N, M0, MN, B, without MN outside the sample) is rotated cyclically by the rank of the
+history among those with the same set of arms, so each arm of a set goes first about equally often.
+
+**What the cap counts.** The metered spend of the full run's work directory, plus a request left unanswered by a crash
+at an upper bound. Spend outside it, the pilot included (about US$ 1.6), counts only if passed with `--prior-usd`.
 
 Projection from the pilot (741 turns, list prices of 2026-12-29: US$ 0.75 input, US$ 0.075 cached input, US$ 4.50
 output per million tokens):
