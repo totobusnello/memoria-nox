@@ -75,7 +75,7 @@ query at search) and Mem0 sends none. The harness core is not an arm: every stat
 
 **Extraction model of MN.** The default of Mem0 2.2.1, `gpt-5-mini`, was shut down by OpenAI on 2026-12-11
 (deprecations page, notice of 2026-06-11; on 2026-12-29 the API answered 404). The listed replacement is
-`gpt-6.1-terra`; the owner chose `gpt-5.4-mini` instead. MN is therefore Mem0 as documented **except for the extraction
+`gpt-6.1-terra`; the owner chose `gpt-5.4-mini` instead. Reason: it is in the same small-model class as the retired default. MN is therefore Mem0 as documented **except for the extraction
 model**, and every report of MN says so. The only LLM option set is `is_reasoning_model=True`, which makes Mem0 send
 messages and response format only (reasoning effort stays at the model default, `none`).
 
