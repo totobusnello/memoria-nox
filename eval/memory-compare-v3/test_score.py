@@ -114,6 +114,7 @@ def fixture(diff_of, n=200, clusters=20, sample=50, flags=()):
     row = lambda i, arm, value: {"id": i, "tid": i % clusters, "arm": arm, "ndcg10": 0.0 if (i, arm) in flags else value,
                                  "recall10": value, "flags": ["search_error"] if (i, arm) in flags else []}
     rows = [row(i, "N", 0.5) for i in range(n)] + [row(i, "M0", 0.5 + diff_of(i)) for i in range(n)]
+    rows += [row(i, "B", 0.3) for i in range(n)]
     return rows + [row(i, "MN", 0.4) for i in range(sample)], manifest
 
 
@@ -154,6 +155,20 @@ def test_mn_is_exploratory_on_the_sample_without_the_90_interval():
     assert mn["label"].startswith("exploratory") and a["removed_questions_without_gold"] == 1
     assert sum(v["questions"] for v in a["exploratory"]["ndcg10_by_category"].values()) == 200
     assert "Reading: **equivalent**" in analyse.markdown(a)
+
+
+def test_bm25_differences_are_descriptive_with_a_95_interval_and_no_reading():
+    a = analyse.analyse(*fixture(lambda i: 0.1, flags={(0, "B")}))
+    d = a["descriptive_against_bm25"]
+    assert d["label"].startswith("descriptive")
+    for name, diff in (("N_minus_B", 0.2), ("M0_minus_B", 0.3)):
+        t = d[name]
+        assert t["questions"] == 200 and t["difference"] == pytest.approx(diff + 0.3 / 200)
+        assert t["ci95"][0] <= t["difference"] <= t["ci95"][1]
+        assert not {"ci90", "equivalent", "reading", "margin"} & set(t)
+        assert a["sensitivity_without_technical_failures"][name]["questions"] == 199
+    assert a["descriptive"]["B"]["questions_scored_zero_by_failure"] == 1
+    assert "Against plain BM25" in analyse.markdown(a)
 
 
 def test_sensitivity_drops_failed_pairs_and_leaves_the_primary_untouched():

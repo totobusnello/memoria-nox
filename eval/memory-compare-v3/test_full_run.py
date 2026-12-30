@@ -71,7 +71,7 @@ class Job:
         return [json.loads(line) for line in (self.tmp / "deposit" / "per_question.jsonl").read_text().splitlines()]
 
 
-UNITS = 13  # 5 histories with a marked turn x 2 arms + MN on histories 0, 2, 5 (4 is in the sample but has none)
+UNITS = 18  # 5 histories with a marked turn x N, M0, B + MN on histories 0, 2, 5 (4 is in the sample but has none)
 PAID = UNITS * (3 + 1)
 
 
@@ -109,9 +109,10 @@ def test_complete_run_scores_and_analyses_without_text_or_keys(tmp_path):
 def test_arm_order_rotates_within_the_histories_that_have_the_same_arms():
     manifest = {"retained": [{"id": i} for i in range(12)], "sample_ids": [0, 2, 4, 6, 8, 10]}
     plan = run_full.arm_order(manifest)
-    for size in (2, 3):
+    for size, each in ((3, 2), (4, None)):
         first = collections.Counter(arms[0] for _, arms in plan if len(arms) == size)
-        assert set(first.values()) == {6 // size}
+        assert each is None or set(first.values()) == {each}
+        assert sum(first.values()) == 6 and max(first.values()) - min(first.values()) <= 1
     assert all(("MN" in arms) == (i % 2 == 0) for i, arms in plan)
 
 

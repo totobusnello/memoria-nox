@@ -106,7 +106,7 @@ def score(work: Path, manifest: dict, out: Path) -> dict:
     jsonl("calls.jsonl", all_calls)
     dump("provenance-mn.json", memories)
     costs = {arm: {k: round(sum(r[k] for r in rows if r["arm"] == arm), 4) for k in ("usd", "ingest_wall_s", "calls")}
-             for arm in common.ARMS}
+             for arm in common.FULL_ARMS}
     for arm, c in costs.items():
         for step in ("ingest", "search"):
             c[f"provider_s_{step}"] = round(sum(r["provider_s"][step] for r in rows if r["arm"] == arm), 2)

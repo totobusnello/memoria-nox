@@ -33,7 +33,7 @@ from run_pilot import child_env
 HERE = common.HERE
 CAP_USD = 130.0
 BREAKER = 3  # units failing in a row that stop the job: a provider outage must not zero the rest of the run
-ADAPTER_CODE = ("common.py", "journal.py", "meter.py", "mem0_arm.py", "nox_arm.mjs")
+ADAPTER_CODE = ("common.py", "journal.py", "meter.py", "mem0_arm.py", "nox_arm.mjs", "bm25_arm.py")
 DRIVER_CODE = ("run_full.py", "gate_gold.py", "run_pilot.py", "build_manifest.py")
 MN_MODEL = "gpt-5.4-mini-2026-03-17"
 
@@ -55,7 +55,7 @@ def arm_order(manifest: dict, skip=()) -> list:
     for row in manifest["retained"]:
         if row["id"] in skip:
             continue
-        arms = [a for a in common.ARMS if a != "MN" or row["id"] in sample]
+        arms = [a for a in common.FULL_ARMS if a != "MN" or row["id"] in sample]
         k = rank.get(len(arms), 0)
         rank[len(arms)] = k + 1
         out.append((row["id"], arms[k % len(arms):] + arms[:k % len(arms)]))
@@ -205,8 +205,12 @@ class Run:
     # -- one step of one unit ------------------------------------------------------------------------------------
     def command(self, arm, step, base: Path, d: Path, cpt: float) -> tuple:
         out, store, calls = d / f"{step}.json", d / "store", d / f"calls-{step}.jsonl"
-        data = base / ("queries.json" if step == "search" else "docs.json" if arm == "N" else "turns.json")
-        flag = "--queries" if step == "search" else "--docs" if arm == "N" else "--turns"
+        plain = arm in ("N", "B")  # these take one string per turn
+        data = base / ("queries.json" if step == "search" else "docs.json" if plain else "turns.json")
+        flag = "--queries" if step == "search" else "--docs" if plain else "--turns"
+        if arm == "B" and not self.a.fake_arms:  # no provider, no key, nothing to journal or meter
+            cmd = [sys.executable, HERE / "bm25_arm.py", step, "--store", store, "--out", out, flag, data]
+            return [str(x) for x in cmd], child_env(self.work, [])
         common_args = ["--store", store, "--out", out, "--calls", calls, flag, data]
         if step == "ingest":
             common_args += ["--journal", d / "journal.jsonl", "--budget", self.a.cap - self.spent()]

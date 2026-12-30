@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Analyser of protocol v3 (§5). One confirmatory test (M0 against N); everything else is labelled exploratory or
-descriptive. Refuses an incomplete run.
+descriptive (arm B, plain BM25, included: no test). Refuses an incomplete run.
 
 usage: analyse.py --scores DEPOSIT_DIR/per_question.jsonl --out DIR [--manifest manifest.json]"""
 import argparse
@@ -75,14 +75,14 @@ def analyse(questions: list, manifest: dict) -> dict:
         rows[q["id"], q["arm"]] = q
     ids = [r["id"] for r in manifest["retained"] if r["gold"]]
     sample = sorted(set(manifest["sample_ids"]) & set(ids))
-    expected = {(i, a) for i in ids for a in ("N", "M0")} | {(i, "MN") for i in sample}
+    expected = {(i, a) for i in ids for a in ("N", "M0", "B")} | {(i, "MN") for i in sample}
     if set(rows) != expected:
         raise SystemExit(f"run incomplete or foreign: {len(expected - set(rows))} questions missing, "
                          f"{len(set(rows) - expected)} unexpected")
     primary = reading(paired(rows, "M0", "N", ids))
     mn = paired(rows, "MN", "N", sample)
     mn.pop("ci90")
-    scope = {"N": ids, "M0": ids, "MN": sample}
+    scope = {"N": ids, "M0": ids, "MN": sample, "B": ids}
     mean = lambda arm, key, over: sum(rows[i, arm][key] for i in over) / len(over) if over else None
     categories = collections.defaultdict(list)
     for r in manifest["retained"]:
@@ -91,6 +91,11 @@ def analyse(questions: list, manifest: dict) -> dict:
     sensitivity = paired(rows, "M0", "N", ids, without_failures=True)
     mn_sensitivity = paired(rows, "MN", "N", sample, without_failures=True)
     mn_sensitivity.pop("ci90", None)
+
+    def against_b(arm, **kw):  # descriptive: a 95% interval, no test
+        t = paired(rows, arm, "B", ids, **kw)
+        t.pop("ci90", None)
+        return t
     return {
         "method": {"outcome": "nDCG@10 of retrieval of marked turns", "bootstrap": "paired, clustered by tid, percentile",
                    "resamples": RESAMPLES, "seed": SEED, "rng": "Python random.Random.choices"},
@@ -102,7 +107,11 @@ def analyse(questions: list, manifest: dict) -> dict:
                                        "MN_questions": len(set(v) & set(sample)),
                                        "MN": mean("MN", "ndcg10", [i for i in v if i in set(sample)])}
                                    for c, v in sorted(categories.items())},
+            "bm25_ndcg10_by_category": {c: mean("B", "ndcg10", v) for c, v in sorted(categories.items())},
         },
+        "descriptive_against_bm25": {
+            "label": "descriptive; no test and no claim of equivalence or superiority",
+            "N_minus_B": against_b("N"), "M0_minus_B": against_b("M0")},
         "descriptive": {arm: {"questions": len(v), "ndcg10": mean(arm, "ndcg10", v),
                               "recall10": mean(arm, "recall10", v),
                               "flags": dict(collections.Counter(f for i in v for f in rows[i, arm]["flags"])),
@@ -110,7 +119,8 @@ def analyse(questions: list, manifest: dict) -> dict:
                         for arm, v in scope.items()},
         "sensitivity_without_technical_failures": {
             "label": "never replaces the primary analysis; a pair is dropped when either arm failed",
-            "M0_minus_N": sensitivity, "MN_minus_N": mn_sensitivity},
+            "M0_minus_N": sensitivity, "MN_minus_N": mn_sensitivity,
+            "N_minus_B": against_b("N", without_failures=True), "M0_minus_B": against_b("M0", without_failures=True)},
     }
 
 
@@ -125,14 +135,19 @@ def markdown(a: dict) -> str:
            "| Arm | Questions | nDCG@10 | recall@10 | Scored 0 by failure |", "|---|---|---|---|---|"]
     out += [f"| {arm} | {v['questions']} | {f(v['ndcg10'])} | {f(v['recall10'])} | {v['questions_scored_zero_by_failure']} |"
             for arm, v in a["descriptive"].items()]
+    b = a["descriptive_against_bm25"]
+    out += ["", "## Against plain BM25 (B)", "", b["label"] + "."]
+    out += [f"- {name}: {t['questions']} questions, {t['difference']:+.4f}, 95% interval {ci(t['ci95'])}"
+            for name, t in b.items() if name != "label"]
     out += ["", "## Exploratory", "",
             f"MN - N on {mn['questions']} questions: {mn['difference']:+.4f}, 95% interval {ci(mn['ci95'])}. "
-            f"{mn['label']}.", "", "| Category | Questions | N | M0 | MN (questions) |", "|---|---|---|---|---|"]
-    out += [f"| {c} | {v['questions']} | {f(v['N'])} | {f(v['M0'])} | {f(v['MN'])} ({v['MN_questions']}) |"
+            f"{mn['label']}.", "", "| Category | Questions | N | M0 | MN (questions) | B |", "|---|---|---|---|---|---|"]
+    bm25 = a["exploratory"]["bm25_ndcg10_by_category"]
+    out += [f"| {c} | {v['questions']} | {f(v['N'])} | {f(v['M0'])} | {f(v['MN'])} ({v['MN_questions']}) | {f(bm25[c])} |"
             for c, v in a["exploratory"]["ndcg10_by_category"].items()]
     s = a["sensitivity_without_technical_failures"]
     out += ["", "## Sensitivity: without technical failures", "", s["label"] + "."]
-    for name in ("M0_minus_N", "MN_minus_N"):
+    for name in ("M0_minus_N", "MN_minus_N", "N_minus_B", "M0_minus_B"):
         t = s[name]
         out.append(f"- {name}: {t['questions']} questions"
                    + (f", {t['difference']:+.4f}, 95% interval {ci(t['ci95'])}" if t["questions"] else ""))

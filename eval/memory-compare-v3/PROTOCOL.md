@@ -1,7 +1,8 @@
 # Protocol v3: retrieval of supporting turns, nox-mem package vs Mem0, on MemBench
 
 Status: **DRAFT v1 (2026-12-29), revised after two adversarial reviews of v0 (Codex, Kimi). Not frozen, not deposited.
-Only the pilot on development histories has run (`PILOT.md`); no retained history has been ingested or scored.** It
+Only the pilot on development histories has run (`PILOT.md`); no retained history has been ingested or scored.
+Amended on 2026-12-30, before any scored call: descriptive arm B, plain BM25 (§10).** It
 becomes binding when it is deposited with an external timestamp (Zenodo DOI) before the first scored call. Gates:
 `docs/LICOES-IPM-2026-12-27.md` (G1 below).
 
@@ -17,6 +18,8 @@ released nox-mem package equivalent to Mem0 without LLM extraction, same embedde
 
 **Exploratory.** What does Mem0 as documented (its own extraction, with the model of §3, and its default embedder) retrieve on a sample of the same
 histories?
+
+**Descriptive.** What does plain BM25 retrieve on the same retained histories? No test is attached to it.
 
 Nothing here is about answer quality, other datasets, other ingestion units, Portuguese, production corpora, long
 histories, the effect of extraction, or either product in general.
@@ -45,7 +48,8 @@ histories, the effect of extraction, or either product in general.
   US$ 120; the pilot gives 200 (28,315 turns). Inside a category they are ordered by `sha256("v3|" + category + "|" + tid + "|" + question)` and the
   first ones taken. The list is in the manifest.
 - **Exploration already done (not evidence).** Plain BM25 on opened histories: recall@10 0.60 on this file. The choice
-  of dataset, file and categories was made after seeing these numbers on development items only.
+  of dataset, file and categories was made after seeing these numbers on development items only. They were seen
+  before arm B was added and do not come from its implementation.
 - **Unit.** One document per turn (the user message and the agent reply together), identical for both systems. Gold =
   the turns in `target_step_id`. A gate checks that every gold index exists before any search.
 - **Clusters.** `tid` identifies the user: histories with the same `tid` share people and places (proper-name overlap
@@ -65,6 +69,7 @@ gold indices.
 | N | nox-mem 3.11.6 | npm package defaults; one file per turn; one store per history | all retained |
 | M0 | Mem0, no extraction, same embedder | `infer=False`; embedder of N; BM25 leg proven active by smoke | all retained |
 | MN | Mem0 as documented | documented OSS ingestion path with `gpt-5.4-mini-2026-03-17` as extraction model and the default embedder; one `add` per turn | 200 sample |
+| B | BM25 (descriptive) | `rank-bm25` 0.2.2, `BM25Okapi` at its defaults (k1 1.5, b 0.75, epsilon 0.25); no model, no API call | all retained |
 
 The Mem0 version, embedders, extraction model, vector store, `top_k`, threshold, message roles and dependencies are
 pinned before the pilot and written into every output; a later change requires a new pilot. The pilot proves, for each
@@ -72,6 +77,12 @@ Mem0 arm, that ingestion stores memories and that the legs that arm can have are
 because Mem0 2.2.1 with `infer=False` links no entity, so its entity leg is empty by construction; dense, lexical and
 entity for MN. "Same embedder" means same model and dimension: nox-mem sends a `task_type` (document at ingestion,
 query at search) and Mem0 sends none. The harness core is not an arm: every statement is about the released package.
+
+**Arm B.** The same document per turn, one index per history, 10 results. The library has no tokenizer, so the text is
+lower-cased and split into runs of word characters (`\w+`): no stemming, no stopword list. A result is a turn that
+shares at least one token with the question (the list is not filled up to 10 with turns that share none); ties go to
+the earlier turn. Nothing is tuned, before or after results. B runs in the same rotation as the other arms. It was not
+in the pilot; it was checked on synthetic turns only.
 
 **Extraction model of MN.** The default of Mem0 2.2.1, `gpt-5-mini`, was shut down by OpenAI on 2026-12-11
 (deprecations page, notice of 2026-06-11; on 2026-12-29 the API answered 404). The listed replacement is
@@ -92,7 +103,7 @@ does not show that the fact is stated in that turn.
   Binary gain; ideal DCG over `min(|gold|, 10)`. Each system is asked for 10 results. A result carrying several turn ids
   is expanded in ascending turn order at its rank; repeated turns count at their first position; the list is then cut at
   10 and not refilled.
-- **Secondary (descriptive):** recall@10; nDCG@10 by category; MN.
+- **Secondary (descriptive):** recall@10; nDCG@10 by category; MN; B.
 - A search that fails or returns nothing after two retries scores 0 and is counted; so does a history whose ingestion is
   incomplete. A sensitivity table repeats the analysis without technical failures; it never replaces the primary one. A
   question with no gold index is removed by the gate of §8 and counted. Write failures are counted from the store.
@@ -113,6 +124,8 @@ does not show that the fact is stated in that turn.
 - **Power.** Paired-difference SD 0.35 and intra-cluster correlation 0.02, taken from the RC5 outputs on other datasets
   (10.5281/zenodo.25685603), 652 histories, normal approximation: 90% if the true difference is zero and 62% if it is
   0.02 (at a correlation of 0.05: 78% and 52%). **An inconclusive result is a likely outcome and is reported as such.**
+- **B** is descriptive. N − B and M0 − B are reported on all retained histories, each with its 95% interval (same
+  bootstrap). There is no test and no claim of equivalence or superiority from either.
 - The analyser and scorer, with synthetic fixtures for the cases in §4, are on `main` before deposit, and their hashes
   are recorded with it.
 - Everything not listed in this section is exploratory and labelled so.
@@ -136,6 +149,7 @@ output per million tokens):
 | N | 92,273 | 1.33 | 10.2 h |
 | M0 | 92,273 | 1.33 | 10.2 h |
 | MN (N = 200) | 28,315 | 60.06 | 17.0 h |
+| B | 92,273 | 0 | not measured in the pilot; local computation |
 | **Total** | | **62.72** | **37.4 h** |
 
 No turn was retried and no provider call failed in the pilot, so the projection carries no retry surcharge; the
@@ -166,6 +180,10 @@ adapters are not changed after the first scored call.
 ## 10. Decisions
 
 - Owner, 2026-12-28: about US$ 100; MemBench only; no second dataset.
+- Owner, 2026-12-30, before any scored call: add plain BM25 as descriptive arm B. Motivation: QMemBench (Shen et al.,
+  arXiv:2612.33267), where a plain RAG baseline is competitive with dedicated memory systems (highest slot F1; Mem0
+  higher on parameter F1 and weighted slot score). That is another task (e-commerce preference memory) and its
+  baseline is not this BM25. The fourth arm ruled out on 2026-12-28 was a different one, Mem0 with its own embedder.
 - Owner, 2026-12-29, after the Codex and Kimi reviews: one confirmatory test (M0 against N); the extraction arm becomes
   Mem0 as documented, exploratory.
 - Owner, 2026-12-29: margin of 0.05 nDCG@10 approved with the criterion of §5.

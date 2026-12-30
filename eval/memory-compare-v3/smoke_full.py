@@ -192,7 +192,7 @@ def main():
         if (u["store"]["records"], u["store"]["turns_with_record"]) != (TURNS, TURNS):
             problems.append(f"{where}: {u['store']}")
         journaled = journal.read(root / "work" / f"h{u['id']}" / u["arm"] / "journal.jsonl")
-        if sorted(r["turn"] for r in journaled) != list(range(TURNS)):
+        if u["arm"] != "B" and sorted(r["turn"] for r in journaled) != list(range(TURNS)):
             problems.append(f"{where}: journal turns {[r['turn'] for r in journaled]}")
     flags = {f"h{q['id']} {q['arm']}": q["flags"] for q in questions if q["flags"]}
     needles = [b"smoke-gemini-key", b"smoke-openai-key"]
@@ -207,7 +207,7 @@ def main():
                "ndcg10": {f"h{q['id']} {q['arm']}": round(q["ndcg10"], 3) for q in questions},
                "reading": result["confirmatory"]["reading"]}
     print(json.dumps(summary, indent=1))
-    ok = not (problems or flags or leaked or summary["text_in_deposit"]) and len(units) == 9 and kills >= 4
+    ok = not (problems or flags or leaked or summary["text_in_deposit"]) and len(units) == 12 and kills >= 4
     print("SMOKE " + ("passed" if ok else "FAILED"))
     sys.exit(0 if ok else 1)
 

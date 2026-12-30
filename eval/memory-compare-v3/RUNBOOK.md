@@ -18,7 +18,7 @@ ssh $R 'cd /root/v3 && venv/bin/python run-code/gate_gold.py --data data && df -
 ```
 
 The host already holds `data/` (pinned MemBench file), `pkg/` (nox-mem 3.11.6, lockfile of the pilot) and `venv/`
-(`requirements-v3.txt`). Stores take about 5 MB per unit (some 10 GB in all). The driver stops if packages, Node, Python or the lockfile differ from the pilot.
+(`requirements-v3.txt`). Stores take about 5 MB per unit of N, M0 and MN (some 10 GB in all; B is negligible). The driver stops if packages, Node, Python or the lockfile differ from the pilot.
 
 ## Launch and resume (same command)
 
@@ -45,7 +45,7 @@ ssh "$RESEARCH_HOST" 'tail -3 /root/v3/runs/full.console.log
   flock -n /root/v3/runs/full/driver.lock true && echo "NOT RUNNING" || echo "running"'
 ```
 
-One line per finished unit (`units=done/1504 spent_usd=`). The pilot projects about 37 h; a large MN history takes
+One line per finished unit (`units=done/2156 spent_usd=`). The pilot projects about 37 h; a large MN history takes
 several minutes, so 30 minutes without a new line is worth a look.
 
 The last line says how the job ended. **No `JOB_FIM` and lock free = the job died** (kill, reboot).
@@ -82,6 +82,11 @@ ssh "$RESEARCH_HOST" 'cd /root/v3 && venv/bin/python run-code/score.py --work ru
   costs, run history, hash manifests. No dataset text.
 - `runs/full/` (stores and dataset text) is not published. Keep two copies (research host and Mac) and check the copy
   against `full-deposit/stores.sha256` before deleting anything.
+
+## Offline tests
+
+`python3 -m pytest -q test_full_run.py test_score.py test_bm25.py test_arms.py test_build_manifest.py` (needs pytest
+and rank-bm25 0.2.2).
 
 ## Offline smoke
 

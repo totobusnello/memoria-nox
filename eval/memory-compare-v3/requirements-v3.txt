@@ -1,3 +1,4 @@
+# rank-bm25 (arm B) was added after the pilot; numpy, its only dependency, was already pinned
 # en_core_web_sm is not on PyPI: the URL line below installs it (Python 3.12.16, uv)
 annotated-doc==0.0.7
 annotated-types==0.8.0
@@ -60,6 +61,7 @@ pygments==2.21.0
 pytz==2026.6
 pyyaml==6.0.4
 qdrant-client==1.20.0
+rank-bm25==0.2.2
 requests==2.34.2
 rich==15.0.0
 setuptools==84.2.1
