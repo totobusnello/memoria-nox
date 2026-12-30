@@ -140,7 +140,7 @@ def setup(root: Path) -> None:
     sys.path.insert(0, str(code))
     import run_full  # the copy: its hashes are those of the synthetic manifest
     (root / "DEPOSIT.json").write_text(json.dumps(
-        {"doi": "SMOKE", "date": "2026-12-30", "protocol_sha256": run_full.sha_file(code / "PROTOCOL.md"),
+        {"doi": "10.0000/smoke", "date": "2026-12-30", "protocol_sha256": run_full.sha_file(code / "PROTOCOL.md"),
          "code_sha256": run_full.hashes(run_full.FROZEN)}))
     (code / "py_shim.py").write_text(PY_SHIM.replace("@CONTROL@", repr(str(control))))
     (code / "node_shim.mjs").write_text(NODE_SHIM.replace("@CONTROL@", json.dumps(str(control))))

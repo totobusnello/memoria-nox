@@ -29,7 +29,7 @@ spent = 0.0
 
 def pay(what, tokens=tokens):
     global spent
-    cid = f"{os.getpid()}-{what}-{time.time_ns()}"
+    cid = plan.get("fixed_cid") or f"{os.getpid()}-{what}-{time.time_ns()}"
     journal.append(a.calls, {"cid": cid, "phase": "start", "kind": "llm", "bytes": 4000})
     hang = plan.get("hang")
     if hang and [unit, what] == [hang["unit"], hang["turn"]] and not Path(hang["marker"]).exists():
@@ -78,5 +78,12 @@ else:
         "error": "Timeout" if fault == "search_error" else None,
         "results": [] if fault in ("search_error", "no_results") else results}]}
 journal.write_atomic(a.out, json.dumps(out))
+bad = plan.get("bad_output", {})  # rc 0 with an output that cannot be used
+if [bad.get("unit"), bad.get("step")] == [unit, a.step]:
+    seen = Path(bad["counter"])
+    n = len(seen.read_text()) if seen.exists() else 0
+    if n < bad["times"]:
+        seen.write_text("x" * (n + 1))
+        Path(a.out).write_text(bad["text"])
 if fault == "output_then_fail":
     sys.exit(1)

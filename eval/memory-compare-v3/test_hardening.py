@@ -3,6 +3,7 @@ run: python3 -m pytest -q test_hardening.py"""
 import json
 import os
 import signal
+import subprocess
 import time
 
 import pytest
@@ -12,7 +13,7 @@ import journal
 import mem0_arm
 import run_full
 import score
-from test_full_run import HERE, PAID, TURN_USD, UNITS, Job, last_line, start_and_hang
+from test_full_run import HERE, PAID, TURN_USD, UNITS, Job, last_line, start_and_hang, wait_for
 
 OUTPUT_USD = 128_000 * 4.50e-6  # the model's documented maximum output
 
@@ -225,7 +226,10 @@ def test_scorer_refuses_code_changed_after_the_run_started_unless_deposited_agai
                                                            if "score.py" in names else {})})
     with pytest.raises(SystemExit, match="score.py"):
         score.score(complete.work, complete.tmp / "manifest.json", tmp_path / "a")
-    amended = {"doi": "d2", "date": "2027-01-01", "code_sha256": run_full.hashes(run_full.SCORING_CODE)}
+    with pytest.raises(SystemExit, match="refused"):
+        score.score(complete.work, complete.tmp / "manifest.json", tmp_path / "c",
+                    {"doi": "d2", "date": "2027-01-01", "code_sha256": run_full.hashes(run_full.SCORING_CODE)})
+    amended = deposit_of(doi="10.5281/zenodo.3", label="after results")
     score.score(complete.work, complete.tmp / "manifest.json", tmp_path / "b", amended)
     assert json.loads((tmp_path / "b" / "config.json").read_text())["amended_deposit"] == amended
 
@@ -238,7 +242,7 @@ def deposit_of(**change):
 
 
 @pytest.mark.parametrize("change,ok", [({}, True), ({"date": None}, False), ({"date": "soon"}, False),
-                                       ({"date": "2999-01-01"}, False), ({"doi": ""}, False),
+                                       ({"date": "2999-01-01"}, False), ({"doi": ""}, False), ({"doi": "not-a-doi"}, False),
                                        ({"code_sha256": None}, False), ({"code_sha256": {"score.py": "0"}}, False)])
 def test_the_deposit_needs_doi_date_and_the_hashes_of_all_code(tmp_path, change, ok):
     (tmp_path / "DEPOSIT.json").write_text(json.dumps(deposit_of(**change)))
@@ -259,9 +263,11 @@ def test_the_deposit_needs_doi_date_and_the_hashes_of_all_code(tmp_path, change,
 def test_a_configuration_that_differs_from_the_pilot_stops_the_job(tmp_path, arm, key, value):
     a = run_full.parser().parse_args(["--data", "x", "--work", str(tmp_path), "--pkg", "x"])
     piloted = run_full.piloted_config(arm)
-    run_full.Run(a).check_config(arm, {**piloted, "entity_records": 0})
+    step = "search" if arm == "N" else "config"
+    good = full_config(arm, step)
+    run_full.Run(a).check_config(arm, good, step)
     with pytest.raises(run_full.Stop, match=key):
-        run_full.Run(a).check_config(arm, {**piloted, key: value})
+        run_full.Run(a).check_config(arm, {**good, key: value}, step)
 
 
 # 1.5: errors are deposited as a type only ------------------------------------------------------------------------------
@@ -287,3 +293,176 @@ def test_resume_deletes_the_memories_of_the_turn_in_flight(monkeypatch):
     m = type("M", (), {"vector_store": None, "delete": lambda self, i: deleted.append(i)})()
     done = {0: {"turn": 0, "events": [{"id": "a", "event": "ADD"}]}}
     assert mem0_arm.resume(m, done, 3) == done and deleted == ["b"]
+
+
+# second review (2026-12-30) -----------------------------------------------------------------------------------------
+
+def stop_at_the_cap(tmp_path):
+    """A run with a deposit, stopped at its cap: the job and the deposit."""
+    job = Job(tmp_path)
+    (tmp_path / "DEPOSIT.json").write_text(json.dumps(deposit_of()))
+    args = ("--cap", str(2 * TURN_USD), "--deposit", str(tmp_path / "DEPOSIT.json"))
+    assert job.run(*args).returncode == 3
+    return job, args
+
+
+def test_there_is_no_switch_that_skips_the_freeze():
+    with pytest.raises(SystemExit):
+        run_full.parser().parse_args(["--data", "x", "--work", "y", "--allow-driver-change"])
+
+
+def new_version(**change):
+    return deposit_of(**{"doi": "10.5281/zenodo.2", "date": "2026-12-30", "supersedes": "10.5281/zenodo.1",
+                         "label": "before results", **change})
+
+
+@pytest.mark.parametrize("change,ok", [({}, True), ({"doi": "10.5281/zenodo.1"}, False), ({"doi": "d2"}, False),
+                                       ({"supersedes": None}, False), ({"label": None}, False),
+                                       ({"date": "2999-01-01"}, False), ({"date": "2026-12-01"}, False),
+                                       ({"code_sha256": {"score.py": "0"}}, False)])
+def test_a_driver_changed_after_the_start_needs_a_new_external_version(tmp_path, change, ok):
+    job, args = stop_at_the_cap(tmp_path)
+    ledger = job.work / "ledger.jsonl"
+    rows = journal.read(ledger)
+    next(r for r in rows if r["event"] == "job_start")["pins"]["driver_code_sha256"]["run_full.py"] = "0" * 64
+    ledger.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    r = job.run(*args)
+    assert r.returncode == 2 and "driver_code_sha256" in r.stdout, r.stdout  # the old version does not cover it
+    (tmp_path / "DEPOSIT.json").write_text(json.dumps(new_version(**change)))
+    r = job.run(*args)
+    assert r.returncode == (3 if ok else 2), r.stdout
+    if ok:
+        assert job.ledger("job_start")[-1]["deposit"]["doi"] == "10.5281/zenodo.2"
+        assert job.run(*args).returncode == 3  # and it stays accepted
+        config = json.loads((score_job(job) / "config.json").read_text())
+        assert [d["doi"] for d in config["run_deposits"]] == ["10.5281/zenodo.1", "10.5281/zenodo.2"]
+
+
+# only a run whose last job ended with rc 0 is analysed
+
+def load_of(job):
+    out = score_job(job)
+    return analyse.load(out / "per_question.jsonl", job.tmp / "manifest.json")
+
+
+def test_a_run_over_the_cap_at_the_last_unit_is_not_analysed(tmp_path):
+    job = Job(tmp_path)
+    hid, arms = plan_of(job)[-1]
+    job.plan(big_search={"unit": f"{hid}:{arms[-1]}", "tokens": 2_000_000})
+    assert job.run("--cap", "1").returncode == 3 and len(job.ledger("unit_done")) == UNITS
+    with pytest.raises(SystemExit, match="rc=3"):
+        load_of(job)
+    assert json.loads((job.tmp / "deposit" / "config.json").read_text())["run"]["complete"] is False
+
+
+@pytest.mark.parametrize("after,match", [([{"event": "job_start"}], "no job_end"),
+                                         ([{"event": "job_start"}, {"event": "job_end", "rc": 5}], "rc=5")])
+def test_a_job_without_a_final_rc_0_is_not_analysed(tmp_path, after, match):
+    job = Job(tmp_path)
+    assert job.run().returncode == 0
+    start = job.ledger("job_start")[0]
+    for row in after:
+        journal.append(job.work / "ledger.jsonl", {**(start if row["event"] == "job_start" else {"at": 0}), **row})
+    with pytest.raises(SystemExit, match=match):
+        load_of(job)
+
+
+def test_a_refused_rerun_does_not_undo_a_complete_run(tmp_path):
+    job = Job(tmp_path)
+    assert job.run().returncode == 0
+    assert job.run("--cap", "5").returncode == 2
+    assert len(load_of(job)[0]) == UNITS
+
+
+# MN attribution comes from the ADD and UPDATE events alone
+
+def test_an_mn_memory_without_provenance_holds_its_rank_and_no_turn():
+    meta = {"id": 3, "tid": 1, "category": "simple", "gold": [1], "turns": 3}
+    ingest = {"per_turn": [{"turn": 1, "events": [{"id": "a", "event": "ADD"}]},
+                           {"turn": 2, "events": [{"id": "n", "event": "NONE"}]}]}
+    search = {"queries": [{"attempts": 1, "error": None,
+                           "results": [{"id": "n", "turns": [1]}, {"id": "a", "turns": [1]}]}]}
+    row = score.question_row(meta, "MN", [], ingest, search)
+    assert row["ranked_turns"] == [None, 1] and row["results_without_provenance"] == 1
+    assert row["ndcg10"] == pytest.approx(1 / 1.5849625007211563)
+    assert score.question_row(meta, "N", [], ingest, search)["results_without_provenance"] == 0
+
+
+# the configuration check needs every field
+
+def full_config(arm, step):
+    piloted = run_full.piloted_config(arm)
+    return {k: piloted[k] for k in run_full.config_fields(arm, step)}
+
+
+@pytest.mark.parametrize("arm,step", [("M0", "config"), ("MN", "ingest"), ("N", "ingest"), ("N", "search")])
+def test_a_missing_configuration_field_stops_the_job(tmp_path, arm, step):
+    run = run_full.Run(run_full.parser().parse_args(["--data", "x", "--work", str(tmp_path), "--pkg", "x"]))
+    run.check_config(arm, full_config(arm, step), step)
+    for key in full_config(arm, step):
+        with pytest.raises(run_full.Stop, match=key):
+            run.check_config(arm, {k: v for k, v in full_config(arm, step).items() if k != key}, step)
+
+
+def test_the_data_dependent_exceptions_are_narrow(tmp_path):
+    run = run_full.Run(run_full.parser().parse_args(["--data", "x", "--work", str(tmp_path), "--pkg", "x"]))
+    run.check_config("MN", {**full_config("MN", "ingest"), "entity_records": 12345}, "ingest")
+    run.check_config("N", {**full_config("N", "ingest"), "embedding_dims": []}, "ingest", no_vectors=True)
+    run.check_config("N", {**full_config("N", "search"), "switches": None}, "search", search_failed=True)
+    for step, key, value in (("ingest", "embedding_dims", []), ("search", "switches", None)):
+        with pytest.raises(run_full.Stop, match=key):
+            run.check_config("N", {**full_config("N", step), key: value}, step)
+
+
+# an output is decoded and checked before it counts
+
+@pytest.mark.parametrize("step,text", [("ingest", "{not json"), ("ingest", '{"arm": "M0"}'), ("search", ""),
+                                       ("search", '{"arm": "M0", "config": {}, "queries": []}')])
+def test_an_unusable_output_with_rc_0_is_a_failed_attempt(tmp_path, step, text):
+    bad = {"unit": "0:M0", "step": step, "text": text, "times": 1, "counter": str(tmp_path / "bad")}
+    job = Job(tmp_path, bad_output=bad)
+    r = job.run()
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert len(job.ledger("attempt_failed")) == 1 and flags_of(job)["0:M0"] == []
+    assert job.paid()["0:M0", 0] == 1  # journaled turns are not paid again
+
+
+def test_an_output_that_is_never_usable_is_an_adapter_failure(tmp_path):
+    bad = {"unit": "0:M0", "step": "ingest", "text": "[]", "times": 9, "counter": str(tmp_path / "bad")}
+    job = Job(tmp_path, bad_output=bad)
+    assert job.run().returncode == 0
+    assert flags_of(job)["0:M0"] == ["adapter_failed", "ingestion_incomplete"]
+    assert len(job.ledger("attempt_failed")) == 3 and not (job.work / "h0" / "M0" / "ingest.ok").exists()
+
+
+# a repeated cid keeps both requests
+
+def test_a_cid_repeated_after_a_crash_keeps_both_reservations(tmp_path):
+    job = Job(tmp_path)
+    marker = tmp_path / "marker"
+    hang = {"unit": "1:M0", "turn": 1, "marker": str(marker)}
+    job.plan(hang=hang, fixed_cid="same")
+    proc, _ = start_and_hang_with(job, marker)
+    os.killpg(proc.pid, signal.SIGKILL)
+    proc.communicate()
+    r = job.run()
+    assert r.returncode == 0, r.stdout + r.stderr
+    spent = float(last_line(r.stdout).split("spent_usd=")[1])
+    assert spent == pytest.approx(PAID * TURN_USD + 4000 * 0.75e-6 + OUTPUT_USD, abs=1e-3)
+
+
+def start_and_hang_with(job, marker):
+    proc = subprocess.Popen(job.cmd(), env=job.env(), stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            start_new_session=True)
+    wait_for(marker, proc)
+    return proc, int(marker.read_text())
+
+
+# §7: the projection of the pilot
+
+def test_a_projection_above_the_cap_stops_before_the_first_call(tmp_path):
+    parse = lambda *x: run_full.Run(run_full.parser().parse_args(["--data", "x", "--work", str(tmp_path), *x]))
+    parse("--cap", "130").check_projection()
+    for args in (("--cap", "60"), ("--cap", "64", "--prior-usd", "1.6")):
+        with pytest.raises(run_full.Stop, match="projects"):
+            parse(*args).check_projection()

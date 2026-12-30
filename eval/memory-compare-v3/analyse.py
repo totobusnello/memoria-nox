@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Analyser of protocol v3 (§5). One confirmatory test (M0 against N); everything else is labelled exploratory or
-descriptive (arm B, plain BM25, included: no test). Refuses an incomplete run, a manifest other than the run's, and
-scores or an analyser that do not match the hashes the scorer recorded.
+descriptive (arm B, plain BM25, included: no test). Refuses a run whose last job did not end with rc 0, an incomplete
+one, a manifest other than the run's, and scores or an analyser that do not match the hashes the scorer recorded.
 
 usage: analyse.py --scores DEPOSIT_DIR/per_question.jsonl --out DIR [--manifest manifest.json]"""
 import argparse
@@ -104,6 +104,9 @@ def analyse(questions: list, manifest: dict) -> dict:
         "removed_questions_without_gold": len(manifest["retained"]) - len(ids),
         "confirmatory": primary,
         "exploratory": {
+            "MN_results_without_provenance": {
+                "results": sum(rows[i, "MN"].get("results_without_provenance", 0) for i in sample),
+                "questions": sum(bool(rows[i, "MN"].get("results_without_provenance", 0)) for i in sample)},
             "MN_minus_N": {**mn, "label": "exploratory; one realisation; no equivalence, difference or cost claim"},
             "ndcg10_by_category": {c: {"questions": len(v), "N": mean("N", "ndcg10", v), "M0": mean("M0", "ndcg10", v),
                                        "MN_questions": len(set(v) & set(sample)),
@@ -143,7 +146,9 @@ def markdown(a: dict) -> str:
             for name, t in b.items() if name != "label"]
     out += ["", "## Exploratory", "",
             f"MN - N on {mn['questions']} questions: {mn['difference']:+.4f}, 95% interval {ci(mn['ci95'])}. "
-            f"{mn['label']}.", "", "| Category | Questions | N | M0 | MN (questions) | B |", "|---|---|---|---|---|---|"]
+            f"{mn['label']}.", "",
+            "MN results without provenance: {results} in {questions} questions.".format(
+                **a["exploratory"]["MN_results_without_provenance"]), "", "| Category | Questions | N | M0 | MN (questions) | B |", "|---|---|---|---|---|---|"]
     bm25 = a["exploratory"]["bm25_ndcg10_by_category"]
     out += [f"| {c} | {v['questions']} | {f(v['N'])} | {f(v['M0'])} | {f(v['MN'])} ({v['MN_questions']}) | {f(bm25[c])} |"
             for c, v in a["exploratory"]["ndcg10_by_category"].items()]
@@ -165,6 +170,9 @@ def load(scores: Path, manifest: Path) -> tuple:
         if sums.get(p.name) != sha(p):
             raise SystemExit(f"{p.name} differs from SHA256SUMS")
     config = json.loads((scores.parent / "config.json").read_text())
+    if not config["run"]["complete"]:
+        rc = config["run"]["rc"]
+        raise SystemExit(f"run aborted ({'no job_end' if rc is None else f'rc={rc}'}): no test is reported")
     if sha(manifest) != config["pins"]["manifest_sha256"]:
         raise SystemExit("this manifest is not the one the run started with")
     if sha(HERE / "analyse.py") != config["scoring_code_sha256"]["analyse.py"]:

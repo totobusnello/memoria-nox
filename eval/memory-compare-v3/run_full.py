@@ -42,6 +42,11 @@ SCORING_CODE = ("score.py", "analyse.py", "test_score.py")  # scorer, analyser a
 # what DEPOSIT.json pins by sha256, besides PROTOCOL.md
 FROZEN = ADAPTER_CODE + DRIVER_CODE + SCORING_CODE + ("manifest.json", "requirements-v3.txt", "pilot/pilot.json")
 MN_MODEL = "gpt-5.4-mini-2026-03-17"
+DOI = re.compile(r"10\.\d{4,9}/\S+")
+LABELS = ("before results", "after results")
+# §8.6: the fields of each step of N; the Mem0 arms report every piloted field at every step
+N_FIELDS = {"ingest": ("package_version", "top_k", "embedding_dims", "env_switches"),
+            "search": ("package_version", "top_k", "switches")}
 
 
 def sha_file(path: Path) -> str:
@@ -56,6 +61,52 @@ def piloted_config(arm: str) -> dict:
     """The effective configuration the pilot read back for this arm (pilot/pilot.json)."""
     histories = json.loads((HERE / "pilot" / "pilot.json").read_text())["histories"]
     return next(iter(histories.values()))["arms"][arm]["config"]
+
+
+def config_fields(arm: str, step: str) -> tuple:
+    return N_FIELDS[step] if arm == "N" else tuple(piloted_config(arm))
+
+
+def check_version(deposit: dict, previous: dict = None):
+    """§8.5: DEPOSIT.json describes the files next to the code. One that differs from the version the run used
+    (previous) is a new external version and says which one it replaces and whether results existed."""
+    if not DOI.fullmatch(str(deposit.get("doi") or "")) or deposit.get("protocol_sha256") != sha_file(HERE / "PROTOCOL.md"):
+        raise ValueError("DEPOSIT.json needs a doi (10.xxxx/...) and the sha256 of this PROTOCOL.md")
+    try:
+        date = datetime.date.fromisoformat(str(deposit.get("date"))[:10])
+    except ValueError:
+        raise ValueError("DEPOSIT.json needs the date of the deposit (YYYY-MM-DD)")
+    if date > datetime.datetime.now(datetime.timezone.utc).date():
+        raise ValueError("DEPOSIT.json is dated in the future")
+    frozen = deposit.get("code_sha256") or {}
+    differ = [p for p, h in hashes(FROZEN).items() if frozen.get(p) != h]
+    if differ:
+        raise ValueError(f"code_sha256 of DEPOSIT.json lacks or differs for: {', '.join(differ)}")
+    if previous is not None and deposit != previous:
+        if (deposit["doi"] == previous["doi"] or deposit.get("supersedes") != previous["doi"]
+                or deposit.get("label") not in LABELS or str(date) < str(previous["date"])[:10]):
+            raise ValueError(f"a changed DEPOSIT.json is a new version: its own doi, supersedes={previous['doi']}, "
+                             f"label one of {LABELS}, a date not before {previous['date']}")
+
+
+def usable(arm: str, step: str, path: Path, turns: int) -> bool:
+    """The output decodes and has the shape the driver and the scorer read."""
+    try:
+        out = json.loads(path.read_text())
+        if out["arm"] != arm or not isinstance(out["config"], dict):
+            return False
+        if step == "ingest":
+            return (out["turns"] == turns and isinstance(out["per_turn"], list)
+                    and all(type(t["turn"]) is int and all("id" in e and "event" in e for e in t.get("events", []))
+                            for t in out["per_turn"])
+                    and all(type(out["store"][k]) is int for k in ("records", "turns_with_record")))
+        queries = out["queries"]
+        return (len(queries) == 1 and type(queries[0]["attempts"]) is int and "error" in queries[0]
+                and isinstance(queries[0]["results"], list)
+                and all(isinstance(r["turns"], list) and all(t is None or type(t) is int for t in r["turns"])
+                        for r in queries[0]["results"]))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return False
 
 
 class Stop(Exception):
@@ -169,14 +220,20 @@ class Run:
                           f"{pins['node']} {pins['python']}")
         return pins
 
-    def check_pins(self, pins):
-        first = next((r for r in journal.read(self.ledger) if r["event"] == "job_start"), None)
-        if not first:
+    def check_pins(self, pins, deposit):
+        """A resume runs what the last start ran. Only the driver may change, with a new external version (§8.5)."""
+        last = next((r for r in reversed(journal.read(self.ledger)) if r["event"] == "job_start"), None)
+        if not last:
             return
-        changed = [k for k in pins if pins[k] != first["pins"].get(k)]
-        if self.a.allow_driver_change:
-            changed = [k for k in changed if k != "driver_code_sha256"]
-        if changed:
+        previous = last.get("deposit")
+        new_version = bool(deposit and previous and deposit != previous)
+        if new_version:
+            try:
+                check_version(deposit, previous)
+            except ValueError as e:
+                raise Stop(2, str(e))
+        changed = [k for k in pins if pins[k] != last["pins"].get(k)]
+        if changed and not (new_version and changed == ["driver_code_sha256"]):
             raise Stop(2, f"this work directory was started with a different {', '.join(changed)}")
 
     def check_deposit(self):
@@ -184,28 +241,30 @@ class Run:
             if self.a.fake_arms:
                 return None
             raise Stop(2, "no --deposit: the protocol is deposited before the first scored call (§8.5)")
-        deposit = json.loads(self.a.deposit.read_text())
-        if not deposit.get("doi") or deposit.get("protocol_sha256") != sha_file(HERE / "PROTOCOL.md"):
-            raise Stop(2, "DEPOSIT.json needs a doi and the sha256 of this PROTOCOL.md")
         try:
-            date = datetime.date.fromisoformat(str(deposit.get("date"))[:10])
-        except ValueError:
-            raise Stop(2, "DEPOSIT.json needs the date of the deposit (YYYY-MM-DD)")
-        if date > datetime.datetime.now(datetime.timezone.utc).date():
-            raise Stop(2, "DEPOSIT.json is dated in the future")
-        frozen, have = deposit.get("code_sha256") or {}, hashes(FROZEN)
-        differ = [p for p in have if frozen.get(p) != have[p]
-                  and not (self.a.allow_driver_change and p in DRIVER_CODE)]
-        if differ:
-            raise Stop(2, f"code_sha256 of DEPOSIT.json lacks or differs for: {', '.join(differ)}")
+            deposit = json.loads(self.a.deposit.read_text())
+            check_version(deposit)
+        except ValueError as e:
+            raise Stop(2, str(e))
         return deposit
 
-    def check_config(self, arm: str, config: dict):
-        """§3: the effective configuration of a step is the piloted one. Values that depend on the data are skipped."""
-        piloted = piloted_config(arm)
-        differ = [k for k, v in config.items()
-                  if k != "entity_records" and not (k == "switches" and v is None)
-                  and not (k == "embedding_dims" and v == []) and v != piloted.get(k)]
+    def check_projection(self):
+        """§7: the run does not start when the pilot projects more than the cap."""
+        projected = json.loads((HERE / "pilot" / "pilot.json").read_text())["projection"]["total_usd"]
+        if projected + self.a.prior_usd > self.a.cap:
+            raise Stop(2, f"the pilot projects {projected} USD plus {self.a.prior_usd} already spent, above the cap "
+                          f"of {self.a.cap}")
+
+    def check_config(self, arm: str, config: dict, step: str = "config", no_vectors=False, search_failed=False):
+        """§8.6: every field of the step is there and is the piloted one. The values that depend on the data:
+        entity_records (any); embedding_dims (empty when nothing was embedded); switches (none when the search
+        failed)."""
+        piloted, fields = piloted_config(arm), config_fields(arm, step)
+        free = {"entity_records": lambda v: True, "embedding_dims": lambda v: v == [] and no_vectors,
+                "switches": lambda v: v is None and search_failed}
+        differ = sorted(set(fields) ^ set(config))
+        differ += [k for k in fields if k in config and config[k] != piloted[k]
+                   and not (k in free and free[k](config[k]))]
         if differ:
             raise Stop(2, f"effective configuration of {arm} differs from the pilot: {', '.join(differ)}")
 
@@ -306,6 +365,7 @@ class Run:
     def step(self, hid, arm, step, base, d, cpt):
         """The output of the step, run now or before. None: every attempt started failed or died."""
         out = d / f"{step}.json"
+        turns = len(json.loads((base / "docs.json").read_text()))
         while not journal.confirmed(out):
             started = sum(r["event"] == "attempt_started" and (r["id"], r["arm"], r["step"]) == (hid, arm, step)
                           for r in journal.read(self.ledger))
@@ -325,9 +385,11 @@ class Run:
                 raise Stop(3, f"spend cap reached inside h{hid} {arm}: {self.spent():.4f} of {self.a.cap} USD")
             if rc < 0:
                 raise Stop(5, f"adapter of h{hid} {arm} {step} killed by signal {-rc}")
-            if rc or not out.exists():
-                self.event("attempt_failed", id=hid, arm=arm, step=step, rc=rc)
-                self.log(f"attempt failed h{hid} {arm} {step} rc={rc} (log in the unit directory)")
+            unusable = not rc and not usable(arm, step, out, turns)  # decoded and checked before it is confirmed
+            if rc or unusable:
+                self.event("attempt_failed", id=hid, arm=arm, step=step, rc=rc, unusable_output=unusable)
+                self.log(f"attempt failed h{hid} {arm} {step} rc={rc}{' unusable output' if unusable else ''} "
+                         f"(log in the unit directory)")
                 self.discard(out)
             else:
                 journal.write_atomic(journal.marker(out), sha_file(out))
@@ -338,16 +400,20 @@ class Run:
         d.mkdir(exist_ok=True)
         ingest, search = self.step(hid, arm, "ingest", base, d, cpt), None
         if ingest is not None:
-            self.check_step_config(arm, ingest)
+            self.check_step_config(arm, "ingest", ingest)
             if not ingestion_flags(arm, ingest):
                 search = self.step(hid, arm, "search", base, d, cpt)
         if search is not None:
-            self.check_step_config(arm, search)
+            self.check_step_config(arm, "search", search)
         return unit_flags(arm, ingest, search)
 
-    def check_step_config(self, arm: str, output: dict):
-        if not self.a.fake_arms and arm != "B":
-            self.check_config(arm, output["config"])
+    def check_step_config(self, arm: str, step: str, output: dict):
+        if self.a.fake_arms or arm == "B":
+            return
+        store = output.get("store", {})
+        self.check_config(arm, output["config"], step,
+                          no_vectors=store.get("chunks", 0) == store.get("chunks_without_vector", 0),
+                          search_failed=step == "search" and bool(output["queries"][0]["error"]))
 
     # -- the job ---------------------------------------------------------------------------------------------------
     def prepare(self, hid, history) -> tuple:
@@ -370,9 +436,11 @@ class Run:
             raise Stop(2, "--fake-arms is for synthetic data: it refuses the MemBench manifest")
         if not a.fake_arms and a.manifest.resolve() != HERE / "manifest.json":
             raise Stop(2, "a real run uses the committed manifest.json")
+        if not a.fake_arms:
+            self.check_projection()
         deposit = self.check_deposit()
         pins = self.pins()
-        self.check_pins(pins)
+        self.check_pins(pins, deposit)
         histories = gate_gold.load(a.data, manifest)
         gate = gate_gold.check(manifest, histories)
         if not gate["passed"]:
@@ -458,7 +526,6 @@ def parser():
     ap.add_argument("--cap", type=float, default=CAP_USD)
     ap.add_argument("--prior-usd", type=float, default=0.0, help="spend outside this work directory that counts; fixed at the first start")
     ap.add_argument("--fake-arms", type=Path, help="tests only: a fake adapter; refuses the MemBench manifest")
-    ap.add_argument("--allow-driver-change", action="store_true", help="resume after a fix to the driver (logged)")
     return ap
 
 

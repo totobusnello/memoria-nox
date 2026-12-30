@@ -59,6 +59,8 @@ def calls(path) -> list:
     for row in read(path):
         cid, phase = row.pop("cid"), row.pop("phase")
         if phase == "start":
+            if cid in open_:  # a cid seen again: the earlier request keeps its reservation
+                done.append({**open_.pop(cid), "unconfirmed": True})
             open_[cid] = row
         else:
             open_.pop(cid, None)

@@ -12,8 +12,11 @@ cd eval/memory-compare-v3 && python3 -B -c 'import json, run_full as r; print(js
   "protocol_sha256": r.sha_file(r.HERE / "PROTOCOL.md"), "code_sha256": r.hashes(r.FROZEN)}, indent=1))' > DEPOSIT.json
 ```
 
-   The driver refuses to start without it, without a date, or if any sha256 differs from the files next to the code.
-   Check by hand that the DOI resolves and that its timestamp precedes the launch.
+   The driver refuses to start without it, without a doi of the form `10.xxxx/...` and a date, or if any sha256 differs
+   from the files next to the code. Check by hand that the DOI resolves and that its timestamp precedes the launch.
+
+   **A change after that** is a new external version (§8.5): deposit it, then write a new `DEPOSIT.json` with the same
+   command plus `"supersedes": "<previous DOI>"` and `"label": "before results"` or `"after results"`. No flag skips it.
 3. Credit and quota of both provider accounts checked by the owner (not checked by any script).
 4. From a clean checkout of `main`, on the Mac:
 
@@ -48,6 +51,8 @@ LLM request). **Each resume in the middle of a step uses one of its three attemp
 success is not run again and the unit scores 0. So do not stop and restart it without need. Nothing restarts by itself,
 because the keys are not on the host.
 
+An attempt that ends with rc 0 but an output that cannot be decoded counts as failed (`unusable output` in the log).
+
 `--cap` (at most 130) and `--prior-usd` are fixed at the first start: pass the same values on every resume, or neither.
 Decide before the first launch whether the pilot counts (`--prior-usd 1.6`).
 
@@ -66,8 +71,8 @@ The last line says how the job ended. **No `JOB_FIM` and lock free = the job die
 | `JOB_FIM rc` | Meaning | Action |
 |---|---|---|
 | 0 | complete | score and analyse |
-| 1 | unexpected error (type and place in the line) | read it; a driver fix needs `--allow-driver-change` |
-| 2 | refused to start, or effective configuration differs from the pilot | the line says why |
+| 1 | unexpected error (type and place in the line) | read it; a driver fix needs a new external version (see above) |
+| 2 | refused to start (deposit, pins, pilot projection above the cap), or effective configuration differs from the pilot | the line says why |
 | 3 | spend cap reached | final: the cap cannot be changed on resume; owner decides what to report |
 | 4 | provider check failed, or 3 units failed in a row | check keys, quota, credit; units already recorded stay scored 0 |
 | 5 | interrupted (signal) | relaunch |
@@ -93,8 +98,10 @@ ssh "$RESEARCH_HOST" 'cd /root/v3 && venv/bin/python run-code/score.py --work ru
 
 - `full-deposit/` is what §9 deposits (with `full-analysis/`): ids, turn indices, scores, flags, configuration, calls,
   costs, run history, hash manifests and, in `code/`, the sources. No dataset text.
+- `analyse.py` refuses a run whose last job did not end with rc 0 (`run` in `full-deposit/config.json`): an aborted run
+  is scored and kept, never tested.
 - `score.py` refuses a manifest or code other than the run's; a corrected scorer or analyser needs a new external version
-  and `--amended-deposit NEW_DEPOSIT.json`. `analyse.py` refuses scores that differ from `SHA256SUMS`.
+  and `--amended-deposit NEW_DEPOSIT.json`, with the fields above. `analyse.py` refuses scores that differ from `SHA256SUMS`.
 - `runs/full/` (stores and dataset text) is not published. Keep two copies (research host and Mac) and check the copy
   against `full-deposit/stores.sha256` before deleting anything.
 

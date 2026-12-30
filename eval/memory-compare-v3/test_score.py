@@ -20,11 +20,11 @@ def disc(*ranks):
 # §4 -----------------------------------------------------------------------------------------------------------------
 
 def test_a_result_with_several_turns_expands_in_ascending_order_at_its_rank():
-    assert score.ranked([{"turns": [9, 3]}, {"turns": [1]}], {}) == [3, 9, 1]
+    assert score.ranked([{"turns": [9, 3]}, {"turns": [1]}]) == [3, 9, 1]
 
 
 def test_repeated_turns_count_at_their_first_position_only():
-    order = score.ranked([{"turns": [4]}, {"turns": [4, 2]}, {"turns": [2]}, {"turns": [7]}], {})
+    order = score.ranked([{"turns": [4]}, {"turns": [4, 2]}, {"turns": [2]}, {"turns": [7]}])
     assert order == [4, 2, 7]
     assert score.ndcg(order, [2, 4]) == pytest.approx(1.0)
     assert score.ndcg([7, 2], [2]) == pytest.approx(disc(2))
@@ -32,9 +32,9 @@ def test_repeated_turns_count_at_their_first_position_only():
 
 def test_the_list_is_cut_at_ten_after_expansion_and_not_refilled():
     results = [{"turns": list(range(100, 109))}, {"turns": [200, 201]}, {"turns": [5]}]
-    assert score.ranked(results, {}) == list(range(100, 109)) + [200]
+    assert score.ranked(results) == list(range(100, 109)) + [200]
     # repeats leave holes: 10 results asked, fewer than 10 turns, nothing fetched to fill
-    assert score.ranked([{"turns": [1]}] * 10 + [{"turns": [2]}], {}) == [1]
+    assert score.ranked([{"turns": [1]}] * 10 + [{"turns": [2]}]) == [1]
 
 
 def test_ideal_dcg_is_over_min_of_gold_and_ten():

@@ -3,7 +3,8 @@
 field: no dataset text reaches --out.
 
 Refuses a manifest, or scoring code, other than the ones the run started with. A scorer or analyser changed after the
-run started needs a new deposit (--amended-deposit), recorded in the output.
+run started needs a new external version (--amended-deposit, checked as in §8.5), recorded in the output. The output
+says how the run ended; analyse.py refuses one that did not end with rc 0.
 
 usage: score.py --work DIR --out NEW_DIR [--manifest manifest.json] [--amended-deposit DEPOSIT.json]"""
 import argparse
@@ -38,10 +39,16 @@ def provenance(ingest: dict) -> dict:
     return {k: sorted(v) for k, v in out.items()}
 
 
-def ranked(results: list, memories: dict) -> list:
-    """§4: ascending expansion at each rank, first position wins, cut at 10, not refilled."""
-    rows = [{"turns": [t for t in (memories.get(r.get("id")) or r["turns"]) if t is not None]} for r in results]
-    return common.ranked_turns(rows[: common.TOP_K])
+def ranked(results: list, memories: dict = None) -> list:
+    """§4: ascending expansion at each rank, first position wins, cut at 10, not refilled. memories (MN only) is the
+    sole source of turns: a result without provenance holds its position as None, which matches no marked turn."""
+    if memories is None:
+        return common.ranked_turns([{"turns": [t for t in r["turns"] if t is not None]} for r in results[: common.TOP_K]])
+    out = []
+    for r in results[: common.TOP_K]:
+        turns = memories.get(r.get("id"))
+        out += [t for t in turns if t not in out] if turns else [None]
+    return out[: common.TOP_K]
 
 
 def ndcg(order: list, gold: list) -> float:
@@ -56,13 +63,15 @@ def recall(order: list, gold: list) -> float:
 
 def question_row(meta: dict, arm: str, flags: list, ingest, search) -> dict:
     query = search["queries"][0] if search else {"results": [], "attempts": 0}
-    memories = provenance(ingest) if ingest and arm == "MN" else {}
+    memories = (provenance(ingest) if ingest else {}) if arm == "MN" else None
     order = ranked(query["results"], memories)
     failed = bool(set(flags) & set(TECHNICAL))
     return {"id": meta["id"], "tid": meta["tid"], "category": meta["category"], "arm": arm, "gold": meta["gold"],
             "ranked_turns": order, "ndcg10": 0.0 if failed else ndcg(order, meta["gold"]),
             "recall10": 0.0 if failed else recall(order, meta["gold"]), "flags": flags,
             "search_attempts": query["attempts"],
+            "results_without_provenance": 0 if memories is None else sum(
+                r.get("id") not in memories for r in query["results"][: common.TOP_K]),
             "results": [{"id": r.get("id"), "turns": r["turns"], "score": r.get("score"),
                          "legs": {k: r.get("legs", {}).get(k) for k in ("dense", "lexical", "entity")}}
                         for r in query["results"]]}
@@ -86,7 +95,14 @@ def unit_row(meta: dict, unit: dict, ingest, search, calls: dict, cpt: float) ->
             "usd": round(sum(journal.cost(c, cpt) for c in everything), 8)}
 
 
-def check_frozen(pins: dict, manifest_path: Path, amended) -> dict:
+def run_status(ledger: list) -> dict:
+    """How the last job that started ended. Only rc 0 is a complete run; no job_end: killed or still running."""
+    last = max(i for i, r in enumerate(ledger) if r["event"] == "job_start")
+    end = next((r for r in ledger[last:] if r["event"] == "job_end"), {})
+    return {"complete": end.get("rc") == 0, "rc": end.get("rc"), "reason": end.get("reason")}
+
+
+def check_frozen(pins: dict, manifest_path: Path, amended, previous: dict = None) -> dict:
     """The hashes of the scoring code used, after checking manifest and code against the run."""
     if run_full.sha_file(manifest_path) != pins["manifest_sha256"]:
         raise SystemExit("this manifest is not the one the run started with")
@@ -94,8 +110,12 @@ def check_frozen(pins: dict, manifest_path: Path, amended) -> dict:
     shared = run_full.hashes(("common.py", "journal.py"))
     want = {**pins["scoring_code_sha256"], **{p: pins["adapter_code_sha256"][p] for p in shared}}
     have = {**used, **shared}
-    if amended:
-        want.update(amended["code_sha256"])
+    if amended:  # adapter code (common.py, journal.py) stays the run's; only scorer and analyser may change
+        try:
+            run_full.check_version(amended, previous)
+        except ValueError as e:
+            raise SystemExit(f"amended deposit refused: {e}")
+        want.update({p: amended["code_sha256"][p] for p in run_full.SCORING_CODE})
     differ = [p for p in have if have[p] != want[p]]
     if differ:
         raise SystemExit(f"code differs from the deposited one: {', '.join(differ)}")
@@ -107,7 +127,11 @@ def score(work: Path, manifest_path: Path, out: Path, amended: dict = None) -> d
     starts = [r for r in ledger if r["event"] == "job_start"]
     if not starts:
         raise SystemExit(f"no run in {work}")
-    used = check_frozen(starts[0]["pins"], manifest_path, amended)
+    deposits = []
+    for r in starts:
+        if r.get("deposit") and r["deposit"] not in deposits:
+            deposits.append(r["deposit"])
+    used = check_frozen(starts[0]["pins"], manifest_path, amended, deposits[-1] if deposits else None)
     manifest = json.loads(manifest_path.read_text())
     meta = {r["id"]: r for r in manifest["retained"]}
     cpt = {r["id"]: r["chars_per_token"] for r in ledger if r["event"] == "history"}
@@ -147,6 +171,7 @@ def score(work: Path, manifest_path: Path, out: Path, amended: dict = None) -> d
          + [{"event": r["event"], "at": r["at"], "cap": r["cap"], "prior_usd": r["prior_usd"]} for r in starts])
     pins = {k: v for k, v in starts[0]["pins"].items() if k != "host"}  # the host name is private
     dump("config.json", {"pins": pins, "deposit": starts[0]["deposit"], "amended_deposit": amended,
+                         "run_deposits": deposits, "run": run_status(ledger),
                          "gate": starts[0]["gate"], "price_usd_per_token": common.PRICE,
                          "unconfirmed_bound": {"input": "request bytes", "llm_output_tokens": journal.MAX_OUTPUT_TOKENS},
                          "scoring_code_sha256": used})
