@@ -19,9 +19,10 @@ from pathlib import Path
 import common
 from meter import Meter
 
-# mem0's default LLM is gpt-5-mini; 2.2.1 does not recognise it as a reasoning model, sends temperature and gets
-# HTTP 400. This documented option is the only thing set on the LLM (as in protocol v2).
-MN_LLM = {"provider": "openai", "config": {"model": "gpt-5-mini", "is_reasoning_model": True}}
+# mem0's default LLM (gpt-5-mini) was shut down by OpenAI on 2026-12-11; the owner chose gpt-5.4-mini (2026-12-29),
+# pinned to its snapshot. mem0 2.2.1 does not recognise it as a reasoning model and would send temperature and
+# max_tokens; this documented option is the only thing set on the LLM (as in protocol v2).
+MN_LLM = {"provider": "openai", "config": {"model": "gpt-5.4-mini-2026-03-17", "is_reasoning_model": True}}
 
 
 def build_config(arm: str, store: Path) -> dict:

@@ -26,14 +26,14 @@ def test_ranked_turns_expands_dedupes_and_cuts():
 
 
 def test_meter_reads_usage_and_sizes_without_keeping_text():
-    llm = meter.describe("api.openai.com", "/v1/chat/completions", b'{"model":"gpt-5-mini"}', json.dumps(
+    llm = meter.describe("api.openai.com", "/v1/chat/completions", b'{"model":"gpt-5.4-mini"}', json.dumps(
         {"usage": {"prompt_tokens": 100, "completion_tokens": 7, "prompt_tokens_details": {"cached_tokens": 40}}}).encode())
     assert (llm["kind"], llm["in"], llm["cached"], llm["out"]) == ("llm", 100, 40, 7)
     emb = meter.describe("generativelanguage.googleapis.com", "/v1beta/models/gemini-embedding-001:batchEmbedContents",
                          json.dumps({"requests": [{"content": {"parts": [{"text": "abcd"}]}}] * 2}).encode(), b"{}")
     assert (emb["kind"], emb["chars"], emb["model"]) == ("embed", 8, "gemini-embedding-001")
     assert "abcd" not in json.dumps(emb)
-    assert common.call_cost({**llm, "status": 200}, 4) == pytest.approx(60 * 0.25e-6 + 40 * 0.025e-6 + 7 * 2e-6)
+    assert common.call_cost({**llm, "status": 200}, 4) == pytest.approx(60 * 0.75e-6 + 40 * 0.075e-6 + 7 * 4.5e-6)
     assert common.call_cost({**llm, "status": 429}, 4) == 0
 
 

@@ -15,8 +15,8 @@ PILOT_IDS = (350, 259, 107, 516, 404)
 # Legs each arm declares and the pilot must see returning a positive score. M0 (infer=False) never links
 # entities, so its entity leg is empty by construction and is reported, not declared.
 LEGS = {"N": ("dense", "lexical"), "M0": ("dense", "lexical"), "MN": ("dense", "lexical", "entity")}
-# List prices, USD per token (checked 2026-11-29 for RC5).
-PRICE = {"llm_in": 0.25e-6, "llm_cached": 0.025e-6, "llm_out": 2.00e-6,
+# List prices, USD per token (LLM: gpt-5.4-mini, standard tier, checked 2026-12-29; embeddings: 2026-11-29).
+PRICE = {"llm_in": 0.75e-6, "llm_cached": 0.075e-6, "llm_out": 4.50e-6,
          "text-embedding-3-small": 0.02e-6, "gemini-embedding-001": 0.15e-6}
 PLANNED_TURNS = {"N": 92273, "M0": 92273, "MN": 28315}  # recomputed from the manifest by run_pilot
 USER_ID = "v3"
