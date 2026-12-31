@@ -9,6 +9,9 @@
   Toto). Acompanhar, retomar (as chaves vão do Mac por stdin; nada reinicia sozinho) e encerrar:
   `eval/memory-compare-v3/RUNBOOK.md`. Prova pós-publicação em `~/memory-compare-v3-evidence/` e `/root/v3/`.
   Terminou com `JOB_FIM rc=0` → score, análise, duas cópias dos stores, manuscrito + G2.
+- **Manuscrito:** rascunho sem resultados e carta de resposta no PR #842 (rascunho), em
+  `paper/publication/v3-manuscript/`; ler `OPEN.md`. Carta de rejeição íntegra em `~/Backups/paper1-ipm-revision-2026-11-29/`
+  (não vai ao repo). Destino sugerido: TMLR, decisão do Toto.
 - **F0:** censo lote 3 ~03/01; lote 4 entre 04/01 11h34 e 10/01.
 
 ## ▶ Terça 29/12, ~11h10 BRT — censo do F0 rodado, #777 mergeado
