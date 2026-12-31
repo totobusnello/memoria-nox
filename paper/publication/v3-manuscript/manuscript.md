@@ -6,13 +6,13 @@ Luiz Antonio Busnello, Independent Researcher (ORCID 0009-0007-5911-8141)
 
 ## Abstract
 
-Memory systems for LLM agents store past interactions and return some of them when a question arrives. We test whether the released nox-mem package (3.11.6) is equivalent to Mem0 (2.2.1) without LLM extraction in retrieving the turns that a benchmark marks as supporting an answer. The protocol, code and test manifest were deposited before any retained history was processed (doi:10.5281/zenodo.25814838). The data are 649 factual, first-person histories from one MemBench file, in 50 user clusters, ingested as one document per turn. Both systems use the same embedding model and dimension, with different task settings. The single confirmatory test is equivalence in mean nDCG@10 by two one-sided tests with a margin of 0.05, using a cluster bootstrap over users. Mean nDCG@10 was [RESULT: N mean] for nox-mem and [RESULT: M0 mean] for Mem0 without extraction; the difference M0 − N was [RESULT: difference] (90% interval [RESULT: 90% interval]; 95% interval [RESULT: 95% interval]). Reading under the fixed rule: [RESULT: reading sentence]. Mem0 with its own extraction was run once on 200 of the histories and is exploratory: its difference from nox-mem was [RESULT: MN − N and 95% interval]. Plain BM25, run as a descriptive arm, scored [RESULT: B mean]. The author develops nox-mem. One document per turn is also the unit in which nox-mem did best in an earlier study by the author, so every conclusion is limited to that unit.
+Memory systems for LLM agents store past interactions and return some of them when a question arrives. We test whether the released nox-mem package (3.11.6) is equivalent to Mem0 (2.2.1) without LLM extraction in retrieving the turns that a benchmark marks as supporting an answer. The protocol, code and test manifest were deposited before any retained history was processed (doi:10.5281/zenodo.25814838). The data are 649 factual, first-person histories from one MemBench file, in 50 user clusters, ingested as one document per turn. Neither is self-contained: both send every turn and every question to the same external embedding service (Google Gemini API), with the same model and dimension and different task settings. The single confirmatory test is equivalence in mean nDCG@10 by two one-sided tests with a margin of 0.05, using a cluster bootstrap over users. Mean nDCG@10 was [RESULT: N mean] for nox-mem and [RESULT: M0 mean] for Mem0 without extraction; the difference M0 − N was [RESULT: difference] (90% interval [RESULT: 90% interval]; 95% interval [RESULT: 95% interval]). Reading under the fixed rule: [RESULT: reading sentence]. Mem0 with its own extraction was run once on 200 of the histories and is exploratory: its difference from nox-mem was [RESULT: MN − N and 95% interval]. Plain BM25, run as a descriptive arm, scored [RESULT: B mean]. The author develops nox-mem. One document per turn is also the unit in which nox-mem did best in an earlier study by the author, so every conclusion is limited to that unit.
 
 ## 1. Introduction
 
 An agent that talks with one person over many sessions needs a way to find, later, what was said. Systems differ in what they store. Some keep the raw turns and index them. Others call a language model at ingestion to extract facts and store those (Chhikara et al., 2025; Packer et al., 2023; Rasmussen et al., 2025). Extraction adds model calls at ingestion, and it changes what a retrieval result is: a rewritten memory no longer corresponds to exactly one turn.
 
-This paper asks a narrow question about one released package. nox-mem is a memory system developed by the author. Mem0 can be configured to store raw text without extraction (`infer=False`), which makes it the closest match in what is stored. The question is whether, on short first-person factual histories, the two retrieve the marked turns equally well within a margin fixed in advance.
+This paper asks a narrow question about one released package. nox-mem is a memory system developed by the author. It keeps each store in a local SQLite database, but its hybrid retrieval depends on an external embedding provider: the configuration tested here calls the Google Gemini API at ingestion and for every query. Mem0 can be configured to store raw text without extraction (`infer=False`), which makes it the closest match in what is stored. The question is whether, on short first-person factual histories, the two retrieve the marked turns equally well within a margin fixed in advance.
 
 The design responds to a journal rejection of an earlier manuscript by the author (IPM-D-26-10125, 2026-12-27), which compared nox-mem with several memory systems. An internal review of that work recorded, among other problems, that a comparison described as pre-specified could not be verified from outside, that the system scored was not the released package in all runs, that a baseline was run outside its documented configuration, that pooled results hid opposite per-dataset effects, and that an interval including zero had been read as practical equivalence. The present study changes the design on each of these points. The protocol carries an external timestamp, the system under test is the package installed from npm, each Mem0 arm has a smoke test showing that its retrieval legs are active, there is one dataset file and one primary outcome, and equivalence is tested with a margin.
 
@@ -60,7 +60,7 @@ Before the dataset was chosen, plain BM25 on opened histories gave recall@10 of 
 
 | Arm | System | Configuration | Histories |
 |---|---|---|---|
-| N | nox-mem 3.11.6 | npm package defaults; one file per turn; one store per history | all retained |
+| N | nox-mem 3.11.6 | npm package defaults; `gemini-embedding-001`, 3072 dimensions, from the external Google Gemini API, `task_type` sent; one file per turn; one SQLite store per history | all retained |
 | M0 | Mem0 2.2.1, no extraction | `infer=False`; `gemini-embedding-001`, 3072 dimensions, no `task_type`; one record per turn; one local Qdrant per history | all retained |
 | MN | Mem0 2.2.1 OSS with extraction | `infer=True`; `gpt-5.4-mini-2026-03-17`, `is_reasoning_model=True`; embedder `text-embedding-3-small`, 1536; one local Qdrant per history; one `add` with two messages per turn | 200 sampled |
 | B | BM25 (descriptive) | `rank-bm25` 0.2.2, `BM25Okapi` with k1 1.5, b 0.75, epsilon 0.25; no model, no API call | all retained |
@@ -89,7 +89,7 @@ A resume after a crash uses up one attempt and may leave a store that differs fr
 
 ### 3.5 Cost and time
 
-Every LLM and embedding call is metered, on one host, with arms run sequentially in rotating order and network time recorded apart. Costs are list price times metered tokens (estimated from characters for Gemini embeddings), not a billing reading. They are descriptive. The spend cap is US$ 130, and the pilot counts against it (US$ 1.63). The projection from the pilot was US$ 62.61 and 37.3 hours of sequential ingestion, and it assumed the prompt caching measured in the pilot (79% of MN input tokens). A run that reaches the cap is aborted and not tested.
+Every LLM and embedding call is metered, on one host, with arms run sequentially in rotating order and network time recorded apart. Costs are list price times metered tokens (estimated from characters for Gemini embeddings), not a billing reading. They are descriptive. Any percentile of search time is reported with the number of distinct queries behind it. The spend cap is US$ 130, and the pilot counts against it (US$ 1.63). The projection from the pilot was US$ 62.61 and 37.3 hours of sequential ingestion, and it assumed the prompt caching measured in the pilot (79% of MN input tokens). A run that reaches the cap is aborted and not tested.
 
 ### 3.6 Pilot
 
@@ -228,11 +228,11 @@ For B, a search that returns nothing follows from the arm's own rule, so droppin
 
 ## Declaration of competing interest
 
-The author develops nox-mem, one of the two systems compared, and chose the design, the data and the baseline configuration. The author has no financial relationship with the developers of Mem0 or the authors of MemBench.
+The author is the developer of nox-mem, the package evaluated here and one of the two systems compared, and chose the design, the data and the baseline configuration. The author has no financial relationship with the developers of Mem0 or the authors of MemBench.
 
 ## Funding
 
-[CONFIRM: the study received no external funding.]
+The study received no external funding.
 
 ## Declaration of generative AI use
 

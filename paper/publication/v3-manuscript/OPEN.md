@@ -4,14 +4,24 @@ Escrito sem ler nenhum resultado, store ou log da corrida.
 
 ## Depende de decisão do Toto
 
-1. **Venue.** Nenhum foi presumido. A escolha muda: anonimização (o rascunho traz autor e ORCID), limite de palavras,
-   Highlights (não escritos), declarações e se a carta de resposta vai junto.
-2. **Carta de rejeição.** Salvar o texto inteiro (8 Major, 16 Minor) fora do repo público e apontar o caminho; o
-   conector cortou a leitura em 27/12. Sem ele, `response-letter.md` fica com marcadores. Decidir também se o texto dos
-   revisores pode ser citado num arquivo de repo público (sugestão: não commitar as citações).
-3. **Funding e conflito.** O rascunho diz «no external funding» e «no financial relationship with the developers of Mem0
-   or the authors of MemBench»: confirmar. Se o `nox-supermem` já for produto à venda quando submeter, a declaração
-   precisa dizer (E14).
+1. **Venue.** Nenhum foi presumido. A escolha muda: anonimização (o rascunho traz autor e ORCID), limite de páginas,
+   Highlights (não escritos), declarações e se a carta de resposta vai junto. A carta de rejeição convida a
+   ressubmeter ao IP&M como **nova submissão**, citando o número de referência (IPM-D-26-10125), com cover letter que
+   explique o que mudou e o que não mudou.
+
+   | Destino | Prazo | A favor | Contra |
+   |---|---|---|---|
+   | **TMLR** (recomendado) | sem prazo (submissão contínua) | os dois critérios são afirmações apoiadas em evidência e interesse para parte do público; um estudo estreito e honesto cabe | double-blind (anonimizar texto, repo, DOI e nome do pacote no que identificar o autor); LaTeX próprio; escopo é ML, avaliação de recuperação é vizinha |
+   | IP&M, ressubmissão | sem prazo | convite explícito; `response-letter.md` serve de cover letter | o artigo novo é bem mais estreito que o rejeitado; responde removendo boa parte dos pontos |
+   | SIGIR 2027, Reproducibility and Replicability | resumo 4/2/2027, texto 11/2/2027 (AoE) | 9 páginas mais referências; público de IR | double-anonymous; o track pede reproduzir ou replicar trabalho anterior identificado, e o v3 não foi desenhado assim |
+
+   Conferido em 30/12/2026: `jmlr.org/tmlr/` (acceptance criteria, author guide) e
+   `sigir2027.org/pages/submit-reproducibility.html`. O TMLR recusa sobreposição com trabalho já publicado: conferir na
+   política dele se o depósito do protocolo no Zenodo conta.
+2. **Carta de rejeição.** Lida inteira em 30/12, fora do repo; `response-letter.md` traz só paráfrases.
+3. **Funding e conflito.** Confirmado pelo Toto em 30/12: sem financiamento externo e sem vínculo com os autores do
+   MemBench. O rascunho também diz que não há relação financeira com os desenvolvedores do Mem0: **falta confirmar essa
+   parte**. Se o `nox-supermem` já for produto à venda quando submeter, a declaração precisa dizer (E14).
 4. **Declaração de IA.** Conferir a lista de ferramentas na data da submissão (inclui o que for usado na auditoria).
 5. **Contexto do estudo anterior.** A introdução cita a rejeição pelo número e o resultado exploratório do protocolo v2
    (direção, sem número). Manter, encurtar ou tirar a menção à rejeição.
@@ -23,6 +33,9 @@ Escrito sem ler nenhum resultado, store ou log da corrida.
 - Resultados: preencher todos os `[RESULT: ...]` a partir de `analysis.json` / `analysis.md`, depois de `JOB_FIM rc=0`,
   e manter só uma das cinco linhas da tabela 4.1. Se a corrida abortar, não há teste.
 - Seção 3.8 (desvios): olhar `runs.json`, retomadas e versões do depósito.
+- Da carta: preço por milhão de tokens de cada modelo na 3.5 ou na tabela de custo; dizer que o custo do nox-mem não
+  inclui jobs de produção; registros ausentes e falhas por braço; abstract com todo resultado desfavorável que limite a
+  afirmação; percentil sempre com o número de queries distintas; conferir as quatro referências vistas só no Crossref.
 - Depósito dos resultados (DOI) e duas cópias dos stores com manifesto sha256.
 - Discussion (seção 6): vazia de propósito.
 - Highlights, keywords, figura (se o venue pedir), LaTeX.
@@ -35,7 +48,7 @@ Escrito sem ler nenhum resultado, store ou log da corrida.
 - **Trabalhos relacionados curtos.** Não houve varredura sistemática (Lune/alphaXiv não estavam disponíveis nesta
   execução; a conferência foi por Crossref, arXiv, Zenodo e PyPI). Faltam: comparações de sistemas de memória sob um
   mesmo protocolo (2025–2026), armazenamento bruto contra extração, e testes de equivalência em avaliação de IR.
-- LongMemEval: venue ICLR copiado da lista do manuscrito anterior, não reconferido. LoCoMo citado pela versão arXiv.
+- BM25: o Crossref do DOI 10.1561/1500000019 dá 4(1–2):1–174; o PDF do artigo dá 3(4):333–389, que é o usado.
 - Packer e Rasmussen: conferidos título e autores; a frase sobre o conteúdo vem do título e do que o manuscrito
   anterior dizia, não de releitura do texto.
 - O estudo BEAM («nox-mem foi melhor com um documento por turno») é citado como está no protocolo, sem DOI no texto.
@@ -52,7 +65,7 @@ Escrito sem ler nenhum resultado, store ou log da corrida.
 | PRE/POST; «pre-specified» só com DOI anterior | tabela na seção 4; o título diz «deposited protocol» |
 | Auditoria adversarial por quem não escreveu | **não feita** |
 | Referências em Crossref/Anthology | feito para DOIs; arXiv para os demais (ver `references.md`) |
-| Declarações de IA e conflito | rascunho; confirmar itens 3 e 4 |
+| Declarações de IA e conflito | funding e MemBench confirmados; falta Mem0 (item 3) e a lista de ferramentas (item 4) |
 | Data availability com links | protocolo ok; depósito de resultados não existe |
 | `provenance.py`, `claims_check.py` | não rodados para este diretório |
 | `avoid-ai-writing` e vozes depois do texto fechado | refazer no texto final |
