@@ -78,3 +78,10 @@ Escrito sem ler nenhum resultado, store ou log da corrida.
 | Margem 0,05, TOST, bootstrap por cluster | `PROTOCOL.md` §5; `analyse.py` | N, M0 | v1.0 |
 | MN uma vez, 200 | `PROTOCOL.md` §2, §3 | MN | 2.2.1 |
 | Autor desenvolve; unidade de origem favorável | `PROTOCOL.md` §0, §2 | — | — |
+
+## Owner decisions, 2026-12-31
+
+- No funding, and no financial relationship with the MemBench authors or with the developers of Mem0 (confirmed).
+- Route: a peer-reviewed journal first, arXiv afterwards. Proposed journal: TMLR. Its editorial policy (read
+  2026-12-31, jmlr.org/tmlr/editorial-policies.html) accepts overlap with preprints and excludes reuse from archival,
+  peer-reviewed venues; the Zenodo protocol deposit is not peer reviewed. Submission is anonymised.
