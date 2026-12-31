@@ -42,6 +42,7 @@ def synthetic(tmp: Path, histories=6, turns=3):
 
 class Job:
     def __init__(self, tmp: Path, **plan):
+        tmp.mkdir(exist_ok=True)
         self.tmp, self.work = tmp, tmp / "work"
         self.manifest = synthetic(tmp)
         self.pay_log = tmp / "paid.jsonl"
@@ -237,6 +238,17 @@ def test_units_failing_in_a_row_stop_the_job_for_the_owner(tmp_path):
     job = Job(tmp_path, faults={u: "incomplete" for u in ("0:N", "0:M0", "0:MN")})
     r = job.run()
     assert r.returncode == 4 and "JOB_FIM rc=4" in last_line(r.stdout)
+    assert len(job.ledger("unit_done")) == 3
+
+
+def test_the_cap_wins_over_the_breaker_on_the_same_unit(tmp_path):
+    faults = {u: "incomplete" for u in ("0:N", "0:M0", "0:MN")}
+    probe = Job(tmp_path / "probe", faults=faults)
+    assert probe.run().returncode == 4
+    job = Job(tmp_path / "job", faults=faults)
+    # a cap that only the last operation of the third failed unit reaches
+    r = job.run("--cap", str((sum(probe.paid().values()) - 0.5) * TURN_USD))
+    assert r.returncode == 3 and "JOB_FIM rc=3" in last_line(r.stdout), r.stdout + r.stderr
     assert len(job.ledger("unit_done")) == 3
 
 

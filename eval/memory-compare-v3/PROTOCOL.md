@@ -57,8 +57,9 @@ histories, the effect of extraction, or either product in general.
   `(tid, question text)` and 15, the high-level ones, match nothing in this file, as expected.
   What the rules do not guarantee: 216 of the 649 retained histories share their `tid` with an opened item and are
   kept; question texts are compared for exact equality only, so paraphrases are not detected; message lists are
-  compared only as whole lists (no retained history has the list of an opened item), so single messages in common are
-  not checked. No claim extends beyond the 649.
+  compared only as whole lists, and only against the histories of this file that match an opened item by `(tid,
+  question text)` (no retained history has the list of one of those). The lists of the opened items in the `100k` files
+  are not compared, and single messages in common are not checked. No claim extends beyond the 649.
 - **Exploratory sample.** 200 retained histories, allocated to the seven categories by largest remainder over their
   retained counts. The size is the largest multiple of 10, up to 200, whose projected total spend (§7) stays within
   US$ 120; the pilot gives 200 (28,271 turns). Inside a category they are ordered by `sha256("v3|" + category + "|" + tid + "|" + question)` and the
@@ -112,9 +113,17 @@ MN is run once. Extraction is stochastic and three realisations do not fit the b
 single realisation is stated in the abstract. MN differs from M0 in both extraction and embedder, so no difference
 between them is attributed to either.
 
-**Resume (limitation).** After a crash, finished turns are not repeated and the turn in flight is redone, after the
-memories it left in the store are deleted. A resume after a crash uses up one attempt (§4). In MN, Mem0's recent-message context may by then hold that turn's own
-messages, so its extraction can differ from an uninterrupted one.
+**Resume (limitation).** A resume after a crash uses up one attempt (§4). Recovery differs by arm, and a resumed
+ingestion may end in a store that differs from an uninterrupted one.
+
+- **N:** a journaled turn that ended with an error, or whose chunks are still in the store, is not repeated; one whose
+  chunks are gone is ingested again. The turn in flight is ingested again over whatever it left: nothing is deleted
+  first by the harness, and the package replaces chunks by source file.
+- **M0 and MN:** a journaled turn is redone if a memory it added is no longer in the store. Before that, every record
+  whose payload carries the number of a turn still to be done is deleted. Memories that the interrupted `add` changed
+  or deleted are not restored. In MN, Mem0's recent-message context may by then hold that turn's own messages, so its
+  extraction can differ.
+- **B:** ingestion starts over; no call is made.
 
 **MN attribution.** A memory counts for the turns whose `add` call created or updated it. This is by construction and
 does not show that the fact is stated in that turn. The `ADD` and `UPDATE` events are the only source: there is no
