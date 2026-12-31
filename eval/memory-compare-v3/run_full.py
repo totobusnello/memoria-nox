@@ -474,9 +474,9 @@ class Run:
                 self.log(f"unit h{hid} {arm} done flags={','.join(flags) or '-'} units={self.done}/{self.total} "
                          f"spent_usd={self.spent():.4f}")
                 in_a_row = in_a_row + 1 if set(flags) - {"no_results"} else 0
-                if in_a_row >= BREAKER:
-                    raise Stop(4, f"{in_a_row} units failed in a row: check providers before rerunning")
                 self.check_cap()  # also after the last unit: a run over the cap never ends as rc 0
+                if in_a_row >= BREAKER:  # after the cap: a run over it ends as rc 3, never as resumable
+                    raise Stop(4, f"{in_a_row} units failed in a row: check providers before rerunning")
 
     def main(self) -> int:
         self.work.mkdir(parents=True, exist_ok=True)

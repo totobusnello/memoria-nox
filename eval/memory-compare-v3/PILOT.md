@@ -43,7 +43,7 @@ that run.
 | Seconds per turn | 0.40 | 0.40 | 2.16 |
 
 - **MN tokens:** 6,319,992 input (5,020,160 cached, 79%), 48,594 output. Cost per turn was 0.0021 in every history.
-- **MN coverage:** 36 of 741 turns created or updated no memory, so MN cannot return them (§3, attribution).
+- **MN coverage:** the final store contained records tagged with 705 of the 741 turn IDs.
 - **Legs.** Every declared leg (dense and lexical; entity too for MN) gave a positive score in every history, on the
   real question or on the probe (the turn with most capitalised words, sent as a query). The entity boost of MN was 0
   on the real question in three histories and positive on the probe in all five. No search needed a second attempt. M0
@@ -76,6 +76,8 @@ The full-run driver has to meter the spend and stop at the cap.
 The sections above are the record of 2026-12-29 and keep its numbers. On 2026-12-30 three retained histories whose
 question text equals that of an opened item were excluded (PROTOCOL.md §2): 649 retained, 91,772 turns, MN sample of
 200 with 28,271 turns. The same per-turn costs give US$ 62.61 and 37.3 h (PROTOCOL.md §7). `pilot.json` is unchanged.
+Later on 2026-12-30 two entries about other datasets, which the manifest builder never read, were removed from
+`dev-inspected.json`; `manifest.json` was rebuilt and only its hash of that file changed.
 
 ## Deviations and open points
 
@@ -91,7 +93,8 @@ question text equals that of an opened item were excluded (PROTOCOL.md §2): 649
 ## Reproduce
 
 The five hashes in `pilot.json` (`code_sha256`) are those of the files at commit `cecb32bc` of the repository; the
-adapters changed afterwards. In the Zenodo record `pilot.json` and `package-lock.json` are flat files: put both in a
+adapters changed afterwards. Run the block below from a checkout of that commit: the record does not hold all the
+scripts and tests it calls. In the Zenodo record `pilot.json` and `package-lock.json` are flat files: put both in a
 directory `pilot/` next to the code (`pilot/pilot.json`, `pilot/package-lock.json`). The lockfile is that of the clean
 npm install of the pilot (sha256 `962ec69d…0bad8e`).
 
