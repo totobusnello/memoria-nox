@@ -108,3 +108,7 @@ review-utilidade/
 
 # datasets de benchmark baixados (grandes, de terceiros)
 datasets/
+
+# Zenodo draft ids written by the deposit scripts
+.draft-id
+.draft-id-*
