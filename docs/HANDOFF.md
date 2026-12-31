@@ -1,4 +1,15 @@
-## ▶ Terça 29/12, ~11h10 BRT — censo do F0 rodado, #777 mergeado — COMEÇAR AQUI
+## ▶ Quarta 30/12, ~22h45 BRT — protocolo v3 PUBLICADO; corrida NÃO lançada — COMEÇAR AQUI
+
+- **Depósito:** doi 10.5281/zenodo.25814838 (protocolo, código, manifesto; texto CC BY 4.0, código MIT). Conferido em
+  2026-12-31T01:43:04Z (30/12 22h43 BRT): DOI resolve, 23 arquivos públicos com o mesmo sha256 dos locais, antes de
+  qualquer histórico retido. `paper/publication/zenodo-protocol-v3/DEPOSIT.json` é o que o driver exige.
+- **Desenho final:** 649 históricos retidos; um teste (nox-mem × Mem0 sem extração, margem 0,05); Mem0 com extração
+  (`gpt-5.4-mini`, 200) e BM25 descritivos. Teto US$ 130 com `--prior-usd 1.63`; projeção ~US$ 63 e ~37 h.
+- **Antes de lançar (do Toto):** crédito e cota OpenAI e Gemini; ok sobre os termos de uso dos dois para os dados.
+- **Lançar:** `eval/memory-compare-v3/RUNBOOK.md`. Depois: score, análise, duas cópias dos stores, manuscrito + G2.
+- **F0:** censo lote 3 ~03/01; lote 4 entre 04/01 11h34 e 10/01.
+
+## ▶ Terça 29/12, ~11h10 BRT — censo do F0 rodado, #777 mergeado
 
 - **Censo do F0:** o Toto rodou o lote (1+2) em 29/12; estado gravado às 11h03 e cópia idêntica em `~/Backups/`.
   Próximos: lote 3 ~03/01; lote 4 entre 04/01 11h34 e 10/01. O prazo de 06/01 deixou de valer.
