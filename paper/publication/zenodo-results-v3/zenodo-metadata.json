@@ -1,0 +1,51 @@
+{
+  "metadata": {
+    "resource_type": {"id": "dataset"},
+    "title": "Protocol v3 outputs: retrieval of supporting turns, nox-mem package vs Mem0, on MemBench",
+    "publication_date": "2027-01-01",
+    "version": "1.0",
+    "publisher": "Zenodo",
+    "languages": [{"id": "eng"}],
+    "creators": [
+      {
+        "person_or_org": {
+          "type": "personal",
+          "name": "Busnello, Luiz Antonio",
+          "given_name": "Luiz Antonio",
+          "family_name": "Busnello",
+          "identifiers": [{"scheme": "orcid", "identifier": "0009-0007-5911-8141"}]
+        },
+        "affiliations": [{"name": "Independent Researcher"}]
+      }
+    ],
+    "rights": [{"id": "cc-by-4.0"}, {"id": "mit"}],
+    "subjects": [
+      {"subject": "agent memory"},
+      {"subject": "retrieval evaluation"},
+      {"subject": "MemBench"},
+      {"subject": "Mem0"},
+      {"subject": "nox-mem"},
+      {"subject": "equivalence testing"}
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "10.5281/zenodo.25814838",
+        "scheme": "doi",
+        "relation_type": {"id": "isdocumentedby"},
+        "resource_type": {"id": "publication-other"}
+      },
+      {
+        "identifier": "https://github.com/totobusnello/memoria-nox",
+        "scheme": "url",
+        "relation_type": {"id": "issupplementedby"},
+        "resource_type": {"id": "software"}
+      },
+      {
+        "identifier": "10.18653/v1/2025.findings-acl.989",
+        "scheme": "doi",
+        "relation_type": {"id": "references"},
+        "resource_type": {"id": "publication-conferencepaper"}
+      }
+    ]
+  }
+}
