@@ -1,0 +1,225 @@
+{
+ "confirmatory": {
+  "ci90": [
+   -0.04178093814338861,
+   -0.01671644880123703
+  ],
+  "ci95": [
+   -0.04396019096752622,
+   -0.014097432208843007
+  ],
+  "clusters": 50,
+  "comparison": "M0 - N",
+  "difference": -0.029344404866437673,
+  "equivalent": true,
+  "margin": 0.05,
+  "mean_M0": 0.6028126583280735,
+  "mean_N": 0.6321570631945111,
+  "questions": 649,
+  "reading": "equivalent"
+ },
+ "descriptive": {
+  "B": {
+   "flags": {},
+   "ndcg10": 0.5682065523704797,
+   "questions": 649,
+   "questions_scored_zero_by_failure": 0,
+   "recall10": 0.6787365177195686
+  },
+  "M0": {
+   "flags": {},
+   "ndcg10": 0.6028126583280735,
+   "questions": 649,
+   "questions_scored_zero_by_failure": 0,
+   "recall10": 0.7252696456086286
+  },
+  "MN": {
+   "flags": {},
+   "ndcg10": 0.5456348730112655,
+   "questions": 200,
+   "questions_scored_zero_by_failure": 0,
+   "recall10": 0.6735
+  },
+  "N": {
+   "flags": {},
+   "ndcg10": 0.6321570631945111,
+   "questions": 649,
+   "questions_scored_zero_by_failure": 0,
+   "recall10": 0.7480354391371341
+  }
+ },
+ "descriptive_against_bm25": {
+  "M0_minus_B": {
+   "ci95": [
+    0.013485161572269177,
+    0.05624260151184741
+   ],
+   "clusters": 50,
+   "comparison": "M0 - B",
+   "difference": 0.03460610595759385,
+   "mean_B": 0.5682065523704797,
+   "mean_M0": 0.6028126583280735,
+   "questions": 649
+  },
+  "N_minus_B": {
+   "ci95": [
+    0.04534359149720328,
+    0.08348828205730391
+   ],
+   "clusters": 50,
+   "comparison": "N - B",
+   "difference": 0.06395051082403151,
+   "mean_B": 0.5682065523704797,
+   "mean_N": 0.6321570631945111,
+   "questions": 649
+  },
+  "label": "descriptive; no test and no claim of equivalence or superiority"
+ },
+ "exploratory": {
+  "MN_minus_N": {
+   "ci95": [
+    -0.12636177866353043,
+    -0.0562199340210952
+   ],
+   "clusters": 50,
+   "comparison": "MN - N",
+   "difference": -0.09027355379841062,
+   "label": "exploratory; one realisation; no equivalence, difference or cost claim",
+   "mean_MN": 0.5456348730112655,
+   "mean_N": 0.6359084268096761,
+   "questions": 200
+  },
+  "MN_results_without_provenance": {
+   "questions": 0,
+   "results": 0
+  },
+  "bm25_ndcg10_by_category": {
+   "aggregative": 0.39105007339553055,
+   "comparative": 0.871051422085839,
+   "conditional": 0.456700440773402,
+   "knowledge_update": 0.8088204237162956,
+   "noisy": 0.2737704740554602,
+   "post_processing": 0.5092324248357051,
+   "simple": 0.6688007836528378
+  },
+  "ndcg10_by_category": {
+   "aggregative": {
+    "M0": 0.6029509438448905,
+    "MN": 0.5443849040755542,
+    "MN_questions": 28,
+    "N": 0.6206169874687198,
+    "questions": 92
+   },
+   "comparative": {
+    "M0": 0.8323879289914836,
+    "MN": 0.700400118544734,
+    "MN_questions": 29,
+    "N": 0.9045614546236669,
+    "questions": 94
+   },
+   "conditional": {
+    "M0": 0.3991937858565298,
+    "MN": 0.42275795393652854,
+    "MN_questions": 28,
+    "N": 0.4502009404240622,
+    "questions": 92
+   },
+   "knowledge_update": {
+    "M0": 0.6974916756316268,
+    "MN": 0.6619865180635355,
+    "MN_questions": 28,
+    "N": 0.7803595129713368,
+    "questions": 91
+   },
+   "noisy": {
+    "M0": 0.36998008224345025,
+    "MN": 0.282149027411429,
+    "MN_questions": 29,
+    "N": 0.3748083016093368,
+    "questions": 94
+   },
+   "post_processing": {
+    "M0": 0.44575317191934893,
+    "MN": 0.4483249984621712,
+    "MN_questions": 29,
+    "N": 0.4710408996914517,
+    "questions": 93
+   },
+   "simple": {
+    "M0": 0.8718141891970727,
+    "MN": 0.7591724787587611,
+    "MN_questions": 29,
+    "N": 0.824456002252718,
+    "questions": 93
+   }
+  }
+ },
+ "inputs": {
+  "analyser_sha256": "34ae31b817a4dd38bd41dccb67c7dd3f0004630ba62943d00877fdcfa8e3e8bd",
+  "manifest_sha256": "668ebde7b2f10df13dd70f8d25f584a73ec4175b1a987d6e4c271d502a13a044",
+  "scores_sha256": "2ba8d1bcd4b536616432aa93e27b64cf5898777d1afbc7e2e42cb88ef4d87bf5"
+ },
+ "method": {
+  "bootstrap": "paired, clustered by tid, percentile",
+  "outcome": "nDCG@10 of retrieval of marked turns",
+  "resamples": 10000,
+  "rng": "Python random.Random.choices",
+  "seed": 1
+ },
+ "removed_questions_without_gold": 0,
+ "sensitivity_without_technical_failures": {
+  "M0_minus_B": {
+   "ci95": [
+    0.013485161572269177,
+    0.05624260151184741
+   ],
+   "clusters": 50,
+   "comparison": "M0 - B",
+   "difference": 0.03460610595759385,
+   "mean_B": 0.5682065523704797,
+   "mean_M0": 0.6028126583280735,
+   "questions": 649
+  },
+  "M0_minus_N": {
+   "ci90": [
+    -0.04178093814338861,
+    -0.01671644880123703
+   ],
+   "ci95": [
+    -0.04396019096752622,
+    -0.014097432208843007
+   ],
+   "clusters": 50,
+   "comparison": "M0 - N",
+   "difference": -0.029344404866437673,
+   "mean_M0": 0.6028126583280735,
+   "mean_N": 0.6321570631945111,
+   "questions": 649
+  },
+  "MN_minus_N": {
+   "ci95": [
+    -0.12636177866353043,
+    -0.0562199340210952
+   ],
+   "clusters": 50,
+   "comparison": "MN - N",
+   "difference": -0.09027355379841062,
+   "mean_MN": 0.5456348730112655,
+   "mean_N": 0.6359084268096761,
+   "questions": 200
+  },
+  "N_minus_B": {
+   "ci95": [
+    0.04534359149720328,
+    0.08348828205730391
+   ],
+   "clusters": 50,
+   "comparison": "N - B",
+   "difference": 0.06395051082403151,
+   "mean_B": 0.5682065523704797,
+   "mean_N": 0.6321570631945111,
+   "questions": 649
+  },
+  "label": "never replaces the primary analysis; a pair is dropped when either arm failed. For B, a search that returns nothing follows from the arm's own rule (no token shared with the question), so dropping those pairs conditions the comparisons with B on lexical coverage"
+ }
+}
