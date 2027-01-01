@@ -33,7 +33,7 @@ congelada (`data/analysis.json`) e do depósito da corrida (`data/run-facts.json
 
 - Depósito das saídas no Zenodo e o DOI: há um único marcador `[DOI-OUTPUTS]`, em Data and code availability. A carta
   (Major 4 e 8) ainda diz que as saídas não foram depositadas; atualizar junto.
-- Conferir as quatro referências vistas só no Crossref.
+- Conferir Schuirmann 1987 e Cameron 2008 no artigo (editor bloqueou com anti-bot em 01/01; Järvelin e Lakens conferidos).
 - Stores: duas cópias (VPS de Pesquisa e `~/Backups/memory-compare-v3-lastro/full-run.tar.zst`, sha256 igual em 01/01).
 - Highlights, keywords, figura (se o venue pedir), LaTeX, anonimização.
 - `PROVENANCE.json` + `tools/provenance.py --check` (só cita commit que já está na `main`, então depois do merge) e
@@ -49,8 +49,8 @@ congelada (`data/analysis.json`) e do depósito da corrida (`data/run-facts.json
 - BM25: o Crossref do DOI 10.1561/1500000019 dá 4(1–2):1–174; o PDF do artigo dá 3(4):333–389, que é o usado.
 - Packer e Rasmussen: conferidos título e autores; a frase sobre o conteúdo vem do título e do que o manuscrito
   anterior dizia, não de releitura do texto.
-- O estudo BEAM («nox-mem foi melhor com um documento por turno») é citado como está no protocolo, sem DOI no texto.
-  Há nota publicada sobre unidade de ingestão (doi …25206370): conferir se é a citação certa.
+- BEAM: corrigido em 01/01 conforme `eval/q4-comparison/confirm-beam/RESULTS.md` (um arquivo por mensagem contra um por bloco; ganho atribuído à unidade só de forma exploratória). A frase do protocolo depositado é imprecisa e está declarada na §3.8.
+- A sobreposição de nomes próprios 0,33 contra 0,02 saiu do manuscrito: a medida não está definida em registro nenhum (continua no protocolo).
 - A frase «o pacote foi mudado depois, num diagnóstico feito nas mesmas queries» vem das lições (E5) e da carta ao
   editor anterior; conferir a versão citada se o texto ganhar número de versão.
 - `avoid-ai-writing`: em 01/01, catálogo `patterns.md` lido e detector rodado (manuscrito 0, carta 1); os negritos e
@@ -62,13 +62,13 @@ congelada (`data/analysis.json`) e do depósito da corrida (`data/run-facts.json
 |---|---|
 | Tabela afirmação → fonte → braço → versão | parcial, abaixo; refazer depois dos resultados |
 | PRE/POST; «pre-specified» só com DOI anterior | tabela na seção 4; o título diz «deposited protocol» |
-| Auditoria adversarial por quem não escreveu | **não feita** |
-| Referências em Crossref/Anthology | feito para DOIs; arXiv para os demais (ver `references.md`) |
+| Auditoria adversarial por quem não escreveu | Codex, Kimi e Gemini em 01/01 («submeter depois de corrigir»); correções aplicadas, sem segunda rodada |
+| Referências em Crossref/Anthology | feito para DOIs; arXiv para os demais; faltam Schuirmann e Cameron no artigo (ver `references.md`) |
 | Declarações de IA e conflito | funding e MemBench confirmados; falta Mem0 (item 3) e a lista de ferramentas (item 4) |
 | Data availability com links | protocolo ok; depósito de resultados não existe |
 | `provenance.py`, `claims_check.py` | não rodados para este diretório |
 | Resultados conferidos | `check_numbers.py --selftest`, 01/01/2027 |
-| `avoid-ai-writing` e vozes depois do texto fechado | passada no texto com resultados em 01/01; vozes não rodadas |
+| `avoid-ai-writing` e vozes depois do texto fechado | passada no texto com resultados em 01/01; vozes rodadas em 01/01 sobre o texto anterior às correções |
 
 | Afirmação (título e abstract) | Fonte | Braço | Versão |
 |---|---|---|---|

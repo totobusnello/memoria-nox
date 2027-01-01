@@ -18,10 +18,12 @@ usage: check_numbers.py [--selftest] [--without-evidence]
 --selftest changes every number inside the checked tables and fragments, one at a time, and swaps arm values and table
 rows; it fails if any of those mutants passes. --without-evidence skips (f) where the evidence directory is absent.
 V3_EVIDENCE overrides ~/memory-compare-v3-evidence."""
+import collections
 import hashlib
 import json
 import os
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -40,6 +42,7 @@ F = json.loads((HERE / "data/run-facts.json").read_text())
 
 # number -> file (relative to ROOT) that must contain the given text
 EXTRA = {
+    "4,000": ("eval/q4-comparison/confirm-beam/RESULTS.md", "4,000-character context"),
     "0009": ("paper/publication/zenodo-protocol-v3/zenodo-metadata.json", "0009-0007-5911-8141"),
     "0007": ("paper/publication/zenodo-protocol-v3/zenodo-metadata.json", "0009-0007-5911-8141"),
     "5911": ("paper/publication/zenodo-protocol-v3/zenodo-metadata.json", "0009-0007-5911-8141"),
@@ -82,7 +85,6 @@ PAIRS = [
     (r"RRF|Reciprocal Rank Fusion \(k=60\), weights 1/1, 20 full-text", "PILOT.md", r"k=60, weights 1/1, 20 FTS"),
     (r"threshold of 0\.1", "PILOT.md", r"threshold 0\.1"),
     (r"recall@10 of 0\.60", "PROTOCOL.md", r"recall@10 0\.60"),
-    (r"overlap 0\.33 against 0\.02", "PROTOCOL.md", r"0\.33 against 0\.02"),
 ]
 
 
@@ -96,6 +98,31 @@ def signed(x):
 
 def ci(pair, fmt=f4):
     return f"[{fmt(pair[0])}, {fmt(pair[1])}]"
+
+
+def manifest_facts() -> dict:
+    """Cluster sizes, repeated question texts and the opened items, counted from the test manifest."""
+    m = json.loads((V3 / "manifest.json").read_text())
+    rows, flow = m["retained"], m["flow"]
+    sizes = sorted(collections.Counter(r["tid"] for r in rows).values())
+    texts = collections.defaultdict(list)
+    for r in rows:
+        texts[r["question_sha256"]].append(r["tid"])
+    groups = [v for v in texts.values() if len(v) > 1]
+    return {"questions": len(rows), "min": sizes[0], "max": sizes[-1], "median": statistics.median(sizes),
+            "texts": len(texts), "in_groups": sum(map(len, groups)), "groups": len(groups),
+            "across": sum(len(set(v)) > 1 for v in groups), "opened": flow["opened_matched_once"],
+            "opened_elsewhere": flow["opened_matched_once"] - flow["excluded"]["opened"]}
+
+
+def references() -> str:
+    """The reference list of the manuscript, built from the table of references.md."""
+    rows = [x.split("|") for x in (HERE / "references.md").read_text().splitlines()
+            if x.startswith("| ") and not x.startswith(("| Key", "| Item"))]
+    main = sorted((r[2].strip(), r[3].strip()) for r in rows if len(r) == 6)
+    own = [(r[1].strip(), r[2].strip()) for r in rows if len(r) == 5]
+    return ("## References\n\n" + "".join(f"- {c} {k}\n" for c, k in main)
+            + "\nSoftware and the author's own records:\n\n" + "".join(f"- {c}: {k}\n" for c, k in own))
 
 
 def expected():
@@ -147,6 +174,8 @@ def expected():
     def pair(k, x, y):
         return f"{k} ({f4(x)} against {f4(y)})"
 
+    g = manifest_facts()
+    ms_b = arms["B"]["ingest_wall_s"] / 3600
     interval = f"[{f4(c['ci95'][0])}, {f4(c['ci95'][1])}]"
     units = sum(arms[a]["units"] for a in ARMS)
     status = arms["MN"]["failed_requests"]
@@ -165,7 +194,7 @@ def expected():
         f"{f4(c['difference'])} (90% interval {ci(c['ci90'])}; 95% interval {interval}). M0 and N were equivalent "
         f"within 0.05 nDCG@10 of marked turns. The 95% interval excludes zero; under the rule fixed before the run, no "
         "direction is claimed.",
-        f"its difference from nox-mem, MN − N, was {f4(mn['difference'])} (95% interval {ci(mn['ci95'])}), and no claim "
+        f"Its difference from nox-mem, MN − N, was {f4(mn['difference'])} (95% interval {ci(mn['ci95'])}), and no claim "
         "is drawn from it.",
         f"scored {f4(b)} over all histories and scored above nox-mem in three of the seven categories (conditional, "
         "knowledge_update and post_processing); Mem0 without extraction scored above nox-mem in one (simple).",
@@ -173,19 +202,31 @@ def expected():
         "with no resume.",
         f"In one N search (history {long_q[0]}) the request to embed the question got no response after about five "
         "seconds. The released package then returned ten results from its lexical leg alone",
-        f"Its nDCG@10 was {odd_ndcg}. One question out of {c['questions']} can move the mean difference by at most "
-        f"1/{c['questions']}.",
-        f"All {units} units (one history, one arm) completed, each ingestion and search on its first attempt. No unit "
+        f"POST: its nDCG@10 was {odd_ndcg}. One question out of {c['questions']} can move the point estimate of the "
+        f"observed mean difference by at most 1/{c['questions']}; this bound does not apply to the ends of the intervals.",
+        f"All {units} units (one history, one arm) completed, each ingestion and search on its first adapter attempt. No unit "
         "was scored zero for a technical failure, and the gold gate removed "
         f"{A['removed_questions_without_gold']} questions.",
         f"{sum(arms['N']['failed_requests'].values())} in N (the search of Section 3.8), "
         f"{sum(arms['M0']['failed_requests'].values())} in M0 and {sum(status.values())} in MN ({words[status['503']]} "
         f"with status 503, {words[status['500']]} with status 500, {words[status['None']]} with no response). "
-        f"{words[arms['MN']['turns_retried']].title()} MN turn was retried.",
+        f"{words[arms['MN']['turns_retried']].title()} MN turn was retried at ingestion.",
+        f"B has {ms_b:.1f} in the ingestion column because its index is built at search time",
         "M0 and N were equivalent within 0.05 nDCG@10 of marked turns. The 95% interval excludes zero. No direction "
         "is claimed.",
-        f"no memory record carries the number of {arms['MN']['turns_without_record']:,} of {arms['MN']['turns']:,} "
-        f"turns.",
+        f"{arms['MN']['turns_without_record']:,} of {arms['MN']['turns']:,} turns have no memory record tagged with "
+        "their turn id in the final store.",
+        f"`turns_without_record`: {arms['N']['turns_without_record']} in N, {arms['M0']['turns_without_record']} in M0, "
+        f"{arms['MN']['turns_without_record']:,} in MN and {arms['B']['turns_without_record']} in B.",
+        f"the margin of {c['margin']:.2f} is smaller than N − B ({vs_b['N_minus_B']['difference']:.4f}) and larger than "
+        f"M0 − B ({vs_b['M0_minus_B']['difference']:.4f}).",
+        f"in simple, where M0 scored {f4(cats['simple']['M0'])} and N {f4(cats['simple']['N'])}, and in post_processing "
+        "and knowledge_update, where BM25 scored above N.",
+        f"There are {c['clusters']} clusters, with {g['min']} to {g['max']} retained histories each "
+        f"(median {g['median']:.0f}).",
+        f"the {g['questions']} questions have {g['texts']} distinct texts. {g['in_groups']} histories fall in "
+        f"{g['groups']} groups with identical question text, and {g['across']} of these groups span more than one `tid`.",
+        f"The other {g['opened_elsewhere']} of the {g['opened']} are in categories already excluded.",
         f"The MN stores hold {arms['MN']['records']:,} records.",
         f"On these {mn['questions']} histories the mean was {f4(mn['mean_MN'])} for MN and {f4(mn['mean_N'])} for N.",
         f"BM25 scored above nox-mem in {pair('conditional', bm['conditional'], cats['conditional']['N'])}, "
@@ -206,8 +247,8 @@ def expected():
         f"M0 − N was {f4(c['difference'])} (90% interval {ci(c['ci90']).replace(', ', ', ')}; 95% interval {interval}), "
         "equivalent within 0.05. The 95% interval excludes zero and no direction is claimed.",
         "BM25 scored above nox-mem in three of seven categories and Mem0 without extraction in one",
-        f"no MN memory record carries the number of {arms['MN']['turns_without_record']:,} of "
-        f"{arms['MN']['turns']:,} turns",
+        f"{arms['MN']['turns_without_record']:,} of {arms['MN']['turns']:,} turns have no MN memory record tagged with "
+        "their turn id",
         "one nox-mem search was answered by its lexical leg alone after an embedding request got no response",
         "In this run no unit was scored zero for a technical failure in any arm",
     ]
@@ -292,6 +333,9 @@ def check(manuscript: str, letter: str) -> list:
         if fragment not in manuscript:
             errors.append(f"result sentence missing or changed: {fragment[:90]}")
         residual = residual.replace(fragment, " ")
+    if references() not in manuscript:
+        errors.append("the reference list differs from the one built from references.md")
+    residual = residual.replace(references(), " ")
     known = set(NUM.findall(sources))
     for n in sorted(set(NUM.findall(clean(residual)))):
         if n not in known and (n not in EXTRA or EXTRA[n][1] not in (ROOT / EXTRA[n][0]).read_text()):
@@ -350,6 +394,7 @@ def mutants(manuscript: str, letter: str):
     for span in letter_text:
         for m in re.finditer(r"\d+\.\d{3,}|\d{1,3}(?:,\d{3})+", span):
             yield f"letter {m.group(0)}", manuscript, flat.replace(span, span[:m.start()] + bumped(m.group(0)) + span[m.end():])
+    yield "reference pages", manuscript.replace("422–446", "422–447"), letter
     yield "empty marker", manuscript + " [RESULT: x]", letter
     yield "unchecked number", manuscript + " The mean was 0.7123.", letter
 

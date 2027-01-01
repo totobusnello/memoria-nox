@@ -30,8 +30,8 @@ and what is still to be done. A large part of the criticism concerns material th
 - **State:** Answered for the new claim. The two-dataset result itself is removed.
 - **Still to do:** nothing further for the test. Result (Section 5.1): M0 − N was −0.0293 (90% interval [−0.0418,
   −0.0167]; 95% interval [−0.0440, −0.0141]), equivalent within 0.05. The 95% interval excludes zero and no direction is
-  claimed. The margin is the author's judgement, and the power figures used variance and cluster correlation from other
-  data.
+  claimed. The margin is the author's judgement, not validated against an effect on users; it is smaller than the observed
+  N − B and larger than M0 − B (Section 4). The power figures used variance and cluster correlation from other data.
 
 ### Major 2. The scored package was not the released, corrected system
 
@@ -43,18 +43,16 @@ and what is still to be done. A large part of the criticism concerns material th
   (Section 3.5).
 - **State:** Answered, within limits: 216 retained histories share a user id with an item opened during dataset
   selection, and paraphrases are not checked (Section 3.1).
-- **Still to do:** nothing further for this point. All arms ran on one host; no departure from the protocol's rules was
-  found; one nox-mem search was answered by its lexical leg alone after an embedding request got no response (3.8).
+- **Still to do:** nothing further for this point. All arms ran on one host; the differences from the protocol's text are listed in Section 3.8; one nox-mem search was answered by its lexical leg alone after an embedding request got no response (3.8).
 
 ### Major 3. First-stage tables that did not describe the released systems
 
 - **Point:** earlier rows of Mem0 and nox-mem were not run as the systems ship; EverOS ranked first although it depends
   on a re-ranker.
 - **What the study does:** none of those tables or rankings is in the article. In the new arms, M0 runs Mem0 with its
-  lexical and dense legs shown active, and MN keeps Mem0's extraction and embedder defaults except for the changes listed
+  lexical and dense legs shown active, and MN keeps Mem0's extraction pipeline and default embedder, except for the extraction model, the local store and one option
   (Section 3.2).
-- **State:** Removed. EverOS was not run with and without its re-ranker, and no system other than the two is compared.
-  M0 uses `infer=False`, which is not Mem0's default; MN changes the extraction model, the store and one option.
+- **State:** Removed. EverOS was not run with and without its re-ranker, and the comparison covers two memory products, with plain BM25 as a descriptive baseline. M0 uses `infer=False`, which is not Mem0's default; MN changes the extraction model, the store and one option.
 - **Still to do:** nothing planned for the removed comparisons.
 
 ### Major 4. Pre-specification could not be verified
@@ -62,7 +60,7 @@ and what is still to be done. A large part of the criticism concerns material th
 - **Point:** no external timestamp, withheld links, outputs outside any archive, and post-hoc analyses supporting main
   results.
 - **What the study does:** protocol, code and test manifest were deposited with a DOI before any retained history was
-  processed (Section 3). Every analysis is labelled PRE or POST (Section 4). The title says "deposited protocol" and
+  processed (Section 3). Analyses are labelled by when they were defined, PRE (in the deposited protocol) or POST (after the run) (Section 4). The title says "deposited protocol" and
   does not say "pre-specified". Links are in the Data and code availability statement.
 - **State:** Answered for the protocol; Partly for the outputs, which are not yet deposited. The dataset was chosen after
   BM25 runs on development items (Section 3.1).
@@ -85,7 +83,7 @@ and what is still to be done. A large part of the criticism concerns material th
 - **Point:** an estimated rather than measured cost, unstated price, uncounted model calls of nox-mem, different
   embedders and hosts, network time not separated, and Mem0 on a local store beyond its advised size.
 - **What the study does:** every LLM and embedding call of the tested configuration is metered on one host, arms run
-  sequentially in rotating order, network time is recorded apart, and N and M0 use the same embedding model (Section
+  sequentially in rotating order, the time spent in provider HTTP requests is recorded apart, and N and M0 use the same embedding model (Section
   3.5). Cost and time are descriptive.
 - **State:** Partly. Costs are list price times metered tokens, with Gemini tokens estimated from characters. Mem0 runs
   on local Qdrant, one store per history, and was not repeated on a Qdrant server. MN differs from the others in embedder
@@ -107,8 +105,9 @@ and what is still to be done. A large part of the criticism concerns material th
 
 - **Point:** a comparator taken from a published table, lost per-question files, many excluded questions, and unfavourable
   results left out of the abstract.
-- **What the study does:** both evaluations are dropped. All arms answer the same retrieval questions, no judge or
-  generator is used, failures score zero and are counted, and a sensitivity analysis drops them (Sections 3.4 and 5.6).
+- **What the study does:** both evaluations are dropped. Within each contrast the arms answer the same retrieval
+  questions (MN on its pre-specified sample of 200); the evaluation generates no answers and uses no judge (MN uses a model
+  at ingestion). Failures score zero and are counted, and a sensitivity analysis drops them (Sections 3.4 and 5.6).
 - **State:** Removed for the two evaluations; Answered for the matched-comparison requirement within the new study. No
   statement about answer quality is made, and the earlier multi-hop weakness was not re-examined.
 - **Still to do:** deposit the per-question files. In this run no unit was scored zero for a technical failure in any arm
@@ -125,8 +124,8 @@ and what is still to be done. A large part of the criticism concerns material th
 | 5 | A "no study compares" claim without a described search | No such claim; related work is short (2) | Removed | No systematic literature search has been done |
 | 6 | "No LLM on the indexing path" and traceability claimed too broadly | Neither claim is made; statements refer to the tested package and configuration (3.2) | Removed | — |
 | 7 | No sensitivity analysis of hand-set salience weights | No salience claim; the package runs with its defaults (3.2) | Not answered | A sensitivity analysis would be a separate study |
-| 8 | Adapter code committed after runs; silent ingestion failures; one ingestion per arm | Code deposited before the run; failures counted from the store, three attempts, stop rule (3.4, 3.7) | Partly: MN is still ingested once | The number of documents affected in the earlier run is not reported here. In this run no unit failed and no write failure was counted; no MN memory record carries the number of 1,014 of 28,271 turns |
-| 9 | Duplicate identifiers meant the systems did not index the same corpus | One store per history, one document per turn for every arm, gold indices checked before search, missing turns counted from the store (3.1, 3.4) | Partly: no separate check for identical texts within a history | No turn lacked a record in N, M0 or B (5.2); the duplicates of the earlier corpus are not re-scored |
+| 8 | Adapter code committed after runs; silent ingestion failures; one ingestion per arm | Code deposited before the run; write failures counted from per-turn records and turns without a record from the store (3.8), three attempts, stop rule (3.4, 3.7) | Partly: MN is still ingested once | The number of documents affected in the earlier run is not reported here. In this run no unit failed and no write failure was counted; 1,014 of 28,271 turns have no MN memory record tagged with their turn id |
+| 9 | Duplicate identifiers meant the systems did not index the same corpus | One store per history and the same input turns for every arm; N, M0 and B store one document per turn, MN stores extracted memories. Gold indices checked before search, missing turns counted from the store (3.1, 3.4) | Partly: no separate check for identical texts within a history | No turn lacked a record in N, M0 or B (5.2); the duplicates of the earlier corpus are not re-scored |
 | 10 | Conclusions on extraction wider than one configuration | No conclusion about the effect of extraction; MN is exploratory and its configuration is listed (1.1, 3.2, 4.1) | Answered | Keep the Discussion within this |
 | 11 | "Single file" presented without the external embedding dependency | The dependency is stated in the Abstract, Introduction and arm table | Answered | — |
 | 12 | No version for nox-mem in a table | Versions of both systems given (Abstract, 3.2) | Answered | — |

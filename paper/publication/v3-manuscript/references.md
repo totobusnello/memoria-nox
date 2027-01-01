@@ -4,9 +4,9 @@ Checked on 2026-12-30 (local) against the Crossref API (DOI entries), the arXiv 
 (own records) and PyPI. "Checked" means title, authors and venue or identifier exist as written. The claims made about a
 paper's content were checked in full text only where noted.
 
-Where an entry says only "Crossref" (Järvelin, Schuirmann, Lakens, Cameron), the publisher's page was not read: the
-record is the metadata the publisher deposited, which was wrong for one entry of this list (Robertson). Check those four
-on the article itself before submission.
+Järvelin and Lakens were checked on the article itself on 2027-01-01. Schuirmann and Cameron were not: the publisher
+pages answered with an anti-bot challenge and no article PDF was obtained. Their records rest on Crossref (which was
+wrong for one entry of this list, Robertson) and on a second index or the author's own list. Check both before submission.
 
 | Key | Reference | Link | Checked by |
 |---|---|---|---|
@@ -19,10 +19,10 @@ on the article itself before submission.
 | Shen 2026 | Shen, J., Yang, Y., Li, X., Li, H., Li, W., Yang, L., Deng, W., Ma, C., & Tu, S. (2026). QMemBench: Benchmarking query-conditioned agent memory for personalized e-commerce. | https://arxiv.org/abs/2612.33267 | arXiv, full text (task, results table, RAG baseline setup) |
 | Robertson 2009 | Robertson, S., & Zaragoza, H. (2009). The probabilistic relevance framework: BM25 and beyond. *Foundations and Trends in Information Retrieval*, 3(4), 333–389. | https://doi.org/10.1561/1500000019 | first page of the article PDF (authors' copy, https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf); the Crossref record of this DOI gives a different volume and pages and is wrong |
 | Cormack 2009 | Cormack, G. V., Clarke, C. L. A., & Buettcher, S. (2009). Reciprocal rank fusion outperforms Condorcet and individual rank learning methods. *SIGIR '09*, 758–759. | https://doi.org/10.1145/1571941.1572114 | author's PDF (title, authors); pages from Crossref |
-| Järvelin 2002 | Järvelin, K., & Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. *ACM TOIS*, 20(4), 422–446. | https://doi.org/10.1145/582415.582418 | Crossref |
-| Schuirmann 1987 | Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. *Journal of Pharmacokinetics and Biopharmaceutics*, 15(6), 657–680. | https://doi.org/10.1007/BF01068419 | Crossref |
-| Lakens 2017 | Lakens, D. (2017). Equivalence tests. *Social Psychological and Personality Science*, 8(4), 355–362. | https://doi.org/10.1177/1948550617697177 | Crossref |
-| Cameron 2008 | Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. *Review of Economics and Statistics*, 90(3), 414–427. | https://doi.org/10.1162/rest.90.3.414 | Crossref |
+| Järvelin 2002 | Järvelin, K., & Kekäläinen, J. (2002). Cumulated gain-based evaluation of IR techniques. *ACM TOIS*, 20(4), 422–446. | https://doi.org/10.1145/582415.582418 | article PDF (course-hosted copy, https://faculty.cc.gatech.edu/~zha/CS8803WST/dcg.pdf), Crossref |
+| Schuirmann 1987 | Schuirmann, D. J. (1987). A comparison of the two one-sided tests procedure and the power approach for assessing the equivalence of average bioavailability. *Journal of Pharmacokinetics and Biopharmaceutics*, 15(6), 657–680. | https://doi.org/10.1007/BF01068419 | Crossref, PubMed 3450848; article NOT read at the publisher |
+| Lakens 2017 | Lakens, D. (2017). Equivalence tests: A practical primer for *t* tests, correlations, and meta-analyses. *Social Psychological and Personality Science*, 8(4), 355–362. | https://doi.org/10.1177/1948550617697177 | published full text in PubMed Central (PMC5502906), Crossref |
+| Cameron 2008 | Cameron, A. C., Gelbach, J. B., & Miller, D. L. (2008). Bootstrap-based improvements for inference with clustered errors. *Review of Economics and Statistics*, 90(3), 414–427. | https://doi.org/10.1162/rest.90.3.414 | Crossref, first author's publication list (volume and pages); article NOT read at the publisher |
 
 ## Software and own records
 
@@ -30,4 +30,5 @@ on the article itself before submission.
 |---|---|---|
 | Study protocol v3 (Busnello, 2026) | https://doi.org/10.5281/zenodo.25814838 | Zenodo API |
 | Evidence package of the protocol v2 comparison (Busnello, 2026) | https://doi.org/10.5281/zenodo.25685603 | Zenodo API |
+| BEAM confirmation report (Busnello, 2026), repository file `eval/q4-comparison/confirm-beam/RESULTS.md` | https://github.com/totobusnello/memoria-nox/blob/main/eval/q4-comparison/confirm-beam/RESULTS.md | read in the repository (commit 70bbb47a) |
 | `rank-bm25` 0.2.2 (D. Brown) | https://pypi.org/project/rank-bm25/0.2.2/ | PyPI API |
