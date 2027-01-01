@@ -1,12 +1,12 @@
 # Retrieving marked turns on MemBench: the released nox-mem package and Mem0 without LLM extraction, under a deposited protocol
 
-*First draft, written before any result of the study was read. Every `[RESULT: ...]` marker is empty on purpose.*
+*Draft. The method, the analysis plan and the reading of each outcome were written before any result was read. Results were added afterwards.*
 
 Luiz Antonio Busnello, Independent Researcher (ORCID 0009-0007-5911-8141)
 
 ## Abstract
 
-Memory systems for LLM agents store past interactions and return some of them when a question arrives. We test whether the released nox-mem package (3.11.6) is equivalent to Mem0 (2.2.1) without LLM extraction in retrieving the turns that a benchmark marks as supporting an answer. The protocol, code and test manifest were deposited before any retained history was processed (doi:10.5281/zenodo.25814838). The data are 649 factual, first-person histories from one MemBench file, in 50 user clusters, ingested as one document per turn. Neither is self-contained: both send every turn and every question to the same external embedding service (Google Gemini API), with the same model and dimension and different task settings. The single confirmatory test is equivalence in mean nDCG@10 by two one-sided tests with a margin of 0.05, using a cluster bootstrap over users. Mean nDCG@10 was [RESULT: N mean] for nox-mem and [RESULT: M0 mean] for Mem0 without extraction; the difference M0 − N was [RESULT: difference] (90% interval [RESULT: 90% interval]; 95% interval [RESULT: 95% interval]). Reading under the fixed rule: [RESULT: reading sentence]. Mem0 with its own extraction was run once on 200 of the histories and is exploratory: its difference from nox-mem was [RESULT: MN − N and 95% interval]. Plain BM25, run as a descriptive arm, scored [RESULT: B mean]. The author develops nox-mem. One document per turn is also the unit in which nox-mem did best in an earlier study by the author, so every conclusion is limited to that unit.
+Memory systems for LLM agents store past interactions and return some of them when a question arrives. We test whether the released nox-mem package (3.11.6) is equivalent to Mem0 (2.2.1) without LLM extraction in retrieving the turns that a benchmark marks as supporting an answer. The protocol, code and test manifest were deposited before any retained history was processed (doi:10.5281/zenodo.25814838). The data are 649 factual, first-person histories from one MemBench file, in 50 user clusters, ingested as one document per turn. Neither is self-contained: both send every turn and every question to the same external embedding service (Google Gemini API), with the same model and dimension and different task settings. The single confirmatory test is equivalence in mean nDCG@10 by two one-sided tests with a margin of 0.05, using a cluster bootstrap over users. Mean nDCG@10 was 0.6322 for nox-mem and 0.6028 for Mem0 without extraction; the difference M0 − N was −0.0293 (90% interval [−0.0418, −0.0167]; 95% interval [−0.0440, −0.0141]). M0 and N were equivalent within 0.05 nDCG@10 of marked turns. The 95% interval excludes zero; under the rule fixed before the run, no direction is claimed. Mem0 with its own extraction was run once on 200 of the histories and is exploratory: its difference from nox-mem, MN − N, was −0.0903 (95% interval [−0.1264, −0.0562]), and no claim is drawn from it. Plain BM25, run as a descriptive arm with no test, scored 0.5682 over all histories and scored above nox-mem in three of the seven categories (conditional, knowledge_update and post_processing); Mem0 without extraction scored above nox-mem in one (simple). The author develops nox-mem. One document per turn is also the unit in which nox-mem did best in an earlier study by the author, so every conclusion is limited to that unit.
 
 ## 1. Introduction
 
@@ -101,7 +101,9 @@ The author develops nox-mem, built the adapters and runs the analysis. No indepe
 
 ### 3.8 Deviations from the protocol
 
-[RESULT: list every deviation that occurred during or after the run, each with date, reason and whether it was made before or after results were seen; or state that there was none. Resumes, a new deposited version, a changed scorer or analyser, and any second work directory belong here.]
+We found no departure from the rules of the protocol. The full run started at 2026-12-31T01:47:37Z and ended at 2027-01-01T18:14:52Z with exit code 0, as one job with no resume. No new version of the deposit was made, and the run, scorer and analyser files have the hashes recorded in the deposit. The smoke tests of the full-run driver used synthetic histories and the pilot used development histories, so the confirmatory work directory is the only one we know of in which a retained history was processed.
+
+The rules did not foresee one event. In one N search (history 340) the request to embed the question got no response after about five seconds. The released package then returned ten results from its lexical leg alone, without raising an error. The adapter recorded a successful search, so the question is neither counted as a failure nor dropped in the sensitivity analysis. Its nDCG@10 was 0.9748. One question out of 649 can move the mean difference by at most 1/649.
 
 ## 4. Analysis plan
 
@@ -127,61 +129,71 @@ All items below were fixed in the deposited protocol (label PRE). Anything added
 
 ### 4.1 Reading of each possible outcome
 
-These sentences were written before the results. After the run, exactly one of the first five rows is kept.
+These sentences were written before any result was read, in the first draft of this manuscript. The run gave the outcome below; the rows for the outcomes that did not occur are in Appendix A.
 
 | Outcome of the run | Condition | Sentence to report | What may be concluded | What may not be concluded |
 |---|---|---|---|---|
 | Equivalence shown | 90% interval inside ±0.05 | "M0 and N were equivalent within 0.05 nDCG@10 of marked turns." The 95% interval is reported beside it; no direction is claimed, even if it excludes zero. | For this file, unit and configuration, the mean difference is smaller than the margin. | That the systems are the same, equal per question or per category, or equivalent elsewhere. |
-| Not shown, no direction | 90% interval crosses a margin, 95% interval includes zero | "Equivalence was not shown." | The data do not settle the question at this margin. | That the systems differ, or that they are similar. |
-| Not shown, M0 higher | equivalence fails, 95% interval entirely above zero | "Equivalence was not shown; M0 scored higher." | Mem0 without extraction retrieved marked turns better on average here. | That the difference exceeds 0.05 unless the interval shows it; anything about answers or extraction. |
-| Not shown, N higher | equivalence fails, 95% interval entirely below zero | "Equivalence was not shown; N scored higher." | The released package retrieved marked turns better on average here. | The same limits as the row above. The author's interest requires that this outcome be stated with the origin of the ingestion unit. |
-| Aborted or incomplete run | exit code other than 0, or cap reached | "No test is reported." | Only what was run, listed with its exit code. | Any comparison presented as confirmatory. |
 
 For MN and B there is a single reading whatever the values: report the difference and its interval, and draw no claim of equivalence, superiority or cost.
 
 ## 5. Results
 
-[RESULT: run summary: exit code, units completed, resumes, attempts used, technical failures by arm, questions removed by the gold gate]
+The run ended with exit code 0. All 2147 units (one history, one arm) completed, each ingestion and search on its first attempt. No unit was scored zero for a technical failure, and the gold gate removed 0 questions.
+
+Some provider requests failed without making a unit fail: 1 in N (the search of Section 3.8), 0 in M0 and 8 in MN (five with status 503, two with status 500, one with no response). One MN turn was retried. No write failure was counted in any arm.
 
 ### 5.1 Confirmatory: M0 against N
 
 | Questions | Clusters | N nDCG@10 | M0 nDCG@10 | M0 − N | 90% interval | 95% interval | Margin | Reading |
 |---|---|---|---|---|---|---|---|---|
-| [RESULT: questions] | [RESULT: clusters] | [RESULT: N] | [RESULT: M0] | [RESULT: difference] | [RESULT: ci90] | [RESULT: ci95] | 0.05 | [RESULT: reading] |
+| 649 | 50 | 0.6322 | 0.6028 | −0.0293 | [−0.0418, −0.0167] | [−0.0440, −0.0141] | 0.05 | equivalent |
+
+M0 and N were equivalent within 0.05 nDCG@10 of marked turns. The 95% interval excludes zero. No direction is claimed.
 
 ### 5.2 Descriptive, by arm
 
 | Arm | Questions | nDCG@10 | recall@10 | Scored 0 by failure |
 |---|---|---|---|---|
-| N | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| M0 | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| MN (exploratory) | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| B | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
+| N | 649 | 0.6322 | 0.7480 | 0 |
+| M0 | 649 | 0.6028 | 0.7253 | 0 |
+| MN (exploratory) | 200 | 0.5456 | 0.6735 | 0 |
+| B | 649 | 0.5682 | 0.6787 | 0 |
+
+The MN row is on the 200 sampled histories and the other rows are on all 649, so the MN mean is not comparable with the other means in this table. The paired comparison with N on the same 200 histories is in Section 5.4.
+
+Every turn had a record in N, M0 and B. In MN, no memory record carries the number of 1,014 of 28,271 turns. A turn with no fact to store is not a failure, and no write failure was counted. The MN stores hold 31,076 records.
 
 ### 5.3 Against plain BM25 (descriptive)
 
 | Contrast | Questions | Difference | 95% interval |
 |---|---|---|---|
-| N − B | [RESULT] | [RESULT] | [RESULT] |
-| M0 − B | [RESULT] | [RESULT] | [RESULT] |
+| N − B | 649 | +0.0640 | [+0.0453, +0.0835] |
+| M0 − B | 649 | +0.0346 | [+0.0135, +0.0562] |
+
+No test is attached to these contrasts, and no claim of equivalence or superiority is made from them.
 
 ### 5.4 Exploratory: Mem0 with extraction
 
 | Contrast | Questions | Difference | 95% interval | Results without provenance | Questions affected |
 |---|---|---|---|---|---|
-| MN − N | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
+| MN − N | 200 | −0.0903 | [−0.1264, −0.0562] | 0 | 0 |
+
+On these 200 histories the mean was 0.5456 for MN and 0.6359 for N. This is one realisation of a stochastic extraction, with another embedder than N. No equivalence, difference or cost claim is made from it.
 
 ### 5.5 nDCG@10 by category (descriptive)
 
 | Category | Questions | N | M0 | MN (questions) | B |
 |---|---|---|---|---|---|
-| aggregative | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| comparative | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| conditional | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| knowledge_update | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| noisy | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| post_processing | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| simple | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
+| aggregative | 92 | 0.6206 | 0.6030 | 0.5444 (28) | 0.3911 |
+| comparative | 94 | 0.9046 | 0.8324 | 0.7004 (29) | 0.8711 |
+| conditional | 92 | 0.4502 | 0.3992 | 0.4228 (28) | 0.4567 |
+| knowledge_update | 91 | 0.7804 | 0.6975 | 0.6620 (28) | 0.8088 |
+| noisy | 94 | 0.3748 | 0.3700 | 0.2821 (29) | 0.2738 |
+| post_processing | 93 | 0.4710 | 0.4458 | 0.4483 (29) | 0.5092 |
+| simple | 93 | 0.8245 | 0.8718 | 0.7592 (29) | 0.6688 |
+
+BM25 scored above nox-mem in conditional (0.4567 against 0.4502), knowledge_update (0.8088 against 0.7804) and post_processing (0.5092 against 0.4710). It scored above M0 in those three and in comparative. M0 scored above nox-mem in simple (0.8718 against 0.8245). MN is on a subsample and is not comparable with the other columns.
 
 ### 5.6 Sensitivity without technical failures
 
@@ -189,23 +201,35 @@ For B, a search that returns nothing follows from the arm's own rule, so droppin
 
 | Contrast | Questions | Difference | 95% interval |
 |---|---|---|---|
-| M0 − N | [RESULT] | [RESULT] | [RESULT] |
-| MN − N | [RESULT] | [RESULT] | [RESULT] |
-| N − B | [RESULT] | [RESULT] | [RESULT] |
-| M0 − B | [RESULT] | [RESULT] | [RESULT] |
+| M0 − N | 649 | −0.0293 | [−0.0440, −0.0141] |
+| MN − N | 200 | −0.0903 | [−0.1264, −0.0562] |
+| N − B | 649 | +0.0640 | [+0.0453, +0.0835] |
+| M0 − B | 649 | +0.0346 | [+0.0135, +0.0562] |
+
+No unit met the definition of a technical failure, so these rows equal those of the primary and descriptive analyses.
 
 ### 5.7 Cost and time (descriptive)
 
-| Arm | Turns | Cost (US$) | Ingestion time | Network time | Search time |
-|---|---|---|---|---|---|
-| N | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| M0 | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| MN | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
-| B | [RESULT] | [RESULT] | [RESULT] | [RESULT] | [RESULT] |
+| Arm | Turns | Cost (US$) | Ingestion time (h) | In provider requests (h) | Search time, median / p95 (ms) | Searches / distinct queries |
+|---|---|---|---|---|---|---|
+| N | 91,772 | 1.33 | 9.9 | 9.5 | 478 / 843 | 649 / 623 |
+| M0 | 91,772 | 1.33 | 10.4 | 9.5 | 2090 / 2586 | 649 / 623 |
+| MN | 28,271 | 61.05 | 18.0 | 17.0 | 1919 / 2288 | 200 / 196 |
+| B | 91,772 | 0.00 | 0.0 | 0.0 | 4.5 / 6.8 | 649 / 623 |
+
+Costs are list price times metered tokens and are not a billing reading. Prices per million tokens: `gemini-embedding-001` US$ 0.15 (tokens estimated from characters); `text-embedding-3-small` US$ 0.02; `gpt-5.4-mini` US$ 0.75 input, US$ 0.075 cached input and US$ 4.50 output. MN used 241,874,097 input tokens, 79% of them cached, and 1,951,934 output tokens. The run cost US$ 63.71; with the pilot's US$ 1.63 the total counted against the cap was US$ 65.34. The nox-mem figure covers the tested path only and excludes the scheduled jobs of a production installation.
+
+Times are from one host with arms run one after another. Ingestion time is the sum over histories. "In provider requests" is the part of ingestion spent waiting on HTTP requests to the provider, network included. Percentiles are nearest-rank over one search per history. The arms use different providers or clients, and no difference in cost or time is offered as a finding.
 
 ## 6. Discussion
 
-[RESULT: write after the reading of Section 4.1 is fixed. Cover only what that row allows. State the ingestion unit and its origin next to the main conclusion.]
+M0 and N were equivalent within 0.05 nDCG@10 of marked turns. For this file, unit and configuration, the mean difference between the released package and Mem0 without extraction is smaller than the margin. The unit is one document per turn, which is also the unit in which nox-mem did best in an earlier study by the author, so the result is not carried to other units.
+
+The 95% interval, [−0.0440, −0.0141], excludes zero. The reading rule fixed before the run reports it beside the equivalence result and claims no direction.
+
+The result does not say that the two systems are the same, or equal per question or per category. The category means differ in both directions (Section 5.5); those differences are descriptive and were not tested. Nor does it say that the systems are equivalent on other data or that either one gives better answers. The margin is the author's judgement, and a reader for whom a smaller difference matters can read the intervals directly.
+
+Plain BM25, which calls no model, had a lower overall mean than N and M0 and a higher mean than both in some categories (Section 5.5). These figures are descriptive.
 
 ## 7. Limitations
 
@@ -217,14 +241,19 @@ For B, a search that returns nothing follows from the arm's own rule, so droppin
 - Embedding settings. Same model and dimension for N and M0, with different task settings.
 - MN. Run once, although extraction is stochastic. It departs from the documented defaults in model, store and one option, and it differs from M0 in both extraction and embedder.
 - MN attribution. By construction from `add` events; it does not show that a fact is stated in the turn.
-- Resume. A resumed ingestion may end in a different store (Section 3.4), and a resume uses up one attempt.
+- Resume. The protocol allows a resumed ingestion to end in a different store (Section 3.4). This run had no resume.
 - Arm B. A minimal BM25 with no tokenizer of its own, no stemming and no stopwords. It was checked on synthetic turns only.
-- Power. The variance and cluster correlation came from other datasets; the study may be inconclusive.
+- Power. The variance and cluster correlation used to plan the study came from other datasets.
+- Silent degradation. One N search was answered by the lexical leg alone and counted as a success (Section 3.8).
 - Margin. 0.05 is a judgement of the author, illustrated but not derived from a user-facing effect.
 - Cost. List price times metered tokens, with Gemini tokens estimated from characters. One host.
 - Licence of the data. The MIT badge is not accompanied by a LICENSE file; no dataset text is deposited.
 - Stores not deposited. Because stores contain dataset text, they are kept in two copies with a sha256 manifest and are not public.
 - Failed searches score zero. A provider or adapter failure lowers the score of an arm; the sensitivity table shows the analysis without such pairs.
+
+## 8. Conclusion
+
+On 649 factual first-person histories of one MemBench file, ingested as one document per turn, the released nox-mem package (3.11.6) and Mem0 (2.2.1) without extraction were equivalent within 0.05 nDCG@10 of marked turns. The 95% interval of the difference excludes zero, and no direction is claimed. Descriptively, plain BM25 scored above nox-mem in three of the seven categories, and Mem0 without extraction did so in one. The conclusion is limited to this file, unit and configuration, and the author develops one of the two systems.
 
 ## Declaration of competing interest
 
@@ -242,9 +271,20 @@ The author used Anthropic's Claude models through the Claude Code command-line a
 
 Protocol, run, scoring and analysis code, test manifest, requirements, pilot record and lockfile: doi:10.5281/zenodo.25814838 (text and records CC BY 4.0, code MIT). Repository: https://github.com/totobusnello/memoria-nox, directory `eval/memory-compare-v3/`.
 
-After the run, the deposit will hold, per question and arm, the ranked turn ids, gold ids and score; MN memory-to-turn provenance; failure flags; effective configuration; search times; characters-per-token ratios; every metered provider call; sanitised logs; hash manifests; and the sources of the run, scorer and analyser. Errors are recorded by type name only. Results deposit: [RESULT: DOI of the results deposit].
+The results deposit (doi:[DOI-OUTPUTS]) holds, per question and arm, the ranked turn ids, gold ids and score; MN memory-to-turn provenance; failure flags; effective configuration; search times; characters-per-token ratios; every metered provider call; sanitised logs; hash manifests; and the sources of the run, scorer and analyser. Errors are recorded by type name only.
 
 No dataset text is deposited. MemBench is available from its authors (Hugging Face `PrestonTan/Membench`, revision above). The turns and questions of retained histories are sent to the Google Gemini API, and those of the MN sample also to OpenAI.
+
+## Appendix A. Readings written for outcomes that did not occur
+
+Kept as written before the results. None of these sentences is a finding of this study.
+
+| Outcome of the run | Condition | Sentence to report | What may be concluded | What may not be concluded |
+|---|---|---|---|---|
+| Not shown, no direction | 90% interval crosses a margin, 95% interval includes zero | "Equivalence was not shown." | The data do not settle the question at this margin. | That the systems differ, or that they are similar. |
+| Not shown, M0 higher | equivalence fails, 95% interval entirely above zero | "Equivalence was not shown; M0 scored higher." | Mem0 without extraction retrieved marked turns better on average here. | That the difference exceeds 0.05 unless the interval shows it; anything about answers or extraction. |
+| Not shown, N higher | equivalence fails, 95% interval entirely below zero | "Equivalence was not shown; N scored higher." | The released package retrieved marked turns better on average here. | The same limits as the row above. The author's interest requires that this outcome be stated with the origin of the ingestion unit. |
+| Aborted or incomplete run | exit code other than 0, or cap reached | "No test is reported." | Only what was run, listed with its exit code. | Any comparison presented as confirmatory. |
 
 ## References
 

@@ -1,12 +1,13 @@
 # Response to the review of IPM-D-26-10125
 
-**Status: draft, written before any result of the new study was read.** The decision letter is peer-review
+**Status: draft.** The points and the design answers were written before any result of the new study was read; what the
+run showed was added afterwards. The decision letter is peer-review
 correspondence and is not in the repository. Every point below is a short paraphrase in the author's words, not the
 reviewers' text. The letter allows a substantially revised version to be sent as a new submission that cites the
 reference number and explains what was and was not changed. If the work goes to another venue, this file is an internal
 checklist and is not sent (see `OPEN.md`). Section numbers refer to `manuscript.md`.
 
-States used: **Answered** (by the design or the text; results may still be pending), **Partly**, **Removed** (the
+States used: **Answered** (by the design or the text), **Partly**, **Removed** (the
 material is no longer in the article, which does not answer the criticism of it), **Not answered**.
 
 ---
@@ -27,8 +28,10 @@ and what is still to be done. A large part of the criticism concerns material th
   margin of 0.05 fixed before the run, cluster bootstrap over users, a power statement, and fixed wording for each
   outcome (Sections 4 and 4.1). All other contrasts are labelled exploratory or descriptive.
 - **State:** Answered for the new claim. The two-dataset result itself is removed.
-- **Still to do:** report the result under the fixed reading. The margin is the author's judgement, and the power figures
-  use variance and cluster correlation from other data.
+- **Still to do:** nothing further for the test. Result (Section 5.1): M0 − N was −0.0293 (90% interval [−0.0418,
+  −0.0167]; 95% interval [−0.0440, −0.0141]), equivalent within 0.05. The 95% interval excludes zero and no direction is
+  claimed. The margin is the author's judgement, and the power figures used variance and cluster correlation from other
+  data.
 
 ### Major 2. The scored package was not the released, corrected system
 
@@ -40,7 +43,8 @@ and what is still to be done. A large part of the criticism concerns material th
   (Section 3.5).
 - **State:** Answered, within limits: 216 retained histories share a user id with an item opened during dataset
   selection, and paraphrases are not checked (Section 3.1).
-- **Still to do:** confirm after the run that all arms ran on one host as planned; record deviations (Section 3.8).
+- **Still to do:** nothing further for this point. All arms ran on one host; no departure from the protocol's rules was
+  found; one nox-mem search was answered by its lexical leg alone after an embedding request got no response (3.8).
 
 ### Major 3. First-stage tables that did not describe the released systems
 
@@ -87,8 +91,8 @@ and what is still to be done. A large part of the criticism concerns material th
   on local Qdrant, one store per history, and was not repeated on a Qdrant server. MN differs from the others in embedder
   and provider. Production jobs of nox-mem (scheduled extraction, compaction) are not part of the tested path and are not
   counted.
-- **Still to do:** state the price per million tokens of each model in Section 3.5 or with the cost table; state that
-  the nox-mem figure excludes production jobs; report the measured values.
+- **Still to do:** nothing further for reporting. Section 5.7 gives the measured values and the price per million tokens,
+  and states that the nox-mem figure excludes production jobs. Gemini tokens remain an estimate.
 
 ### Major 7. The ablation could not answer which components produce gains
 
@@ -107,7 +111,8 @@ and what is still to be done. A large part of the criticism concerns material th
   generator is used, failures score zero and are counted, and a sensitivity analysis drops them (Sections 3.4 and 5.6).
 - **State:** Removed for the two evaluations; Answered for the matched-comparison requirement within the new study. No
   statement about answer quality is made, and the earlier multi-hop weakness was not re-examined.
-- **Still to do:** deposit per-question files; report failures by arm and reason.
+- **Still to do:** deposit the per-question files. In this run no unit was scored zero for a technical failure in any arm
+  (Sections 5 and 5.2).
 
 ## Part 2. Minor issues
 
@@ -115,19 +120,19 @@ and what is still to be done. A large part of the criticism concerns material th
 |---|---|---|---|---|
 | 1 | Figure and text disagreed on the file-watcher timing | No figure; the watcher is not part of the tested path (3.2) | Removed | A figure added later must match version 3.11.6 |
 | 2 | Wrong volume and pages for BM25; one malformed DOI; copied references not verified | BM25 entry corrected to FnTIR 3(4):333-389 from the article's own PDF; LoCoMo now cites the ACL 2024 version; the work with the malformed DOI is not cited (`references.md`) | Answered for the current list | Re-check any reference added later at its primary source; some entries were checked only against publisher-deposited metadata |
-| 3 | Abstract left out unfavourable results | Abstract limited to the fixed analyses, states the unit's origin and the author's interest (Abstract) | Partly | After results, add to the abstract any failure or unfavourable result that limits the claim |
+| 3 | Abstract left out unfavourable results | Abstract states the unit's origin, the author's interest, and that BM25 scored above nox-mem in three of seven categories and Mem0 without extraction in one (Abstract) | Answered | Keep at any shortening of the abstract |
 | 4 | One system called by two names; vendor figures for another surface | System not discussed | Removed | — |
 | 5 | A "no study compares" claim without a described search | No such claim; related work is short (2) | Removed | No systematic literature search has been done |
 | 6 | "No LLM on the indexing path" and traceability claimed too broadly | Neither claim is made; statements refer to the tested package and configuration (3.2) | Removed | — |
 | 7 | No sensitivity analysis of hand-set salience weights | No salience claim; the package runs with its defaults (3.2) | Not answered | A sensitivity analysis would be a separate study |
-| 8 | Adapter code committed after runs; silent ingestion failures; one ingestion per arm | Code deposited before the run; failures counted from the store, three attempts, stop rule (3.4, 3.7) | Partly: MN is still ingested once | The number of documents affected in the earlier run is not reported here; report failures of this run |
-| 9 | Duplicate identifiers meant the systems did not index the same corpus | One store per history, one document per turn for every arm, gold indices checked before search, missing turns counted from the store (3.1, 3.4) | Partly: no separate check for identical texts within a history | Report missing records by arm; the duplicates of the earlier corpus are not re-scored |
+| 8 | Adapter code committed after runs; silent ingestion failures; one ingestion per arm | Code deposited before the run; failures counted from the store, three attempts, stop rule (3.4, 3.7) | Partly: MN is still ingested once | The number of documents affected in the earlier run is not reported here. In this run no unit failed and no write failure was counted; no MN memory record carries the number of 1,014 of 28,271 turns |
+| 9 | Duplicate identifiers meant the systems did not index the same corpus | One store per history, one document per turn for every arm, gold indices checked before search, missing turns counted from the store (3.1, 3.4) | Partly: no separate check for identical texts within a history | No turn lacked a record in N, M0 or B (5.2); the duplicates of the earlier corpus are not re-scored |
 | 10 | Conclusions on extraction wider than one configuration | No conclusion about the effect of extraction; MN is exploratory and its configuration is listed (1.1, 3.2, 4.1) | Answered | Keep the Discussion within this |
 | 11 | "Single file" presented without the external embedding dependency | The dependency is stated in the Abstract, Introduction and arm table | Answered | — |
 | 12 | No version for nox-mem in a table | Versions of both systems given (Abstract, 3.2) | Answered | — |
 | 13 | Interval method and resampling unit not stated | Paired cluster bootstrap over users, resamples and seed stated (4) | Answered | — |
 | 14 | Signed differences without paired intervals | Every contrast table carries a 95% interval (5) | Answered by design | Give no signed cost or time difference as a finding |
-| 15 | Tail percentiles from few distinct queries | Any percentile is reported with its number of distinct queries (3.5) | Answered by rule | Apply it when filling Section 5.7 |
+| 15 | Tail percentiles from few distinct queries | Any percentile is reported with its number of distinct queries (3.5) | Answered | Done: Section 5.7 gives searches and distinct queries beside each percentile |
 | 16 | Competing-interest statement should name the author as developer of the package; audit not independent of the authoring tool; links withheld | Statement says so; AI use declared; DOI and repository links given; no LLM labels are used (declarations, Data availability) | Answered | No independent party re-runs the study (3.7); update the AI declaration at submission |
 
 ## Part 3. What the new study does not try to answer

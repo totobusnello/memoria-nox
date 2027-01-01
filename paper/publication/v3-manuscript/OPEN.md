@@ -1,6 +1,7 @@
-# Pendências do manuscrito v3 (rascunho de 30/12/2026)
+# Pendências do manuscrito v3 (atualizado em 01/01/2027)
 
-Escrito sem ler nenhum resultado, store ou log da corrida.
+Rascunho de 30/12 escrito sem ler resultado, store ou log. Resultados preenchidos em 01/01 a partir da análise
+congelada (`data/analysis.json`) e do depósito da corrida (`data/run-facts.json`, gerado por `build_run_facts.py`).
 
 ## Depende de decisão do Toto
 
@@ -30,18 +31,15 @@ Escrito sem ler nenhum resultado, store ou log da corrida.
 
 ## O que falta
 
-- Resultados: preencher todos os `[RESULT: ...]` a partir de `analysis.json` / `analysis.md`, depois de `JOB_FIM rc=0`,
-  e manter só uma das cinco linhas da tabela 4.1. Se a corrida abortar, não há teste.
-- Seção 3.8 (desvios): olhar `runs.json`, retomadas e versões do depósito.
-- Da carta: preço por milhão de tokens de cada modelo na 3.5 ou na tabela de custo; dizer que o custo do nox-mem não
-  inclui jobs de produção; registros ausentes e falhas por braço; abstract com todo resultado desfavorável que limite a
-  afirmação; percentil sempre com o número de queries distintas; conferir as quatro referências vistas só no Crossref.
-- Depósito dos resultados (DOI) e duas cópias dos stores com manifesto sha256.
-- Discussion (seção 6): vazia de propósito.
-- Highlights, keywords, figura (se o venue pedir), LaTeX.
-- `PROVENANCE.json` + `tools/provenance.py --check` e extensão de `paper/claims_check.py` para este diretório.
-- `check_numbers.py` passa a falhar quando entrarem resultados: na hora do preenchimento, trocar a proibição por
-  conferência contra `analysis.json`.
+- Depósito das saídas no Zenodo e o DOI: há um único marcador `[DOI-OUTPUTS]`, em Data and code availability. A carta
+  (Major 4 e 8) ainda diz que as saídas não foram depositadas; atualizar junto.
+- Conferir as quatro referências vistas só no Crossref.
+- Stores: duas cópias (VPS de Pesquisa e `~/Backups/memory-compare-v3-lastro/full-run.tar.zst`, sha256 igual em 01/01).
+- Highlights, keywords, figura (se o venue pedir), LaTeX, anonimização.
+- `PROVENANCE.json` + `tools/provenance.py --check` (só cita commit que já está na `main`, então depois do merge) e
+  extensão de `paper/claims_check.py` para este diretório.
+- `check_numbers.py` não roda no CI: rodar à mão (`python3 check_numbers.py --selftest`).
+- Gate G2: auditoria adversarial por quem não escreveu, antes de submeter.
 
 ## Lacunas conhecidas
 
@@ -55,7 +53,8 @@ Escrito sem ler nenhum resultado, store ou log da corrida.
   Há nota publicada sobre unidade de ingestão (doi …25206370): conferir se é a citação certa.
 - A frase «o pacote foi mudado depois, num diagnóstico feito nas mesmas queries» vem das lições (E5) e da carta ao
   editor anterior; conferir a versão citada se o texto ganhar número de versão.
-- `avoid-ai-writing`: aplicado o contrato do skill e o detector; o catálogo `patterns.md` não foi lido inteiro.
+- `avoid-ai-writing`: em 01/01, catálogo `patterns.md` lido e detector rodado (manuscrito 0, carta 1); os negritos e
+  travessões que ele aponta são rótulos que já existiam.
 
 ## G2 (estado)
 
@@ -68,7 +67,8 @@ Escrito sem ler nenhum resultado, store ou log da corrida.
 | Declarações de IA e conflito | funding e MemBench confirmados; falta Mem0 (item 3) e a lista de ferramentas (item 4) |
 | Data availability com links | protocolo ok; depósito de resultados não existe |
 | `provenance.py`, `claims_check.py` | não rodados para este diretório |
-| `avoid-ai-writing` e vozes depois do texto fechado | refazer no texto final |
+| Resultados conferidos | `check_numbers.py --selftest`, 01/01/2027 |
+| `avoid-ai-writing` e vozes depois do texto fechado | passada no texto com resultados em 01/01; vozes não rodadas |
 
 | Afirmação (título e abstract) | Fonte | Braço | Versão |
 |---|---|---|---|

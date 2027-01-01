@@ -1,0 +1,110 @@
+{
+ "amended_deposit": null,
+ "arms": {
+  "B": {
+   "distinct_queries": 623,
+   "failed_requests": {},
+   "ingest_wall_s": 0.0,
+   "provider_s_ingest": 0.0,
+   "provider_s_search": 0.0,
+   "queries_without_dense_leg": [],
+   "records": 91772,
+   "search_ms_median": 4.5,
+   "search_ms_p95": 6.8,
+   "searches": 649,
+   "turns": 91772,
+   "turns_retried": 0,
+   "turns_without_record": 0,
+   "units": 649,
+   "usd": 0,
+   "write_failures": 0
+  },
+  "M0": {
+   "distinct_queries": 623,
+   "failed_requests": {},
+   "ingest_wall_s": 37284.155,
+   "provider_s_ingest": 34348.605,
+   "provider_s_search": 449.978,
+   "queries_without_dense_leg": [],
+   "records": 91772,
+   "search_ms_median": 2089.9,
+   "search_ms_p95": 2586.4,
+   "searches": 649,
+   "turns": 91772,
+   "turns_retried": 0,
+   "turns_without_record": 0,
+   "units": 649,
+   "usd": 1.32771272,
+   "write_failures": 0
+  },
+  "MN": {
+   "distinct_queries": 196,
+   "failed_requests": {
+    "500": 2,
+    "503": 5,
+    "None": 1
+   },
+   "ingest_wall_s": 64786.863,
+   "provider_s_ingest": 61247.987,
+   "provider_s_search": 111.036,
+   "queries_without_dense_leg": [],
+   "records": 31076,
+   "search_ms_median": 1918.7,
+   "search_ms_p95": 2288.2,
+   "searches": 200,
+   "turns": 28271,
+   "turns_retried": 1,
+   "turns_without_record": 1014,
+   "units": 200,
+   "usd": 61.05109743,
+   "write_failures": 0
+  },
+  "N": {
+   "distinct_queries": 623,
+   "failed_requests": {
+    "None": 1
+   },
+   "ingest_wall_s": 35792.416,
+   "provider_s_ingest": 34312.248,
+   "provider_s_search": 290.978,
+   "queries_without_dense_leg": [
+    340
+   ],
+   "records": 91772,
+   "search_ms_median": 478,
+   "search_ms_p95": 843,
+   "searches": 649,
+   "turns": 91772,
+   "turns_retried": 0,
+   "turns_without_record": 0,
+   "units": 649,
+   "usd": 1.32726766,
+   "write_failures": 0
+  }
+ },
+ "job_ends": [
+  0
+ ],
+ "job_starts": 1,
+ "llm_tokens": {
+  "cached": 191422336,
+  "in": 241874097,
+  "out": 1951934
+ },
+ "max_attempts_per_step": 1,
+ "price_usd_per_million": {
+  "gemini-embedding-001": 0.15,
+  "llm_cached": 0.075,
+  "llm_in": 0.75,
+  "llm_out": 4.5,
+  "text-embedding-3-small": 0.02
+ },
+ "prior_usd": 1.63,
+ "sources_sha256": {
+  "calls.jsonl": "7532e32c7ec4adec84f5e45b60567b35038f4eae9fb5cccbeab81935674342ce",
+  "config.json": "48dc06f35466a03c4cc104a3bd1285e8ac881754c74321d8c047a71dbcb01da9",
+  "per_question.jsonl": "2ba8d1bcd4b536616432aa93e27b64cf5898777d1afbc7e2e42cb88ef4d87bf5",
+  "runs.json": "5e8efebe109a919e2bd29dbfee7b3488ad56ad17179e727efa5675b4504245c0",
+  "units.jsonl": "9744903157cb212ae29a9902615cac9af7b0bece8ccc649d441d458bd501cbe0"
+ }
+}
