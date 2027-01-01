@@ -1,28 +1,47 @@
 <p>Outputs of the retrieval study fixed in protocol v3 (<a href="https://doi.org/10.5281/zenodo.25814838">10.5281/zenodo.25814838</a>),
 published before the run. The study compares the released npm package nox-mem 3.11.6 with Mem0 2.2.1 on the factual
 first-person histories of one MemBench file (Tan et al., Findings of ACL 2025), one document per turn. The outcome is nDCG@10
-against the turns the dataset marks as supporting the question, with failures counted as zero. The run ended with exit code 0
-on 2027-01-01 (UTC); no run of the test set was aborted.</p>
+against the turns the dataset marks as supporting the question, with failures counted as zero. The run started once and ended with exit code 0
+on 2027-01-01 (UTC), with no resume.</p>
 <p><strong>Conflict of interest and choice of unit.</strong> The author develops nox-mem, one of the compared systems, built the
-adapters and ran the analysis. No independent party re-ran it. One document per turn is also the unit in which nox-mem did
-best in an earlier study by the author on another dataset (BEAM), and that choice may favour nox-mem.</p>
+adapters and ran the analysis. No independent party re-ran it. An earlier study by the author on another dataset
+(BEAM) compared a bundle (one file per message and two search settings) with the package defaults on one file per block; the
+bundle delivered more annotated evidence within 4,000 characters. Reading that gain as due to the unit is exploratory, and the
+study did not test one document per turn. The unit used here may nevertheless favour nox-mem. The protocol's sentence that one
+document per turn is where nox-mem did best in that study is imprecise.</p>
+<p><strong>What is measured.</strong> Retrieval of the turn ids the benchmark marks. In N, M0 and B each stored record is one
+turn. In MN a memory counts for the turns whose add call created or updated it, so a useful memory can earn nothing and one
+memory can earn credit for several turns.</p>
 <p><strong>Confirmatory result.</strong> Mem0 without LLM extraction (M0) and nox-mem (N), with the same embedding model and
 dimension and different task settings, were equivalent within the margin of 0.05 nDCG@10 on 649 histories in 50 user clusters.
 Means: N 0.6322, M0 0.6028. Difference M0 minus N: -0.0293, 90% interval [-0.0418, -0.0167] (the equivalence test), 95%
-interval [-0.0440, -0.0141]. The reading rule of the protocol states no direction when equivalence is shown.</p>
+interval [-0.0440, -0.0141]. The reading rule of the protocol states no direction when equivalence is shown. The margin is the
+author's judgement and is not validated against an effect on users; it is smaller than N minus B and larger than M0 minus B
+below.</p>
 <p><strong>Descriptive.</strong> Plain BM25 (B), 649 histories: mean 0.5682. N minus B: +0.0640, 95% interval [+0.0453,
 +0.0835]. M0 minus B: +0.0346, 95% interval [+0.0135, +0.0562]. No test and no claim of equivalence or superiority.</p>
+<p><strong>By category (descriptive, specified in the protocol).</strong> Plain BM25 scored above nox-mem in three of the seven
+categories: conditional (0.4567 against 0.4502), knowledge_update (0.8088 against 0.7804) and post_processing (0.5092 against
+0.4710). M0 scored above nox-mem in simple (0.8718 against 0.8245).</p>
 <p><strong>Exploratory.</strong> Mem0 with LLM extraction (MN), one realisation, 200 histories: mean 0.5456. MN minus N:
--0.0903, 95% interval [-0.1264, -0.0562]. It differs from M0 in extraction and in embedder, and no equivalence, difference or
-cost claim is made from it. The results by category in the analysis files are exploratory too.</p>
+-0.0903, 95% interval [-0.1264, -0.0562]. Configuration: Mem0 2.2.1 with infer=True, extraction model gpt-5.4-mini-2026-03-17
+with is_reasoning_model=True (the default model had been shut down), embedder text-embedding-3-small with 1536 dimensions, one
+local Qdrant per history. It differs from N in embedder, provider, extraction and store, and from M0 in extraction and
+embedder. The interval is conditional on the stores of this one run. No equivalence, difference or cost claim is made from it.</p>
 <p><strong>Failures and cost.</strong> No question was flagged as a technical failure. 9 of 296,634 metered provider requests
-failed (8 in MN, 1 in N). In MN, 1,014 of 28,271 turns have no memory record in the store. The metered cost of the run is
-US$ 63.71 at list price (tokens estimated from characters for Gemini); it is not a billing reading and excludes the pilot.</p>
+failed (8 in MN, 1 in N). The one in N was the request to embed the question of history 340: the package returned results from
+its lexical leg alone without raising an error, so the search counts as successful and stays in every analysis (a post-run
+observation: its nDCG@10 was 0.9748). Write failures, counted from the per-turn records of the adapters, were zero; the
+protocol says they are counted from the store, which is a difference between the rule and the code. From the store, 1,014 of
+28,271 MN turns have no memory record tagged with their turn id, and none in N, M0 or B; the study did not determine why. The
+metered cost of the run is US$ 63.71 at list price (tokens estimated from characters for Gemini); it is not a billing reading
+and excludes the pilot.</p>
 <p><strong>Not deposited.</strong> The stores of the run (databases, vector indexes and the per-turn corpus files) contain
 MemBench text, and the terms of that dataset are unclear (protocol, section 2). They are kept outside this record;
 <code>stores.sha256</code> lists their hashes so that a copy can be checked. The dataset is not redistributed, so the ingestion
 and search cannot be repeated from this record alone. The outputs hold ids, turn indices, numbers, configuration and code.</p>
 <p><strong>What can be recomputed.</strong> The analysis files are reproduced byte for byte from the deposited scores, manifest
-and analyser. Rankings, per-question scores, cost and time by arm can be recomputed from the deposited records.
+and analyser. The scored list of turn ids can be rebuilt from the recorded results (with the MN provenance), and per-question scores, cost
+and time by arm from the deposited records.
 <code>FILES.md</code> lists every file with its sha256, licence and place in the directory tree, and gives the commands.
 Records and text are under CC BY 4.0, code under MIT. Fields derived from MemBench carry no licence grant over that dataset.</p>
