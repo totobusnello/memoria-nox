@@ -1,4 +1,14 @@
-## ▶ Quarta 30/12, ~22h45 BRT — protocolo v3 PUBLICADO; corrida NO AR desde 22h47 — COMEÇAR AQUI
+## ▶ Sexta 01/01/2027, ~15h30 BRT — corrida v3 COMPLETA e analisada — COMEÇAR AQUI
+
+- `JOB_FIM rc=0` às 2027-01-01T18:14:52Z, 2147/2147 unidades, 0 falhas, US$ 65,34. Scorer e analisador congelados.
+- **Confirmatório:** N 0,6322 × M0 0,6028; M0 − N −0,0293, IC90 [−0,0418; −0,0167] dentro de ±0,05 ⇒ **equivalente**
+  (a leitura pré-escrita não afirma direção, embora o IC95 [−0,0440; −0,0141] não inclua zero). Recalculado por fora.
+- **Descritivo:** B (BM25) 0,5682; N − B +0,064, M0 − B +0,035. **Exploratório:** MN 0,5456; MN − N −0,090 (200).
+- Saídas: `~/memory-compare-v3-evidence/results/`; VPS `/root/v3/runs/full*`; arquivo em
+  `~/Backups/memory-compare-v3-lastro/` (conferir sha256 contra o da VPS).
+- **Falta:** preencher o manuscrito (PR #842), depositar as saídas (§9; Publish é do Toto), G2, TMLR (a confirmar).
+
+## ▶ Quarta 30/12, ~22h45 BRT — protocolo v3 PUBLICADO; corrida NO AR desde 22h47
 
 - **Depósito:** doi 10.5281/zenodo.25814838 (protocolo, código, manifesto; texto CC BY 4.0, código MIT). Conferido em
   2026-12-31T01:43:04Z (30/12 22h43 BRT): DOI resolve, 23 arquivos públicos com o mesmo sha256 dos locais, antes de
